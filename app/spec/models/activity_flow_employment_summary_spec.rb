@@ -142,16 +142,11 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
       )
       allow(report).to receive(:find_account_reports).with("acct-1").and_return([ report_2 ])
 
-      # First persist one
       described_class.persist_from_report(activity_flow: flow, payroll_account: payroll_account, report: report)
 
       expect(described_class.find_by(activity_flow: flow, payroll_account: payroll_account)).to have_attributes(
         employer_name: "Newer Employer"
       )
-
-      # Now mock multiple reports being returned (though only the first one is used in the loop)
-      # Wait, the current implementation of persist_from_report iterates over all reports and upserts each.
-      # But since unique_by is now on [activity_flow_id, payroll_account_id], only the LAST one in the loop will win.
     end
   end
 
