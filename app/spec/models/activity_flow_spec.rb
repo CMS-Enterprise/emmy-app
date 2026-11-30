@@ -389,12 +389,15 @@ RSpec.describe ActivityFlow, type: :model do
 
     before do
       allow(report).to receive_messages(
-        has_fetched?: true,
-        summarize_by_month: { "acct-1" => {} }
+        has_fetched?: true
       )
+      allow(report).to receive(:monthly_summary_for_account)
+        .with("acct-1", employment_matching_id: "emp-1")
+        .and_return({})
       allow(report).to receive(:find_account_reports).with("acct-1").and_return(
         [
           double(
+            employment_matching_id: "emp-1",
             employment: instance_double(Aggregators::ResponseObjects::Employment,
               employment_matching_id: "emp-1",
               employer_name: "Test Employer",
@@ -430,9 +433,12 @@ RSpec.describe ActivityFlow, type: :model do
 
     before do
       allow(mock_report).to receive_messages(
-        has_fetched?: true,
-        summarize_by_month: {
-          "acct-1_emp-1" => {
+        has_fetched?: true
+      )
+      allow(mock_report).to receive(:monthly_summary_for_account)
+        .with("acct-1", employment_matching_id: "emp-1")
+        .and_return(
+          {
             month_string => {
               total_w2_hours: 40.0,
               total_gig_hours: 0.0,
@@ -441,11 +447,11 @@ RSpec.describe ActivityFlow, type: :model do
               paystubs: [ double ]
             }
           }
-        }
-      )
+        )
       allow(mock_report).to receive(:find_account_reports).with("acct-1").and_return(
         [
           double(
+            employment_matching_id: "emp-1",
             employment: instance_double(Aggregators::ResponseObjects::Employment,
               employment_matching_id: "emp-1",
               employer_name: "Fetched Employer",
