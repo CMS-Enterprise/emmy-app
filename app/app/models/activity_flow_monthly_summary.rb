@@ -76,19 +76,13 @@ class ActivityFlowMonthlySummary < ApplicationRecord
   def self.upsert_from_report(activity_flow:, payroll_account:, report:)
     return unless report.has_fetched?
 
-    range = activity_flow.reporting_window_range
     aggregator_account_id = payroll_account.aggregator_account_id
-    all_months_data = report.summarize_by_month(from_date: range.begin, to_date: range.end)
+    account_reports = report.find_account_reports(aggregator_account_id)
     reporting_months = activity_flow.reporting_months
 
-    # Find all report keys that match this account (could be "acct-1" or "acct-1_emp-1")
-    relevant_report_keys = all_months_data.keys.select do |key|
-      key == aggregator_account_id || key.start_with?("#{aggregator_account_id}_")
-    end
-
-    relevant_report_keys.each do |report_key|
-      months_data = all_months_data[report_key] || {}
-      employer_id = report_key.include?("_") ? report_key.split("_", 2).last : nil
+    account_reports.each do |account_report|
+      employer_id = account_report.employment_matching_id
+      months_data = report.monthly_summary_for_account(aggregator_account_id, employment_matching_id: employer_id) || {}
 
       reporting_months.each do |month_date|
         month_string = month_date.strftime("%Y-%m")

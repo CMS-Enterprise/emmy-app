@@ -34,14 +34,13 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
     before { allow(report).to receive(:has_fetched?).and_return(true) }
 
     it "persists one row per reporting month and fills missing months with zeros" do
-      allow(report).to receive(:summarize_by_month).and_return(
-        "acct-1" => {
-          month_1_key => {
-            total_w2_hours: 40.0,
-            total_gig_hours: 10.0,
-            accrued_gross_earnings: 250_00,
-            total_mileage: 12.5
-          }
+      allow(report).to receive(:find_account_reports).with("acct-1").and_return([ double(employment_matching_id: nil) ])
+      allow(report).to receive(:monthly_summary_for_account).with("acct-1", employment_matching_id: nil).and_return(
+        month_1_key => {
+          total_w2_hours: 40.0,
+          total_gig_hours: 10.0,
+          accrued_gross_earnings: 250_00,
+          total_mileage: 12.5
         }
       )
 
@@ -106,22 +105,21 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
 
       before do
         allow(mock_report).to receive_messages(
-          has_fetched?: true,
-          summarize_by_month: {
-            "acct-1" => {
-              month_key => {
-                total_w2_hours: 10.0,
-                total_gig_hours: 0.0,
-                accrued_gross_earnings: 50_00,
-                total_mileage: 0.0
-              }
-            }
+          has_fetched?: true
+        )
+        allow(mock_report).to receive(:monthly_summary_for_account).with("acct-1", employment_matching_id: "emp-1").and_return(
+          month_key => {
+            total_w2_hours: 10.0,
+            total_gig_hours: 0.0,
+            accrued_gross_earnings: 50_00,
+            total_mileage: 0.0
           }
         )
         allow(mock_report).to receive(:find_account_reports).with("acct-1").and_return(
           [
             double(
-              employment: instance_double(Aggregators::ResponseObjects::Employment,
+              employment_matching_id: "emp-1",
+              employment: double(
                 employment_matching_id: "emp-1",
                 employer_name: "Fetched Employer",
                 employment_type: :w2,
@@ -163,14 +161,13 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
         create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1")
         create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-2")
         month_data = month_keys.index_with { { accrued_gross_earnings: 100_00 } }
-        allow(mock_report).to receive_messages(
-          has_fetched?: true,
-          summarize_by_month: { "acct-1" => month_data, "acct-2" => month_data }
-        )
+        allow(mock_report).to receive_messages(has_fetched?: true)
+        allow(mock_report).to receive(:monthly_summary_for_account).and_return(month_data)
         allow(mock_report).to receive(:find_account_reports) do
           [
             double(
-              employment: instance_double(Aggregators::ResponseObjects::Employment,
+              employment_matching_id: "emp-1",
+              employment: double(
                 employment_matching_id: "emp-1",
                 employer_name: "Employer",
                 employment_type: :w2,

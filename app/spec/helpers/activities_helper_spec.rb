@@ -656,11 +656,21 @@ RSpec.describe ActivitiesHelper do
     let(:mock_report) do
       instance_double(Aggregators::AggregatorReports::AggregatorReport).tap do |report|
         allow(report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report ])
-        allow(report).to receive(:summarize_by_month).and_return({
-          account_id => {
-            month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
-          }
-        })
+        allow(report).to receive(:monthly_summary_for_account) do |acc_id, employment_matching_id: nil|
+          summary = if employment_matching_id
+            "#{acc_id}_#{employment_matching_id}"
+          else
+            acc_id
+          end
+          {
+            account_id => {
+              month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
+            },
+            "#{account_id}_emp-123" => {
+              month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
+            }
+          }[summary]
+        end
       end
     end
 
@@ -691,12 +701,10 @@ RSpec.describe ActivitiesHelper do
     it "filters inactive monthly data and preserves hundredths of an hour" do
       second_month = first_month + 1.month
       third_month = first_month + 2.months
-      allow(mock_report).to receive(:summarize_by_month).and_return({
-        account_id => {
-          third_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 0.0, total_gig_hours: 0.0 },
-          second_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 80.0, total_gig_hours: 5.45 },
-          month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 42.24, total_gig_hours: 0.0 }
-        }
+      allow(mock_report).to receive(:monthly_summary_for_account).and_return({
+        third_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 0.0, total_gig_hours: 0.0 },
+        second_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 80.0, total_gig_hours: 5.45 },
+        month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 42.24, total_gig_hours: 0.0 }
       })
 
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
@@ -722,7 +730,7 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "handles accounts with no monthly data" do
-      allow(mock_report).to receive(:summarize_by_month).and_return({})
+      allow(mock_report).to receive(:monthly_summary_for_account).and_return({})
 
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
 
@@ -735,14 +743,16 @@ RSpec.describe ActivitiesHelper do
 
       before do
         allow(mock_report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report, mock_account_report_2 ])
-        allow(mock_report).to receive(:summarize_by_month).and_return({
-          "#{account_id}_emp-123" => {
-            month_key => { accrued_gross_earnings: 1000_00, total_w2_hours: 40.0, total_gig_hours: 0.0 }
-          },
-          "#{account_id}_emp-456" => {
-            month_key => { accrued_gross_earnings: 2000_00, total_w2_hours: 80.0, total_gig_hours: 0.0 }
-          }
-        })
+        allow(mock_report).to receive(:monthly_summary_for_account) do |acc_id, employment_matching_id: nil|
+          {
+            "#{account_id}_emp-123" => {
+              month_key => { accrued_gross_earnings: 1000_00, total_w2_hours: 40.0, total_gig_hours: 0.0 }
+            },
+            "#{account_id}_emp-456" => {
+              month_key => { accrued_gross_earnings: 2000_00, total_w2_hours: 80.0, total_gig_hours: 0.0 }
+            }
+          }["#{acc_id}_#{employment_matching_id}"]
+        end
       end
 
       it "returns one card per employment" do
@@ -812,7 +822,7 @@ RSpec.describe ActivitiesHelper do
       instance_double(Aggregators::AggregatorReports::AggregatorReport).tap do |report|
         account_report = double(employment: double(employer_name: "ACME Corp"), employment_matching_id: "emp-123")
         allow(report).to receive(:find_account_reports).with(account_id).and_return([ account_report ])
-        allow(report).to receive(:summarize_by_month).and_return({ account_id => {} })
+        allow(report).to receive(:monthly_summary_for_account).and_return({})
       end
     end
 
