@@ -658,10 +658,10 @@ RSpec.describe ActivitiesHelper do
         allow(report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report ])
         allow(report).to receive(:monthly_summary_for_account) do |acc_id, employment_matching_id: nil|
           summary = if employment_matching_id
-            "#{acc_id}_#{employment_matching_id}"
-          else
-            acc_id
-          end
+                      "#{acc_id}_#{employment_matching_id}"
+                    else
+                      acc_id
+                    end
           {
             account_id => {
               month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
