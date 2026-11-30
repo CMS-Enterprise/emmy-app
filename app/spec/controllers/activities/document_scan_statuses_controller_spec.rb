@@ -9,7 +9,8 @@ RSpec.describe Activities::DocumentScanStatusesController, type: :controller do
       io: StringIO.new("%PDF-1.4"),
       filename: "document.pdf",
       content_type: "application/pdf",
-      service_name: PresignedUploadService::SERVICE_NAME
+      service_name: PresignedUploadService::SERVICE_NAME,
+      metadata: { activity_flow_id: activity_flow.id }
     )
   end
 

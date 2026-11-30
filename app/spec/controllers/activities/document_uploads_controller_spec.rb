@@ -854,7 +854,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       let(:signed_id) do
         client_agency = Rails.application.config.client_agencies[activity_flow.cbv_applicant.client_agency_id]
-        upload = PresignedUploadService.new(client_agency: client_agency).call([
+        upload = PresignedUploadService.new(client_agency: client_agency, activity_flow: activity_flow).call([
           { filename: "verification.pdf", content_type: "application/pdf", byte_size: 8, checksum: checksum }
         ]).first
         # Simulate the browser's direct-to-S3 PUT that would have already

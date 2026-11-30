@@ -10,7 +10,7 @@ RSpec.describe Activities::LocalUploadsController, type: :controller do
   let(:json) { response.parsed_body }
 
   let(:presigned) do
-    PresignedUploadService.new(client_agency: client_agency).call([
+    PresignedUploadService.new(client_agency: client_agency, activity_flow: activity_flow).call([
       {
         filename: "verification.pdf",
         content_type: "application/pdf",
