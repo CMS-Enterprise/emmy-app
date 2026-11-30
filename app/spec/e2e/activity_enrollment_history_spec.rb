@@ -24,11 +24,11 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
 
     expect(page).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
     expect(page).to have_selector("h2", text: "Enrollment #2 information")
-    expect(page).to have_selector("button[aria-expanded='true']", text: "View enrollment history")
+    expect(page).to have_selector("button[aria-expanded='true']", text: "Enrollment status history (2)")
     expect(page).to have_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
     expect(page).to have_text("#{I18n.t('components.enrollment_term_table_component.status.enrolled')} (as of August 1, 2026)", normalize_ws: true)
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
-    click_button "View enrollment history"
+    click_button "Enrollment status history"
     expect(page).to have_no_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
@@ -43,6 +43,7 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 2)
     expect(term_tables.first).to have_text(I18n.t("activities.education.review.enrolled"))
     expect(term_tables[1]).to have_text("Leave of absence")
+    expect(term_tables).to all(have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']"))
     expect(term_tables).to all(have_no_text("Harborview College"))
     expect(page).to have_text("Leave of absence")
     expect(page).to have_text("Withdrawn")
@@ -52,6 +53,8 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
   it "uses horizontal rules without boxes or column headings in the enrollment and history tables" do
     visit edit_activities_flow_education_path(id: education)
     verify_page(page, title: I18n.t("activities.education.edit.header"))
+    # The history accordion for Enrollment #2 is expanded by default in this scenario.
+    expect(page).to have_selector("button[aria-expanded='true']", text: "Enrollment status history (2)")
 
     expect(page).to have_no_selector("table.details-table thead", visible: true)
     page.all("table.details-table", count: 5).each do |table|
