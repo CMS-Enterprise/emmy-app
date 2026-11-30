@@ -813,7 +813,7 @@ RSpec.describe Activities::EducationController, type: :controller do
 
           it "labels only credit hours as self-attested" do
             details = review_content.find("table", text: I18n.t("activities.summary.education.term_details"))
-            status_label = I18n.t("components.enrollment_term_table_component.enrollment_status")
+            status_label = I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status")
 
             expect(details).to have_selector("th", text: status_label, exact_text: true)
             expect(details).to have_selector("td[data-label='#{status_label}']", text: enrolled_term.enrollment_status_display)
