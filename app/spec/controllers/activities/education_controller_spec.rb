@@ -729,6 +729,52 @@ RSpec.describe Activities::EducationController, type: :controller do
         )
       end
 
+      context "after adding credit hours for another term" do
+        let(:invitation) { create(:activity_flow_invitation) }
+        let(:initial_history) do
+          get :edit, params: { id: education_activity.id }
+          Capybara.string(response.body).find(".usa-accordion[id^='enrollment-history-']").text
+        end
+        let(:review_content) { Capybara.string(response.body) }
+
+        before do
+          activity_flow.update!(activity_flow_invitation: invitation,
+            unpaid_work_only: invitation.unpaid_work_only,
+            created_at: Time.zone.local(2026, 10, 1), reporting_window_months: 3)
+          profile = Launcher::FakeNscScenarios.by_key("duplicate_enrollments_dedupe")
+          activity_flow.identity.update!(first_name: profile.first_name, last_name: profile.last_name, date_of_birth: profile.date_of_birth)
+          Launcher::FakeNscDataFetcherService.new(education_activity: education_activity).fetch
+          term = education_activity.nsc_enrollment_terms.order(:term_begin).first
+          term.update!(enrollment_status: :less_than_half_time)
+          initial_history
+          term.update!(credit_hours: 4)
+
+          get :review, params: { id: education_activity.id }
+        end
+
+        it "preserves the initial status history on final review" do
+          expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
+          expect(review_content.find(".usa-accordion[id^='enrollment-history-']").text).to eq(initial_history)
+          expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
+        end
+
+        it "keeps the other term's supplemental hours and edit link" do
+          expect(review_content).to have_selector("td[data-label='#{I18n.t('activities.education.review.credit_hours_self_attested')}']", text: "4", exact_text: true)
+          expect(review_content).to have_link(I18n.t("activities.education.review.edit"),
+            href: edit_activities_flow_education_term_credit_hour_path(education_id: education_activity, id: 0, from_review: 1))
+        end
+
+        context "with an unpaid-work-only invitation" do
+          let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
+
+          it "preserves the initial status history on final review" do
+            expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
+            expect(review_content.find(".usa-accordion[id^='enrollment-history-']").text).to eq(initial_history)
+            expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
+          end
+        end
+      end
+
       it "renders enrollment review details for a single enrollment and fallback term hours" do
         create(
           :nsc_enrollment_term,

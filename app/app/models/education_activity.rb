@@ -140,8 +140,6 @@ class EducationActivity < Activity
   def review_enrollment_groups
     terms = nsc_enrollment_terms.order(:term_begin, :term_end, :school_name)
     NscEnrollmentTerm.enrollment_histories(terms).flat_map do |history|
-      # Non-enrolled terms retain their history; active records keep their
-      # individual supplemental details and edit links.
       history.first.non_enrolled? ? [ history ] : history.map { |term| [ term ] }
     end
   end

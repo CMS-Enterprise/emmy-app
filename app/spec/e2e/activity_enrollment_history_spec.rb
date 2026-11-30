@@ -49,46 +49,6 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     expect(page).to have_text(I18n.t("activities.education.review.enrolled"))
   end
 
-  context "after adding credit hours for another term" do
-    let(:initial_history) do
-      page.find(".usa-accordion[id^='enrollment-history-']").text
-    end
-
-    before do
-      education.nsc_enrollment_terms.order(:term_begin).first.update!(enrollment_status: :less_than_half_time)
-      visit edit_activities_flow_education_path(id: education)
-      verify_page(page, title: I18n.t("activities.education.edit.header"))
-      initial_history
-
-      click_button I18n.t("activities.education.edit.continue")
-      verify_page(page, title: I18n.t("activities.education.term_credit_hours.heading", school_name: "Harborview College"))
-      fill_in I18n.t("activities.education.add_your_term.edit.credit_hours"), with: "4"
-      click_button I18n.t("activities.education.term_credit_hours.continue")
-      verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Harborview College"), skip_axe_rules: %w[heading-order])
-      click_button I18n.t("activities.document_uploads.new.continue")
-      click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
-      verify_page(page, title: I18n.t("activities.education.review.title_no_school_name"))
-    end
-
-    it "preserves the initial status history on final review" do
-      expect(page).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
-      expect(page.find(".usa-accordion[id^='enrollment-history-']").text).to eq(initial_history)
-      expect(page).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
-      expect(education.nsc_enrollment_terms.order(:term_begin).first.credit_hours).to eq(4)
-    end
-
-    context "with an unpaid-work-only invitation" do
-      let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
-
-      it "preserves the initial status history on final review" do
-        expect(page).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
-        expect(page.find(".usa-accordion[id^='enrollment-history-']").text).to eq(initial_history)
-        expect(page).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
-        expect(education.nsc_enrollment_terms.order(:term_begin).first.credit_hours).to eq(4)
-      end
-    end
-  end
-
   it "uses horizontal rules without boxes or column headings in the enrollment and history tables" do
     visit edit_activities_flow_education_path(id: education)
     verify_page(page, title: I18n.t("activities.education.edit.header"))
