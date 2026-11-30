@@ -74,7 +74,7 @@ class DocumentScanStatusService
     ).tag_set
 
     tags.find { |tag| tag.key == REJECTION_TAG_KEY }&.value
-  rescue Aws::Errors::ServiceError => e
+  rescue Aws::Errors::ServiceError, Seahorse::Client::NetworkingError => e
     # Treat any failure to read the tag (a missing object, a permission gap
     # while infra changes roll out, a transient AWS error) as "we can't
     # confirm a rejection yet" rather than letting it crash document upload
