@@ -70,5 +70,11 @@ RSpec.describe DocumentScanStatusService do
 
       expect(call.status).to eq(described_class::PENDING)
     end
+
+    it "reports pending, without raising, when the processed bucket check is forbidden" do
+      s3_client.stub_responses(:head_object, "Forbidden")
+
+      expect(call.status).to eq(described_class::PENDING)
+    end
   end
 end

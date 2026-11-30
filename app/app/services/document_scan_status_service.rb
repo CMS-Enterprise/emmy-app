@@ -50,7 +50,7 @@ class DocumentScanStatusService
   end
 
   def call
-    return Result.new(CLEAN, nil) if processed_service.exist?(blob.key)
+    return Result.new(CLEAN, nil) if blob_processed?
 
     reason = rejection_reason
     return Result.new(REJECTED, reason) if reason
@@ -61,6 +61,13 @@ class DocumentScanStatusService
   private
 
   attr_reader :blob, :unscanned_service, :processed_service
+
+  def blob_processed?
+    processed_service.exist?(blob.key)
+  rescue Aws::Errors::ServiceError, Seahorse::Client::NetworkingError => e
+    Rails.logger.warn("DocumentScanStatusService: could not check processed-bucket state (#{e.class}: #{e.message})")
+    false
+  end
 
   # Local disk services (used in development/test, see config/storage.yml)
   # don't support tagging and don't actually scan anything, so there's
