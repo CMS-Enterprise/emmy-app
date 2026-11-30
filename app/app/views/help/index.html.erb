@@ -17,7 +17,7 @@
       <%= t(".feedback_description") %>
     </p>
     <%= render LinkWithIconComponent.new(
-      t(".feedback"),
+      t("shared.footer.feedback"),
       url: feedbacks_path(referer: request.original_url),
       icon: "forum",
       class: "usa-button usa-button--outline display-flex width-full margin-right-0",

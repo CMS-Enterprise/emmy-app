@@ -13,7 +13,7 @@ RSpec.describe "help/index", type: :view do
   end
 
   it "renders an outlined feedback link with its icon and opens it in a new tab" do
-    expect(feedback_section).to have_selector("a.usa-button--outline.width-full[target='_blank']", text: I18n.t("help.index.feedback"))
+    expect(feedback_section).to have_selector("a.usa-button--outline.width-full[target='_blank']", text: I18n.t("shared.footer.feedback"))
     expect(feedback_section).to have_selector("svg[aria-hidden='true']")
   end
 end

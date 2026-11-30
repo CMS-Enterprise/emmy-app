@@ -514,7 +514,6 @@ es:
       company_id: No sé el ID de mi empresa
       credentials: No me siento cómodo ingresando mis credenciales de inicio de sesión
       employer: No puedo encontrar el empleador correcto
-      feedback: Informe de comentarios o errores
       password: No sé mi contraseña
       provider: No sé quién es mi proveedor de nómina
       select_prompt: 'Seleccione una de las siguientes opciones:'
