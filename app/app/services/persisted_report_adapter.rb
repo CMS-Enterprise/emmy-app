@@ -53,6 +53,15 @@ class PersistedReportAdapter
     end
   end
 
+  def monthly_summary_for_account(account_id, employment_matching_id: nil)
+    summary = summarize_by_month
+    if employment_matching_id.present?
+      summary["#{account_id}_#{employment_matching_id}"] || summary[account_id]
+    else
+      summary[account_id]
+    end
+  end
+
   private
 
   def build_month_summary(summary)

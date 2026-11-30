@@ -5,7 +5,7 @@ RSpec.describe Report::EmploymentFocusedPaymentDetailsComponent, type: :componen
   let(:payroll_account) { instance_double(PayrollAccount, aggregator_account_id: "synthetic-account", job_succeeded?: true) }
   let(:employment) { Struct.new(:start_date, :termination_date, :status).new("2025-01-01", nil, "active") }
   let(:income) { Struct.new(:pay_frequency, :compensation_amount, :compensation_unit).new("biweekly", 2500, "hourly") }
-  let(:account_report) { Struct.new(:employment, :income).new(employment, income) }
+  let(:account_report) { Struct.new(:employment, :income, :employment_matching_id).new(employment, income, nil) }
   let(:summary) do
     {
       "2026-01" => { paystubs: [ Object.new, Object.new ], accrued_gross_earnings: 150000, total_w2_hours: 80, gigs: [ Object.new ], total_gig_hours: 12.5 }
@@ -14,7 +14,7 @@ RSpec.describe Report::EmploymentFocusedPaymentDetailsComponent, type: :componen
   let(:report) do
     instance_double(Aggregators::AggregatorReports::AggregatorReport,
       flow: flow, find_account_report: account_report,
-      summarize_by_month: { "synthetic-account" => summary })
+      monthly_summary_for_account: summary)
   end
 
   it "renders the requested employment fields and a shared monthly details table" do

@@ -4,9 +4,10 @@ class Report::EmploymentFocusedPaymentDetailsComponent < ViewComponent::Base
   def initialize(report, payroll_account, is_w2_worker:)
     @report = report
     @payroll_account = payroll_account
-    @account_report = report.find_account_report(payroll_account.aggregator_account_id)
+    @account_id = payroll_account.aggregator_account_id
+    @account_report = report.find_account_report(@account_id)
     @is_w2_worker = is_w2_worker
-    @monthly_summaries = report.summarize_by_month.fetch(payroll_account.aggregator_account_id, {})
+    @monthly_summaries = report.monthly_summary_for_account(@account_id, employment_matching_id: @account_report&.employment_matching_id) || {}
   end
 
   private

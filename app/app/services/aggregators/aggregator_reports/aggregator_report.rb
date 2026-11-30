@@ -83,6 +83,15 @@ module Aggregators::AggregatorReports
       end
     end
 
+    def monthly_summary_for_account(account_id, employment_matching_id: nil)
+      summary = summarize_by_month
+      if employment_matching_id.present?
+        summary["#{account_id}_#{employment_matching_id}"] || summary[account_id]
+      else
+        summary[account_id]
+      end
+    end
+
     def income_report
       {
         has_other_jobs: flow.has_other_jobs,
