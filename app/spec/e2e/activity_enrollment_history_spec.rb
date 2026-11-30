@@ -41,7 +41,7 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 4)
     expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 4)
     term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 4)
-    expect(term_tables).to all(have_text(I18n.t("components.enrollment_term_table_component.enrollment_status")))
+    expect(term_tables).to all(have_text(I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status")))
     expect(term_tables).to all(have_no_text("Harborview College"))
     expect(page).to have_text("Leave of absence")
     expect(page).to have_text("Withdrawn")
