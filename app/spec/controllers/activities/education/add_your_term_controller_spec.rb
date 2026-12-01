@@ -45,7 +45,7 @@ RSpec.describe Activities::Education::AddYourTermController, type: :controller d
 
       expect(rendered).to have_selector("h1", text: I18n.t("activities.education.add_your_term.edit.title", school_name: education_activity.school_name))
       expect(rendered).to have_text(activity_flow.reporting_window_display)
-      expect(rendered).to have_selector("p", text: I18n.t("activities.education.add_your_term.edit.description", school_name: education_activity.school_name), exact_text: true)
+      expect(rendered).to have_no_text("Review all the information")
       expect(rendered).to have_selector("p", text: I18n.t("activities.education.add_your_term.edit.multiple_terms_description"), exact_text: true)
     end
 
