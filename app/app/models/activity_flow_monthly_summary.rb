@@ -7,10 +7,10 @@ class ActivityFlowMonthlySummary < ApplicationRecord
   belongs_to :payroll_account
 
   validates :month, presence: true
-  validates :activity_flow_id, uniqueness: { scope: %i[payroll_account_id employer_id month] }
+  validates :activity_flow_id, uniqueness: { scope: %i[payroll_account_id employment_id month] }
 
   # Loads persisted summaries and reshapes them into the format the progress
-  # calculator and views expect (account_id => employer_id => month => data).
+  # calculator and views expect (account_id => employment_id => month => data).
   # Returns nil when data is incomplete so callers know to fall back to the API.
   def self.load_complete_summary_data(activity_flow:)
     synced_accounts = activity_flow.payroll_accounts.published.select(&:sync_succeeded?)
@@ -81,8 +81,8 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     reporting_months = activity_flow.reporting_months
 
     account_reports.each do |account_report|
-      employer_id = account_report.employment_id_filter
-      months_data = report.monthly_summary_for_account(aggregator_account_id, employment_id_filter: employer_id) || {}
+      employment_id = account_report.employment_id_filter
+      months_data = report.monthly_summary_for_account(aggregator_account_id, employment_id_filter: employment_id) || {}
 
       reporting_months.each do |month_date|
         month_string = month_date.strftime("%Y-%m")
@@ -92,7 +92,7 @@ class ActivityFlowMonthlySummary < ApplicationRecord
           {
             activity_flow_id: activity_flow.id,
             payroll_account_id: payroll_account.id,
-            employer_id: employer_id,
+            employment_id: employment_id,
             month: month_date.beginning_of_month,
             total_w2_hours: data[:total_w2_hours].to_f,
             total_gig_hours: data[:total_gig_hours].to_f,

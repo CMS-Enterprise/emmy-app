@@ -4,7 +4,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
   belongs_to :activity_flow
   belongs_to :payroll_account
 
-  validates :activity_flow_id, uniqueness: { scope: [ :payroll_account_id, :employer_id ] }
+  validates :activity_flow_id, uniqueness: { scope: [ :payroll_account_id, :employment_id ] }
 
   has_redactable_fields(
     employer_name: :string,
@@ -17,7 +17,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
     pay_frequency: :string,
     compensation_amount: :integer,
     compensation_unit: :string,
-    employer_id: :unique_string,
+    employment_id: :unique_string,
   )
 
   # Redactable doesn't support integer fields, so compensation_amount (cents)
@@ -49,7 +49,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
         pay_frequency: row.pay_frequency,
         compensation_amount: row.compensation_amount,
         compensation_unit: row.compensation_unit,
-        employer_id: row.employer_id
+        employment_id: row.employment_id
       }
     end
   end
@@ -82,7 +82,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
         {
           activity_flow_id: activity_flow.id,
           payroll_account_id: payroll_account.id,
-          employer_id: employment&.employment_matching_id,
+          employment_id: account_report.employment_id_filter,
           employer_name: employment&.employer_name,
           employment_type: employment&.employment_type&.to_s,
           employer_phone_number: employment&.employer_phone_number,

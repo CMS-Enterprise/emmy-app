@@ -488,7 +488,7 @@ RSpec.describe ActivityFlow, type: :model do
       }.to change { flow.activity_flow_monthly_summaries.count }.by(1)
 
       persisted = flow.activity_flow_monthly_summaries.first
-      expect(persisted.employer_id).to eq("emp-1")
+      expect(persisted.employment_id).to eq("emp-1")
     end
   end
 
