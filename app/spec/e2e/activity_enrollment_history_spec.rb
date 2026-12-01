@@ -57,7 +57,7 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     expect(page).to have_selector("button[aria-expanded='true']", text: "Enrollment status history (2)")
 
     expect(page).to have_no_selector("table.details-table thead", visible: true)
-    page.all("table.details-table", count: 5).each do |table|
+    page.all("table.details-table", count: 3).each do |table|
       borders = page.evaluate_script(<<~JS, table)
         [getComputedStyle(arguments[0]).borderLeftWidth,
          getComputedStyle(arguments[0].querySelector("tbody td")).borderLeftWidth,

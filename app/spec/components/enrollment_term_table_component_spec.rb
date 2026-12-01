@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe EnrollmentTermTableComponent, type: :component do
-  subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term)) }
+  subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term, review: true)) }
 
   let(:status) { :half_time }
 
@@ -79,7 +79,7 @@ RSpec.describe EnrollmentTermTableComponent, type: :component do
     end
 
     context "when the status row is hidden" do
-      subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term, show_enrollment_status: false)) }
+      subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term, show_enrollment_status: false, review: true)) }
 
       it "omits the enrollment status row" do
         expect(rendered).to have_no_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))

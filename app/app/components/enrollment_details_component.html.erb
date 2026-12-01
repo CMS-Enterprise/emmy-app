@@ -5,6 +5,7 @@
 
   <%= render EnrollmentTermTableComponent.new(
     nsc_enrollment_term: latest,
+    review: @review,
     class_names: "details-table",
     show_enrollment_status: !latest.enrollment_enrolled?
   ) do |table| %>

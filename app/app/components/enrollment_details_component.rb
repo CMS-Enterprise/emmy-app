@@ -1,5 +1,6 @@
 class EnrollmentDetailsComponent < ViewComponent::Base
-  def initialize(enrollment_terms:, starting_number: 1)
+  def initialize(enrollment_terms:, starting_number: 1, review: false)
+    @review = review
     @starting_number = starting_number
     @enrollment_groups = NscEnrollmentTerm.enrollment_histories(enrollment_terms)
       .map do |latest, *history|
