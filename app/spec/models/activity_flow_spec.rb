@@ -474,8 +474,9 @@ RSpec.describe ActivityFlow, type: :model do
 
       expect(payroll_account.aggregator_account_id).to eq("acct-1")
       expect(summary).to have_key("acct-1")
-      expect(summary["acct-1"]).to have_key(month_string)
-      expect(summary["acct-1"][month_string]).to include(
+      expect(summary["acct-1"]).to have_key("emp-1")
+      expect(summary["acct-1"]["emp-1"]).to have_key(month_string)
+      expect(summary["acct-1"]["emp-1"][month_string]).to include(
         total_w2_hours: 40.0,
         accrued_gross_earnings: 1000_00,
         paychecks_count: 1
