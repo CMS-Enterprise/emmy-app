@@ -37,7 +37,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
     @payroll_account_reports = if selected_employment_ids.any?
                                  all_account_reports.select { |r| selected_employment_ids.include?(r.employment_id_filter) }
                                else
-                                 [all_account_reports.first].compact
+                                 [ all_account_reports.first ].compact
                                end
 
     if @payroll_account_reports.empty?
