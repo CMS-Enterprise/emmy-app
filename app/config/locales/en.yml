@@ -223,7 +223,7 @@ en:
               hint: Multi-year program working towards a degree, such as Associate or Bachelor degrees.
               label: College or university
             high_school_ged:
-              hint: High school or equivalent, such as General Education Development.
+              hint: High school or equivalent, such as General Educational Development.
               label: High school or GED program
             other:
               hint: Learn more about other education types and activities.
