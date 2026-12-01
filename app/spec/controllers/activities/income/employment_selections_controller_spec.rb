@@ -1,0 +1,80 @@
+require "rails_helper"
+
+RSpec.describe Activities::Income::EmploymentSelectionsController do
+  include_context "activity_hub"
+  render_views
+
+  let(:flow) { create(:activity_flow) }
+  let(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow) }
+  let!(:employment_summary1) do
+    create(:activity_flow_employment_summary,
+           activity_flow: flow,
+           payroll_account: payroll_account,
+           employment_id: "emp_1",
+           employer_name: "Employer 1",
+           selected: true)
+  end
+  let!(:employment_summary2) do
+    create(:activity_flow_employment_summary,
+           activity_flow: flow,
+           payroll_account: payroll_account,
+           employment_id: "emp_2",
+           employer_name: "Employer 2",
+           selected: true)
+  end
+
+  before do
+    session[:flow_id] = flow.id
+    session[:flow_type] = :activity
+  end
+
+  describe "#show" do
+    it "renders the employment selection page" do
+      get :show, params: { user: { account_id: payroll_account.aggregator_account_id } }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Employer 1")
+      expect(response.body).to include("Employer 2")
+    end
+
+    it "redirects to entry if account not found" do
+      get :show, params: { user: { account_id: "invalid" } }
+      expect(response).to redirect_to(activities_flow_entry_url)
+    end
+
+    context "with only one employment" do
+      before do
+        employment_summary2.destroy
+      end
+
+      it "automatically selects the employment and redirects to payment details" do
+        get :show, params: { user: { account_id: payroll_account.aggregator_account_id } }
+
+        expect(employment_summary1.reload.selected).to be true
+        expect(response).to redirect_to(activities_flow_income_payment_details_path(user: { account_id: payroll_account.aggregator_account_id }))
+      end
+    end
+  end
+
+  describe "#update" do
+    it "updates the selected employments and redirects to payment details" do
+      patch :update, params: {
+        user: { account_id: payroll_account.aggregator_account_id },
+        selected_employment_ids: ["emp_1"]
+      }
+
+      expect(employment_summary1.reload.selected).to be true
+      expect(employment_summary2.reload.selected).to be false
+      expect(response).to redirect_to(activities_flow_income_payment_details_path(user: { account_id: payroll_account.aggregator_account_id }))
+    end
+
+    it "deselects all if none provided" do
+      patch :update, params: {
+        user: { account_id: payroll_account.aggregator_account_id }
+      }
+
+      expect(employment_summary1.reload.selected).to be false
+      expect(employment_summary2.reload.selected).to be false
+    end
+  end
+end

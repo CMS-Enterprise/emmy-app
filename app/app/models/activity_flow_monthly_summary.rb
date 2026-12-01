@@ -17,12 +17,21 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     return nil if synced_accounts.empty?
 
     months = activity_flow.reporting_months.map(&:beginning_of_month)
-    expected_count = synced_accounts.size * months.size
+    selected_employments = activity_flow.activity_flow_employment_summaries.where(selected: true)
+
+    expected_count = if selected_employments.any?
+                       selected_employments.size * months.size
+                     else
+                       synced_accounts.size * months.size
+                     end
+
     rows = activity_flow.activity_flow_monthly_summaries
                         .unredacted
                         .where(month: months)
                         .where(payroll_account_id: synced_accounts.map(&:id))
-                        .includes(:payroll_account)
+
+    rows = rows.where(employment_id: selected_employments.map(&:employment_id)) if selected_employments.any?
+    rows = rows.includes(:payroll_account)
     if rows.size < expected_count
       Rails.logger.info "ActivityFlowMonthlySummary incomplete for flow #{activity_flow.id}: #{rows.size}/#{expected_count} rows, using fallback"
       return nil
@@ -31,14 +40,16 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     rows
       .group_by { |row| row.payroll_account.aggregator_account_id }
       .transform_values do |account_rows|
-      account_rows.index_by { |row| row.month.strftime("%Y-%m") }.transform_values do |row|
-        {
-          total_w2_hours: row.total_w2_hours.to_f,
-          total_gig_hours: row.total_gig_hours.to_f,
-          accrued_gross_earnings: row.accrued_gross_earnings_cents.to_i,
-          total_mileage: row.total_mileage.to_f,
-          paychecks_count: row.paychecks_count.to_i
-        }
+      account_rows.group_by(&:employment_id).transform_values do |employment_rows|
+        employment_rows.index_by { |row| row.month.strftime("%Y-%m") }.transform_values do |row|
+          {
+            total_w2_hours: row.total_w2_hours.to_f,
+            total_gig_hours: row.total_gig_hours.to_f,
+            accrued_gross_earnings: row.accrued_gross_earnings_cents.to_i,
+            total_mileage: row.total_mileage.to_f,
+            paychecks_count: row.paychecks_count.to_i
+          }
+        end
       end
     end
   end
