@@ -611,6 +611,17 @@ en:
           search_results_header: Select your employer
           select_employer: Select %{name}
           tab_selected: "%{name} selected"
+      employment_selection:
+        show:
+          continue: Continue
+          description: Your payroll connection found %{job_count} jobs. Select all that apply. The ones you don’t select won’t be shared with %{agency_name}. Next, you'll review information from each job.
+          end_date: End date
+          header: Select the jobs you’d like to report to %{agency_name}.
+          not_provided: Not provided
+          start_date: Start date
+          status: Employment status
+          title: Employment selection
+          unknown_employer: Unknown employer
       error_no_access: You don't have permission to access that information
       payment_details:
         show:
@@ -649,17 +660,6 @@ en:
           header: We’re gathering details from your employer
         status:
           fetching_payroll_description: This may take a few minutes. Please keep this window open while we work on this.
-      employment_selection:
-        show:
-          title: Employment selection
-          header: Select the jobs you’d like to report to %{agency_name}.
-          description: Your payroll connection found %{job_count} jobs. Select all that apply. The ones you don’t select won’t be shared with %{agency_name}. Next, you'll review information from each job.
-          continue: Continue
-          unknown_employer: Unknown employer
-          status: "Employment status"
-          start_date: "Start date"
-          end_date: "End date"
-          not_provided: "Not provided"
     job_training:
       document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
       edit_title: Edit Work Program Activity
