@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Activities::DocumentScanStatusesController, type: :controller do
+RSpec.describe Api::DocumentScanStatusesController, type: :controller do
   include_context "activity_hub"
 
   let(:activity_flow) { create(:activity_flow) }
@@ -55,6 +55,54 @@ RSpec.describe Activities::DocumentScanStatusesController, type: :controller do
       get :show, params: { signed_id: "bogus" }, format: :json
 
       expect(response).to have_http_status(:not_found)
+    end
+
+    context "when the activity hub is disabled" do
+      it "404s" do
+        stub_environment_variable("ACTIVITY_HUB_ENABLED", "false") do
+          get :show, params: { signed_id: blob.signed_id }, format: :json
+        end
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "when the activity flow is already complete" do
+      before { activity_flow.update!(completed_at: Time.current) }
+
+      it "404s" do
+        get :show, params: { signed_id: blob.signed_id }, format: :json
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "when the flow's invitation has expired" do
+      let(:activity_flow) do
+        create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation, expires_at: 1.day.ago))
+      end
+
+      it "404s" do
+        get :show, params: { signed_id: blob.signed_id }, format: :json
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "when the flow's invitation was already used and the agency disallows reuse" do
+      let(:invitation) { create(:activity_flow_invitation) }
+      let(:activity_flow) { create(:activity_flow, activity_flow_invitation: invitation) }
+
+      before do
+        create(:activity_flow, activity_flow_invitation: invitation, completed_at: Time.current)
+        stub_client_agency_config_value(activity_flow.cbv_applicant.client_agency_id, :allow_activity_invitation_reuse, false)
+      end
+
+      it "404s" do
+        get :show, params: { signed_id: blob.signed_id }, format: :json
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 end

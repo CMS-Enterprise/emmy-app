@@ -268,7 +268,7 @@ describe("DocumentUploadController", () => {
     expect(scanningStatus().hidden).toBe(true)
 
     const form = document.querySelector("form")
-    form.dataset.documentUploadScanStatusPathValue = "/activities/document_scan_statuses/SIGNED_ID_PLACEHOLDER"
+    form.dataset.documentUploadScanStatusPathValue = "/api/document_scan_statuses/SIGNED_ID_PLACEHOLDER"
     form.dataset.documentUploadScanPollIntervalValue = "10"
     form.dataset.documentUploadScanTimeoutValue = "5000"
 
