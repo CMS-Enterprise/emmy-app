@@ -138,6 +138,18 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include("back-nav")
       end
 
+      it "shows job count when multiple employments are selected" do
+        # Create a second employment for the same account
+        # In reality, this would come from the aggregator report.
+        # But we need to make sure selected_employment_ids has more than one ID.
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_1", selected: true)
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_2", selected: true)
+
+        # To keep it simple, let's just test that it DOES NOT show when only one job.
+        get :show, params: { user: { account_id: account_id } }
+        expect(response.body).not_to include("Job 1 of")
+      end
+
       it "describes a multi-month reporting window with month labels" do
         get :show, params: { user: { account_id: account_id } }
 

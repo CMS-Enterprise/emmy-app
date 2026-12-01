@@ -169,7 +169,10 @@ class ActivityReportSerializer
         raise PayrollReportError, "Could not fetch employment report for payroll account #{account.id}"
       end
 
-      employment_payroll_entries(report).each do |entry|
+      selected_summaries = @activity_flow.activity_flow_employment_summaries.where(payroll_account: account, selected: true)
+      employment_id_filters = selected_summaries.pluck(:employment_id)
+
+      employment_payroll_entries(report, account.aggregator_account_id, employment_id_filters).each do |entry|
         entry["employment_type"] = nil unless account.type == "argyle"
         entries_by_month[entry["month"]] << entry
       end
@@ -178,22 +181,57 @@ class ActivityReportSerializer
     entries_by_month.sort.to_h
   end
 
-  def employment_payroll_entries(report)
-    report.income_report_employments.flat_map do |employment|
-      employment = employment.as_json
-      paystubs = employment.fetch("paystubs").select do |paystub|
-        pay_date = paystub["pay_date"]&.to_date
+  def employment_payroll_entries(report, account_id, employment_id_filters)
+    account_reports = report.find_account_reports(account_id)
+    if employment_id_filters.any?
+      account_reports = account_reports.select { |ar| employment_id_filters.include?(ar.employment_id_filter) }
+    end
+
+    cbv_flow = @activity_flow
+    payroll_account = cbv_flow.payroll_accounts.find { |a| a.aggregator_account_id == account_id }
+
+    account_reports.flat_map do |account_report|
+      paystubs = account_report.paystubs.select do |paystub|
+        pay_date = paystub.pay_date&.to_date
         pay_date && @activity_flow.reporting_window_range.cover?(pay_date)
       end
 
-      paystubs.group_by { |paystub| paystub.fetch("pay_date").to_date.strftime("%Y-%m") }.map do |month, monthly_paystubs|
-        employment.merge(
+      paystubs.group_by { |paystub| paystub.pay_date.to_date.strftime("%Y-%m") }.map do |month, monthly_paystubs|
+        {
+          "applicant_full_name" => account_report.identity&.full_name,
+          "applicant_ssn" => account_report.identity&.ssn,
+          "applicant_extra_comments" => payroll_account&.additional_information,
+          "employer_name" => account_report.employment&.employer_name,
+          "employer_phone" => account_report.employment&.employer_phone_number,
+          "employer_address" => account_report.employment&.employer_address,
+          "employment_status" => account_report.employment&.status,
+          "employment_type" => account_report.employment&.employment_type&.to_s,
+          "employment_start_date" => account_report.employment&.start_date,
+          "employment_end_date" => account_report.employment&.termination_date,
+          "pay_frequency" => account_report.income&.pay_frequency,
+          "compensation_amount" => account_report.income&.compensation_amount,
+          "compensation_unit" => account_report.income&.compensation_unit,
           "type" => "employment",
           "month" => month,
           "data_source" => "validated",
           "document_ids" => [],
-          "paystubs" => monthly_paystubs
-        )
+          "paystubs" => monthly_paystubs.map do |paystub|
+            {
+              "pay_date" => paystub.pay_date,
+              "pay_period_start" => paystub.pay_period_start,
+              "pay_period_end" => paystub.pay_period_end,
+              "pay_gross" => paystub.gross_pay_amount || 0,
+              "gross_pay_list" => (paystub.earnings || []).filter_map do |earning|
+                next if earning.amount.nil?
+                { "type" => earning.category, "amount" => earning.amount }
+              end,
+              "pay_gross_ytd" => paystub.gross_pay_ytd,
+              "pay_net" => paystub.net_pay_amount,
+              "hours_paid" => paystub.hours,
+              "deductions" => (paystub.deductions || []).map { |d| d.to_h.deep_stringify_keys }
+            }
+          end
+        }
       end
     end
   end
