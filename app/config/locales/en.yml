@@ -652,10 +652,14 @@ en:
       employment_selection:
         show:
           title: Employment selection
-          header: Which employments would you like to include?
-          description: We found multiple employments in your payroll account. Please select the ones you want to report.
+          header: Select the jobs you’d like to report to %{agency_name}.
+          description: Your payroll connection found %{job_count} jobs. Select all that apply. The ones you don’t select won’t be shared with %{agency_name}. Next, you'll review information from each job.
           continue: Continue
           unknown_employer: Unknown employer
+          status: "Employment status"
+          start_date: "Start date"
+          end_date: "End date"
+          not_provided: "Not provided"
     job_training:
       document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
       edit_title: Edit Work Program Activity

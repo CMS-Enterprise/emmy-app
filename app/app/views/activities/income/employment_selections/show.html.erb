@@ -7,12 +7,12 @@
   ) %>
 <% end %>
 
-<% content_for :title, t("activities.income.employment_selection.show.header") %>
+<% content_for :title, t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>
 <h1>
-  <%= t("activities.income.employment_selection.show.header") %>
+  <%= t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>
 </h1>
 
-<p><%= t("activities.income.employment_selection.show.description") %></p>
+<p><%= t("activities.income.employment_selection.show.description", job_count: @employment_summaries.count, agency_name: agency_translation("shared.agency_full_name")) %></p>
 
 <%= form_with(url: activities_flow_income_employment_selection_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
   <%= hidden_field_tag "user[account_id]", @payroll_account.aggregator_account_id %>
@@ -21,15 +21,32 @@
     <legend class="usa-sr-only"><%= t("activities.income.employment_selection.show.header") %></legend>
 
     <% @employment_summaries.each do |summary| %>
-      <div class="usa-checkbox">
+      <div class="usa-checkbox border-1px border-base-lighter padding-2 margin-bottom-2">
         <%= check_box_tag "selected_employment_ids[]",
                           summary.employment_id,
                           summary.selected?,
                           id: "employment_#{summary.employment_id}",
                           class: "usa-checkbox__input" %>
         <%= label_tag "employment_#{summary.employment_id}",
-                      summary.employer_name || t("activities.income.employment_selection.show.unknown_employer"),
-                      class: "usa-checkbox__label" %>
+                      class: "usa-checkbox__label" do %>
+          <div class="text-bold">
+            <%= summary.employer_name || t("activities.income.employment_selection.show.unknown_employer") %>
+          </div>
+          <div class="font-sans-xs margin-top-1">
+            <div class="margin-bottom-05">
+              <span class="text-italic"><%= t("activities.income.employment_selection.show.status") %>:</span>
+              <%= summary.employment_status || t("activities.income.employment_selection.show.not_provided") %>
+            </div>
+            <div class="margin-bottom-05">
+              <span class="text-italic"><%= t("activities.income.employment_selection.show.start_date") %>:</span>
+              <%= summary.employment_start_date&.strftime("%m/%d/%Y") || t("activities.income.employment_selection.show.not_provided") %>
+            </div>
+            <div>
+              <span class="text-italic"><%= t("activities.income.employment_selection.show.end_date") %>:</span>
+              <%= summary.employment_termination_date&.strftime("%m/%d/%Y") || t("activities.income.employment_selection.show.not_provided") %>
+            </div>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </fieldset>

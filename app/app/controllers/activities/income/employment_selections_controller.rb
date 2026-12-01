@@ -12,10 +12,10 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
     @employment_summaries = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account)
 
     if @employment_summaries.empty?
-       return redirect_to flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
+      redirect_to flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
     elsif @employment_summaries.size == 1
-       @employment_summaries.first.update(selected: true)
-       return redirect_to flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
+      @employment_summaries.first.update(selected: true)
+      redirect_to flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
     end
   end
 
