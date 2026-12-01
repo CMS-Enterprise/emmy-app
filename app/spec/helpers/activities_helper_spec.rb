@@ -652,13 +652,13 @@ RSpec.describe ActivitiesHelper do
     let(:account_id) { "test-account-123" }
 
     let(:mock_employment) { double(employer_name: "ACME Corp", employment_matching_id: "emp-123") }
-    let(:mock_account_report) { double(employment: mock_employment, employment_matching_id: "emp-123") }
+    let(:mock_account_report) { double(employment: mock_employment, employment_id_filter: "emp-123") }
     let(:mock_report) do
       instance_double(Aggregators::AggregatorReports::AggregatorReport).tap do |report|
         allow(report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report ])
-        allow(report).to receive(:monthly_summary_for_account) do |acc_id, employment_matching_id: nil|
-          summary = if employment_matching_id
-                      "#{acc_id}_#{employment_matching_id}"
+        allow(report).to receive(:monthly_summary_for_account) do |acc_id, employment_id_filter: nil|
+          summary = if employment_id_filter
+                      "#{acc_id}_#{employment_id_filter}"
                     else
                       acc_id
                     end
@@ -739,11 +739,11 @@ RSpec.describe ActivitiesHelper do
 
     context "with multiple employments for a single account" do
       let(:mock_employment_2) { double(employer_name: "Globex Corp", employment_matching_id: "emp-456") }
-      let(:mock_account_report_2) { double(employment: mock_employment_2, employment_matching_id: "emp-456") }
+      let(:mock_account_report_2) { double(employment: mock_employment_2, employment_id_filter: "emp-456") }
 
       before do
         allow(mock_report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report, mock_account_report_2 ])
-        allow(mock_report).to receive(:monthly_summary_for_account) do |acc_id, employment_matching_id: nil|
+        allow(mock_report).to receive(:monthly_summary_for_account) do |acc_id, employment_id_filter: nil|
           {
             "#{account_id}_emp-123" => {
               month_key => { accrued_gross_earnings: 1000_00, total_w2_hours: 40.0, total_gig_hours: 0.0 }
@@ -751,7 +751,7 @@ RSpec.describe ActivitiesHelper do
             "#{account_id}_emp-456" => {
               month_key => { accrued_gross_earnings: 2000_00, total_w2_hours: 80.0, total_gig_hours: 0.0 }
             }
-          }["#{acc_id}_#{employment_matching_id}"]
+          }["#{acc_id}_#{employment_id_filter}"]
         end
       end
 
@@ -820,7 +820,7 @@ RSpec.describe ActivitiesHelper do
     let(:employment_activity) { create(:employment_activity, activity_flow: flow, employer_name: "Gainesville Wrecking") }
     let(:mock_report) do
       instance_double(Aggregators::AggregatorReports::AggregatorReport).tap do |report|
-        account_report = double(employment: double(employer_name: "ACME Corp"), employment_matching_id: "emp-123")
+        account_report = double(employment: double(employer_name: "ACME Corp"), employment_id_filter: "emp-123")
         allow(report).to receive(:find_account_reports).with(account_id).and_return([ account_report ])
         allow(report).to receive(:monthly_summary_for_account).and_return({})
       end

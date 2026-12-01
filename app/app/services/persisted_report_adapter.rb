@@ -26,7 +26,7 @@ class PersistedReportAdapter
           compensation_amount: source[:compensation_amount],
           compensation_unit: source[:compensation_unit]
         ),
-        employment_matching_id: source[:employer_id],
+        employment_id_filter: source[:employer_id],
         identity: nil,
         employment: Employment.new(
           employer_name: source[:employer_name],
@@ -53,10 +53,10 @@ class PersistedReportAdapter
     end
   end
 
-  def monthly_summary_for_account(account_id, employment_matching_id: nil)
+  def monthly_summary_for_account(account_id, employment_id_filter: nil)
     summary = summarize_by_month
-    if employment_matching_id.present?
-      summary["#{account_id}_#{employment_matching_id}"] || summary[account_id]
+    if employment_id_filter.present?
+      summary["#{account_id}_#{employment_id_filter}"] || summary[account_id]
     else
       summary[account_id]
     end
@@ -94,5 +94,5 @@ class PersistedReportAdapter
     :compensation_unit,
     keyword_init: true
   )
-  AccountReport = Struct.new(:paystubs, :income, :identity, :employment, :employment_matching_id, keyword_init: true)
+  AccountReport = Struct.new(:paystubs, :income, :identity, :employment, :employment_id_filter, keyword_init: true)
 end

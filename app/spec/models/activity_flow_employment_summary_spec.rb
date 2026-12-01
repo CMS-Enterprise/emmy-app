@@ -58,7 +58,7 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
       allow(report).to receive(:find_account_reports).with("acct-1").and_return(
         [
           double(
-            employment_matching_id: "emp-1",
+            employment_id_filter: "emp-1",
             employment: instance_double(Aggregators::ResponseObjects::Employment,
               employment_matching_id: "emp-1",
               employer_name: "Acme Employer",
@@ -125,7 +125,7 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
 
     it "persists only the latest employment when multiple are returned" do
       report_2 = double(
-        employment_matching_id: "emp-2",
+        employment_id_filter: "emp-2",
         employment: instance_double(Aggregators::ResponseObjects::Employment,
           employment_matching_id: "emp-2",
           employer_name: "Newer Employer",
@@ -202,7 +202,7 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
           has_fetched?: true
         )
         allow(mock_report).to receive(:monthly_summary_for_account)
-          .with("acct-1", employment_matching_id: "emp-1")
+          .with("acct-1", employment_id_filter: "emp-1")
           .and_return(
             {
               month_key => {
@@ -214,7 +214,7 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
         allow(mock_report).to receive(:find_account_reports).with("acct-1").and_return(
           [
             double(
-              employment_matching_id: "emp-1",
+              employment_id_filter: "emp-1",
               employment: instance_double(Aggregators::ResponseObjects::Employment,
                 employment_matching_id: "emp-1",
                 employer_name: "Fetched Employer",

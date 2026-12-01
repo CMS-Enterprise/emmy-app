@@ -7,7 +7,7 @@ class Report::EmploymentFocusedPaymentDetailsComponent < ViewComponent::Base
     @account_id = payroll_account.aggregator_account_id
     @account_report = report.find_account_report(@account_id)
     @is_w2_worker = is_w2_worker
-    @monthly_summaries = report.monthly_summary_for_account(@account_id, employment_matching_id: @account_report&.employment_matching_id) || {}
+    @monthly_summaries = report.monthly_summary_for_account(@account_id, employment_id_filter: @account_report&.employment_id_filter) || {}
   end
 
   private

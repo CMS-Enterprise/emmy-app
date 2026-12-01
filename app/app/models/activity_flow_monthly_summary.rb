@@ -81,8 +81,8 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     reporting_months = activity_flow.reporting_months
 
     account_reports.each do |account_report|
-      employer_id = account_report.employment_matching_id
-      months_data = report.monthly_summary_for_account(aggregator_account_id, employment_matching_id: employer_id) || {}
+      employer_id = account_report.employment_id_filter
+      months_data = report.monthly_summary_for_account(aggregator_account_id, employment_id_filter: employer_id) || {}
 
       reporting_months.each do |month_date|
         month_string = month_date.strftime("%Y-%m")

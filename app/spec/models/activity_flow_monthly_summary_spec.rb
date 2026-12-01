@@ -34,8 +34,8 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
     before { allow(report).to receive(:has_fetched?).and_return(true) }
 
     it "persists one row per reporting month and fills missing months with zeros" do
-      allow(report).to receive(:find_account_reports).with("acct-1").and_return([ double(employment_matching_id: nil) ])
-      allow(report).to receive(:monthly_summary_for_account).with("acct-1", employment_matching_id: nil).and_return(
+      allow(report).to receive(:find_account_reports).with("acct-1").and_return([ double(employment_id_filter: nil) ])
+      allow(report).to receive(:monthly_summary_for_account).with("acct-1", employment_id_filter: nil).and_return(
         month_1_key => {
           total_w2_hours: 40.0,
           total_gig_hours: 10.0,
@@ -107,7 +107,7 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
         allow(mock_report).to receive_messages(
           has_fetched?: true
         )
-        allow(mock_report).to receive(:monthly_summary_for_account).with("acct-1", employment_matching_id: "emp-1").and_return(
+        allow(mock_report).to receive(:monthly_summary_for_account).with("acct-1", employment_id_filter: "emp-1").and_return(
           month_key => {
             total_w2_hours: 10.0,
             total_gig_hours: 0.0,
@@ -118,7 +118,7 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
         allow(mock_report).to receive(:find_account_reports).with("acct-1").and_return(
           [
             double(
-              employment_matching_id: "emp-1",
+              employment_id_filter: "emp-1",
               employment: double(
                 employment_matching_id: "emp-1",
                 employer_name: "Fetched Employer",
@@ -166,7 +166,7 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
         allow(mock_report).to receive(:find_account_reports) do
           [
             double(
-              employment_matching_id: "emp-1",
+              employment_id_filter: "emp-1",
               employment: double(
                 employment_matching_id: "emp-1",
                 employer_name: "Employer",

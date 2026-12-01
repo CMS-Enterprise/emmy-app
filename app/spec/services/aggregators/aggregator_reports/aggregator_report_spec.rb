@@ -133,12 +133,17 @@ RSpec.describe Aggregators::AggregatorReports::AggregatorReport, type: :service 
           end
         end
 
-        it 'filters to the correct income for that employer' do
+        it "filters to the correct income for that employer" do
           summary = argyle_report.summarize_by_employer
           expect(summary[account][:income].employment_id).to eq(summary[account][:employment].employment_matching_id)
         end
 
-        it 'filters to the correct identity for that employer' do
+        it "has the correct employment id filter" do
+          summary = argyle_report.summarize_by_employer
+          expect(summary[account][:employment_id_filter]).to eq(summary[account][:employment].employment_matching_id)
+        end
+
+        it "filters to the correct identity for that employer" do
           summary = argyle_report.summarize_by_employer
           expect(summary[account][:identity].employment_id).to eq(summary[account][:employment].employment_matching_id)
         end

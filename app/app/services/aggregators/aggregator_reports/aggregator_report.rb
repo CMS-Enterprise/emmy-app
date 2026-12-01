@@ -53,7 +53,7 @@ module Aggregators::AggregatorReports
       @has_fetched = all_successful
     end
 
-    AccountReportStruct = Struct.new(:identity, :income, :employment, :paystubs, :gigs, :employment_matching_id)
+    AccountReportStruct = Struct.new(:identity, :income, :employment, :paystubs, :gigs, :employment_id_filter)
     def find_account_report(account_id)
       find_account_reports(account_id).first
     end
@@ -67,8 +67,8 @@ module Aggregators::AggregatorReports
       end
 
       relevant_employments.map do |employment|
-        employment_matching_id = employment&.employment_matching_id
-        employment_filter = employment_filter_for(account_id, employment_matching_id)
+        employment_id_filter = employment&.employment_matching_id
+        employment_filter = employment_filter_for(account_id, employment_id_filter)
 
         # Note that, once we filter by employment match, we do not yet have a good solution for displaying multiple
         # incomes or identities at this time. We just take the first.
@@ -78,15 +78,15 @@ module Aggregators::AggregatorReports
           employment,
           @paystubs.filter(&employment_filter),
           @gigs.find_all { |gig| gig.account_id == account_id },
-          employment_matching_id
+          employment_id_filter
         )
       end
     end
 
-    def monthly_summary_for_account(account_id, employment_matching_id: nil)
+    def monthly_summary_for_account(account_id, employment_id_filter: nil)
       summary = summarize_by_month
-      if employment_matching_id.present?
-        summary["#{account_id}_#{employment_matching_id}"] || summary[account_id]
+      if employment_id_filter.present?
+        summary["#{account_id}_#{employment_id_filter}"] || summary[account_id]
       else
         summary[account_id]
       end
@@ -149,8 +149,8 @@ module Aggregators::AggregatorReports
         account_reports = find_account_reports(account_id)
 
         account_reports.each do |account_report|
-          report_key = if account_reports.size > 1 && account_report.employment_matching_id.present?
-                         "#{account_id}_#{account_report.employment_matching_id}"
+          report_key = if account_reports.size > 1 && account_report.employment_id_filter.present?
+                         "#{account_id}_#{account_report.employment_id_filter}"
                        else
                          account_id
                        end
@@ -169,7 +169,8 @@ module Aggregators::AggregatorReports
             income: has_income_data ? account_report.income : nil,
             identity: has_identity_data ? account_report.identity : nil,
             paystubs: has_paystubs_data ? account_report.paystubs : nil,
-            gigs: account_report.gigs
+            gigs: account_report.gigs,
+            employment_id_filter: account_report.employment_id_filter
           }
         end
       end
@@ -188,8 +189,8 @@ module Aggregators::AggregatorReports
           account_reports = find_account_reports(account_id)
 
           account_reports.each do |account_report|
-            report_key = if account_reports.size > 1 && account_report.employment_matching_id.present?
-                           "#{account_id}_#{account_report.employment_matching_id}"
+            report_key = if account_reports.size > 1 && account_report.employment_id_filter.present?
+                           "#{account_id}_#{account_report.employment_id_filter}"
                          else
                            account_id
                          end
@@ -275,12 +276,12 @@ module Aggregators::AggregatorReports
 
     private
 
-    def employment_filter_for(account_id, employment_matching_id)
+    def employment_filter_for(account_id, employment_id_filter)
       # Create a filter that filters any entities that don't match the account id and the employment id.
       # If the entity doesn't have an employment id, allow it (eg for Pinwheel)
       lambda do |item|
         item.account_id == account_id &&
-          (item.employment_id.nil? || item.employment_id == employment_matching_id)
+          (item.employment_id.nil? || item.employment_id == employment_id_filter)
       end
     end
 

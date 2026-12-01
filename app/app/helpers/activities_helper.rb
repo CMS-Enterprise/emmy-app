@@ -39,7 +39,7 @@ module ActivitiesHelper
         employer_name = account_report&.employment&.employer_name || t("activities.employment.title")
         account_months = aggregator_report.monthly_summary_for_account(
           account.aggregator_account_id,
-          employment_matching_id: account_report.employment_matching_id
+          employment_id_filter: account_report.employment_id_filter
         ) || {}
         months = account_months
           .sort_by { |month_key, _| month_key }

@@ -24,7 +24,7 @@ class Report::W2MonthlySummaryTableComponent < ViewComponent::Base
     account_report = report.find_account_report(@account_id)
     @paystubs = account_report&.paystubs
     @employer_name = account_report&.dig(:employment, :employer_name)
-    report_by_month = report.monthly_summary_for_account(@account_id, employment_matching_id: account_report&.employment_matching_id)
+    report_by_month = report.monthly_summary_for_account(@account_id, employment_id_filter: account_report&.employment_id_filter)
     @monthly_summary_data = ordered_monthly_summary_data(report_by_month, @report.flow)
     @is_caseworker = is_caseworker
   end
