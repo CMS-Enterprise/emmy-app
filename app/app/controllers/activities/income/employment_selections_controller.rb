@@ -24,7 +24,7 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
       return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
     end
 
-    selected_ids = params[:selected_employment_ids] || []
+    selected_ids = Array(params[:selected_employment_ids]).map(&:to_s)
 
     @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account).each do |summary|
       summary.update(selected: selected_ids.include?(summary.employment_id))
