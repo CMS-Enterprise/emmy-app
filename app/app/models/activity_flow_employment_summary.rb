@@ -34,23 +34,29 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
     rows = activity_flow.activity_flow_employment_summaries
                         .unredacted
                         .where(payroll_account_id: payroll_accounts.map(&:id))
-                        .includes(:payroll_account)
-    return nil unless rows.size >= payroll_accounts.size
 
-    rows.index_by { |row| row.payroll_account.aggregator_account_id }.transform_values do |row|
-      {
-        employer_name: row.employer_name,
-        employment_type: row.employment_type,
-        employer_phone_number: row.employer_phone_number,
-        employer_address: row.employer_address,
-        employment_status: row.employment_status,
-        employment_start_date: row.employment_start_date,
-        employment_termination_date: row.employment_termination_date,
-        pay_frequency: row.pay_frequency,
-        compensation_amount: row.compensation_amount,
-        compensation_unit: row.compensation_unit,
-        employment_id: row.employment_id
-      }
+    selected_rows = rows.where(selected: true)
+    rows = selected_rows.any? ? selected_rows : rows
+    rows = rows.includes(:payroll_account)
+
+    return nil unless rows.any?
+
+    rows.group_by { |row| row.payroll_account.aggregator_account_id }.transform_values do |account_rows|
+      account_rows.map do |row|
+        {
+          employer_name: row.employer_name,
+          employment_type: row.employment_type,
+          employer_phone_number: row.employer_phone_number,
+          employer_address: row.employer_address,
+          employment_status: row.employment_status,
+          employment_start_date: row.employment_start_date,
+          employment_termination_date: row.employment_termination_date,
+          pay_frequency: row.pay_frequency,
+          compensation_amount: row.compensation_amount,
+          compensation_unit: row.compensation_unit,
+          employment_id: row.employment_id
+        }
+      end
     end
   end
 
