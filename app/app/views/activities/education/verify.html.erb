@@ -39,9 +39,9 @@
   </p>
 </div>
 
-<nav class="margin-top-5">
+<nav class="margin-top-5 text-center tablet:display-flex flex-align-center table:flex-justify-center">
   <%= button_to t(".continue"), activities_flow_education_index_path(education_type: education_type), method: :post, class: "usa-button" %>
+  <div class="margin-top-3 tablet:margin-top-0 tablet:margin-left-3 mobile-text-center">
+    <%= link_to t(".manual_entry"), new_activities_flow_education_path(education_type: education_type) %>
+  </div>
 </nav>
-<div class="margin-top-2 mobile-text-center">
-  <%= link_to t(".manual_entry"), new_activities_flow_education_path(education_type: education_type) %>
-</div>
