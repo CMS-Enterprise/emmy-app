@@ -54,6 +54,12 @@ class NscEnrollmentTerm < ApplicationRecord
       .map { |history| history.sort_by { |term| [ term.school_certified_on || Date.new(1, 1, 1), term.id || 0 ] }.reverse }
   end
 
+  def self.visible_enrollment_histories(terms)
+    enrollment_histories(terms.sort_by { |term| term.id || 0 }).map do |latest, *history|
+      [ latest, *(latest.non_enrolled? ? history : history.reject(&:enrollment_enrolled?)) ]
+    end
+  end
+
   # W and S share the withdrawn status after NSC normalization.
   def non_enrolled?
     enrollment_status.in?(%w[withdrawn leave_of_absence graduated deceased])

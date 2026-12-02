@@ -747,10 +747,16 @@ RSpec.describe Activities::EducationController, type: :controller do
           get :review, params: { id: education_activity.id }
         end
 
-        it "renders each status as a separate enrollment on final review" do
-          expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 4)
+        it "renders status history as rows within the same enrollment on final review" do
+          expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
           expect(review_content).to have_no_button("Enrollment status history")
           expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
+          rows = review_content.find("table", text: "Leave of absence").all("tbody tr")
+          expect(rows.map { |row| row.find("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']").text.squish }).to eq([
+            "Leave of absence (as of August 3, 2026)",
+            "Withdrawn (as of August 2, 2026)",
+            "Enrollment status not released by school (as of August 1, 2026)"
+          ])
         end
 
         it "keeps the other term's supplemental hours and edit link" do
@@ -762,8 +768,8 @@ RSpec.describe Activities::EducationController, type: :controller do
         context "with an unpaid-work-only invitation" do
           let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
 
-          it "renders each status as a separate enrollment on final review" do
-            expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 4)
+          it "renders status history as rows within the same enrollment on final review" do
+            expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
             expect(review_content).to have_no_button("Enrollment status history")
             expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
           end
@@ -875,7 +881,28 @@ RSpec.describe Activities::EducationController, type: :controller do
           end
         end
 
-        context "with term display order different from input order" do
+        context "with a previous status in the same term" do
+          before do
+            create(:nsc_enrollment_term, education_activity: education_activity,
+              school_name: enrolled_term.school_name, term_begin: enrolled_term.term_begin,
+              term_end: enrolled_term.term_end, enrollment_status: :withdrawn,
+              school_certified_on: Date.new(2026, 9, 1))
+            get :review, params: { id: education_activity.id }
+          end
+
+          it "keeps supplemental values and edit links on their own status row" do
+            rows = review_content.all("table")[1].all("tbody tr")
+
+            expect(rows.length).to eq(2)
+            expect(rows.first).to have_text("2.5")
+            expect(rows.first).to have_link(I18n.t("activities.education.review.edit"))
+            expect(rows.last).to have_text("Withdrawn")
+            expect(rows.last).to have_no_link(I18n.t("activities.education.review.edit"))
+            expect(rows.last).to have_no_text("2.5")
+          end
+        end
+
+        context "with school-name order different from initial enrollment order" do
           before do
             create(:nsc_enrollment_term, :enrolled, education_activity: education_activity,
               term_begin: enrolled_term.term_begin, term_end: enrolled_term.term_end,
@@ -885,8 +912,8 @@ RSpec.describe Activities::EducationController, type: :controller do
           it "uses the input queue index in each review edit link" do
             get :review, params: { id: education_activity.id, from_edit: 1 }
 
-            first_section = review_content.all("table")[1]
-            expect(first_section).to have_link(I18n.t("activities.education.review.edit"),
+            second_section = review_content.all("table")[3]
+            expect(second_section).to have_link(I18n.t("activities.education.review.edit"),
               href: edit_activities_flow_education_term_credit_hour_path(education_id: education_activity, id: 1, from_review: 1, from_edit: 1))
           end
         end
