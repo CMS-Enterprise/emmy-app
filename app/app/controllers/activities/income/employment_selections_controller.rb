@@ -3,7 +3,7 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
 
   def show
     if @payroll_account.nil?
-      return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
+      return redirect_to(activities_flow_entry_url, flash: { error: t("activities.income.error_no_access") })
     end
 
     # Ensure employment summaries are persisted from the report
@@ -22,14 +22,14 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
 
   def update
     if @payroll_account.nil?
-      return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
+      return redirect_to(activities_flow_entry_url, flash: { error: t("activities.income.error_no_access") })
     end
 
     selected_ids = Array(params[:selected_employment_ids]).map(&:to_s)
 
     if selected_ids.empty?
       @employment_summaries = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account)
-      flash.now[:slim_alert] = { "message" => t("activities.income.employment_selection.show.error_no_selection"), "type" => "error" }
+      flash.now[:error] = t("activities.income.employment_selection.show.error_no_selection")
       return render :show, status: :unprocessable_entity
     end
 

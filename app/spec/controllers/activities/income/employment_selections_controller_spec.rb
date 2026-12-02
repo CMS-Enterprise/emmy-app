@@ -41,6 +41,7 @@ RSpec.describe Activities::Income::EmploymentSelectionsController do
     it "redirects to entry if account not found" do
       get :show, params: { user: { account_id: "invalid" } }
       expect(response).to redirect_to(activities_flow_entry_url)
+      expect(flash[:error]).to eq("You don't have permission to access that information")
     end
 
     context "with only one employment" do
@@ -77,6 +78,7 @@ RSpec.describe Activities::Income::EmploymentSelectionsController do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response).to render_template(:show)
+      expect(flash.now[:error]).to eq("Select at least one job to continue")
       expect(response.body).to include("Select at least one job to continue")
     end
 
@@ -87,6 +89,7 @@ RSpec.describe Activities::Income::EmploymentSelectionsController do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response).to render_template(:show)
+      expect(flash.now[:error]).to eq("Select at least one job to continue")
       expect(response.body).to include("Select at least one job to continue")
     end
   end

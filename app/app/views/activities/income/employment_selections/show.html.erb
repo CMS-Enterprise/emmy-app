@@ -8,8 +8,18 @@
 <%= form_with(url: activities_flow_income_employment_selection_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
   <%= hidden_field_tag "user[account_id]", @payroll_account.aggregator_account_id %>
 
+  <% if flash[:error].present? %>
+    <%= render Uswds::Alert.new(type: :error, class: "margin-bottom-2") do %>
+      <%= flash[:error] %>
+    <% end %>
+  <% end %>
+
   <fieldset class="usa-fieldset">
     <legend class="usa-sr-only"><%= t("activities.income.employment_selection.show.header") %></legend>
+
+    <div class="margin-bottom-2 text-bold">
+      <%= t("activities.income.employment_selection.show.select_all_apply") %>
+    </div>
 
     <% @employment_summaries.each do |summary| %>
       <div class="usa-checkbox border-1px border-base-lighter padding-2 margin-bottom-2">
