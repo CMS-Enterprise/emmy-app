@@ -62,8 +62,12 @@ RUN apt-get update -qq && \
       libnghttp2-dev \
       libopenexr-3-1-30 \
       libopenexr-dev \
+      libzstd-dev \
+      libzstd1 \
       linux-libc-dev \
+      login.defs \
       mariadb-common \
+      passwd \
       patch \
       zlib1g \
       zlib1g-dev \
