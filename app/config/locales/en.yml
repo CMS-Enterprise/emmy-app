@@ -359,10 +359,11 @@ en:
       verify:
         continue: Verify enrollment
         date_of_birth: Date of birth
-        description: We use National Student Clearinghouse to verify that you are a student. This is a trusted third-party data source.
+        description: We use National Student Clearinghouse to verify that you are a student. This is a trusted third-party data source and works with many colleges and universities.
         first_name: First name
         header: Let's verify your student enrollment
         last_name: Last name
+        manual_entry: Add education manually
     employment:
       add_your_work:
         add_jobs:
