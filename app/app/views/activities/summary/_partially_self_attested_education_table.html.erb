@@ -3,7 +3,7 @@
 <% student_name = [ first_term&.first_name, first_term&.middle_name, first_term&.last_name ].compact_blank.join(" ").presence || t("shared.not_applicable") %>
 <% education_information = t("shared.table_headers.education_information") %>
 
-<h3><%= t("activities.summary.education.enrollment_details") %></h3>
+<h3><%= t(activity.activity_flow.tokenized? ? "activities.submit.pdf.education_details" : "activities.summary.education.enrollment_details") %></h3>
 
 <% rows = [
   { label: t("activities.summary.education.type"), value: activity.education_type_display },
@@ -18,4 +18,4 @@ end %>
   rows: rows
 ) %>
 
-<%= render "activities/summary/education_term_table", activity: activity, term_groups: enrollment_terms.map { |term| [ term ] } %>
+<%= render "activities/summary/education_term_table", activity: activity, term_groups: activity.activity_flow.tokenized? ? NscEnrollmentTerm.visible_enrollment_histories(enrollment_terms) : enrollment_terms.map { |term| [ term ] } %>

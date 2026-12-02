@@ -1,0 +1,48 @@
+<% term_details = t("activities.summary.education.enrollment_details") %>
+<% show_school_names = term_groups.flatten.map(&:school_name).uniq.many? %>
+<h3><%= term_details %></h3>
+<% term_groups.each do |terms| %>
+  <% term = terms.first %>
+  <%= render TableComponent.new(caption: term_details, class_names: "details-table") do |table| %>
+    <% if show_school_names %>
+      <%= table.with_row do |row| %>
+        <%= row.with_data_cell(is_header: true).with_content(t("components.enrollment_term_table_component.school_or_program")) %>
+        <%= row.with_data_cell(data_label: t("components.enrollment_term_table_component.school_or_program")).with_content(term.school_name.titlecase) %>
+      <% end %>
+    <% end %>
+    <%= table.with_row do |row| %>
+      <%= row.with_data_cell(is_header: true).with_content(t("activities.education.review.term")) %>
+      <%= row.with_data_cell(data_label: t("activities.education.review.term")) do %>
+        <%= format_date(term.term_begin) %> &ndash; <%= format_date(term.term_end) %>
+      <% end %>
+    <% end %>
+    <% terms.each do |entry| %>
+      <% status_label = t("components.enrollment_term_table_component.enrollment_status") %>
+      <%= table.with_row do |row| %>
+        <%= row.with_data_cell(is_header: true).with_content(status_label) %>
+        <%= row.with_data_cell(data_label: status_label).with_content(education_summary_enrollment_status(entry, use_enrolled_label: entry == term)) %>
+      <% end %>
+      <% if activity.partially_self_attested? && !term.non_enrolled? && !entry.non_enrolled? && entry.less_than_half_time? %>
+        <% if entry.enrollment_enrolled? %>
+          <% supplemental_label = t("activities.summary.education.enrollment_status_self_attested") %>
+          <%= table.with_row do |row| %>
+            <%= row.with_data_cell(is_header: true).with_content(supplemental_label) %>
+            <%= row.with_data_cell(data_label: supplemental_label).with_content(entry.supplemental_enrollment_status_display) %>
+          <% end %>
+        <% end %>
+        <% unless entry.supplemental_sufficient_enrollment? %>
+          <% credit_hours_label = t("activities.summary.education.credit_hours_self_attested") %>
+          <%= table.with_row do |row| %>
+            <%= row.with_data_cell(is_header: true).with_content(credit_hours_label) %>
+            <%= row.with_data_cell(data_label: credit_hours_label).with_content(format_decimal_amount(entry.credit_hours || 0)) %>
+          <% end %>
+          <% hours_label = t("activities.summary.education.community_engagement_hours") %>
+          <%= table.with_row do |row| %>
+            <%= row.with_data_cell(is_header: true).with_content(hours_label) %>
+            <%= row.with_data_cell(data_label: hours_label).with_content(format_decimal_amount(activity.community_engagement_hours(entry.credit_hours))) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

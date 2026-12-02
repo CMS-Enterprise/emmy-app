@@ -1,3 +1,6 @@
+<% if activity.activity_flow.tokenized? && !activity.fully_self_attested? %>
+  <%= render "activities/summary/education_enrollment_table", activity: activity, term_groups: term_groups %>
+<% else %>
 <% term_details = t("activities.summary.education.term_details") %>
 <% show_school_names = term_groups.flatten.compact.map(&:school_name).uniq.many? %>
 <% tokenized = activity.activity_flow.tokenized? %>
@@ -45,4 +48,5 @@
       <% end %>
     <% end %>
   <% end %>
+<% end %>
 <% end %>

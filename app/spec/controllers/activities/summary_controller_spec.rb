@@ -210,24 +210,59 @@ RSpec.describe Activities::SummaryController, type: :controller do
         get :show
         Capybara.string(response.body)
       end
-      let(:details) { rendered.find("table", text: I18n.t("activities.summary.education.term_details")) }
+      let(:details) { rendered.find("table", text: I18n.t("activities.summary.education.enrollment_details")) }
 
       it "separates enrollment information from all term fields" do
-        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), exact_text: true, normalize_ws: true)
-        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), exact_text: true)
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.submit.pdf.education_details"), exact_text: true, normalize_ws: true)
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), exact_text: true)
         expect(details).to have_text(term.enrollment_status_display)
-        expect(details).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
-        expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
-        expect(details).to have_text(I18n.t("shared.not_applicable"))
+        expect(details).to have_no_text(I18n.t("activities.summary.education.term_credit_hours"))
+        expect(details).to have_no_text(I18n.t("activities.summary.education.community_engagement_hours"))
       end
 
       context "with a non-enrolled status" do
         let(:status) { :withdrawn }
 
-        it "still renders the term details and hours fields" do
+        it "renders the term and status without inapplicable hours" do
           expect(details).to have_text(term.enrollment_status_display)
-          expect(details).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
-          expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
+          expect(details).to have_no_text(I18n.t("activities.summary.education.term_credit_hours"))
+          expect(details).to have_no_text(I18n.t("activities.summary.education.community_engagement_hours"))
+        end
+      end
+
+      context "with multiple statuses for the same school and term" do
+        let(:status) { :leave_of_absence }
+
+        before do
+          term.update!(school_certified_on: Date.new(2026, 9, 3))
+          create(:nsc_enrollment_term, education_activity: education, school_name: term.school_name,
+            term_begin: term.term_begin, term_end: term.term_end,
+            enrollment_status: :withdrawn, school_certified_on: Date.new(2026, 9, 2))
+          create(:nsc_enrollment_term, education_activity: education, school_name: term.school_name,
+            term_begin: term.term_begin, term_end: term.term_end,
+            enrollment_status: :enrolled, school_certified_on: Date.new(2026, 9, 1))
+        end
+
+        it "shows the term once and each certified status in its own labeled row" do
+          label = I18n.t("components.enrollment_term_table_component.enrollment_status")
+          statuses = details.all("td[data-label='#{label}']").map { |cell| cell.text.squish }
+
+          expect(details).to have_selector("td[data-label='#{I18n.t('activities.education.review.term')}']", count: 1)
+          expect(statuses).to eq([
+            "Leave of absence (as of September 3, 2026)",
+            "Withdrawn (as of September 2, 2026)",
+            "Enrollment status not released by school (as of September 1, 2026)"
+          ])
+          expect(rendered).to have_no_button("Enrollment status history")
+        end
+
+        context "after supplemental details were added" do
+          let(:source) { :partially_self_attested }
+
+          it "also keeps all three status rows together" do
+            expect(details).to have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_status')}']", count: 3)
+            expect(details).to have_no_text(I18n.t("activities.summary.education.credit_hours_self_attested"))
+          end
         end
       end
 
@@ -244,8 +279,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
         end
 
         context "with two schools in the same term" do
-          let(:first_row) { details.find("tbody tr", text: term.school_name) }
-          let(:second_row) { details.find("tbody tr", text: "Other College") }
+          let(:first_table) { rendered.find("table.details-table", text: term.school_name.titlecase) }
+          let(:second_table) { rendered.find("table.details-table", text: "Other College") }
 
           before do
             create(:nsc_enrollment_term, :less_than_half_time, education_activity: education,
@@ -253,8 +288,10 @@ RSpec.describe Activities::SummaryController, type: :controller do
           end
 
           it "associates each school's status and hours with its term row" do
-            expect(first_row).to have_text("#{term.enrollment_status_display} 3.5 45.5", normalize_ws: true)
-            expect(second_row).to have_text("#{term.enrollment_status_display} 2 26", normalize_ws: true)
+            expect(first_table).to have_selector("td", text: "3.5", exact_text: true)
+            expect(first_table).to have_selector("td", text: "45.5", exact_text: true)
+            expect(second_table).to have_selector("td", text: "2", exact_text: true)
+            expect(second_table).to have_selector("td", text: "26", exact_text: true)
           end
         end
 
@@ -283,7 +320,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       let(:status_label) { I18n.t("components.enrollment_term_table_component.enrollment_status") }
       let(:self_attested_status_label) { I18n.t("activities.summary.education.enrollment_status_self_attested") }
       let(:credit_hours_label) { I18n.t("activities.summary.education.credit_hours_self_attested") }
-      let(:details) { document.find("table", text: I18n.t("activities.summary.education.term_details")) }
+      let(:details) { document.find("table", text: I18n.t("activities.summary.education.enrollment_details")) }
 
       before { get :show }
 
