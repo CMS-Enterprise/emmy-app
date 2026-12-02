@@ -76,28 +76,28 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     end
 
     context "with multiple payroll accounts and manual jobs" do
-      let!(:payroll_account_1) { create(:payroll_account, :argyle_fully_synced, flow: current_flow, aggregator_account_id: "acct-1", created_at: 1.day.ago) }
-      let!(:payroll_account_2) { create(:payroll_account, :pinwheel_fully_synced, flow: current_flow, aggregator_account_id: "acct-2", created_at: 2.days.ago) }
-      let!(:employment_activity) { create(:employment_activity, activity_flow: current_flow, employer_name: "Manual Employer") }
+      let!(:payroll_account_first) { create(:payroll_account, :argyle_fully_synced, flow: current_flow, aggregator_account_id: "acct-1", created_at: 1.day.ago) }
+      let!(:payroll_account_second) { create(:payroll_account, :pinwheel_fully_synced, flow: current_flow, aggregator_account_id: "acct-2", created_at: 2.days.ago) }
+      let!(:manual_employment_activity) { create(:employment_activity, activity_flow: current_flow, employer_name: "Manual Employer") }
 
       before do
         create(:activity_flow_employment_summary,
                activity_flow: current_flow,
-               payroll_account: payroll_account_1,
+               payroll_account: payroll_account_first,
                employment_id: "emp-1",
                employer_name: "Argyle Employer",
                selected: true)
 
         create(:activity_flow_employment_summary,
                activity_flow: current_flow,
-               payroll_account: payroll_account_2,
+               payroll_account: payroll_account_second,
                employment_id: "emp-2",
                employer_name: "Pinwheel Employer A",
                selected: true)
 
         create(:activity_flow_employment_summary,
                activity_flow: current_flow,
-               payroll_account: payroll_account_2,
+               payroll_account: payroll_account_second,
                employment_id: "emp-3",
                employer_name: "Pinwheel Employer B",
                selected: true)
@@ -108,7 +108,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       it "numbers all jobs sequentially across accounts and manual entries" do
         rendered = Capybara.string(response.body)
 
-        # Order is created_at desc, so payroll_account_1 comes first
+        # Order is created_at desc, so payroll_account_first comes first
         expect(rendered).to have_text(
           I18n.t("activities.activities.employment_focused_review.employment_header", count: 1, employer_name: "Argyle Employer")
         )
