@@ -55,23 +55,27 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
 
     before do
       allow(report).to receive(:has_fetched?).and_return(true)
-      allow(report).to receive(:find_account_report).with("acct-1").and_return(
-        double(
-          employment: instance_double(Aggregators::ResponseObjects::Employment,
-            employer_name: "Acme Employer",
-            employment_type: :w2,
-            employer_phone_number: "6045551234",
-            employer_address: "123 Main St",
-            status: "employed",
-            start_date: Date.new(2024, 1, 15),
-            termination_date: nil
-          ),
-          income: instance_double(Aggregators::ResponseObjects::Income,
-            pay_frequency: "biweekly",
-            compensation_amount: 25_00,
-            compensation_unit: "hourly"
+      allow(report).to receive(:find_account_reports).with("acct-1").and_return(
+        [
+          double(
+            employment_id_filter: "emp-1",
+            employment: instance_double(Aggregators::ResponseObjects::Employment,
+              employment_matching_id: "emp-1",
+              employer_name: "Acme Employer",
+              employment_type: :w2,
+              employer_phone_number: "6045551234",
+              employer_address: "123 Main St",
+              status: "employed",
+              start_date: Date.new(2024, 1, 15),
+              termination_date: nil
+            ),
+            income: instance_double(Aggregators::ResponseObjects::Income,
+              pay_frequency: "biweekly",
+              compensation_amount: 25_00,
+              compensation_unit: "hourly"
+            )
           )
-        )
+        ]
       )
     end
 
@@ -98,6 +102,7 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
         :activity_flow_employment_summary,
         activity_flow: flow,
         payroll_account: payroll_account,
+        employment_id: "emp-1",
         employer_name: "REDACTED",
         redacted_at: 1.day.ago
       )
@@ -107,6 +112,42 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
       expect(described_class.find_by(activity_flow: flow, payroll_account: payroll_account)).to have_attributes(
         employer_name: "Acme Employer",
         redacted_at: nil
+      )
+    end
+
+    it "handles empty report list gracefully" do
+      allow(report).to receive(:find_account_reports).with("acct-1").and_return([])
+
+      expect {
+        described_class.persist_from_report(activity_flow: flow, payroll_account: payroll_account, report: report)
+      }.not_to change(described_class, :count)
+    end
+
+    it "persists only the latest employment when multiple are returned" do
+      report_2 = double(
+        employment_id_filter: "emp-2",
+        employment: instance_double(Aggregators::ResponseObjects::Employment,
+          employment_matching_id: "emp-2",
+          employer_name: "Newer Employer",
+          employment_type: :w2,
+          employer_phone_number: "6045551234",
+          employer_address: "123 Main St",
+          status: "employed",
+          start_date: Date.new(2024, 2, 1),
+          termination_date: nil
+        ),
+        income: instance_double(Aggregators::ResponseObjects::Income,
+          pay_frequency: "biweekly",
+          compensation_amount: 30_00,
+          compensation_unit: "hourly"
+        )
+      )
+      allow(report).to receive(:find_account_reports).with("acct-1").and_return([ report_2 ])
+
+      described_class.persist_from_report(activity_flow: flow, payroll_account: payroll_account, report: report)
+
+      expect(described_class.find_by(activity_flow: flow, payroll_account: payroll_account)).to have_attributes(
+        employer_name: "Newer Employer"
       )
     end
   end
@@ -158,33 +199,39 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
 
       before do
         allow(mock_report).to receive_messages(
-          has_fetched?: true,
-          summarize_by_month: {
-            "acct-1" => {
+          has_fetched?: true
+        )
+        allow(mock_report).to receive(:monthly_summary_for_account)
+          .with("acct-1", employment_id_filter: "emp-1")
+          .and_return(
+            {
               month_key => {
                 total_w2_hours: 10.0,
                 accrued_gross_earnings: 50_00
               }
             }
-          }
-        )
-        allow(mock_report).to receive(:find_account_report).with("acct-1").and_return(
-          double(
-            employment: instance_double(Aggregators::ResponseObjects::Employment,
-              employer_name: "Fetched Employer",
-              employment_type: :w2,
-              employer_phone_number: "6045551234",
-              employer_address: "123 Main St",
-              status: "employed",
-              start_date: Date.new(2024, 1, 15),
-              termination_date: nil
-            ),
-            income: instance_double(Aggregators::ResponseObjects::Income,
-              pay_frequency: "weekly",
-              compensation_amount: 18_00,
-              compensation_unit: "hourly"
-            )
           )
+        allow(mock_report).to receive(:find_account_reports).with("acct-1").and_return(
+          [
+            double(
+              employment_id_filter: "emp-1",
+              employment: instance_double(Aggregators::ResponseObjects::Employment,
+                employment_matching_id: "emp-1",
+                employer_name: "Fetched Employer",
+                employment_type: :w2,
+                employer_phone_number: "6045551234",
+                employer_address: "123 Main St",
+                status: "employed",
+                start_date: Date.new(2024, 1, 15),
+                termination_date: nil
+              ),
+              income: instance_double(Aggregators::ResponseObjects::Income,
+                pay_frequency: "weekly",
+                compensation_amount: 18_00,
+                compensation_unit: "hourly"
+              )
+            )
+          ]
         )
         allow(AggregatorReportFetcher).to receive(:new).with(flow).and_return(double(report: mock_report))
       end
