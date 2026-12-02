@@ -78,7 +78,6 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     context "with multiple payroll accounts and manual jobs" do
       let!(:payroll_account_first) { create(:payroll_account, :argyle_fully_synced, flow: current_flow, aggregator_account_id: "acct-1", created_at: 1.day.ago) }
       let!(:payroll_account_second) { create(:payroll_account, :pinwheel_fully_synced, flow: current_flow, aggregator_account_id: "acct-2", created_at: 2.days.ago) }
-      let!(:manual_employment_activity) { create(:employment_activity, activity_flow: current_flow, employer_name: "Manual Employer") }
 
       before do
         create(:activity_flow_employment_summary,
@@ -101,6 +100,8 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
                employment_id: "emp-3",
                employer_name: "Pinwheel Employer B",
                selected: true)
+
+        create(:employment_activity, activity_flow: current_flow, employer_name: "Manual Employer")
 
         get :index
       end
