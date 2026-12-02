@@ -1,12 +1,3 @@
-<% content_for :activity_flow_header do %>
-  <%= render ActivityFlowHeaderComponent.new(
-    title: t("activities.income.employment_selection.show.title"),
-    exit_url: activities_flow_root_path,
-    back_url: activities_flow_income_synchronizations_path(user: { account_id: @payroll_account.aggregator_account_id }),
-    track_event_prefix: "EmploymentSelection"
-  ) %>
-<% end %>
-
 <% content_for :title, t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>
 <h1>
   <%= t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>

@@ -10,6 +10,7 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
     ActivityFlowEmploymentSummary.by_account_with_fallback(activity_flow: @flow)
 
     @employment_summaries = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account)
+    @employment_summaries.each { |e| e.selected = false }
 
     if @employment_summaries.empty?
       redirect_to flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
@@ -25,6 +26,12 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
     end
 
     selected_ids = Array(params[:selected_employment_ids]).map(&:to_s)
+
+    if selected_ids.empty?
+      @employment_summaries = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account)
+      flash.now[:slim_alert] = { "message" => t("activities.income.employment_selection.show.error_no_selection"), "type" => "error" }
+      return render :show, status: :unprocessable_entity
+    end
 
     @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account).each do |summary|
       summary.update(selected: selected_ids.include?(summary.employment_id))

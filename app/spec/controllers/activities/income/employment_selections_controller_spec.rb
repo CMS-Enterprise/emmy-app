@@ -29,12 +29,13 @@ RSpec.describe Activities::Income::EmploymentSelectionsController do
   end
 
   describe "#show" do
-    it "renders the employment selection page" do
+    it "renders the employment selection page with checkboxes unchecked by default" do
       get :show, params: { user: { account_id: payroll_account.aggregator_account_id } }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Employer 1")
       expect(response.body).to include("Employer 2")
+      expect(assigns(:employment_summaries).all? { |e| e.selected == false }).to be true
     end
 
     it "redirects to entry if account not found" do
@@ -68,13 +69,25 @@ RSpec.describe Activities::Income::EmploymentSelectionsController do
       expect(response).to redirect_to(activities_flow_income_payment_details_path(user: { account_id: payroll_account.aggregator_account_id }))
     end
 
-    it "deselects all if none provided" do
+    it "shows an error and re-renders if no selection is made" do
+      patch :update, params: {
+        user: { account_id: payroll_account.aggregator_account_id },
+        selected_employment_ids: []
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).to render_template(:show)
+      expect(response.body).to include("Select at least one job to continue")
+    end
+
+    it "shows an error and re-renders if selected_employment_ids is missing" do
       patch :update, params: {
         user: { account_id: payroll_account.aggregator_account_id }
       }
 
-      expect(employment_summary_first.reload.selected).to be false
-      expect(employment_summary_second.reload.selected).to be false
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response).to render_template(:show)
+      expect(response.body).to include("Select at least one job to continue")
     end
   end
 end
