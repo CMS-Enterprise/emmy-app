@@ -35,6 +35,12 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
       return render :show, status: :unprocessable_entity
     end
 
+    if selected_ids.empty?
+      @employment_summaries = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account)
+      flash.now[:slim_alert] = { "message" => t("activities.income.employment_selection.show.error_no_selection"), "type" => "error" }
+      return render :show, status: :unprocessable_entity
+    end
+
     @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account).each do |summary|
       summary.update(selected: selected_ids.include?(summary.employment_id))
     end
