@@ -65,7 +65,9 @@ RUN apt-get update -qq && \
       libzstd-dev \
       libzstd1 \
       linux-libc-dev \
+      login.defs \
       mariadb-common \
+      passwd \
       patch \
       zlib1g \
       zlib1g-dev \
