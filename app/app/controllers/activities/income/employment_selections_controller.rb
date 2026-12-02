@@ -24,8 +24,10 @@ class Activities::Income::EmploymentSelectionsController < Activities::BaseContr
     if @payroll_account.nil?
       return redirect_to(activities_flow_entry_url, flash: { error: t("activities.income.error_no_access") })
     end
-
+    
     selected_ids = Array(params[:selected_employment_ids]).map(&:to_s)
+    valid_ids = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account).pluck(:employment_id)
+    selected_ids &= valid_ids
 
     if selected_ids.empty?
       @employment_summaries = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account)
