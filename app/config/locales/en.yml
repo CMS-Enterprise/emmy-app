@@ -1388,7 +1388,8 @@ en:
       company_id: I don't know my company ID
       credentials: I don't feel comfortable entering my login credentials
       employer: I can't find the correct employer
-      feedback: Report feedback or bugs
+      feedback_description: Help us improve this experience.
+      feedback_heading: Still having issues?
       password: I don't know my password
       provider: I don't know my payroll provider
       select_prompt: 'Select an option below:'
