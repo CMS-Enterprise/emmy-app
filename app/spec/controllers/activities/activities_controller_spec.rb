@@ -1214,6 +1214,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     def stub_aggregator_report_for(payroll_account, employment_type:, employment_status: "employed", pay_frequency: "biweekly", compensation_amount: 25_00, compensation_unit: "hourly", paystubs: [], gigs: [])
       employment = Aggregators::ResponseObjects::Employment.new(
         account_id: payroll_account.aggregator_account_id,
+        employment_matching_id: "emp-123",
         employer_name: "Acme Employer",
         employment_type: employment_type,
         start_date: "2024-01-01",
@@ -1222,6 +1223,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       )
       income = Aggregators::ResponseObjects::Income.new(
         account_id: payroll_account.aggregator_account_id,
+        employment_id: "emp-123",
         pay_frequency: pay_frequency,
         compensation_amount: compensation_amount,
         compensation_unit: compensation_unit
@@ -1232,10 +1234,18 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       )
       report.employments = [ employment ]
       report.incomes = [ income ]
-      report.paystubs = paystubs
+      report.paystubs = paystubs.each { |p| p.employment_id = "emp-123" }
       report.gigs = gigs
       report.identities = []
       report.has_fetched = true
+
+      create(
+        :activity_flow_employment_summary,
+        activity_flow: current_flow,
+        payroll_account: payroll_account,
+        employment_id: "emp-123",
+        selected: true
+      )
 
       allow(AggregatorReportFetcher).to receive(:new)
         .with(current_flow)

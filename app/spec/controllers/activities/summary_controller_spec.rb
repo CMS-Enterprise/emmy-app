@@ -699,16 +699,18 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
       it "renders persisted income summaries in the response" do
         payroll_account = create(:payroll_account, :pinwheel_fully_synced, flow: activity_flow, aggregator_account_id: "acct-123")
-        create(
+        employment_summary = create(
           :activity_flow_employment_summary,
           activity_flow: activity_flow,
           payroll_account: payroll_account,
+          employment_id: "emp-123",
           employer_name: "Acme Employer",
           employment_type: "w2",
           employer_phone_number: "6045551234",
           employer_address: "123 Main St",
           employment_status: "employed",
-          employment_start_date: Date.new(2024, 1, 15)
+          employment_start_date: Date.new(2024, 1, 15),
+          selected: true
         )
         latest_month = activity_flow.reporting_months.max
         activity_flow.reporting_months.each do |month|
@@ -716,6 +718,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
             :activity_flow_monthly_summary,
             activity_flow: activity_flow,
             payroll_account: payroll_account,
+            employment_id: "emp-123",
             month: month.beginning_of_month,
             total_w2_hours: (month == latest_month ? 40.0 : 0.0),
             accrued_gross_earnings_cents: (month == latest_month ? 123_45 : 0),
@@ -746,11 +749,13 @@ RSpec.describe Activities::SummaryController, type: :controller do
           :activity_flow_employment_summary,
           activity_flow: activity_flow,
           payroll_account: payroll_account,
+          employment_id: "argyle-emp-123",
           employer_name: "Argyle Employer",
           employment_type: "w2",
           employer_address: "202 Westlake Ave N, Seattle, WA 98109",
           employment_status: "employed",
-          employment_start_date: Date.new(2024, 2, 1)
+          employment_start_date: Date.new(2024, 2, 1),
+          selected: true
         )
         latest_month = activity_flow.reporting_months.max
         activity_flow.reporting_months.each do |month|
@@ -758,6 +763,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
             :activity_flow_monthly_summary,
             activity_flow: activity_flow,
             payroll_account: payroll_account,
+            employment_id: "argyle-emp-123",
             month: month.beginning_of_month,
             total_w2_hours: (month == latest_month ? 18.5 : 0.0),
             accrued_gross_earnings_cents: (month == latest_month ? 400_00 : 0),
