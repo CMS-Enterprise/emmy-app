@@ -630,6 +630,7 @@ en:
           start_date: Start date
           status: Employment status
           unknown_employer: Unknown employer
+          error_no_selection: Select at least one job to continue
       error_no_access: You don't have permission to access that information
       payment_details:
         show:
