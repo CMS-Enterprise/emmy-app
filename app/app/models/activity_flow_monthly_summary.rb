@@ -30,7 +30,7 @@ class ActivityFlowMonthlySummary < ApplicationRecord
                         .where(month: months)
                         .where(payroll_account_id: synced_accounts.map(&:id))
 
-    rows = rows.where(employment_id: selected_employments.map(&:employment_id)) if selected_employments.any?
+    rows = rows.where(employment_id: selected_employments.map(&:employment_id).compact) if selected_employments.any?
     rows = rows.includes(:payroll_account)
     if rows.size < expected_count
       Rails.logger.info "ActivityFlowMonthlySummary incomplete for flow #{activity_flow.id}: #{rows.size}/#{expected_count} rows, using fallback"
