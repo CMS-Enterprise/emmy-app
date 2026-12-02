@@ -777,7 +777,7 @@ RSpec.describe ActivityReportSerializer do
         expect(employment_months.keys).to eq([ "2026-07" ])
         entry = employment_months["2026-07"].sole
         expect(entry.except("type", "month", "data_source", "document_ids", "paystubs"))
-          .to eq(income_employment.except("paystubs").merge("employment_type" => nil))
+          .to eq(income_employment.except("paystubs", "employment_id_filter").merge("employment_type" => nil))
         expect(entry).to include("data_source" => "validated", "document_ids" => [], "month" => "2026-07")
         expect(entry["paystubs"].sole).to include(
           "pay_date" => "2026-07-01", "pay_period_start" => "2026-06-15", "pay_gross" => 12345,
