@@ -22,17 +22,6 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     expect(rendered).to have_no_text(I18n.t("activities.summary.education.community_engagement_hours"))
   end
 
-  context "on a review page" do
-    subject(:rendered) { render_inline(described_class.new(enrollment_terms: terms, review: true)) }
-
-    it "separates enrollment and term details while retaining history" do
-      expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"))
-      expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"))
-      expect(rendered).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
-      expect(rendered).to have_button("Enrollment status history (1)")
-    end
-  end
-
   it "shows the latest certified status in the main enrollment table" do
     expect(rendered.css("table").first).to have_text("Withdrawn (as of September 15, 2026)", normalize_ws: true)
     expect(rendered.css("table").first).to have_no_text("Full-time")

@@ -731,10 +731,6 @@ RSpec.describe Activities::EducationController, type: :controller do
 
       context "after adding credit hours for another term" do
         let(:invitation) { create(:activity_flow_invitation) }
-        let(:initial_history) do
-          get :edit, params: { id: education_activity.id }
-          Capybara.string(response.body).find(".usa-accordion[id^='enrollment-history-']").text
-        end
         let(:review_content) { Capybara.string(response.body) }
 
         before do
@@ -746,15 +742,14 @@ RSpec.describe Activities::EducationController, type: :controller do
           Launcher::FakeNscDataFetcherService.new(education_activity: education_activity).fetch
           term = education_activity.nsc_enrollment_terms.order(:term_begin).first
           term.update!(enrollment_status: :less_than_half_time)
-          initial_history
           term.update!(credit_hours: 4)
 
           get :review, params: { id: education_activity.id }
         end
 
-        it "preserves the initial status history on final review" do
-          expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
-          expect(review_content.find(".usa-accordion[id^='enrollment-history-']").text).to eq(initial_history)
+        it "renders each status as a separate enrollment on final review" do
+          expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 4)
+          expect(review_content).to have_no_button("Enrollment status history")
           expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
         end
 
@@ -767,9 +762,9 @@ RSpec.describe Activities::EducationController, type: :controller do
         context "with an unpaid-work-only invitation" do
           let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
 
-          it "preserves the initial status history on final review" do
-            expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
-            expect(review_content.find(".usa-accordion[id^='enrollment-history-']").text).to eq(initial_history)
+          it "renders each status as a separate enrollment on final review" do
+            expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 4)
+            expect(review_content).to have_no_button("Enrollment status history")
             expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
           end
         end

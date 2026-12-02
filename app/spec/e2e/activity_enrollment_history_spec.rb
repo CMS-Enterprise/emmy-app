@@ -34,15 +34,19 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
-  it "separates enrollment and term details for each consolidated enrollment on review" do
+  it "shows each record as a separate enrollment without history on review" do
     visit review_activities_flow_education_path(id: education)
     verify_page(page, title: I18n.t("activities.education.review.title_no_school_name"))
 
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 2)
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 2)
-    term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 2)
+    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 4)
+    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 4)
+    expect(page).to have_selector("h2", text: "Enrollment #4 information")
+    expect(page).to have_no_button("Enrollment status history")
+    term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 4)
+    expect(term_tables).to all(have_selector("thead", visible: true))
+    expect(page).to have_selector("table:not(.details-table)", count: 8)
     expect(term_tables.first).to have_text(I18n.t("activities.education.review.enrolled"))
-    expect(term_tables[1]).to have_text("Leave of absence")
+    expect(term_tables.last).to have_text("Leave of absence")
     expect(term_tables).to all(have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']"))
     expect(term_tables).to all(have_no_text("Harborview College"))
     expect(page).to have_text("Leave of absence")

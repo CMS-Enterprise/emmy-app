@@ -1,11 +1,10 @@
 <% @enrollment_groups.each_with_index do |(latest, history, expanded), index| %>
   <h2>
-    <%= t("activities.education.edit.enrollment_information_numbered", number: index + @starting_number) %>
+    <%= t("activities.education.edit.enrollment_information_numbered", number: index + 1) %>
   </h2>
 
   <%= render EnrollmentTermTableComponent.new(
     nsc_enrollment_term: latest,
-    review: @review,
     class_names: "details-table",
     show_enrollment_status: !latest.enrollment_enrolled?
   ) do |table| %>
