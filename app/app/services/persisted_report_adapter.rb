@@ -44,7 +44,7 @@ class PersistedReportAdapter
   def summarize_by_month(from_date: nil, to_date: nil)
     @monthly_data.each_with_object({}) do |(account_id, employments), result|
       employments.each do |employment_id, months|
-        report_key = if employments.size > 1 && employment_id.present?
+        report_key = if employments.size > 1
                        "#{account_id}_#{employment_id}"
                      else
                        account_id
