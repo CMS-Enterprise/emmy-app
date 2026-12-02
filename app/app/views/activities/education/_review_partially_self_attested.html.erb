@@ -12,93 +12,13 @@
     <% end %>
   </h2>
 
-  <% has_supplemental_terms = history.any? { |term| supplemental_terms.include?(term) } %>
-  <% show_self_attested_status = history.any?(&:enrollment_enrolled?) %>
-  <%= render EnrollmentTermTableComponent.new(nsc_enrollment_term: enrollment_term, enrollment_terms: history, review: true) do |table| %>
-    <% table.with_enrollment_status do %>
-      <%= render "activities/education/enrollment_status", term: enrollment_term,
-        status: enrollment_term.enrollment_enrolled? ? t("activities.education.review.enrolled") : enrollment_term.enrollment_status_display %>
-    <% end %>
-
-    <% if has_supplemental_terms %>
-      <% table.with_term_details do %>
-        <% term_details = t("activities.summary.education.term_details") %>
-        <% enrollment_status_label = show_self_attested_status ? t("activities.education.review.enrollment_status_self_attested") : t("components.enrollment_term_table_component.enrollment_status") %>
-        <%= render(TableComponent.new(
-          caption: term_details,
-          activity_hours_review: true
-        )) do |table| %>
-          <%= table.with_header_cell(is_header: true, class_names: "text-nowrap")
-                   .with_content(t("activities.education.review.term")) %>
-          <%= table.with_header_cell(is_header: true)
-                 .with_content(t("components.enrollment_term_table_component.most_recent_enrollment_status")) %>
-          <% if show_self_attested_status %>
-            <%= table.with_header_cell(is_header: true).with_content(enrollment_status_label) %>
-          <% end %>
-          <%= table.with_header_cell(is_header: true)
-                 .with_content(t("activities.education.review.credit_hours_self_attested")) %>
-          <%= table.with_header_cell(is_header: true)
-                 .with_content(t("activities.education.review.community_engagement_hours")) %>
-          <%= table.with_header_cell(is_header: true, class_names: "text-nowrap")
-                 .with_content(tag.span(t("activities.education.review.edit"), class: "usa-sr-only")) %>
-
-          <% history.each do |enrollment_term| %>
-            <% term_index = supplemental_terms.index { |term| term.id == enrollment_term.id } %>
-            <% edit_path = if term_index
-                             edit_activities_flow_education_term_credit_hour_path(
-                               education_id: @education_activity,
-                               id: term_index,
-                               from_review: 1,
-                               from_edit: params[:from_edit].presence
-                             )
-                           end %>
-            <% credit_hours = enrollment_term.credit_hours || 0 %>
-            <% sufficient_enrollment = enrollment_term.supplemental_sufficient_enrollment? %>
-            <% community_engagement_hours = sufficient_enrollment ? ActivityFlowProgressCalculator::PER_MONTH_HOURS_THRESHOLD : @education_activity.community_engagement_hours(credit_hours) %>
-            <%= table.with_row do |row| %>
-              <%= row.with_data_cell(data_label: t("activities.education.review.term"), is_header: true) do %>
-                <%= format_date(enrollment_term.term_begin) %>
-                &dash;
-                <%= format_date(enrollment_term.term_end) %>
-                <% if edit_path %>
-                  <%= link_to t("activities.education.review.edit"), edit_path, class: "usa-link mobile-edit-link",
-                    aria: {
-                      label: t(
-                        "activities.education.review.edit_term_details",
-                        school_name: enrollment_term.school_name,
-                        term_begin: I18n.l(enrollment_term.term_begin, format: :month_year),
-                        term_end: I18n.l(enrollment_term.term_end, format: :month_year)
-                      )
-                    } %>
-                <% end %>
-              <% end %>
-              <%= row.with_data_cell(data_label: t("components.enrollment_term_table_component.most_recent_enrollment_status")) do %>
-                <%= render "activities/education/enrollment_status", term: enrollment_term,
-                  status: enrollment_term.enrollment_enrolled? ? t("activities.education.review.enrolled") : enrollment_term.enrollment_status_display %>
-              <% end %>
-              <% if show_self_attested_status %>
-                <%= row.with_data_cell(data_label: enrollment_status_label).with_content(term_index ? enrollment_term.supplemental_enrollment_status_display : t("shared.not_applicable")) %>
-              <% end %>
-              <%= row.with_data_cell(data_label: t("activities.education.review.credit_hours_self_attested"))
-                     .with_content(!term_index || sufficient_enrollment ? t("shared.not_applicable") : format_decimal_amount(credit_hours)) %>
-              <%= row.with_data_cell(data_label: t("activities.education.review.community_engagement_hours"))
-                     .with_content(term_index ? format_decimal_amount(community_engagement_hours) : t("shared.not_applicable")) %>
-              <%= row.with_data_cell(class_names: "desktop-edit-link") do %>
-                <% if edit_path %>
-                  <%= link_to t("activities.education.review.edit"), edit_path, class: "usa-link",
-                    aria: {
-                      label: t(
-                        "activities.education.review.edit_term_details",
-                        school_name: enrollment_term.school_name,
-                        term_begin: I18n.l(enrollment_term.term_begin, format: :month_year),
-                        term_end: I18n.l(enrollment_term.term_end, format: :month_year)
-                      )
-                    } %>
-                <% end %>
-              <% end %>
-            <% end %>
-          <% end %>
-        <% end %>
+  <% if history.any? { |term| supplemental_terms.include?(term) } %>
+    <%= render "activities/education/review_supplemental_enrollment", history: history, supplemental_terms: supplemental_terms %>
+  <% else %>
+    <%= render EnrollmentTermTableComponent.new(nsc_enrollment_term: enrollment_term, enrollment_terms: history, review: true) do |table| %>
+      <% table.with_enrollment_status do %>
+        <%= render "activities/education/enrollment_status", term: enrollment_term,
+          status: enrollment_term.enrollment_enrolled? ? t("activities.education.review.enrolled") : enrollment_term.enrollment_status_display %>
       <% end %>
     <% end %>
   <% end %>

@@ -790,7 +790,7 @@ RSpec.describe Activities::EducationController, type: :controller do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(I18n.t("activities.education.review.enrollment_information"))
         expect(response.body).to include(I18n.t("components.enrollment_term_table_component.school_or_program"))
-        expect(response.body).to include(I18n.t("activities.summary.education.term_details"))
+        expect(response.body).to include(I18n.t("activities.education.review.additional_details"))
         expect(response.body).to include(I18n.t("activities.education.review.community_engagement_hours"))
         expect(response.body).to include(I18n.t("activities.education.review.ce_explainer_title"))
         expect(doc).to have_text(
@@ -818,7 +818,7 @@ RSpec.describe Activities::EducationController, type: :controller do
         get :review, params: { id: education_activity.id }
 
         doc = Capybara.string(response.body)
-        expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 1)
+        expect(doc).to have_selector("h3", text: I18n.t("activities.education.review.additional_details"), count: 1)
         expect(response.body).to include(I18n.t("activities.education.review.community_engagement_hours"))
       end
 
@@ -834,13 +834,13 @@ RSpec.describe Activities::EducationController, type: :controller do
         before { get :review, params: { id: education_activity.id, from_edit: 1 } }
 
         it "shows the NSC status and certification date alongside the self-attested term details" do
-          enrollment_table = review_content.all("table")[1]
+          enrollment_table = review_content.all("table").first
 
           expect(enrollment_table).to have_text(I18n.t("activities.education.review.enrolled"))
           expect(enrollment_table).to have_text(I18n.t("activities.education.edit.status_as_of",
             date: I18n.l(enrolled_term.school_certified_on, format: :long)))
           expect(enrollment_table).to have_no_text(I18n.t("components.enrollment_term_table_component.status.enrolled"))
-          expect(review_content).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), exact_text: true)
+          expect(review_content).to have_selector("h3", text: I18n.t("activities.education.review.additional_details"), exact_text: true)
         end
 
         it "renders the supplemental status and fractional hours in the term details" do
@@ -859,13 +859,13 @@ RSpec.describe Activities::EducationController, type: :controller do
           end
 
           it "labels only credit hours as self-attested" do
-            details = review_content.find("table", text: I18n.t("activities.summary.education.term_details"))
-            status_label = I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status")
+            details = review_content.all("table").first
+            status_label = I18n.t("components.enrollment_term_table_component.enrollment_status")
 
             expect(details).to have_selector("th", text: status_label, exact_text: true)
             expect(details).to have_selector("td[data-label='#{status_label}']", text: enrolled_term.enrollment_status_display)
             expect(details).to have_no_text(I18n.t("activities.education.review.enrollment_status_self_attested"))
-            expect(details).to have_selector("td[data-label='#{I18n.t('activities.education.review.credit_hours_self_attested')}']", text: "2.5")
+            expect(review_content).to have_selector("td[data-label='#{I18n.t('activities.education.review.credit_hours_self_attested')}']", text: "2.5")
           end
         end
 
@@ -890,15 +890,16 @@ RSpec.describe Activities::EducationController, type: :controller do
             get :review, params: { id: education_activity.id }
           end
 
-          it "keeps supplemental values and edit links on their own status row" do
-            rows = review_content.all("table")[1].all("tbody tr")
+          it "keeps NSC history separate from supplemental details and their edit link" do
+            enrollment_table = review_content.all("table").first
+            additional_details = review_content.find("section[aria-labelledby^='additional-details-']")
 
-            expect(rows.length).to eq(2)
-            expect(rows.first).to have_text("2.5")
-            expect(rows.first).to have_link(I18n.t("activities.education.review.edit"))
-            expect(rows.last).to have_text("Withdrawn")
-            expect(rows.last).to have_no_link(I18n.t("activities.education.review.edit"))
-            expect(rows.last).to have_no_text("2.5")
+            expect(enrollment_table).to have_text("Withdrawn")
+            expect(enrollment_table).to have_no_text("2.5")
+            expect(enrollment_table).to have_no_link(I18n.t("activities.education.review.edit"))
+            expect(additional_details).to have_text("2.5")
+            expect(additional_details).to have_link(I18n.t("activities.education.review.edit"))
+            expect(additional_details).to have_no_text("Withdrawn")
           end
         end
 
@@ -912,7 +913,7 @@ RSpec.describe Activities::EducationController, type: :controller do
           it "uses the input queue index in each review edit link" do
             get :review, params: { id: education_activity.id, from_edit: 1 }
 
-            second_section = review_content.all("table")[3]
+            second_section = review_content.all("section[aria-labelledby^='additional-details-']").last
             expect(second_section).to have_link(I18n.t("activities.education.review.edit"),
               href: edit_activities_flow_education_term_credit_hour_path(education_id: education_activity, id: 1, from_review: 1, from_edit: 1))
           end
@@ -938,7 +939,7 @@ RSpec.describe Activities::EducationController, type: :controller do
         )
       end
 
-      it "gives both term edit links a school-specific accessible name" do
+      it "gives the additional details edit link a school-specific accessible name" do
         term = create(
           :nsc_enrollment_term,
           :less_than_half_time,
@@ -961,8 +962,8 @@ RSpec.describe Activities::EducationController, type: :controller do
           term_end: I18n.l(term.term_end, format: :month_year)
         )
 
-        expect(links.size).to eq(2)
-        expect(links.map { |link| link["aria-label"] }).to eq([ expected_label, expected_label ])
+        expect(links.size).to eq(1)
+        expect(links.map { |link| link["aria-label"] }).to eq([ expected_label ])
         expect(links).to all(have_text(I18n.t("activities.education.review.edit")))
       end
 
@@ -997,7 +998,8 @@ RSpec.describe Activities::EducationController, type: :controller do
             school_name: "Half Time School and Less Than Half School"
           )
         )
-        expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 2)
+        expect(doc).to have_selector("h3", text: I18n.t("activities.education.review.additional_details"), count: 1)
+        expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 1)
         expect(response.body.scan(I18n.t("activities.education.review.ce_explainer_title")).count).to eq(1)
         expect(response.body.scan(I18n.t("activities.education.review.community_engagement_hours")).count).to eq(4)
       end
@@ -1034,7 +1036,7 @@ RSpec.describe Activities::EducationController, type: :controller do
             school_name: "School One and School Two"
           )
         )
-        expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 2)
+        expect(doc).to have_selector("h3", text: I18n.t("activities.education.review.additional_details"), count: 2)
         expect(response.body.scan(I18n.t("activities.education.review.community_engagement_hours")).count).to eq(4)
         expect(response.body.scan(I18n.t("activities.education.review.ce_explainer_title")).count).to eq(1)
       end
