@@ -1387,6 +1387,12 @@ en:
       select_prompt: 'Select an option below:'
       title: Need help connecting to your payroll provider?
       username: I don't know my username
+      ce:
+        title: Need help?
+        option_one: How will Emmy use my information?
+        option_two: What if I don't have all my information?
+        option_three: What if I don't have any information to report?
+        option_four: I'm running into issues with Emmy
     show:
       company_id:
         intro: 'Try the following steps:'
