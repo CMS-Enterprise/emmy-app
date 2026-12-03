@@ -13,12 +13,14 @@ on:
         description: Pull request number
         required: true
         type: string
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 jobs:
   resolve:
     name: Resolve review app
+    # Fork PRs have read-only tokens and cannot manage review environments.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -31,9 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # pull_request_target checks out the trusted base branch. A manual
-          # run uses the selected branch while this workflow is being tested.
-          ref: ${{ github.ref }}
+          # Automatic runs use the base commit's deployment scripts.
+          # Manual runs keep the selected branch for workflow testing.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
+          persist-credentials: false
 
       - name: Resolve review app
         id: resolve
@@ -43,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_PR_NUMBER: ${{ inputs.pr_number }}
         run: |
-          if [[ "${EVENT_NAME}" == "pull_request_target" ]]; then
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             pr_number="${EVENT_PR_NUMBER}"
           else
             pr_number="${REQUESTED_PR_NUMBER}"
@@ -55,7 +58,7 @@ jobs:
           fi
 
           should_destroy=true
-          if [[ "${EVENT_NAME}" == "pull_request_target" ]] && \
+          if [[ "${EVENT_NAME}" == "pull_request" ]] && \
             ! ./bin/cms-pr-environment is-deployed "${pr_number}"; then
             echo "PR ${pr_number} does not have an active CMS review app; skipping."
             should_destroy=false
@@ -81,7 +84,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
+          persist-credentials: false
 
       - name: Configure CMS Cloud nonprod credentials
         uses: ./.github/actions/configure-cms-aws-credentials
