@@ -33,8 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Automatic runs use the base commit's deployment scripts.
-          # Manual runs keep the selected branch for workflow testing.
+          # Pin deployment scripts and local actions to the PR's base commit.
+          # The workflow definition still comes from the PR merge commit, so
+          # automatic runs trust same-repository contributors with nonprod deployment access.
+          # Manual runs use the selected branch.
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
           persist-credentials: false
 
