@@ -5,7 +5,7 @@ RSpec.describe Activities::Education::AddYourEducationController, type: :control
 
   render_views
 
-  let(:activity_flow) { create(:activity_flow) }
+  let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation)) }
 
   before do
     session[:flow_id] = activity_flow.id
@@ -57,17 +57,27 @@ RSpec.describe Activities::Education::AddYourEducationController, type: :control
       expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.education.add_your_education.show.description")))
     end
 
-    it "renders all four options with bolded labels and hints for relevant options" do
+    it "renders all four education types with bolded labels and descriptions" do
       get :show
 
-      %w[college high_school_ged trade_or_technical].each do |option|
+      %w[college high_school_ged trade_or_technical other].each do |option|
         label = CGI.escapeHTML(I18n.t("activities.education.add_your_education.show.options.#{option}.label"))
         expect(response.body).to include("<span class=\"text-bold\">#{label}</span>")
         expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.education.add_your_education.show.options.#{option}.hint")))
       end
+    end
 
-      other_label = CGI.escapeHTML(I18n.t("activities.education.add_your_education.show.options.other.label"))
-      expect(response.body).to include("<span class=\"text-bold\">#{other_label}</span>")
+    context "when NSC is disabled" do
+      before { stub_environment_variable("NSC_DISABLED", "true") { get :show } }
+
+      it "renders the same education-type heading and descriptions" do
+        rendered = Capybara.string(response.body)
+
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.education.add_your_education.show.header"))
+        %w[college high_school_ged trade_or_technical other].each do |option|
+          expect(rendered).to have_text(I18n.t("activities.education.add_your_education.show.options.#{option}.hint"))
+        end
+      end
     end
 
     it "does not render the hint as an attribute on the radio input" do
