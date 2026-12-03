@@ -197,9 +197,11 @@ RSpec.describe ApplicationController, type: :controller do
   describe "#show_menu?" do
     context "when the controller is in the cbv namespace" do
       before do
-        allow(controller).to receive(:controller_path).and_return("cbv/employer_searches")
-        allow(controller).to receive(:activity_flow?).and_return(false)
-        allow(controller).to receive(:user_signed_in?).and_return(false)
+        allow(controller).to receive_messages(
+          controller_path: "cbv/employer_searches",
+          activity_flow?: false,
+          user_signed_in?: false
+        )
       end
 
       it "returns true regardless of sign-in state" do
@@ -209,25 +211,47 @@ RSpec.describe ApplicationController, type: :controller do
 
     context "when the controller is in the activities namespace" do
       before do
-        allow(controller).to receive(:controller_path).and_return("activities/entries")
-        allow(controller).to receive(:activity_flow?).and_return(true)
-        allow(controller).to receive(:user_signed_in?).and_return(false)
+        allow(controller).to receive_messages(
+          controller_path: "activities/entries",
+          activity_flow?: true,
+          user_signed_in?: false
+        )
       end
 
-      it "returns true for an anonymous, tokenized applicant" do
-        expect(controller.send(:show_menu?)).to be(true)
+      context "with a tokenized flow" do
+        before do
+          controller.instance_variable_set(:@flow, instance_double(ActivityFlow, tokenized?: true))
+        end
+
+        it "returns true for an anonymous, tokenized applicant" do
+          expect(controller.send(:show_menu?)).to be(true)
+        end
+      end
+
+      context "without a tokenized flow (a generic entry or expired-invitation page)" do
+        before { controller.instance_variable_set(:@flow, nil) }
+
+        it "falls back to requiring sign-in, same as any other page" do
+          expect(controller.send(:show_menu?)).to be (false)
+        end
+
+        it "returns true once signed in" do
+          allow(controller).to receive_messages(user_signed_in?: true, home_page?: false)
+          expect(controller.send(:show_menu?)).to be(true)
+        end
       end
     end
 
     context "when neither the cbv nor activities flow applies" do
       before do
-        allow(controller).to receive(:controller_path).and_return("households")
-        allow(controller).to receive(:activity_flow?).and_return(false)
-      end
+          allow(controller).to receive_messages(
+            controller_path: "households",
+            activity_flow?: false
+          )
+        end
 
       it "returns true when signed in and not on the home page" do
-        allow(controller).to receive(:user_signed_in?).and_return(true)
-        allow(controller).to receive(:home_page?).and_return(false)
+        allow(controller).to receive_messages(user_signed_in?: true, home_page?: false)
         expect(controller.send(:show_menu?)).to be(true)
       end
 
