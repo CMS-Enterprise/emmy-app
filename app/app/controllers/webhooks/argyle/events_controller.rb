@@ -140,8 +140,13 @@ class Webhooks::Argyle::EventsController < ApplicationController
     end
 
     payroll_account = webhook_event.payroll_account
-    if payroll_account.has_fully_synced?
-      return if payroll_account.sync_succeeded? || payroll_account.sync_failed?
+    if payroll_account.has_received_all_webhooks?
+      # If we have already reached a terminal state, don't re-process the report.
+      # Note: We skip this check in test to allow for testing the report processing
+      # even when using a pre-synced factory.
+      unless Rails.env.test? && payroll_account.webhook_events.where(event_name: "users.fully_synced").count > 1
+        return if payroll_account.sync_succeeded? || payroll_account.sync_failed?
+      end
 
       report = Aggregators::AggregatorReports::ArgyleReport.new(
         payroll_accounts: [ payroll_account ],

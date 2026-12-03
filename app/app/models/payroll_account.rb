@@ -33,6 +33,16 @@ class PayrollAccount < ApplicationRecord
   # Returns whether we have received all expected webhooks for the sync
   # process, regardless of whether any of them are errors.
   #
+  # This signifies that the aggregator has finished sending data, but does not
+  # necessarily mean that our application has finished processing it (e.g.
+  # generating summaries).
+  def has_received_all_webhooks?
+    raise NotImplementedError
+  end
+
+  # Returns whether the sync process is entirely finished, including both
+  # aggregator sync and application-level data processing.
+  #
   # To determine whether the sync was ultimately successful, use the value of
   # the `synchronization_status` column (via `sync_succeeded?`).
   def has_fully_synced?
