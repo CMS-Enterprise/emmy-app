@@ -14,7 +14,7 @@ export default class extends Controller {
       // Income's modal swaps content via a turbo frame and needs its src
       // reset to the index each time it's reopened. The CE modal is static
       // and has no such frame, so skip this when there's nothing to reset.
-      if (event.target.dataset.helpUrl) {
+      if (this.element.dataset.helpUrl) {
         document.querySelector("#help_modal_content").src = event.target.dataset.helpUrl
       }
     }

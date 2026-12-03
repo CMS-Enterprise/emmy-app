@@ -1,6 +1,4 @@
-<%
-  heading_id = local_assigns.fetch(:heading_id, "help-feedback-heading")
-%>
+<% heading_id = local_assigns.fetch(:heading_id, "help-feedback-heading") %>
 <section class="border-top-1px border-base-light margin-top-3 padding-top-3" aria-labelledby="<%= heading_id %>">
   <h3 id="<%= heading_id %>" class="font-heading-sm margin-0">
     <%= t("help.index.feedback_heading") %>

@@ -1,8 +1,6 @@
-<%
-  modal_id = local_assigns.fetch(:modal_id, "help-modal")
-  help_template = local_assigns.fetch(:help_template, "help/index")
-  help_url = local_assigns.key?(:help_url) ? local_assigns[:help_url] : help_path
-%>
+<% modal_id = local_assigns.fetch(:modal_id, "help-modal")
+   help_template = local_assigns.fetch(:help_template, "help/index")
+   help_url = local_assigns.key?(:help_url) ? local_assigns[:help_url] : help_path %>
 <div
   class="usa-modal maxw-none-important"
   id="<%= modal_id %>"
