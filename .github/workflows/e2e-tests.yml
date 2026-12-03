@@ -54,14 +54,15 @@ jobs:
         env:
           PERCY_TOKEN_AVAILABLE: ${{ secrets.PERCY_TOKEN != '' }}
         run: |
-          if [[ "$PERCY_TOKEN_AVAILABLE" != "true" ]]; then
+          ruby bin/percy_ci_selection
+          if [[ -s "$GITHUB_OUTPUT" && "$PERCY_TOKEN_AVAILABLE" != "true" ]]; then
             echo "::error::Set the PERCY_TOKEN Actions secret before requesting a Percy build."
             exit 1
           fi
-          ruby bin/percy_ci_selection
 
       - id: e2e_tests
         name: Run e2e tests via rspec
+        if: env.PERCY_REQUESTED != 'true' || steps.percy_selection.outputs.snapshots != ''
         continue-on-error: true
         env:
           # Keep these in-sync with the retry step below.

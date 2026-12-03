@@ -98,7 +98,7 @@ capture the existing UI on `main` before changing it.
 
 ### Reviewing Percy on a pull request
 
-When a PR from an Emmy branch changes `app/` and is ready for design review, add
+When a PR from an Emmy branch has UI changes and is ready for design review, add
 the `visual-review` label. Open the **E2E Tests** run summary and share its
 **Review in Percy** link with the reviewer. Remove and re-add the label to
 review a later commit. In Actions, **Re-run jobs** uses the original commit.
@@ -108,9 +108,10 @@ visual approval.
 
 CI uses the whole PR diff to select snapshot groups from
 `app/config/percy_snapshots.yml`. Shared or unmapped UI paths add a fixed set
-of representative snapshots. An explicit request with no changed UI files uses
-that same representative set. Reapplying the label captures the full selection
-for the latest PR diff again. With four browsers at two widths, a 15-snapshot
+of representative snapshots. If no changed files match the configured UI
+paths, the run skips E2E and Percy upload and explains why in the Actions
+summary. Reapplying the label captures the full selection for the latest PR
+diff again. With four browsers at two widths, a 15-snapshot
 review uses 120 screenshots each time that same selection runs. CI captures
 GitHub’s merge commit, which includes the base branch. The Actions summary
 identifies the PR head commit and lists the snapshot count and names. Open the

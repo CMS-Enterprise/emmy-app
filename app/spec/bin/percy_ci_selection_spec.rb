@@ -7,10 +7,12 @@ RSpec.describe "bin/percy_ci_selection" do # rubocop:disable RSpec/DescribeClass
   let(:directory) { Dir.mktmpdir("percy-selection-spec-") }
   let(:event_env) { { "GITHUB_EVENT_NAME" => "workflow_dispatch" } }
   let(:selector) { Rails.root.join("bin/percy_ci_selection").to_s }
-  let(:selected_names) { File.readlines(File.join(directory, "percy-snapshots.txt"), chomp: true) }
+  let(:selection_path) { File.join(directory, "percy-snapshots.txt") }
+  let(:output_path) { File.join(directory, "output") }
+  let(:selected_names) { File.readlines(selection_path, chomp: true) }
   let(:result) do
     Open3.capture3(
-      event_env.merge("RUNNER_TEMP" => directory, "GITHUB_OUTPUT" => File.join(directory, "output")),
+      event_env.merge("RUNNER_TEMP" => directory, "GITHUB_OUTPUT" => output_path),
       RbConfig.ruby, selector
     )
   end
@@ -65,16 +67,17 @@ RSpec.describe "bin/percy_ci_selection" do # rubocop:disable RSpec/DescribeClass
       end
     end
 
-    context "with a pull request changing a timeout view" do
+    context "with a pull request" do
       let(:config) { File.read(Rails.root.join("config/percy_snapshots.yml")) }
       let(:representatives) { YAML.safe_load(config).fetch("representatives") }
       let(:snapshot_name) { "Community Engagement - session ended" }
       let(:snapshot_names) { representatives + [ snapshot_name ] }
       let(:changed_paths) { [ "app/app/views/pages/activity_flow_timeout.html.erb" ] }
       let(:event_path) { File.join(directory, "event.json") }
+      let(:summary_path) { File.join(directory, "summary") }
       let(:event_env) do
         { "GITHUB_EVENT_NAME" => "pull_request", "GITHUB_EVENT_PATH" => event_path,
-          "GITHUB_STEP_SUMMARY" => File.join(directory, "summary"), "PATH" => "#{directory}:#{ENV.fetch("PATH")}" }
+          "GITHUB_STEP_SUMMARY" => summary_path, "PATH" => "#{directory}:#{ENV.fetch("PATH")}" }
       end
 
       before do
@@ -86,7 +89,7 @@ RSpec.describe "bin/percy_ci_selection" do # rubocop:disable RSpec/DescribeClass
         File.chmod(0o700, File.join(directory, "git"))
       end
 
-      it "selects the Community Engagement checkpoints" do
+      it "selects the Community Engagement checkpoints for a timeout view" do
         expect(result.last).to be_success
         expect(selected_names).to match_array(snapshot_names.grep(/\ACommunity Engagement - /))
       end
@@ -97,6 +100,19 @@ RSpec.describe "bin/percy_ci_selection" do # rubocop:disable RSpec/DescribeClass
         it "adds the representatives" do
           expect(result.last).to be_success
           expect(selected_names).to match_array(snapshot_names)
+        end
+      end
+
+      context "with changes outside the configured UI paths" do
+        let(:changed_paths) { [ "app/Gemfile" ] }
+
+        before { FileUtils.touch(output_path) }
+
+        it "reports the skip without selecting snapshots" do
+          expect(result.last).to be_success
+          expect(File.read(summary_path)).to include("The PR diff has no files in the configured UI paths.")
+          expect(File.read(output_path)).to be_empty
+          expect(File).not_to exist(selection_path)
         end
       end
     end

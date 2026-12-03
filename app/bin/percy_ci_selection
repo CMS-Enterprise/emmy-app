@@ -35,21 +35,23 @@ if ENV.fetch("GITHUB_EVENT_NAME") == "pull_request"
 
   pr_paths = changed_paths("#{base}...#{head}") or abort "Could not read the pull request diff for Percy"
   visual_paths = pr_paths.select { |path| path.start_with?(*prefixes) }
+  if visual_paths.empty?
+    File.open(ENV.fetch("GITHUB_STEP_SUMMARY"), "a") do |summary|
+      summary.puts "**Percy skipped.** The PR diff has no files in the configured UI paths. No snapshots were uploaded."
+    end
+    exit 0
+  end
 
   selected_groups = groups.keys.select do |group|
     visual_paths.any? { |path| path.start_with?(*groups.fetch(group)) }
   end
   selected = snapshot_groups.values_at(*selected_groups).compact.flatten
   shared_paths = visual_paths.reject { |path| groups.values.any? { |paths| path.start_with?(*paths) } }
-  if shared_paths.any? || visual_paths.empty?
+  if shared_paths.any?
     selected |= representatives
     File.open(ENV.fetch("GITHUB_STEP_SUMMARY"), "a") do |summary|
-      if visual_paths.empty?
-        summary.puts "**Percy uses representative snapshots.** The PR diff has no files in the configured UI paths."
-      else
-        summary.puts "**Percy uses representative snapshots for these shared or unmapped UI files.**"
-        summary.puts shared_paths.map { |path| "- `#{path}`" }
-      end
+      summary.puts "**Percy uses representative snapshots for these shared or unmapped UI files.**"
+      summary.puts shared_paths.map { |path| "- `#{path}`" }
     end
   end
 else
