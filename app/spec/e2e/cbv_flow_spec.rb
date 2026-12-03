@@ -19,11 +19,13 @@ RSpec.describe "e2e CBV flow test", :js, type: :feature do
     visit URI(root_url).request_uri
     visit URI(cbv_flow_invitation.to_url).request_uri
     verify_page(page, title: I18n.t("cbv.entries.show.header"))
+    take_percy_snapshot("Income Verification - entry")
     find('[data-cbv-entry-page-target="consentCheckbox"]').click
     click_button I18n.t("cbv.entries.show.continue")
 
     # /cbv/employer_search
     verify_page(page, title: I18n.t("cbv.employer_searches.show.header"), wait: 10)
+    take_percy_snapshot("Income Verification - employer search")
 
     @e2e.replay_modal_callbacks(page.driver.browser) do
       click_button "Paychex"
@@ -47,43 +49,51 @@ RSpec.describe "e2e CBV flow test", :js, type: :feature do
 
     # /cbv/synchronizations
     verify_page(page, title: I18n.t("cbv.synchronizations.show.header"), wait: 15)
+    take_percy_snapshot("Income Verification - syncing payroll")
 
     @e2e.replay_webhooks
 
     # /cbv/payment_details
     verify_page(page, title: I18n.t("cbv.payment_details.show.header", employer_name: ""), wait: 60)
+    take_percy_snapshot("Income Verification - pay details")
     fill_in "payroll_account[additional_information]",
       with: "Some kind of additional information"
     click_button I18n.t("cbv.payment_details.show.continue")
 
     # /cbv/add_job
     verify_page(page, title: I18n.t("cbv.add_jobs.show.header"))
+    take_percy_snapshot("Income Verification - add another job")
     find("label", text: I18n.t("cbv.add_jobs.show.radio_no")).click
     click_on(I18n.t("continue"))
 
     # /cbv/other_jobs
     verify_page(page, title: I18n.t("cbv.other_jobs.show.header"), wait: 10, skip_axe_rules: %w[heading-order])
+    take_percy_snapshot("Income Verification - other jobs")
     find("label", text: I18n.t("cbv.other_jobs.show.radio_yes", agency_acronym: I18n.t("shared.agency_acronym.sandbox"))).click
     click_on "Continue"
 
     # /cbv/summary
     verify_page(page, title: I18n.t("cbv.summaries.show.header"))
+    take_percy_snapshot("Income Verification - summary")
     click_on "Continue"
 
     # /cbv/submits
     verify_page(page, title: I18n.t("cbv.submits.show.page_header"), wait: 10)
+    take_percy_snapshot("Income Verification - share report")
     click_button I18n.t("cbv.submits.show.share_report_button", agency_acronym: I18n.t("shared.agency_acronym.sandbox"))
     # The heading is unchanged, so wait for the validation response before checking accessibility.
     expect(page).to have_selector(".usa-checkbox > .usa-error-message", text: I18n.t("cbv.submits.update.consent_to_authorize_warning"))
     verify_page(page, title: I18n.t("cbv.submits.show.page_header"))
     verify_consent_error_in_view(checkbox_id: "cbv_flow_consent_to_authorized_use")
     expect(page).to have_no_selector(".usa-alert--error")
+    take_percy_snapshot("Income Verification - missing consent")
     find(:css, "label[for=cbv_flow_consent_to_authorized_use]").click
     click_on I18n.t("cbv.submits.show.share_report_button", agency_acronym: I18n.t("shared.agency_acronym.sandbox"))
 
     # /cbv/success
     verify_page(page, title: I18n.t("cbv.successes.show.header", agency_acronym: I18n.t("shared.agency_acronym.sandbox")))
     expect(page.evaluate_script("window.scrollY")).to eq(0)
+    take_percy_snapshot("Income Verification - confirmation")
     # TODO: Test PDF rendering by writing it to a file
   end
 end

@@ -232,6 +232,7 @@ RSpec.describe "NSC enrollment statuses", :js, type: :feature do
       select I18n.t("activities.education.add_your_term.edit.enrollment_status_options.unknown"), from: status_label
       expect(page).to have_field(hours_label, with: "")
       fill_in hours_label, with: "2.5"
+      take_percy_snapshot("Education - supplemental credit hours")
       click_button I18n.t("activities.hub.save")
       verify_page(page, title: I18n.t("activities.education.review.title_no_school_name"))
       expect(term.reload).to have_attributes(enrollment_status: "enrolled", supplemental_enrollment_status: "unknown", credit_hours: BigDecimal("2.5"))

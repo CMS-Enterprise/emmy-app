@@ -384,6 +384,8 @@ GEM
       afm (>= 0.2.1, < 2)
       hashery (~> 2.0)
       ttfunk
+    percy-capybara (5.0.1)
+      capybara (>= 3)
     pg (1.7.0-aarch64-linux)
     pg (1.7.0-arm64-darwin)
     pg (1.7.0-x86_64-darwin)
@@ -700,6 +702,7 @@ DEPENDENCIES
   newrelic_rpm
   parallel_tests (~> 5.9)
   pdf-reader (~> 2.16.0)
+  percy-capybara (~> 5.0)
   pg (~> 1.7)
   pg-aws_rds_iam (~> 0.8.0)
   premailer-rails

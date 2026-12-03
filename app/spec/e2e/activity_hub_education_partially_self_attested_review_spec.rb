@@ -25,7 +25,9 @@ RSpec.describe "e2e Education mixed enrollment review flow", :js, type: :feature
       :education_activity,
       activity_flow: flow,
       data_source: :partially_self_attested,
-      status: :succeeded
+      status: :succeeded,
+      credit_hours: 4,
+      additional_comments: nil
     )
 
     create(
@@ -86,6 +88,7 @@ RSpec.describe "e2e Education mixed enrollment review flow", :js, type: :feature
         agency_name: I18n.t("shared.agency_full_name.sandbox")
       )
     )
+    take_percy_snapshot("Education - verified and self-attested review")
     # --- Step 2: Save and continue to review and submit ---
     click_button I18n.t("activities.education.review.save")
     verify_page(page, title: I18n.t("activities.summary.title"))
@@ -99,6 +102,7 @@ RSpec.describe "e2e Education mixed enrollment review flow", :js, type: :feature
           status: I18n.t("activities.submit.pdf.enrolled"), date: I18n.l(Date.new(2026, 9, 15), format: :long)))
       expect(page).to have_selector("em", exact_text: "(as of September 15, 2026)")
     end
+    take_percy_snapshot("Community Engagement - review with education")
   end
 
   it "shows same-school less-than-half-time enrollments in one collapsed table on review and submit" do

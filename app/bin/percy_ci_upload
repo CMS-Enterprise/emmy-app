@@ -1,0 +1,46 @@
+#!/usr/bin/env ruby
+
+require "json"
+require "open3"
+
+ARCHIVE_VERSION = 1
+
+archive = ARGV.fetch(0)
+expected = File.readlines(ENV.fetch("PERCY_SNAPSHOT_SELECTION"), chomp: true).sort
+
+# Percy replay can skip an invalid entry and still finalize a build.
+files = Dir.glob(File.join(archive, "*.json")).select { |path| File.file?(path) && !File.symlink?(path) }
+captured = files.map do |path|
+  entry = JSON.parse(File.read(path))
+  resources = entry["resources"]
+  unless entry["version"] == ARCHIVE_VERSION && resources.is_a?(Array) && resources.any?
+    abort "Invalid Percy archive entry: #{File.basename(path)}"
+  end
+  entry.fetch("snapshot").fetch("name")
+end.sort
+abort "Percy archive does not match the selection (#{captured.size}/#{expected.size} snapshots)" if expected.empty? || captured != expected
+
+build_url = nil
+uploaded = []
+$stdout.sync = true
+Open3.popen2e("npm", "exec", "--", "percy", "exec:replay", archive) do |stdin, output, process|
+  stdin.close
+  output.each_line do |line|
+    print line
+    build_url ||= line[%r{Finalized build #[0-9]+: (https://percy\.io/[A-Za-z0-9_/.%-]+/builds/[0-9]+)}, 1]
+    name = line[/Snapshot uploaded: (.+)/, 1]
+    uploaded << name.rstrip if name
+  end
+
+  status = process.value
+  exit(status.exitstatus || 1) unless status.success?
+end
+abort "Percy did not report a finalized build URL" unless build_url
+abort "Percy did not confirm every selected upload (#{uploaded.size}/#{expected.size} snapshots)" unless uploaded.sort == expected
+
+File.open(ENV.fetch("GITHUB_STEP_SUMMARY"), "a") do |summary|
+  summary.puts "### Visual review"
+  summary.puts "[Review in Percy](#{build_url}) for `#{ENV.fetch("REVIEW_COMMIT")}` with **#{expected.size} snapshots**."
+  summary.puts
+  summary.puts expected.map { |name| "- #{name}" }
+end

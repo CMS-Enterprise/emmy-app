@@ -1,0 +1,63 @@
+#!/usr/bin/env ruby
+
+require "json"
+require "open3"
+require "yaml"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def changed_paths(range)
+  output, status = Open3.capture2("git", "-C", APP_ROOT, "diff", "--name-only", "--no-renames", "-z", range, "--")
+  output.split("\0") if status.success?
+end
+
+config = YAML.safe_load_file(File.join(APP_ROOT, "config/percy_snapshots.yml"))
+names = Dir.glob(File.join(APP_ROOT, "spec/e2e/**/*_spec.rb")).flat_map do |path|
+  File.read(path).scan(/^\s*take_percy_snapshot\("([^"]+)"\)/).flatten
+end
+abort "Percy snapshot names must be unique" unless names.size == names.uniq.size
+
+groups = config.fetch("groups")
+snapshot_groups = names.group_by { |name| name.split(" - ", 2).first }
+unknown_groups = snapshot_groups.keys - groups.keys
+abort "Unknown Percy snapshot groups: #{unknown_groups.sort.join(', ')}" if unknown_groups.any?
+
+representatives = config.fetch("representatives")
+missing = representatives - names
+abort "Unknown Percy representative snapshots: #{missing.join(', ')}" if missing.any?
+
+if ENV.fetch("GITHUB_EVENT_NAME") == "pull_request"
+  event = JSON.parse(File.read(ENV.fetch("GITHUB_EVENT_PATH")))
+  pull_request = event.fetch("pull_request")
+  head = pull_request.fetch("head").fetch("sha")
+  base = pull_request.fetch("base").fetch("sha")
+  prefixes = config.fetch("ui_paths")
+
+  pr_paths = changed_paths("#{base}...#{head}") or abort "Could not read the pull request diff for Percy"
+  visual_paths = pr_paths.select { |path| path.start_with?(*prefixes) }
+
+  selected_groups = groups.keys.select do |group|
+    visual_paths.any? { |path| path.start_with?(*groups.fetch(group)) }
+  end
+  selected = snapshot_groups.values_at(*selected_groups).compact.flatten
+  shared_paths = visual_paths.reject { |path| groups.values.any? { |paths| path.start_with?(*paths) } }
+  if shared_paths.any? || visual_paths.empty?
+    selected |= representatives
+    File.open(ENV.fetch("GITHUB_STEP_SUMMARY"), "a") do |summary|
+      if visual_paths.empty?
+        summary.puts "**Percy uses representative snapshots.** The PR diff has no files in the configured UI paths."
+      else
+        summary.puts "**Percy uses representative snapshots for these shared or unmapped UI files.**"
+        summary.puts shared_paths.map { |path| "- `#{path}`" }
+      end
+    end
+  end
+else
+  selected = names
+end
+
+abort "No Percy snapshots matched the selection" if selected.empty?
+
+selection = File.join(ENV.fetch("RUNNER_TEMP"), "percy-snapshots.txt")
+File.write(selection, selected.sort.join("\n") + "\n")
+File.open(ENV.fetch("GITHUB_OUTPUT"), "a") { |output| output.puts "snapshots=#{selection}" }

@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+require "dotenv"
+
+ENV["PERCY_TOKEN"] ||= Dotenv.parse(".env.local", ".env.test.local")["PERCY_TOKEN"]
+
+exec "percy", *ARGV
