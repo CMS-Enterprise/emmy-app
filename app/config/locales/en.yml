@@ -1488,7 +1488,7 @@ en:
   launcher:
     advanced:
       ce_flow_variant:
-        employment_focused: Employment-focused TEST
+        employment_focused: Employment-focused
         standard: Standard CE
         title: CE flow variant
         unpaid_work_only: Unpaid work only
