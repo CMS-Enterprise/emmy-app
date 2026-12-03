@@ -2,7 +2,7 @@ module Activities
   class PresignedUploadsController < Activities::BaseController
     def create
       uploads = PresignedUploadService
-        .new(client_agency: current_agency, authenticity_token: form_authenticity_token)
+        .new(client_agency: current_agency, activity_flow: @flow, authenticity_token: form_authenticity_token)
         .call(requested_uploads)
 
       render json: { uploads: uploads }
