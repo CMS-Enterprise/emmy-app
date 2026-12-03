@@ -9,7 +9,19 @@
   <%= render "help/help_topic_link", topic: "provider", text: t("help.index.provider") %>
   <%= render "help/help_topic_link", topic: "credentials", text: t("help.index.credentials") %>
 
-  <%= link_to feedbacks_path(referer: request.original_url), class: "usa-button help-modal__button", target: "_blank" do %>
-    <%= t("help.index.feedback") %>
-  <% end %>
+  <section class="border-top-1px border-base-light margin-top-3 padding-top-3" aria-labelledby="help-feedback-heading">
+    <h3 id="help-feedback-heading" class="font-heading-sm margin-0">
+      <%= t(".feedback_heading") %>
+    </h3>
+    <p class="font-body-xs margin-top-05 margin-bottom-3">
+      <%= t(".feedback_description") %>
+    </p>
+    <%= render LinkWithIconComponent.new(
+      t("shared.footer.feedback"),
+      url: feedbacks_path(referer: request.original_url),
+      icon: "forum",
+      class: "usa-button usa-button--outline display-flex width-full margin-right-0",
+      target: "_blank"
+    ) %>
+  </section>
 <% end %>
