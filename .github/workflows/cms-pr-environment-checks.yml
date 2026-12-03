@@ -13,12 +13,14 @@ on:
         description: Pull request number
         required: true
         type: string
-  pull_request_target:
+  pull_request:
     types: [synchronize]
 
 jobs:
   resolve:
     name: Resolve review-app commit
+    # Fork PRs have read-only tokens and cannot manage review environments.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,9 +35,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # pull_request_target checks out the trusted base branch. A manual
-          # run uses the selected branch while this workflow is being tested.
-          ref: ${{ github.ref }}
+          # Pin deployment scripts and local actions to the PR's base commit.
+          # The workflow definition still comes from the PR merge commit, so
+          # automatic runs trust same-repository contributors with nonprod deployment access.
+          # Manual runs use the selected branch.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
+          persist-credentials: false
 
       - name: Resolve current pull request head
         id: resolve
@@ -45,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_PR_NUMBER: ${{ inputs.pr_number }}
         run: |
-          if [[ "${EVENT_NAME}" == "pull_request_target" ]]; then
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             pr_number="${EVENT_PR_NUMBER}"
           else
             pr_number="${REQUESTED_PR_NUMBER}"
@@ -69,7 +74,7 @@ jobs:
           fi
 
           should_deploy=true
-          if [[ "${EVENT_NAME}" == "pull_request_target" ]]; then
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             head_repository="$(jq -r .head.repo.full_name <<< "${pr_json}")"
             if [[ "${head_repository}" != "${GITHUB_REPOSITORY}" ]]; then
               echo "Skipping automatic deployment for fork ${head_repository}."
@@ -101,7 +106,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
+          persist-credentials: false
 
       - name: Create queued deployment
         id: deployment
@@ -147,7 +153,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
+          persist-credentials: false
 
       - name: Verify the build is still the pull request head
         id: current-head
@@ -163,7 +170,7 @@ jobs:
             echo "Commit ${COMMIT_HASH} was superseded by ${current_hash}; skipping deployment."
             echo "deploy=false" >> "${GITHUB_OUTPUT}"
             echo "skip_reason=Superseded by a newer pull request commit" >> "${GITHUB_OUTPUT}"
-          elif [[ "${EVENT_NAME}" == "pull_request_target" ]] && \
+          elif [[ "${EVENT_NAME}" == "pull_request" ]] && \
             ! ./bin/cms-pr-environment is-deployed "${PR_NUMBER}" "${DEPLOYMENT_ID}"; then
             echo "The review app was destroyed while this run was building; skipping deployment."
             echo "deploy=false" >> "${GITHUB_OUTPUT}"
@@ -211,7 +218,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref }}
+          persist-credentials: false
 
       - name: Publish final deployment status
         env:
