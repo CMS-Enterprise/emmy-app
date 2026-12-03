@@ -72,7 +72,8 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
       ActivityFlowMonthlySummary.upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
 
-    load_complete_summary_data(activity_flow: activity_flow) || {}
+    persisted = load_complete_summary_data(activity_flow: activity_flow)
+    persisted || {}
   end
 
   def self.persist_from_report(activity_flow:, payroll_account:, report:)

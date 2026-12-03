@@ -74,6 +74,7 @@ FactoryBot.define do
 
         if payroll_account.necessary_jobs_succeeded?
           payroll_account.synchronization_status = :succeeded
+          create(:activity_flow_employment_summary, payroll_account: payroll_account)
         else
           payroll_account.synchronization_status = :failed
         end
