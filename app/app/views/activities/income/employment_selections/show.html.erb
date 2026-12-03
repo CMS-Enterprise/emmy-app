@@ -22,12 +22,12 @@
     </div>
 
     <% @employment_summaries.each do |summary| %>
-      <div class="usa-checkbox border-1px border-base-lighter padding-2 margin-bottom-2">
+      <div class="usa-checkbox">
         <%= check_box_tag "selected_employment_ids[]",
                           summary.employment_id,
                           summary.selected?,
                           id: "employment_#{summary.employment_id}",
-                          class: "usa-checkbox__input" %>
+                          class: "usa-checkbox__input usa-checkbox__input--tile" %>
         <%= label_tag "employment_#{summary.employment_id}",
                       class: "usa-checkbox__label" do %>
           <div class="text-bold">
@@ -35,15 +35,15 @@
           </div>
           <div class="font-sans-xs margin-top-1">
             <div class="margin-bottom-05">
-              <span class="text-italic"><%= t("activities.income.employment_selection.show.status") %>:</span>
+              <span><%= t("activities.income.employment_selection.show.status") %>:</span>
               <%= summary.employment_status || t("activities.income.employment_selection.show.not_provided") %>
             </div>
             <div class="margin-bottom-05">
-              <span class="text-italic"><%= t("activities.income.employment_selection.show.start_date") %>:</span>
+              <span><%= t("activities.income.employment_selection.show.start_date") %>:</span>
               <%= summary.employment_start_date&.strftime("%m/%d/%Y") || t("activities.income.employment_selection.show.not_provided") %>
             </div>
             <div>
-              <span class="text-italic"><%= t("activities.income.employment_selection.show.end_date") %>:</span>
+              <span><%= t("activities.income.employment_selection.show.end_date") %>:</span>
               <%= summary.employment_termination_date&.strftime("%m/%d/%Y") || t("activities.income.employment_selection.show.not_provided") %>
             </div>
           </div>

@@ -19,10 +19,15 @@ class PayrollAccount::Argyle < PayrollAccount
     # Consider the sync finished if every webhook has returned either an error
     # or success. Any webhook with an "unknown" status will not impact the
     # result of this method.
-    supported_jobs.all? do |job|
+    jobs_completed = supported_jobs.all? do |job|
       supported_jobs.exclude?(job) ||
         find_webhook_event_for_job(job, "error").present? ||
         find_webhook_event_for_job(job, "success").present?
+    end
+    if flow.is_a?(ActivityFlow)
+      jobs_completed && activity_flow_employment_summaries.count > 0
+    else
+      jobs_completed
     end
   end
 

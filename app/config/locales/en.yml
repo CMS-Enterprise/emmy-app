@@ -617,7 +617,7 @@ en:
           description: Your payroll connection found %{job_count} jobs. Select all that apply. The ones you don’t select won’t be shared with %{agency_name}. Next, you'll review information from each job.
           end_date: End date
           error_no_selection: Select at least one job to continue
-          header: Select the jobs you’d like to report to %{agency_name}.
+          header: Select the jobs you’d like to report to %{agency_name}
           not_provided: Not provided
           select_all_apply: 'Please select all that apply:'
           start_date: Start date
