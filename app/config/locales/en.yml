@@ -549,11 +549,8 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income you reported earlier in your %{reporting_purpose} will contribute towards meeting community engagement requirements in addition to the activities you submit here.
+        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute towards meeting community engagement requirements in addition to the activities you submit here.
         income_title: Does income count toward meeting requirements?
-        reporting_purposes:
-          application: application
-          renewal: renewal
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.
           other: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} months</strong> in the reporting period to meet community engagement requirements.
@@ -740,12 +737,11 @@ en:
               heading: Download your report
             head_of_household:
               heading: If you’re the head of household
-              subheading: Continue your renewal in the Self-Service Portal (SSP) or use the forms mailed to you. You may close this tab.
             household_member:
               heading: If you’re a household member
               subheading: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
             subheading: "%{agency_name} will review your information and contact you if needed."
-        head_of_household_description_html: Continue your renewal in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
+        head_of_household_description_html: Continue in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
         head_of_household_title: If you’re the head of household
         household_member_description: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
         household_member_title: If you’re a household member
