@@ -20,6 +20,14 @@ web service, ALB route, and PostgreSQL schema named for the pull request. The PR
 image runs Solid Queue within Puma, so review apps do not create a separate
 worker service.
 
+For same-repository PRs, `pull_request` events update an opted-in review app
+when commits are pushed (`synchronize`) and destroy it when the PR closes
+(`closed`, including merges). Automatic runs use deployment scripts from the
+PR base commit and the image build uses the current PR head SHA. Fork PRs
+skip these automatic workflows because their tokens cannot manage deployments.
+Manual update and destroy runs remain available and use the selected workflow
+branch.
+
 Review apps share the existing CMS Cloud dev ALB. Each app creates only a
 target group and a host-header listener rule that forwards its hostname to its
 ECS service; it does not provision another load balancer.
