@@ -5,6 +5,7 @@ RSpec.describe PresignedUploadService do
   let(:checksum) { Digest::SHA256.base64digest("%PDF-1.4") }
   let(:pdf) { { filename: "verification.pdf", content_type: "application/pdf", byte_size: 1_024, checksum: checksum } }
   let(:max_upload_bytes) { 40.megabytes }
+  let(:activity_flow) { create(:activity_flow) }
   let(:client_agency) do
     instance_double(
       ClientAgencyConfig::ClientAgency,
@@ -12,7 +13,7 @@ RSpec.describe PresignedUploadService do
       max_document_upload_size_bytes: max_upload_bytes
     )
   end
-  let(:upload_service) { described_class.new(client_agency: client_agency) }
+  let(:upload_service) { described_class.new(client_agency: client_agency, activity_flow: activity_flow) }
 
   def policy_conditions(upload)
     JSON.parse(Base64.decode64(upload[:fields]["policy"])).fetch("conditions")
@@ -46,6 +47,12 @@ RSpec.describe PresignedUploadService do
 
       expect(ActiveStorage::Blob.last).to be_identified
       expect(ActiveStorage::Blob.last).to be_analyzed
+    end
+
+    it "stamps the blob with the activity flow so scan-status checks can scope to it" do
+      upload_service.call([ pdf ])
+
+      expect(ActiveStorage::Blob.last.metadata["activity_flow_id"]).to eq(activity_flow.id)
     end
 
     it "returns a signed ID that resolves back to the blob" do
@@ -115,14 +122,14 @@ RSpec.describe PresignedUploadService do
     end
 
     it "carries a CSRF token in the local stand-in's form fields" do
-      upload = described_class.new(client_agency: client_agency, authenticity_token: "a-token").call([ pdf ]).first
+      upload = described_class.new(client_agency: client_agency, authenticity_token: "a-token", activity_flow: activity_flow).call([ pdf ]).first
 
       expect(upload[:fields]).to include("authenticity_token" => "a-token")
     end
   end
 
   describe "#call against S3" do
-    subject(:upload) { described_class.new(client_agency: client_agency, service: service).call([ pdf ]).first }
+    subject(:upload) { described_class.new(client_agency: client_agency, service: service, activity_flow: activity_flow).call([ pdf ]).first }
 
     let(:service) do
       ActiveStorage::Service::S3Service.new(
@@ -154,7 +161,7 @@ RSpec.describe PresignedUploadService do
     end
 
     it "does not leak a CSRF token into the S3 policy fields" do
-      upload = described_class.new(client_agency: client_agency, service: service, authenticity_token: "a-token").call([ pdf ]).first
+      upload = described_class.new(client_agency: client_agency, service: service, authenticity_token: "a-token", activity_flow: activity_flow).call([ pdf ]).first
 
       expect(upload[:fields]).not_to include("authenticity_token")
     end

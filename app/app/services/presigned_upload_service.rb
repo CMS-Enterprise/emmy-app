@@ -16,9 +16,10 @@ class PresignedUploadService
 
   include Rails.application.routes.url_helpers
 
-  def initialize(client_agency:, service: ActiveStorage::Blob.services.fetch(SERVICE_NAME), authenticity_token: nil)
+  def initialize(client_agency:, activity_flow:, service: ActiveStorage::Blob.services.fetch(SERVICE_NAME), authenticity_token: nil)
     @client_agency = client_agency
     @service = service
+    @activity_flow = activity_flow
     @authenticity_token = authenticity_token
   end
 
@@ -30,7 +31,7 @@ class PresignedUploadService
 
   private
 
-  attr_reader :client_agency, :service, :authenticity_token
+  attr_reader :client_agency, :service, :authenticity_token, :activity_flow
 
   def normalize(file)
     {
@@ -60,7 +61,7 @@ class PresignedUploadService
       byte_size: file[:byte_size],
       checksum: file[:checksum],
       service_name: SERVICE_NAME,
-      metadata: { identified: true, analyzed: true }
+      metadata: { identified: true, analyzed: true, activity_flow_id: activity_flow.id }
     )
   end
 
