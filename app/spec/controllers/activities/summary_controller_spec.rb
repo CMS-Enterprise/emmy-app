@@ -210,23 +210,43 @@ RSpec.describe Activities::SummaryController, type: :controller do
         get :show
         Capybara.string(response.body)
       end
-      let(:details) { rendered.find("table", text: I18n.t("activities.summary.education.enrollment_details")) }
+      let(:details) { rendered.find("table", text: I18n.t("activities.summary.education.term_details")) }
 
       it "separates enrollment information from all term fields" do
-        expect(rendered).to have_selector("h3", text: I18n.t("activities.submit.pdf.education_details"), exact_text: true, normalize_ws: true)
-        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), exact_text: true)
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), exact_text: true, normalize_ws: true)
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), exact_text: true)
         expect(details).to have_text(term.enrollment_status_display)
-        expect(details).to have_no_text(I18n.t("activities.summary.education.term_credit_hours"))
-        expect(details).to have_no_text(I18n.t("activities.summary.education.community_engagement_hours"))
+        expect(details).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
+        expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
+      end
+
+      context "with terms created out of chronological order" do
+        before do
+          term.update!(term_begin: Date.new(2026, 7, 1), term_end: Date.new(2026, 7, 31))
+          create(:nsc_enrollment_term, education_activity: education,
+            term_begin: Date.new(2026, 9, 1), term_end: Date.new(2026, 9, 30))
+          create(:nsc_enrollment_term, education_activity: education,
+            term_begin: Date.new(2026, 8, 1), term_end: Date.new(2026, 8, 31))
+        end
+
+        it "orders term rows from newest to oldest" do
+          dates = details.all("th[data-label='#{I18n.t('activities.education.review.term')}']").map { |cell| cell.text.squish }
+
+          expect(dates).to eq([
+            "September 1, 2026 – September 30, 2026",
+            "August 1, 2026 – August 31, 2026",
+            "July 1, 2026 – July 31, 2026"
+          ])
+        end
       end
 
       context "with a non-enrolled status" do
         let(:status) { :withdrawn }
 
-        it "renders the term and status without inapplicable hours" do
+        it "renders the term and status with inapplicable hours marked N/A" do
           expect(details).to have_text(term.enrollment_status_display)
-          expect(details).to have_no_text(I18n.t("activities.summary.education.term_credit_hours"))
-          expect(details).to have_no_text(I18n.t("activities.summary.education.community_engagement_hours"))
+          expect(details).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
+          expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
         end
       end
 
@@ -243,15 +263,15 @@ RSpec.describe Activities::SummaryController, type: :controller do
             enrollment_status: :enrolled, school_certified_on: Date.new(2026, 9, 1))
         end
 
-        it "shows the term once and each certified status in its own labeled row" do
+        it "shows each certified status in a separate term row" do
           label = I18n.t("components.enrollment_term_table_component.enrollment_status")
           statuses = details.all("td[data-label='#{label}']").map { |cell| cell.text.squish }
 
-          expect(details).to have_selector("td[data-label='#{I18n.t('activities.education.review.term')}']", count: 1)
+          expect(details).to have_selector("th[data-label='#{I18n.t('activities.education.review.term')}']", count: 3)
           expect(statuses).to eq([
             "Leave of absence (as of September 3, 2026)",
             "Withdrawn (as of September 2, 2026)",
-            "Enrollment status not released by school (as of September 1, 2026)"
+            "Enrolled (as of September 1, 2026)"
           ])
           expect(rendered).to have_no_button("Enrollment status history")
         end
@@ -261,7 +281,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
           it "also keeps all three status rows together" do
             expect(details).to have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_status')}']", count: 3)
-            expect(details).to have_no_text(I18n.t("activities.summary.education.credit_hours_self_attested"))
+            expect(details).to have_text(I18n.t("activities.summary.education.credit_hours_self_attested"))
+            expect(details).to have_selector("td[data-label='#{I18n.t('activities.summary.education.credit_hours_self_attested')}']", text: "0", exact_text: true, count: 3)
           end
         end
       end
@@ -279,8 +300,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
         end
 
         context "with two schools in the same term" do
-          let(:first_table) { rendered.find("table.details-table", text: term.school_name.titlecase) }
-          let(:second_table) { rendered.find("table.details-table", text: "Other College") }
+          let(:first_table) { details.find("tbody tr", text: term.school_name.titlecase) }
+          let(:second_table) { details.find("tbody tr", text: "Other College") }
 
           before do
             create(:nsc_enrollment_term, :less_than_half_time, education_activity: education,
@@ -320,7 +341,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       let(:status_label) { I18n.t("components.enrollment_term_table_component.enrollment_status") }
       let(:self_attested_status_label) { I18n.t("activities.summary.education.enrollment_status_self_attested") }
       let(:credit_hours_label) { I18n.t("activities.summary.education.credit_hours_self_attested") }
-      let(:details) { document.find("table", text: I18n.t("activities.summary.education.enrollment_details")) }
+      let(:details) { document.find("table", text: I18n.t("activities.summary.education.term_details")) }
 
       before { get :show }
 
@@ -502,8 +523,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
       expect(monthly_details_headers).to include(I18n.t("activities.summary.education.community_engagement_hours"))
 
       monthly_detail_rows = doc.all("table").last.all("tbody tr")
-      expect(monthly_detail_rows.map { |row| row.all("th, td")[-2].text.strip }).to eq(%w[3 6])
-      expect(monthly_detail_rows.map { |row| row.all("th, td").last.text.strip }).to eq(%w[39 78])
+      expect(monthly_detail_rows.map { |row| row.all("th, td")[-2].text.strip }).to eq(%w[6 3])
+      expect(monthly_detail_rows.map { |row| row.all("th, td").last.text.strip }).to eq(%w[78 39])
     end
 
     it "renders multiple less-than-half-time enrollments from different schools in one table" do

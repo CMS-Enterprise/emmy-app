@@ -43,15 +43,14 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     visit review_activities_flow_education_path(id: education)
     verify_page(page, title: I18n.t("activities.education.review.title_no_school_name"))
 
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 1)
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 1)
+    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 2)
+    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 2)
     expect(page.all("h2").map(&:text)).to eq(initial_headings)
     expect(page).to have_no_button("Enrollment status history")
-    term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 1)
+    term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 2)
     expect(term_tables).to all(have_selector("thead", visible: true))
-    expect(page).to have_selector("h3", text: I18n.t("activities.education.review.additional_details"), count: 1)
-    expect(page.find("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_term')}']").text).to eq(initial_dates.last)
-    expect(term_tables.first.all("tbody tr").first.find("[data-label='#{I18n.t('activities.education.review.term')}']").text).to eq(initial_dates.first)
+    expect(page).to have_selector("table:not(.details-table)", count: 4)
+    expect(term_tables.map { |table| table.all("tbody tr").first.find("[data-label='#{I18n.t('activities.education.review.term')}']").text }).to eq(initial_dates)
     history_rows = page.find("table", text: "Leave of absence").all("tbody tr", count: 3)
     expect(history_rows.map { |row| row.find("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']").text.squish }).to eq([
       "Leave of absence (as of August 3, 2026)",
@@ -67,8 +66,9 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     visit activities_flow_summary_path
     verify_page(page, title: I18n.t("activities.summary.title"))
     summary_table = page.find("table", text: "Leave of absence")
-    expect(summary_table).to have_selector("td[data-label='#{I18n.t('activities.education.review.term')}']", count: 1)
-    expect(summary_table).to have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_status')}']", count: 3)
+    expect(summary_table).to have_selector("thead", visible: true)
+    expect(summary_table).to have_selector("tbody tr", count: 4)
+    expect(summary_table).to have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_status')}']", count: 4)
     expect(page).to have_no_button("Enrollment status history")
   end
 

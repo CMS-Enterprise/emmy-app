@@ -1,7 +1,7 @@
 <% first_term = enrollment_terms.first %>
 <% student_name = [ first_term&.first_name, first_term&.middle_name, first_term&.last_name ].compact_blank.join(" ") %>
 <h3>
-  <%= t(activity.activity_flow.tokenized? ? "activities.submit.pdf.education_details" : "activities.summary.education.enrollment_details") %>
+  <%= t("activities.summary.education.enrollment_details") %>
 </h3>
 <%= render(ContactInfoReviewTableComponent.new(field_header: t("shared.table_headers.education_information"), value_header: t("shared.table_headers.your_details"), rows: [
   { label: t("activities.summary.education.type"), value: activity.education_type_display },
