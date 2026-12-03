@@ -759,6 +759,24 @@ RSpec.describe Activities::EducationController, type: :controller do
           ])
         end
 
+        it "keeps the initial enrollment order and uses the same table layout for both enrollments" do
+          get :edit, params: { id: education_activity.id }
+          initial_content = Capybara.string(response.body)
+          initial_headings = initial_content.all("h2", text: /Enrollment #\d information/).map { |heading| heading.text.squish }
+          initial_dates = initial_content.all("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_term')}']").map { |cell| cell.text.squish }
+
+          get :review, params: { id: education_activity.id }
+          tables = review_content.all("table", text: I18n.t("activities.summary.education.term_details"), count: 2)
+
+          expect(review_content.all("h2", text: /Enrollment #\d information/).map { |heading| heading.text.squish }).to eq(initial_headings)
+          tables.zip(initial_dates).each do |table, dates|
+            expect(table.all("tbody tr").first).to have_text(dates, normalize_ws: true)
+          end
+          expect(review_content).to have_selector("table thead", count: 4)
+          expect(review_content).to have_no_selector("table.details-table")
+          expect(review_content).to have_no_selector("h3", text: "Additional details", exact_text: true)
+        end
+
         it "keeps the other term's supplemental hours and edit link" do
           expect(review_content).to have_selector("td[data-label='#{I18n.t('activities.education.review.credit_hours_self_attested')}']", text: "4", exact_text: true)
           expect(review_content).to have_link(I18n.t("activities.education.review.edit"),

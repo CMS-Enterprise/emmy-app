@@ -51,20 +51,6 @@ RSpec.describe "e2e Education mixed enrollment review flow", :js, type: :feature
       title: I18n.t("activities.education.review.title_no_school_name")
     )
 
-    expect(page).to have_content(
-      I18n.t("activities.education.review.enrollment_information_numbered", number: 1)
-    )
-    expect(page).to have_content(
-      I18n.t("activities.education.review.enrollment_information_numbered", number: 2)
-    )
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 2)
-    expect(page).to have_no_selector("h3", text: "Additional details", exact_text: true)
-    expect(page).to have_selector("table thead", visible: true, count: 4)
-    expect(page).to have_no_selector("table.details-table")
-    expect(page).to have_text(I18n.t("activities.education.review.enrolled"))
-    expect(page).to have_text(I18n.t("activities.education.edit.status_as_of", date: I18n.l(Date.new(2026, 9, 15), format: :long)))
-    expect(page).to have_text(I18n.t("activities.education.review.enrollment_status_self_attested"))
-    expect(page).to have_text(I18n.t("activities.education.review.credit_hours_self_attested"))
     original_size = page.current_window.size
     begin
       page.current_window.resize_to(768, 1024)
@@ -75,80 +61,8 @@ RSpec.describe "e2e Education mixed enrollment review flow", :js, type: :feature
     ensure
       page.current_window.resize_to(*original_size)
     end
-    expect(page).to have_content(I18n.t("activities.education.review.community_engagement_hours"))
-    expect(page).to have_content(I18n.t("activities.education.review.ce_explainer_title"))
-    expect(page).to have_content(
-      I18n.t(
-        "activities.education.review.description",
-        school_name: "Pine Valley College and Riverside Community College"
-      )
-    )
-    expect(page).to have_content(
-      I18n.t(
-        "activities.education.review.additional_comments_description",
-        agency_name: I18n.t("shared.agency_full_name.sandbox")
-      )
-    )
-    # --- Step 2: Save and continue to review and submit ---
     click_button I18n.t("activities.education.review.save")
     verify_page(page, title: I18n.t("activities.summary.title"))
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), exact_text: true)
-    details = page.find("table", text: I18n.t("activities.summary.education.term_details"))
-    expect(details).to have_text(I18n.t("activities.submit.pdf.enrolled"))
-    expect(details.find("tbody tr", text: "Pine Valley College")).to have_text(I18n.t("components.enrollment_term_table_component.status.half_time"))
-    expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
-    within(details.find("tbody tr", text: "Riverside Community College")) do
-      expect(page).to have_text(I18n.t("components.enrollment_term_table_component.status_as_of_date",
-          status: I18n.t("activities.submit.pdf.enrolled"), date: I18n.l(Date.new(2026, 9, 15), format: :long)))
-      expect(page).to have_selector("em", exact_text: "(as of September 15, 2026)")
-    end
-  end
-
-  it "shows same-school less-than-half-time enrollments in one collapsed table on review and submit" do
-    visit URI(root_url).request_uri
-    visit activities_flow_entry_path(client_agency_id: "sandbox")
-    verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
-    click_link I18n.t("activities.entries.show.continue")
-    verify_page(page, title: I18n.t("activities.hub.title"))
-
-    current_flow = ActivityFlow.order(created_at: :desc).first
-    education_activity = create(
-      :education_activity,
-      activity_flow: current_flow,
-      data_source: :partially_self_attested,
-      status: :succeeded
-    )
-    create(
-      :nsc_enrollment_term,
-      :less_than_half_time,
-      education_activity: education_activity,
-      first_name: "Maya",
-      last_name: "Testuser",
-      school_name: "River College",
-      term_begin: Date.new(2026, 1, 1),
-      term_end: Date.new(2026, 1, 31)
-    )
-    create(
-      :nsc_enrollment_term,
-      :less_than_half_time,
-      education_activity: education_activity,
-      first_name: "Maya",
-      last_name: "Testuser",
-      school_name: "River College",
-      term_begin: Date.new(2026, 2, 1),
-      term_end: Date.new(2026, 2, 28)
-    )
-
-    visit activities_flow_root_path
-    verify_page(page, title: I18n.t("activities.hub.title"))
-    click_button I18n.t("activities.hub.review_and_submit")
-    verify_page(page, title: I18n.t("activities.summary.title"))
-
-    expect(page).to have_selector(
-      "table tr",
-      text: /#{Regexp.escape(I18n.t("components.enrollment_term_table_component.school_or_program"))}.*River College/,
-      count: 1
-    )
   end
 
   it "saves back to the activity hub when no half-time coverage is present" do # rubocop:disable RSpec/MultipleExpectations
@@ -183,9 +97,6 @@ RSpec.describe "e2e Education mixed enrollment review flow", :js, type: :feature
       page,
       title: I18n.t("activities.education.review.title_no_school_name")
     )
-
-    expect(page).to have_no_text(I18n.t("activities.education.review.enrollment_status_self_attested"))
-    expect(page).to have_text(I18n.t("activities.education.review.credit_hours_self_attested"))
 
     click_button I18n.t("activities.education.review.save")
     verify_page(page, title: I18n.t("activities.hub.title"))

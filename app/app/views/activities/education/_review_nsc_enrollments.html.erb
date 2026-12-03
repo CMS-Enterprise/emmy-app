@@ -1,0 +1,33 @@
+<% enrollment_groups = NscEnrollmentTerm.visible_enrollment_histories(@education_activity.nsc_enrollment_terms) %>
+<% has_multiple_enrollments = enrollment_groups.length > 1 %>
+
+<% enrollment_groups.each_with_index do |history, index| %>
+  <% enrollment_term = history.first %>
+  <h2>
+    <% if has_multiple_enrollments %>
+      <%= t("activities.education.review.enrollment_information_numbered", number: index + 1) %>
+    <% else %>
+      <%= t("activities.education.review.enrollment_information") %>
+    <% end %>
+  </h2>
+
+  <% has_supplemental_terms = history.any? { |term| supplemental_terms.include?(term) } %>
+  <% show_self_attested_status = history.any?(&:enrollment_enrolled?) %>
+  <%= render EnrollmentTermTableComponent.new(nsc_enrollment_term: enrollment_term, enrollment_terms: history, review: true) do |table| %>
+    <% table.with_enrollment_status do %>
+      <%= render "activities/education/enrollment_status", term: enrollment_term,
+        status: enrollment_term.enrollment_enrolled? ? t("activities.education.review.enrolled") : enrollment_term.enrollment_status_display %>
+    <% end %>
+
+    <% if has_supplemental_terms %>
+      <% table.with_term_details do %>
+        <%= render "activities/education/review_supplemental_terms", history: history,
+          supplemental_terms: supplemental_terms, show_self_attested_status: show_self_attested_status %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% if supplemental_terms.any?(&:supplemental_credit_hours_applicable?) %>
+  <%= render "activities/education/credit_hours_explainer" %>
+<% end %>

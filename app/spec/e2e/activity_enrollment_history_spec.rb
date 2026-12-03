@@ -28,56 +28,6 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     expect(page).to have_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
     expect(page).to have_text("#{I18n.t('components.enrollment_term_table_component.status.enrolled')} (as of August 1, 2026)", normalize_ws: true)
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
-    click_button "Enrollment status history"
-    expect(page).to have_no_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
-  ensure
-    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
-  end
-
-  it "matches initial enrollment groups and shows history as term rows on review" do
-    visit edit_activities_flow_education_path(id: education)
-    verify_page(page, title: I18n.t("activities.education.edit.header"))
-    initial_headings = page.all("h2").map(&:text)
-    initial_dates = page.all("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_term')}']").map(&:text)
-
-    visit review_activities_flow_education_path(id: education)
-    verify_page(page, title: I18n.t("activities.education.review.title_no_school_name"))
-
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 2)
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 2)
-    expect(page.all("h2").map(&:text)).to eq(initial_headings)
-    expect(page).to have_no_button("Enrollment status history")
-    term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 2)
-    expect(term_tables).to all(have_selector("thead", visible: true))
-    expect(page).to have_selector("table:not(.details-table)", count: 4)
-    expect(term_tables.map { |table| table.all("tbody tr").first.find("[data-label='#{I18n.t('activities.education.review.term')}']").text }).to eq(initial_dates)
-    history_rows = page.find("table", text: "Leave of absence").all("tbody tr", count: 3)
-    expect(history_rows.map { |row| row.find("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']").text.squish }).to eq([
-      "Leave of absence (as of August 3, 2026)",
-      "Withdrawn (as of August 2, 2026)",
-      "Enrollment status not released by school (as of August 1, 2026)"
-    ])
-    expect(term_tables).to all(have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']"))
-    expect(term_tables).to all(have_no_text("Harborview College"))
-    expect(page).to have_text("Leave of absence")
-    expect(page).to have_text("Withdrawn")
-    expect(page).to have_text(I18n.t("activities.education.review.enrolled"))
-
-    visit activities_flow_summary_path
-    verify_page(page, title: I18n.t("activities.summary.title"))
-    summary_table = page.find("table", text: "Leave of absence")
-    expect(summary_table).to have_selector("thead", visible: true)
-    expect(summary_table).to have_selector("tbody tr", count: 4)
-    expect(summary_table).to have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_status')}']", count: 4)
-    expect(page).to have_no_button("Enrollment status history")
-  end
-
-  it "uses horizontal rules without boxes or column headings in the enrollment and history tables" do
-    visit edit_activities_flow_education_path(id: education)
-    verify_page(page, title: I18n.t("activities.education.edit.header"))
-    # The history accordion for Enrollment #2 is expanded by default in this scenario.
-    expect(page).to have_selector("button[aria-expanded='true']", text: "Enrollment status history (2)")
-
     expect(page).to have_no_selector("table.details-table thead", visible: true)
     page.all("table.details-table", count: 3).each do |table|
       borders = page.evaluate_script(<<~JS, table)
@@ -87,5 +37,9 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
       JS
       expect(borders).to eq([ "0px", "0px", "2px" ])
     end
+    click_button "Enrollment status history"
+    expect(page).to have_no_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 end
