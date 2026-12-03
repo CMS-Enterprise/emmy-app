@@ -750,12 +750,11 @@ RSpec.describe Activities::EducationController, type: :controller do
         it "renders status history as rows within the same enrollment on final review" do
           expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
           expect(review_content).to have_no_button("Enrollment status history")
-          expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
           rows = review_content.find("table", text: "Leave of absence").all("tbody tr")
           expect(rows.map { |row| row.find("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']").text.squish }).to eq([
             "Leave of absence (as of August 3, 2026)",
             "Withdrawn (as of August 2, 2026)",
-            "Enrollment status not released by school (as of August 1, 2026)"
+            "Enrolled (as of August 1, 2026)"
           ])
         end
 
@@ -854,10 +853,7 @@ RSpec.describe Activities::EducationController, type: :controller do
         it "shows the NSC status and certification date alongside the self-attested term details" do
           enrollment_table = review_content.all("table")[1]
 
-          expect(enrollment_table).to have_text(I18n.t("activities.education.review.enrolled"))
-          expect(enrollment_table).to have_text(I18n.t("activities.education.edit.status_as_of",
-            date: I18n.l(enrolled_term.school_certified_on, format: :long)))
-          expect(enrollment_table).to have_no_text(I18n.t("components.enrollment_term_table_component.status.enrolled"))
+          expect(enrollment_table).to have_selector("td", exact_text: "Enrolled (as of September 15, 2026)", normalize_ws: true)
           expect(review_content).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), exact_text: true)
         end
 

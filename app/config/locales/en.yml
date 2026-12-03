@@ -1318,7 +1318,7 @@ en:
       school_or_program: School or program
       status:
         deceased: Deceased
-        enrolled: Enrollment status not released by school
+        enrolled: Enrolled
         full_time: Full-time
         graduated: Graduated
         half_time: Half-time

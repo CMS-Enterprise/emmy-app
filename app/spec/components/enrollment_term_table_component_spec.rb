@@ -74,8 +74,8 @@ RSpec.describe EnrollmentTermTableComponent, type: :component do
   context "when the school has not released the enrollment status" do
     let(:status) { :enrolled }
 
-    it "describes the meaning of the raw Y code" do
-      expect(rendered).to have_text(I18n.t("components.enrollment_term_table_component.status.enrolled"))
+    it "displays Enrolled for status Y" do
+      expect(rendered).to have_selector("td", exact_text: "Enrolled", normalize_ws: true)
     end
 
     context "when the status row is hidden" do

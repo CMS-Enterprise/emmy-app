@@ -119,7 +119,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
       expect(enrollment_table).to have_text(latest.school_name.titlecase)
       expect(enrollment_table).to have_text(I18n.l(latest.term_begin, format: :long))
       expect(enrollment_table).to have_text(I18n.l(latest.term_end, format: :long))
-      expect(enrollment_table).to have_no_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))
+      expect(enrollment_table).to have_no_text(I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status"))
     end
 
     it "keeps other statuses in enrollment history" do
@@ -132,8 +132,9 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
       before { older.update!(enrollment_status: :enrolled) }
 
       it "hides status rows and the empty history accordion" do
-        expect(rendered).to have_no_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))
-        expect(rendered).to have_no_button(I18n.t("activities.education.edit.enrollment_history", count: 0))
+        expect(rendered).to have_selector("table", count: 1)
+        expect(rendered).to have_no_text(I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status"))
+        expect(rendered).to have_no_button("Enrollment status history")
       end
     end
   end
