@@ -15,7 +15,7 @@ export default class extends Controller {
       // reset to the index each time it's reopened. The CE modal is static
       // and has no such frame, so skip this when there's nothing to reset.
       if (this.element.dataset.helpUrl) {
-        document.querySelector("#help_modal_content").src = event.target.dataset.helpUrl
+        document.querySelector("#help_modal_content").src = this.element.dataset.helpUrl
       }
     }
   }
