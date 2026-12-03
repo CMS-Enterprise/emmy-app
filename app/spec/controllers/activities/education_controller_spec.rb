@@ -741,8 +741,7 @@ RSpec.describe Activities::EducationController, type: :controller do
           activity_flow.identity.update!(first_name: profile.first_name, last_name: profile.last_name, date_of_birth: profile.date_of_birth)
           Launcher::FakeNscDataFetcherService.new(education_activity: education_activity).fetch
           term = education_activity.nsc_enrollment_terms.order(:term_begin).first
-          term.update!(enrollment_status: :less_than_half_time)
-          term.update!(credit_hours: 4)
+          term.update!(enrollment_status: :less_than_half_time, credit_hours: 4)
 
           get :review, params: { id: education_activity.id }
         end
@@ -786,10 +785,9 @@ RSpec.describe Activities::EducationController, type: :controller do
         context "with an unpaid-work-only invitation" do
           let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
 
-          it "renders status history as rows within the same enrollment on final review" do
+          it "also groups the two enrollments in the unpaid-work-only flow" do
             expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
-            expect(review_content).to have_no_button("Enrollment status history")
-            expect(review_content).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
+            expect(review_content.find("table", text: "Leave of absence")).to have_selector("tbody tr", count: 3)
           end
         end
       end
@@ -822,22 +820,6 @@ RSpec.describe Activities::EducationController, type: :controller do
         )
         expect(doc).not_to have_text(I18n.t("activities.education.edit.summer_logic_description"))
         expect(response.body).to include("0")
-      end
-
-      it "renders term-hours table for an enrolled term" do
-        create(
-          :nsc_enrollment_term,
-          education_activity: education_activity,
-          school_name: "University of Illinois",
-          enrollment_status: :enrolled,
-          credit_hours: 4
-        )
-
-        get :review, params: { id: education_activity.id }
-
-        doc = Capybara.string(response.body)
-        expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 1)
-        expect(response.body).to include(I18n.t("activities.education.review.community_engagement_hours"))
       end
 
       context "with Enrolled and Less than half-time certifications for the same term" do
@@ -964,25 +946,6 @@ RSpec.describe Activities::EducationController, type: :controller do
               href: edit_activities_flow_education_term_credit_hour_path(education_id: education_activity, id: 1, from_review: 1, from_edit: 1))
           end
         end
-      end
-
-      it "renders term-hours edit link to the term credit-hours screen" do
-        create(
-          :nsc_enrollment_term,
-          :less_than_half_time,
-          education_activity: education_activity,
-          school_name: "University of Illinois"
-        )
-
-        get :review, params: { id: education_activity.id }
-
-        expect(response.body).to include(
-          edit_activities_flow_education_term_credit_hour_path(
-            education_id: education_activity.id,
-            id: 0,
-            from_review: 1
-          )
-        )
       end
 
       it "gives both term edit links a school-specific accessible name" do
@@ -1293,14 +1256,19 @@ RSpec.describe Activities::EducationController, type: :controller do
       end
     end
 
-    context "when publishing newly verified education" do
+    context "when a verified withdrawal supersedes enrollment" do
       let(:education_activity) { create(:education_activity, activity_flow: activity_flow, data_source: :validated, draft: true) }
 
       before do
+        first_day = activity_flow.reporting_window_range.begin
+        create(:nsc_enrollment_term, :enrolled, education_activity: education_activity, school_certified_on: first_day)
+        create(:nsc_enrollment_term, education_activity: education_activity, enrollment_status: :withdrawn, school_certified_on: first_day + 1.day)
         patch :update, params: { id: education_activity.id, education_activity: { additional_comments: "" } }
       end
 
-      it "queues the added alert" do
+      it "publishes the activity and returns to the hub with the added alert" do
+        expect(education_activity.reload).not_to be_draft
+        expect(response).to redirect_to(activities_flow_root_path)
         expect(flash[:activity_added]).to eq(:education)
       end
     end

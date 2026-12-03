@@ -244,9 +244,9 @@ RSpec.describe Activities::SummaryController, type: :controller do
         let(:status) { :withdrawn }
 
         it "renders the term and status with inapplicable hours marked N/A" do
-          expect(details).to have_text(term.enrollment_status_display)
-          expect(details).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
-          expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
+          row = details.find("tbody tr", text: term.enrollment_status_display)
+          expect(row).to have_selector("td[data-label='Credit hours']", exact_text: "N/A")
+          expect(row).to have_selector("td[data-label='Community engagement hours']", exact_text: "N/A")
         end
       end
 
