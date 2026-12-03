@@ -299,6 +299,21 @@ RSpec.describe Activities::SummaryController, type: :controller do
           expect(school_table).to have_no_text(term.enrollment_status_display)
         end
 
+        context "with an earlier Enrolled certification for the same term" do
+          before do
+            term.update!(school_certified_on: term.term_begin + 1.day)
+            create(:nsc_enrollment_term, :enrolled, education_activity: education, school_name: term.school_name,
+              term_begin: term.term_begin, term_end: term.term_end, school_certified_on: term.term_begin,
+              supplemental_enrollment_status: "unknown", credit_hours: 3)
+          end
+
+          it "includes the earlier certification's reported credits and engagement hours on Review and Submit" do
+            row = details.find("tbody tr", text: "Enrolled")
+            expect(row).to have_selector("td[data-label='Credit hours (self-attested)']", exact_text: "3")
+            expect(row).to have_selector("td[data-label='Community engagement hours']", exact_text: "39")
+          end
+        end
+
         context "with two schools in the same term" do
           let(:first_table) { details.find("tbody tr", text: term.school_name.titlecase) }
           let(:second_table) { details.find("tbody tr", text: "Other College") }

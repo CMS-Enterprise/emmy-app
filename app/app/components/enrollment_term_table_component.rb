@@ -11,6 +11,14 @@ class EnrollmentTermTableComponent < ViewComponent::Base
     @show_enrollment_status = show_enrollment_status
   end
 
+  def enrollment_status_label
+    if @enrollment_terms.many?
+      I18n.t("components.enrollment_term_table_component.enrollment_status")
+    else
+      I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status")
+    end
+  end
+
   def enrollment_status_text(enrollment_status)
     case enrollment_status.to_sym
     when :full_time

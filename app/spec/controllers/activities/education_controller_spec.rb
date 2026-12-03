@@ -750,8 +750,9 @@ RSpec.describe Activities::EducationController, type: :controller do
         it "renders status history as rows within the same enrollment on final review" do
           expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
           expect(review_content).to have_no_button("Enrollment status history")
-          rows = review_content.find("table", text: "Leave of absence").all("tbody tr")
-          expect(rows.map { |row| row.find("td[data-label='#{I18n.t('components.enrollment_term_table_component.most_recent_enrollment_status')}']").text.squish }).to eq([
+          history = review_content.find("table", text: "Leave of absence")
+          expect(history).to have_selector("th", exact_text: "Enrollment status")
+          expect(history.all("td[data-label='Enrollment status']").map { |cell| cell.text.squish }).to eq([
             "Leave of absence (as of August 3, 2026)",
             "Withdrawn (as of August 2, 2026)",
             "Enrolled (as of August 1, 2026)"
@@ -837,6 +838,38 @@ RSpec.describe Activities::EducationController, type: :controller do
         doc = Capybara.string(response.body)
         expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 1)
         expect(response.body).to include(I18n.t("activities.education.review.community_engagement_hours"))
+      end
+
+      context "with Enrolled and Less than half-time certifications for the same term" do
+        let(:first_date) { activity_flow.reporting_window_range.begin }
+        let(:enrolled_date) { first_date }
+        let(:details) { Capybara.string(response.body).find("table", text: I18n.t("activities.summary.education.term_details")) }
+
+        before do
+          create(:nsc_enrollment_term, :enrolled, education_activity: education_activity,
+            school_certified_on: enrolled_date, supplemental_enrollment_status: "unknown", credit_hours: 3)
+          create(:nsc_enrollment_term, :less_than_half_time, education_activity: education_activity,
+            school_certified_on: first_date + 1.day, credit_hours: 2)
+          get :review, params: { id: education_activity.id }
+        end
+
+        it "keeps the older Enrolled row's reported credits and edit link" do
+          row = details.find("tbody tr", text: "Enrolled")
+          expect(row).to have_selector("td[data-label='Credit hours (self-attested)']", exact_text: "3")
+          expect(row).to have_link("Edit", href: edit_activities_flow_education_term_credit_hour_path(
+            education_id: education_activity.id, id: 0, from_review: 1))
+        end
+
+        context "when Enrolled is the latest certification" do
+          let(:enrolled_date) { first_date + 2.days }
+
+          it "attributes the older Less than half-time status to the school" do
+            row = details.find("tbody tr", text: "Less than half-time")
+            expect(details).to have_selector("th", exact_text: "Enrollment status")
+            expect(row).to have_selector("td[data-label='Enrollment status']", text: "Less than half-time")
+            expect(row).to have_selector("td[data-label='Enrollment status (self-attested)']", exact_text: "N/A")
+          end
+        end
       end
 
       context "with supplemental enrollment details" do

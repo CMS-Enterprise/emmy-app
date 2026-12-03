@@ -1,4 +1,4 @@
-<% enrollment_groups = NscEnrollmentTerm.visible_enrollment_histories(@education_activity.nsc_enrollment_terms) %>
+<% enrollment_groups = NscEnrollmentTerm.visible_enrollment_histories(@education_activity.nsc_enrollment_terms, supplemental_terms: supplemental_terms) %>
 <% has_multiple_enrollments = enrollment_groups.length > 1 %>
 
 <% enrollment_groups.each_with_index do |history, index| %>
@@ -22,7 +22,8 @@
     <% if has_supplemental_terms %>
       <% table.with_term_details do %>
         <%= render "activities/education/review_supplemental_terms", history: history,
-          supplemental_terms: supplemental_terms, show_self_attested_status: show_self_attested_status %>
+          supplemental_terms: supplemental_terms, show_self_attested_status: show_self_attested_status,
+          status_label: table.enrollment_status_label %>
       <% end %>
     <% end %>
   <% end %>

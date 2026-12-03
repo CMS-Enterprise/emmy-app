@@ -18,4 +18,9 @@ end %>
   rows: rows
 ) %>
 
-<%= render "activities/summary/education_term_table", activity: activity, term_groups: activity.activity_flow.tokenized? ? NscEnrollmentTerm.visible_enrollment_histories(enrollment_terms) : enrollment_terms.map { |term| [ term ] } %>
+<% term_groups = if activity.activity_flow.tokenized?
+                   NscEnrollmentTerm.visible_enrollment_histories(enrollment_terms, supplemental_terms: activity.less_than_half_time_terms_in_reporting_window)
+                 else
+                   enrollment_terms.map { |term| [ term ] }
+                 end %>
+<%= render "activities/summary/education_term_table", activity: activity, term_groups: term_groups %>
