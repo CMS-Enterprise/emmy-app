@@ -222,27 +222,27 @@ en:
     education:
       add_your_education:
         show:
-          description: If you were enrolled at multiple schools during the reporting period, you’ll need to add each school separately.
-          header: Choose how you want to add your education
+          description: If you were enrolled in multiple schools or programs during the reporting period, you’ll need to add each school separately.
+          header: Choose the type of education you want to add
           options:
             college:
-              hint: We’ll pull your hours or credits from classes that count toward a degree, like an associate or bachelor's. Works with many colleges and universities.
+              hint: Multi-year program working towards a degree, such as Associate or Bachelor degrees.
               label: College or university
             high_school_ged:
-              hint: Add details if you're in high school or working on your GED.
-              label: Enter your high school or GED program
+              hint: High school or equivalent, such as General Educational Development.
+              label: High school or GED program
             other:
+              hint: Learn more about other education types and activities.
               label: Other or I’m not sure
             trade_or_technical:
-              hint: Add education details about your trade school, vocational school, or career and technical education (CTE) programs.
-              label: Enter a trade or technical program
+              hint: Focused program on trade or vocation or a career and technical education (CTE) program.
+              label: Trade or technical program
           reporting_period_label: 'Reporting period:'
       add_your_term:
         edit:
           continue: Continue
           credit_hours: Credit hours
           credit_hours_hint: If you aren't sure what to put here or your school does not use credits, enter the number of hours you typically spend in class each week
-          description: Review all the information you’ve added for %{school_name} before adding it to your community engagement report.
           enrollment_status: Enrollment status
           enrollment_status_options:
             full_time: Full-time
@@ -255,7 +255,7 @@ en:
           term_end: Term end date
           term_end_hint: If you’re not sure, enter when your current classes are expected to end
           term_start: Term start date
-          title: Add your term for %{school_name}
+          title: Add your term details for %{school_name}
       document_upload_term_label: "%{school_name} %{start_date} to %{end_date}:"
       edit:
         additional_information_header: Additional comments (optional)
