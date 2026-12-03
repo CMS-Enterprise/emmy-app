@@ -4,7 +4,7 @@ import { trackUserAction } from "../utilities/api"
 export default class extends Controller {
   static targets = ["content"]
 
-  handleClick(event) {
+  handleClick = (event) => {
     const modalHash = `#${this.element.id}`
     if (event.target.href?.includes(modalHash)) {
       trackUserAction("ApplicantOpenedHelpModal", {

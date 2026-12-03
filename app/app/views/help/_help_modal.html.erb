@@ -1,16 +1,21 @@
+<%
+  modal_id = local_assigns.fetch(:modal_id, "help-modal")
+  help_template = local_assigns.fetch(:help_template, "help/index")
+  help_url = local_assigns.key?(:help_url) ? local_assigns[:help_url] : help_path
+%>
 <div
   class="usa-modal maxw-none-important"
-  id="help-modal"
-  aria-labelledby="help-modal-heading"
-  aria-describedby="help-modal-description"
+  id="<%= modal_id %>"
+  aria-labelledby="<%= modal_id %>-heading"
+  aria-describedby="<%= modal_id %>-description"
   data-controller="help"
-  data-help-url="<%= help_path %>"
+  data-help-url="<%= help_url %>"
 >
   <div class="usa-modal__content">
     <div class="usa-modal__main">
       <div class="usa-modal__body padding-2" data-help-target="content">
         <%= turbo_frame_tag "help_content" do %>
-          <%= render template: "help/index" %>
+          <%= render template: help_template %>
         <% end %>
       </div>
     </div>
@@ -18,7 +23,7 @@
     <button
       type="button"
       class="usa-button usa-modal__close"
-      aria-label="Close this window"
+      aria-label="<%= t('help.close_modal') %>"
       data-close-modal>
       <svg class="usa-icon" aria-hidden="true" focusable="false" role="img">
         <use xlink:href="<%= uswds_sprite_icon_href("close") %>"></use>

@@ -193,4 +193,48 @@ RSpec.describe ApplicationController, type: :controller do
       expect(controller.send(:nsc_disabled?)).to be false
     end
   end
+
+  describe "#show_menu?" do
+    context "when the controller is in the cbv namespace" do
+      before do
+        allow(controller).to receive(:controller_path).and_return("cbv/employer_searches")
+        allow(controller).to receive(:activity_flow?).and_return(false)
+        allow(controller).to receive(:user_signed_in?).and_return(false)
+      end
+
+      it "returns true regardless of sign-in state" do
+        expect(controller.send(:show_menu?)).to be(true)
+      end
+    end
+
+    context "when the controller is in the activities namespace" do
+      before do
+        allow(controller).to receive(:controller_path).and_return("activities/entries")
+        allow(controller).to receive(:activity_flow?).and_return(true)
+        allow(controller).to receive(:user_signed_in?).and_return(false)
+      end
+
+      it "returns true for an anonymous, tokenized applicant" do
+        expect(controller.send(:show_menu?)).to be(true)
+      end
+    end
+
+    context "when neither the cbv nor activities flow applies" do
+      before do
+        allow(controller).to receive(:controller_path).and_return("households")
+        allow(controller).to receive(:activity_flow?).and_return(false)
+      end
+
+      it "returns true when signed in and not on the home page" do
+        allow(controller).to receive(:user_signed_in?).and_return(true)
+        allow(controller).to receive(:home_page?).and_return(false)
+        expect(controller.send(:show_menu?)).to be(true)
+      end
+
+      it "returns false when signed out" do
+        allow(controller).to receive(:user_signed_in?).and_return(false)
+        expect(controller.send(:show_menu?)).to be(false)
+      end
+    end
+  end
 end
