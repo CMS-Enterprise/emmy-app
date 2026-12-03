@@ -30,6 +30,15 @@ RSpec.describe Activities::EducationController, type: :controller do
       expect(response.body).to have_content(activity_flow.identity.date_of_birth.strftime("%B %-d, %Y"))
     end
 
+    it "links the manual entry option to the self-attestation form" do
+      get :verify
+
+      expect(response.body).to have_link(
+        I18n.t("activities.education.verify.manual_entry"),
+        href: new_activities_flow_education_path
+      )
+    end
+
     context "when NSC is disabled" do
       it "redirects to the self-attestation new path" do
         stub_environment_variable("NSC_DISABLED", "true") do
