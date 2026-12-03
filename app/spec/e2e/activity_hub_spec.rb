@@ -41,10 +41,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
           count: required_month_count, required_month_count: required_month_count)
       )
     end
-    let(:income_body) do
-      I18n.t("activities.hub.common_questions.income_body",
-        reporting_purpose: I18n.t("activities.hub.common_questions.reporting_purposes.application"))
-    end
+    let(:income_body) { I18n.t("activities.hub.common_questions.income_body") }
 
     def open_hub
       visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)

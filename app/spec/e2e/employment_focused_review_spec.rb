@@ -122,7 +122,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     verify_page(page, title: I18n.t("activities.success.show.employment_focused.title", agency_name: "Test Agency"))
     expect(page.evaluate_script("window.scrollY")).to eq(0)
     expect(page).to have_text(I18n.t("activities.success.show.subheading"))
-    expect(page).to have_text(I18n.t("activities.success.show.employment_focused.whats_next.head_of_household.subheading"))
+    expect(page).to have_text(Capybara.string(I18n.t("activities.success.show.head_of_household_description_html", agency_website: Rails.application.config.client_agencies["sandbox"].agency_contact_website)).text)
     expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
     take_percy_snapshot("Employment reporting - confirmation")
   end
