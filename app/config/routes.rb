@@ -143,6 +143,7 @@ Rails.application.routes.draw do
   end
 
   namespace :api do
+    get "document_scan_statuses/:signed_id", to: "document_scan_statuses#show", as: :document_scan_status
     scope :v1 do
       post "/invitations", to: "invitations#create"
       delete "/invitations/:token", to: "invitations#expire"
