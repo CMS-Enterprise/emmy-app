@@ -5,7 +5,8 @@ export default class extends Controller {
   static targets = ["content"]
 
   handleClick(event) {
-    if (event.target.href?.includes("#help-modal")) {
+    const modalHash = `#${this.element.id}`
+    if (event.target.href?.includes(modalHash)) {
       trackUserAction("ApplicantOpenedHelpModal", {
         source: event.target.dataset.source,
         variant: event.target.dataset.variant || "income"

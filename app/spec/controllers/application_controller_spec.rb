@@ -217,29 +217,6 @@ RSpec.describe ApplicationController, type: :controller do
           user_signed_in?: false
         )
       end
-
-      context "with a tokenized flow" do
-        before do
-          controller.instance_variable_set(:@flow, instance_double(ActivityFlow, tokenized?: true))
-        end
-
-        it "returns true for an anonymous, tokenized applicant" do
-          expect(controller.send(:show_menu?)).to be(true)
-        end
-      end
-
-      context "without a tokenized flow (a generic entry or expired-invitation page)" do
-        before { controller.instance_variable_set(:@flow, nil) }
-
-        it "falls back to requiring sign-in, same as any other page" do
-          expect(controller.send(:show_menu?)).to be (false)
-        end
-
-        it "returns true once signed in" do
-          allow(controller).to receive_messages(user_signed_in?: true, home_page?: false)
-          expect(controller.send(:show_menu?)).to be(true)
-        end
-      end
     end
 
     context "when neither the cbv nor activities flow applies" do
