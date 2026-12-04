@@ -225,6 +225,17 @@ RSpec.describe Aggregators::Sdk::NscFdshService, type: :service do
       end
     end
 
+    it "counts the failure in Datadog by error class" do
+      allow(DatadogMetrics).to receive(:increment)
+      stub_request(:post, "#{base_url}/#{education_enrollment_url}")
+        .to_return(status: 401, body: "request failed")
+
+      expect { service.fetch_enrollment_data(**request_attributes) }.to raise_error(described_class::ApiError)
+
+      expect(DatadogMetrics).to have_received(:increment)
+        .with("nsc.failure", tags: { error_class: described_class::AuthenticationError.name }).once
+    end
+
     it "counts an OAuth failure once without requesting enrollment" do
       stub_request(:post, token_url).to_return(status: 503, body: "unavailable")
 
