@@ -19,14 +19,16 @@
   <% columns.each do |label| %>
     <%= table.with_header_cell(scope: "col").with_content(label) %>
   <% end %>
-  <% term_groups.each do |terms| %>
+  <% ordered_groups = term_groups.sort_by { |terms| [ terms.first&.term_begin || Date.new(1, 1, 1), terms.first&.term_end || Date.new(1, 1, 1) ] }.reverse %>
+  <% display_groups = tokenized && !self_attested ? ordered_groups.flatten.map { |term| [ term ] } : ordered_groups %>
+  <% display_groups.each do |terms| %>
     <% term = terms.first %>
     <% if term %>
       <% dates = safe_join([ format_date(term.term_begin), format_date(term.term_end) ], " – ") %>
       <% dates = safe_join([ term.school_name.to_s.titlecase.presence || t("shared.not_applicable"), dates ], tag.br) if show_school_names %>
       <% status = safe_join(terms.map { |entry| education_summary_enrollment_status(entry, use_enrolled_label: tokenized) }, tag.br) %>
-      <% credits_applicable = activity.partially_self_attested? && term.less_than_half_time? && !term.supplemental_sufficient_enrollment? %>
-      <% credits = term.credit_hours %>
+      <% credits_applicable = activity.partially_self_attested? && (term.less_than_half_time? || (tokenized && term.non_enrolled?)) && !term.supplemental_sufficient_enrollment? %>
+      <% credits = tokenized && term.non_enrolled? ? 0 : term.credit_hours %>
     <% else %>
       <% dates = safe_join([ format_date(activity.self_attested_term_start), format_date(activity.self_attested_term_end) ], " – ") %>
       <% status = activity.self_attested_enrollment_status_display %>

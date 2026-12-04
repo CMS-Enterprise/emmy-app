@@ -36,6 +36,13 @@ RSpec.describe LauncherController, type: :controller do
       end
     end
 
+    it "offers Quinn's supplemental enrollment history in the fake scenario options" do
+      get :advanced
+
+      scenarios = Capybara.string(response.body).find("#fake-test-scenarios-content", visible: :all)
+      expect(scenarios).to have_field("Quinn Testuser", type: "radio", with: "supplemental_enrollment_history_quinn", visible: :all)
+    end
+
     context "with the mixed partial enrollment scenario" do
       let(:profile) { Launcher::FakeNscScenarios.by_key("partial_enrollment_riley") }
       let(:rendered) { Capybara.string(response.body) }
