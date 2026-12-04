@@ -54,7 +54,7 @@ npm install
 ```
 
 Ask an engineer for access to the Nava Percy organization. Open the
-[Emmy project](https://percy.io/0aa1a93f/web/Emmy-Snapshot-Spike-0fa3da7f)
+[Emmy project](https://percy.io/0aa1a93f/web/emmy-app)
 and select **Project settings** to copy its project-level `PERCY_TOKEN`.
 Save it once in `app/.env.local` or `app/.env.test.local`:
 
