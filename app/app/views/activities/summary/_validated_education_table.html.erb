@@ -9,5 +9,5 @@
   { label: t("components.enrollment_term_table_component.school_or_program"), value: first_term&.school_name&.titlecase }
 ])) %>
 
-<% enrollment_term_groups = enrollment_terms.group_by { |term| [ term.term_begin, term.term_end ] }.values %>
+<% enrollment_term_groups = activity.activity_flow.tokenized? ? NscEnrollmentTerm.visible_enrollment_histories(enrollment_terms) : enrollment_terms.group_by { |term| [ term.term_begin, term.term_end ] }.values %>
 <%= render "activities/summary/education_term_table", activity: activity, term_groups: enrollment_term_groups %>
