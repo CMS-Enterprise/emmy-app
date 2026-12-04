@@ -104,6 +104,7 @@ jobs:
         if: success() && steps.percy_selection.outputs.snapshots != ''
         env:
           PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
+          PERCY_TARGET_COMMIT: '4e493686e2fd5be19c772c4c24bdd505f665ab61' # Temporary baseline for the FFS-4431 smoke test.
           PERCY_PARTIAL_BUILD: ${{ github.event_name == 'pull_request' && '1' || '' }}
           PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
           REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
