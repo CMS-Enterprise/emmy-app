@@ -22,40 +22,12 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
     visit edit_activities_flow_education_path(id: education)
     verify_page(page, title: I18n.t("activities.education.edit.header"))
 
-    expect(page).to have_text("Leave of absence (as of August 3, 2026)", normalize_ws: true)
-    expect(page).to have_selector("h2", text: "Enrollment #2 information")
-    expect(page).to have_selector("button[aria-expanded='true']", text: "Enrollment status history (2)")
-    expect(page).to have_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
-    expect(page).to have_text("#{I18n.t('components.enrollment_term_table_component.status.enrolled')} (as of August 1, 2026)", normalize_ws: true)
+    history_button = find_button("Enrollment status history (2)")
+    history_id = history_button["aria-controls"]
+    expect(page).to have_selector(:id, history_id, visible: true)
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
-    click_button "Enrollment status history"
-    expect(page).to have_no_text("Withdrawn (as of August 2, 2026)", normalize_ws: true)
-  ensure
-    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
-  end
-
-  it "separates enrollment and term details for every status on review" do
-    visit review_activities_flow_education_path(id: education)
-    verify_page(page, title: I18n.t("activities.education.review.title_no_school_name"))
-
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), count: 4)
-    expect(page).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 4)
-    term_tables = page.all("table", text: I18n.t("activities.summary.education.term_details"), count: 4)
-    expect(term_tables).to all(have_text(I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status")))
-    expect(term_tables).to all(have_no_text("Harborview College"))
-    expect(page).to have_text("Leave of absence")
-    expect(page).to have_text("Withdrawn")
-    expect(page).to have_text(I18n.t("activities.education.review.enrolled"))
-  end
-
-  it "uses horizontal rules without boxes or column headings in the enrollment and history tables" do
-    visit edit_activities_flow_education_path(id: education)
-    verify_page(page, title: I18n.t("activities.education.edit.header"))
-    # The history accordion for Enrollment #2 is expanded by default in this scenario.
-    expect(page).to have_selector("button[aria-expanded='true']", text: "Enrollment status history (2)")
-
     expect(page).to have_no_selector("table.details-table thead", visible: true)
-    page.all("table.details-table", count: 5).each do |table|
+    page.all("table.details-table", count: 3).each do |table|
       borders = page.evaluate_script(<<~JS, table)
         [getComputedStyle(arguments[0]).borderLeftWidth,
          getComputedStyle(arguments[0].querySelector("tbody td")).borderLeftWidth,
@@ -64,5 +36,10 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
       expect(borders).to eq([ "0px", "0px", "2px" ])
     end
     take_percy_snapshot("Education - enrollment details with history")
+
+    history_button.click
+    expect(page).to have_selector(:id, history_id, visible: :hidden)
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 end

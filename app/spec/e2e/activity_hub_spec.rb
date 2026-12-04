@@ -468,7 +468,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.hub.title"))
 
     current_flow = ActivityFlow.order(created_at: :desc).first
-    education_activity = create(:education_activity, activity_flow: current_flow)
+    education_activity = create(:education_activity, activity_flow: current_flow, credit_hours: 4, additional_comments: nil)
     create(:nsc_enrollment_term, education_activity:)
 
     visit activities_flow_root_path
@@ -478,6 +478,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     click_button I18n.t("activities.hub.review_and_submit")
     verify_page(page, title: I18n.t("activities.summary.title"))
     expect(page).to have_content "Test University"
+    take_percy_snapshot("Community Engagement - review with education")
 
     click_button I18n.t("activities.summary.submit", agency_name: I18n.t("shared.agency_full_name.sandbox"))
     expect(page).to have_selector(".usa-checkbox > .usa-error-message", text: I18n.t("activities.submit.consent_required"))

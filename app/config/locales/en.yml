@@ -1325,7 +1325,7 @@ en:
       school_or_program: School or program
       status:
         deceased: Deceased
-        enrolled: Enrollment status not released by school
+        enrolled: Enrolled
         full_time: Full-time
         graduated: Graduated
         half_time: Half-time
@@ -1526,6 +1526,9 @@ en:
         title: Riley Testuser
       settings:
         title: Agency settings
+      supplemental_enrollment_history:
+        description: Maple Grove reports Enrolled, then Less than half-time for the same term. Cedar Grove reports them in the reverse order. Enter credits for all four records to check enrollment review.
+        title: Quinn Testuser
   maintenance:
     body_1: The site is not available right now. Any information you entered will not be saved.
     body_2: Visit your agency's website for more information on how to submit proof of income for your benefits.
