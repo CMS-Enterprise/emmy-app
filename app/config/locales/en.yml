@@ -534,7 +534,7 @@ en:
     expired_invitations:
       show:
         agency_fallback: your benefits agency
-        body: This can happen if you've already submitted information via %{agency_acronym}'s self-service portal or if the time to submit has expired. Please reach out to %{agency_acronym} for assistance.
+        body: This can happen if you've already submitted information via %{agency_name}'s self-service portal or if the time to submit has expired. Please reach out to %{agency_name} for assistance.
         title: Your verification link is no longer valid
         visit_agency: Visit %{agency_name} website
     hub:

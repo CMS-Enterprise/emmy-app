@@ -166,7 +166,7 @@ RSpec.describe "e2e Employment self-attestation review flow", :js, type: :featur
     # Review page
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Gainesville Wrecking"))
     expect(page).to have_selector("h1 + p br", visible: :all)
-    expect(page).to have_text(I18n.t("activities.employment.review.employment_focused.comment_prompt", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+    expect(page).to have_text(I18n.t("activities.employment.review.employment_focused.comment_prompt", agency_name: I18n.t("shared.agency_full_name.sandbox")))
     expect(page).to have_content "Gainesville Wrecking"
     expect(page).to have_content "942 W Harlan Ave"
     expect(page).to have_content "Donny Spears"
