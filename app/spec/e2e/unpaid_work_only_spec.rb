@@ -60,7 +60,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       end
 
       # Work information: confirm the unpaid form is shown.
-      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
       click_link I18n.t("activities.activity_header_component.back")
 
       # Hub: return and start adding unpaid work again.
@@ -68,7 +68,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       within("[data-activity-type='unpaid_work']") { click_button I18n.t("activities.hub.add") }
 
       # Work information: confirm the unpaid form is shown.
-      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
       fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example unpaid work"
       click_button I18n.t("activities.employment_info.continue")
 
@@ -104,7 +104,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
 
       # Edit: the unpaid work information is preserved.
       visit edit_activities_flow_income_employment_path(id: activity, from_edit: 1)
-      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
       expect(page).to have_field(I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example unpaid work")
 
       # Submit: complete the tokenized community engagement flow.

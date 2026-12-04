@@ -13,6 +13,43 @@ RSpec.describe Activities::Education::OtherController, type: :controller do
   end
 
   describe "#show" do
+    context "with unpaid work only" do
+      let(:activity_flow) { create(:activity_flow, unpaid_work_only: true) }
+
+      before { get :show }
+
+      it "labels the internship as unpaid" do
+        expect(Capybara.string(response.body)).to have_button(
+          I18n.t("activities.education.other.show.accordion.internship.unpaid.title"))
+      end
+
+      it "describes unpaid hours and links to unpaid work entry" do
+        document = Capybara.string(response.body)
+
+        expect(document).to have_text(I18n.t("activities.education.other.show.accordion.internship.unpaid.body"))
+        expect(document).to have_link(I18n.t("activities.education.other.show.accordion.internship.unpaid.link"), href: new_activities_flow_income_employment_path(
+          compensation_type: "unpaid_or_in_kind", back_url: "education_other"))
+        expect(document).to have_no_link(I18n.t("activities.education.other.show.accordion.internship.link"))
+      end
+    end
+
+    context "with standard community engagement" do
+      before { get :show }
+
+      it "keeps the existing internship wording" do
+        expect(Capybara.string(response.body)).to have_button(
+          I18n.t("activities.education.other.show.accordion.internship.title"))
+      end
+
+      it "keeps the existing body and employment link" do
+        document = Capybara.string(response.body)
+
+        expect(document).to have_text(I18n.t("activities.education.other.show.accordion.internship.body"))
+        expect(document).to have_link(I18n.t("activities.education.other.show.accordion.internship.link"))
+        expect(document).to have_no_link(I18n.t("activities.education.other.show.accordion.internship.unpaid.link"))
+      end
+    end
+
     context "with page view analytics" do
       let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation)) }
 
