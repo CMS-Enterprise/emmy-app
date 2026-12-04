@@ -443,7 +443,7 @@ en:
         edit_employer: Edit %{employer_name} information
         employer_info: Employer information
         employment_focused:
-          comment_prompt: If you'd like to provide additional context, add a comment for %{agency_initials}.
+          comment_prompt: If you'd like to provide additional context, add a comment for %{agency_name}.
           description: Review the information you've added for %{employer_name}.
         gross_income: Gross income
         name: Name
