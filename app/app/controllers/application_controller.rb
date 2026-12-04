@@ -81,8 +81,7 @@ class ApplicationController < ActionController::Base
   end
 
   def show_menu?
-    return true if controller_path.start_with?("cbv/")
-    return true if activity_flow? && @flow&.tokenized?
+    return true if controller_path.start_with?("cbv/") || activity_flow?
     user_signed_in? && !home_page?
   end
 
