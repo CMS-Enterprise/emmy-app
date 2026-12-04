@@ -14,14 +14,14 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
     it "renders the design copy with agency-specific instructions" do
       expect(response).to have_http_status(:ok)
       expect(document).to have_selector("h1", text: "Your verification link is no longer valid")
-      expect(document).to have_text("This can happen if you've already submitted information via LDH's self-service portal or if the time to submit has expired. Please reach out to LDH for assistance.")
+      expect(document).to have_text("This can happen if you've already submitted information via Louisiana Department of Health's self-service portal or if the time to submit has expired. Please reach out to Louisiana Department of Health for assistance.")
     end
 
     it "opens the agency website in a new tab with secure link attributes" do
-      link = document.find_link("Visit LDH website")
+      link = document.find_link("Visit Louisiana Department of Health website")
 
-      expect(document).to have_link("Visit LDH website", href: agency.agency_contact_website, target: "_blank")
-      expect(document.find_link("Visit LDH website")[:rel].split).to contain_exactly("noopener", "noreferrer")
+      expect(document).to have_link("Visit Louisiana Department of Health website", href: agency.agency_contact_website, target: "_blank")
+      expect(document.find_link("Visit Louisiana Department of Health website")[:rel].split).to contain_exactly("noopener", "noreferrer")
       expect(link["data-controller"]).to eq("expired-invitation")
       expect(link["data-action"]).to eq("click->expired-invitation#trackAgencyWebsiteClick")
     end
@@ -63,7 +63,7 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
     end
 
     it "uses the link's agency and does not show a session timeout modal" do
-      expect(document).to have_link("Visit LDH website", href: agency.agency_contact_website)
+      expect(document).to have_link("Visit Louisiana Department of Health website", href: agency.agency_contact_website)
       expect(document).to have_no_selector("#session-timeout-modal", visible: :all)
     end
   end
@@ -85,7 +85,7 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
     end
 
     it "uses the domain's agency" do
-      expect(document).to have_link("Visit LDH website", href: agency.agency_contact_website)
+      expect(document).to have_link("Visit Louisiana Department of Health website", href: agency.agency_contact_website)
     end
   end
 end
