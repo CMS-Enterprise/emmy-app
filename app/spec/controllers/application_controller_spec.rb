@@ -209,16 +209,6 @@ RSpec.describe ApplicationController, type: :controller do
       end
     end
 
-    context "when the controller is in the activities namespace" do
-      before do
-        allow(controller).to receive_messages(
-          controller_path: "activities/entries",
-          activity_flow?: true,
-          user_signed_in?: false
-        )
-      end
-    end
-
     context "when neither the cbv nor activities flow applies" do
       before do
           allow(controller).to receive_messages(
