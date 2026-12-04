@@ -608,8 +608,8 @@ RSpec.describe Activities::EmploymentController, type: :controller do
 
       it "uses unpaid work in the browser title, review table and comments field" do
         rendered = Capybara.string(response.body)
-        expect(rendered).to have_title("Review your unpaid work information for #{employment_activity.employer_name}")
-        expect(rendered).to have_table("Unpaid work information")
+        expect(rendered).to have_title(I18n.t("activities.employment.review.unpaid_title", employer_name: employment_activity.employer_name))
+        expect(rendered).to have_table(I18n.t("activities.employment.review.unpaid_work_information"))
         expect(rendered).to have_field(I18n.t("activities.employment.review.unpaid_or_in_kind.additional_comments_description_unpaid",
           agency_name: I18n.t("shared.agency_full_name.sandbox")))
       end
