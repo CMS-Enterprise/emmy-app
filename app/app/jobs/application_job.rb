@@ -49,6 +49,13 @@ class ApplicationJob < ActiveJob::Base
       executions: self.executions,
       max_attempts: self.class.max_attempts
     }.merge(trace_metadata))
+    DatadogMetrics.increment("job.failed", tags: {
+      job_class: (self.class.name || "UnknownJob"),
+      queue_name: (self.queue_name || "default"),
+      error_class: error.class.name,
+      is_silenced: error.is_a?(ApplicationJob::SilencedError),
+      final_attempt: self.executions.to_i >= self.class.max_attempts.to_i
+    })
     raise error
   end
 end

@@ -73,5 +73,7 @@ class Cbv::SynchronizationsController < Cbv::BaseController
       aggregator_account_id: @payroll_account.aggregator_account_id,
       wait_time_seconds: wait_time_seconds
     })
+    DatadogMetrics.distribution("sync.wait_time_seconds", wait_time_seconds,
+      tags: { provider: provider, flow_type: @payroll_account.flow_type })
   end
 end

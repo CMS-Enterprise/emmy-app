@@ -23,6 +23,20 @@ RSpec.describe ApplicationJob do
       TestJob.perform_now
     end
 
+    it "counts the failure in Datadog without the error message" do
+      allow(DatadogMetrics).to receive(:increment)
+
+      TestJob.perform_now
+
+      expect(DatadogMetrics).to have_received(:increment).with("job.failed", tags: {
+        job_class: "TestJob",
+        queue_name: "default",
+        error_class: "StandardError",
+        is_silenced: false,
+        final_attempt: false
+      })
+    end
+
     it "results in the job still remaining enqueued in to retry in the future" do
       expect do
         TestJob.perform_now
