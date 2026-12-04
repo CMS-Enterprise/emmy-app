@@ -601,7 +601,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       end
     end
 
-    context "with unpaid work selected on a generic link" do
+    context "when the applicant selects unpaid work" do
       let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
 
       before { get :review, params: { id: employment_activity.id } }

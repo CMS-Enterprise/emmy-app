@@ -668,7 +668,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
     end
 
     context "with self-attested employment activities" do
-      context "with unpaid work selected on a generic link" do
+      context "when the applicant selects unpaid work" do
         let(:work) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
 
         before do
