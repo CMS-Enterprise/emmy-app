@@ -41,6 +41,10 @@ class EmploymentActivity < Activity
     unpaid_or_in_kind? && !activity_flow.employment_focused?
   end
 
+  def unpaid_work_review?
+    uses_unpaid_work_flow? && activity_flow.tokenized?
+  end
+
   def self.activity_type
     :employment
   end

@@ -1,11 +1,16 @@
 <% other = @employment_activity.uses_unpaid_work_flow? %>
-<% unpaid = @flow.unpaid_work_only? %>
+<% unpaid = @employment_activity.unpaid_work_review? %>
 <%# i18n-tasks-use t('activities.employment.review.description') %>
 <%# i18n-tasks-use t('activities.employment.review.unpaid_or_in_kind.description') %>
 <%# i18n-tasks-use t('activities.employment.review.additional_comments_description') %>
 <%# i18n-tasks-use t('activities.employment.review.unpaid_or_in_kind.additional_comments_description') %>
 <%# i18n-tasks-use t('activities.employment.review.unpaid_or_in_kind.additional_comments_description_unpaid') %>
-<% content_for :title, t("activities.employment.review.title", employer_name: @employment_activity.employer_name) %>
+<% review_title = if unpaid
+                    t(".unpaid_title", employer_name: @employment_activity.employer_name)
+                  else
+                    t(".title", employer_name: @employment_activity.employer_name)
+                  end %>
+<% content_for :title, review_title %>
 
 <% unless @flow.employment_focused? %>
   <% content_for :activity_flow_header do %>
@@ -19,7 +24,7 @@
 <% end %>
 
 <h1>
-  <%= t("activities.employment.review.title", employer_name: @employment_activity.employer_name) %>
+  <%= review_title %>
 </h1>
 <p>
   <% if @flow.employment_focused? %>

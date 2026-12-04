@@ -601,6 +601,24 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       end
     end
 
+    context "with unpaid work selected on a standard invitation" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+      let(:invitation) { create(:activity_flow_invitation) }
+
+      before do
+        activity_flow.update!(activity_flow_invitation: invitation, reporting_window_type: "application")
+        get :review, params: { id: employment_activity.id }
+      end
+
+      it "uses unpaid work in the browser title, review table and comments field" do
+        rendered = Capybara.string(response.body)
+        expect(rendered).to have_title("Review your unpaid work information for #{employment_activity.employer_name}")
+        expect(rendered).to have_table("Unpaid work information")
+        expect(rendered).to have_field(I18n.t("activities.employment.review.unpaid_or_in_kind.additional_comments_description_unpaid",
+          agency_name: I18n.t("shared.agency_full_name.sandbox")))
+      end
+    end
+
     context "with an employment-focused flow" do
       before { activity_flow.update!(employment_focused: true) }
 
@@ -762,12 +780,6 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         expect(table).to have_no_text(I18n.l(second_month, format: :month_year))
         expect(table).to have_no_text(I18n.t("activities.employment.review.gross_income"))
         expect(table).to have_no_text(ActiveSupport::NumberHelper.number_to_currency(500))
-        expect(rendered).to have_text(
-          I18n.t(
-            "activities.employment.review.unpaid_or_in_kind.additional_comments_description",
-            agency_name: I18n.t("shared.agency_full_name.sandbox")
-          )
-        )
       end
 
       it "gives each month edit link a month-specific accessible name" do

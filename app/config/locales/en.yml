@@ -463,6 +463,8 @@ en:
           work_contact_phone: Work contact phone number
           work_hours: Work hours
           work_information: Work information
+        unpaid_title: Review your unpaid work information for %{employer_name}
+        unpaid_work_information: Unpaid work information
       title: Employment
       title_singular: Employment
       unpaid_or_in_kind:
@@ -817,6 +819,8 @@ en:
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.
+      self_attested_employment_table:
+        unpaid_work_details: Unpaid work details
       submit: Submit to %{agency_name}
       title: Review and submit your community engagement report
     unpaid_work:

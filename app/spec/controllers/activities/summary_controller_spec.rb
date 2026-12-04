@@ -668,6 +668,27 @@ RSpec.describe Activities::SummaryController, type: :controller do
     end
 
     context "with self-attested employment activities" do
+      context "with unpaid work selected on a standard invitation" do
+        let(:invitation) { create(:activity_flow_invitation) }
+        let(:work) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+
+        before do
+          activity_flow.update!(activity_flow_invitation: invitation)
+          create(:volunteering_activity, activity_flow: activity_flow, created_at: work.created_at + 1.minute)
+          get :show
+        end
+
+        it "identifies the unpaid work activity and labels its contact details" do
+          review = Capybara.string(response.body)
+          expect(review).to have_selector("h2", exact_text: "Activity 1: Unpaid work", normalize_ws: true)
+          expect(review).to have_selector("h3", exact_text: "Unpaid work details", normalize_ws: true)
+          contacts = review.find(:table, "Unpaid work information")
+          expect(contacts.all("tbody th").map { |cell| cell.text.squish }).to eq([
+            "Who you worked for", "Address", "Work contact name", "Work contact email", "Work contact phone number"
+          ])
+        end
+      end
+
       it "includes self-attested employment in all_activities list" do
         employment_activity = create(
           :employment_activity, activity_flow: activity_flow)

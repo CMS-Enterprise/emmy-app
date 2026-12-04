@@ -1,56 +1,20 @@
-<% employer_information = t("shared.table_headers.employer_information") %>
-<%= render(TableComponent.new(caption: employer_information)) do |table| %>
-  <%= table.with_header_cell(scope: "col") { employer_information } %>
-  <%= table.with_header_cell(scope: "col") { t("shared.table_headers.your_details") } %>
-  <%= table.with_row do |row| %>
-    <% header = t("activities.summary.employment.employer") %>
-    <%= row.with_data_cell(is_header: true) do %>
-      <%= header %>
-    <% end %>
-    <%= row.with_data_cell(data_label: header) do %>
-      <%= activity.employer_name.presence || t("shared.not_applicable") %>
-    <% end %>
-  <% end %>
-
-  <%= table.with_row do |row| %>
-    <% header = t("activities.summary.employment.address") %>
-    <%= row.with_data_cell(is_header: true) do %>
-      <%= header %>
-    <% end %>
-    <%= row.with_data_cell(data_label: header) do %>
-      <%= activity.formatted_address.presence || t("shared.not_applicable") %>
-    <% end %>
-  <% end %>
-
-  <%= table.with_row do |row| %>
-    <% header = t("activities.summary.employment.contact_name") %>
-    <%= row.with_data_cell(is_header: true) do %>
-      <%= header %>
-    <% end %>
-    <%= row.with_data_cell(data_label: header) do %>
-      <%= activity.contact_name.presence || t("shared.not_applicable") %>
-    <% end %>
-  <% end %>
-
-  <%= table.with_row do |row| %>
-    <% header = t("activities.summary.employment.contact_email") %>
-    <%= row.with_data_cell(is_header: true) do %>
-      <%= header %>
-    <% end %>
-    <%= row.with_data_cell(data_label: header) do %>
-      <%= activity.contact_email.presence || t("shared.not_applicable") %>
-    <% end %>
-  <% end %>
-
-  <%= table.with_row do |row| %>
-    <% header = t("activities.summary.employment.contact_phone") %>
-    <%= row.with_data_cell(is_header: true) do %>
-      <%= header %>
-    <% end %>
-    <%= row.with_data_cell(data_label: header) do %>
-      <%= activity.contact_phone_number.presence || t("shared.not_applicable") %>
-    <% end %>
-  <% end %>
+<% if unpaid_work %>
+  <h3>
+    <%= t(".unpaid_work_details") %>
+  </h3>
+  <%= render "activities/employment/unpaid_work_contact_table", employment_activity: activity %>
+<% else %>
+  <%= render ContactInfoReviewTableComponent.new(
+    field_header: t("shared.table_headers.employer_information"),
+    value_header: t("shared.table_headers.your_details"),
+    rows: [
+      { label: t("activities.summary.employment.employer"), value: activity.employer_name },
+      { label: t("activities.summary.employment.address"), value: activity.formatted_address },
+      { label: t("activities.summary.employment.contact_name"), value: activity.contact_name },
+      { label: t("activities.summary.employment.contact_email"), value: activity.contact_email },
+      { label: t("activities.summary.employment.contact_phone"), value: activity.contact_phone_number }
+    ]
+  ) %>
 <% end %>
 
 <% unpaid = activity.uses_unpaid_work_flow? %>
