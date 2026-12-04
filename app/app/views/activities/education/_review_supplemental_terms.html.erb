@@ -1,0 +1,61 @@
+<% term_details = t("activities.summary.education.term_details") %>
+<% self_attested_status_label = t("activities.education.review.enrollment_status_self_attested") %>
+<%= render(TableComponent.new(
+  caption: term_details,
+  activity_hours_review: true
+)) do |table| %>
+  <%= table.with_header_cell(is_header: true, class_names: "text-nowrap")
+           .with_content(t("activities.education.review.term")) %>
+  <%= table.with_header_cell(is_header: true)
+         .with_content(status_label) %>
+  <% if show_self_attested_status %>
+    <%= table.with_header_cell(is_header: true).with_content(self_attested_status_label) %>
+  <% end %>
+  <%= table.with_header_cell(is_header: true)
+         .with_content(t("activities.education.review.credit_hours_self_attested")) %>
+  <%= table.with_header_cell(is_header: true)
+         .with_content(t("activities.education.review.community_engagement_hours")) %>
+  <%= table.with_header_cell(is_header: true, class_names: "text-nowrap")
+         .with_content(tag.span(t("activities.education.review.edit"), class: "usa-sr-only")) %>
+
+  <% history.each do |enrollment_term| %>
+    <% term_index = supplemental_terms.index { |term| term.id == enrollment_term.id } %>
+    <% edit_path = if term_index
+                     edit_activities_flow_education_term_credit_hour_path(
+                       education_id: @education_activity,
+                       id: term_index,
+                       from_review: 1,
+                       from_edit: params[:from_edit].presence
+                     )
+                   end %>
+    <% credit_hours = enrollment_term.credit_hours || 0 %>
+    <% sufficient_enrollment = enrollment_term.supplemental_sufficient_enrollment? %>
+    <% community_engagement_hours = sufficient_enrollment ? ActivityFlowProgressCalculator::PER_MONTH_HOURS_THRESHOLD : @education_activity.community_engagement_hours(credit_hours) %>
+    <%= table.with_row do |row| %>
+      <%= row.with_data_cell(data_label: t("activities.education.review.term"), is_header: true) do %>
+        <%= format_date(enrollment_term.term_begin) %>
+        &dash;
+        <%= format_date(enrollment_term.term_end) %>
+        <% if edit_path %>
+          <%= render "activities/education/term_edit_link", term: enrollment_term, edit_path: edit_path, class_names: "usa-link mobile-edit-link" %>
+        <% end %>
+      <% end %>
+      <%= row.with_data_cell(data_label: status_label) do %>
+        <%= render "activities/education/enrollment_status", term: enrollment_term,
+          status: enrollment_term.enrollment_enrolled? ? t("activities.education.review.enrolled") : enrollment_term.enrollment_status_display %>
+      <% end %>
+      <% if show_self_attested_status %>
+        <%= row.with_data_cell(data_label: self_attested_status_label).with_content(term_index && enrollment_term.enrollment_enrolled? ? enrollment_term.supplemental_enrollment_status_display : t("shared.not_applicable")) %>
+      <% end %>
+      <%= row.with_data_cell(data_label: t("activities.education.review.credit_hours_self_attested"))
+             .with_content(!term_index || sufficient_enrollment ? t("shared.not_applicable") : format_decimal_amount(credit_hours)) %>
+      <%= row.with_data_cell(data_label: t("activities.education.review.community_engagement_hours"))
+             .with_content(term_index ? format_decimal_amount(community_engagement_hours) : t("shared.not_applicable")) %>
+      <%= row.with_data_cell(class_names: "desktop-edit-link") do %>
+        <% if edit_path %>
+          <%= render "activities/education/term_edit_link", term: enrollment_term, edit_path: edit_path, class_names: "usa-link" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
