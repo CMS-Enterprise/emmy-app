@@ -17,13 +17,12 @@
   ) %>
 <% end %>
 
-<% unpaid = activity.uses_unpaid_work_flow? %>
 <% monthly_details = t("activities.summary.monthly_details") %>
 <h3><%= monthly_details %></h3>
 <%= render(TableComponent.new(caption: monthly_details, multi_column: true)) do |table| %>
   <%= table.with_header_cell(colspan: 1)
          .with_content(t("activities.summary.employment.month")) %>
-  <% unless unpaid %>
+  <% unless unpaid_work %>
     <%= table.with_header_cell(colspan: 1)
          .with_content(t("activities.summary.employment.gross_income")) %>
   <% end %>
@@ -34,7 +33,7 @@
     <%= table.with_row do |row| %>
       <%= row.with_data_cell(data_label: t("activities.summary.employment.month"), is_header: true)
              .with_content(I18n.l(activity_month.month, format: :month_year)) %>
-      <% unless unpaid %>
+      <% unless unpaid_work %>
         <%= row.with_data_cell(data_label: t("activities.summary.employment.gross_income"))
                .with_content(number_to_currency(activity_month.gross_income)) %>
       <% end %>

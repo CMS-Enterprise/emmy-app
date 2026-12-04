@@ -601,14 +601,10 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       end
     end
 
-    context "with unpaid work selected on a standard invitation" do
+    context "with unpaid work selected on a generic link" do
       let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
-      let(:invitation) { create(:activity_flow_invitation) }
 
-      before do
-        activity_flow.update!(activity_flow_invitation: invitation, reporting_window_type: "application")
-        get :review, params: { id: employment_activity.id }
-      end
+      before { get :review, params: { id: employment_activity.id } }
 
       it "uses unpaid work in the browser title, review table and comments field" do
         rendered = Capybara.string(response.body)

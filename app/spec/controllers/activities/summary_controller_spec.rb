@@ -668,12 +668,10 @@ RSpec.describe Activities::SummaryController, type: :controller do
     end
 
     context "with self-attested employment activities" do
-      context "with unpaid work selected on a standard invitation" do
-        let(:invitation) { create(:activity_flow_invitation) }
+      context "with unpaid work selected on a generic link" do
         let(:work) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
 
         before do
-          activity_flow.update!(activity_flow_invitation: invitation)
           create(:volunteering_activity, activity_flow: activity_flow, created_at: work.created_at + 1.minute)
           get :show
         end

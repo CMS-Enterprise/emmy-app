@@ -27,7 +27,7 @@
 
 <div class="margin-top-4">
 <% @all_activities.each_with_index do |activity_data, index| %>
-  <% unpaid_work = activity_data[:employment_activity]&.unpaid_work_review? %>
+  <% unpaid_work = activity_data[:employment_activity]&.uses_unpaid_work_flow? %>
   <section>
     <h2>
       <%# i18n-tasks-use t("activities.education.title_singular") %>

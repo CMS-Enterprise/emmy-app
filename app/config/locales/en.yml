@@ -454,7 +454,6 @@ en:
         save: Add to my report
         title: Review your employment information for %{employer_name}
         unpaid_or_in_kind:
-          additional_comments_description: Share any comments or additional information about your unpaid or in-kind work that you’d like %{agency_name} to know.
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your Community Engagement Report.
           who_you_worked_for: Who you worked for
