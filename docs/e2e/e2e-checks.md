@@ -40,6 +40,53 @@ RSpec.describe "Test name here", type: :feature, js: true do
 end
 ```
 
+## Percy visual snapshots
+
+### Run Percy locally
+
+Copy the write-only token from **Project settings** and set `PERCY_TOKEN` in
+the gitignored `app/.env.local` or `app/.env.test.local`. [Emmy Percy project](https://percy.io/0aa1a93f/web/emmy-app)
+
+From `app/`, run `npm run percy:e2e` and open the build link in the output.
+To run only the Activity Hub example, pass an RSpec filter.
+
+```bash
+npm run percy:e2e -- --example "opens the review page when activities have been added"
+```
+
+### Review a PR
+
+On a PR from an Emmy branch, add `visual-review` and share **Review in Percy**
+from the **E2E Tests** run summary. Remove and re-add the label for a newer commit.
+**Re-run jobs** uses the original commit.
+
+Percy selects snapshots from the PR diff. Shared or unmapped UI paths add
+representative snapshots. If no configured UI paths match, the labeled run
+skips E2E and upload. Regular E2E runs separately.
+
+### Add a snapshot
+
+Call `take_percy_snapshot("Activity Hub - empty")` after the assertions that
+verify the screen state. Use synthetic data and fixed dates.
+
+Use a unique `Group - state` name and make sure the group's paths cover the
+screen. Add the UI path to an existing group or create a group for a new area.
+For a new group, add one of its snapshots to `representatives` so shared UI
+changes cover it.
+[Snapshot config](../../app/config/percy_snapshots.yml)
+
+For a before-and-after diff on an uncovered screen, capture its starting
+state on `main` before changing it.
+
+### Refresh the baseline
+
+Set `PERCY_TOKEN` as an Actions secret and configure `main` as Percy’s default
+and auto-approved branch.
+
+After a batch of UI merges, use **Actions → E2E Tests → Run workflow** on
+`main`. The current 72 snapshots render at two widths across four browsers
+for **576 screenshots** per full run.
+
 ## "Record mode" vs "Replay mode"
 Tests run by default in "replay mode", which replays E2E recordings so we don't make requests to third-party systems (like Argyle/Pinwheel). When adding or changing a test, we first need to use "record mode" to save the aggregator data recordings, and commit the `spec/support/fixtures/e2e/` folder for that recording.
 

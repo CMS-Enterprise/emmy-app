@@ -14,6 +14,7 @@ Tag product and design in Slack for acceptance: @emmy-acceptance-testers
 - [ ] Acceptance testing prior to merge
   * This change can be verified visually via screenshots attached below or by sending a link to a local development environment to the acceptance tester
   * Acceptance testing should be done by **design** for visual changes, **product** for behavior/logic changes, **or both** for changes that impact both.
+  * For Percy visual review, add `visual-review` when ready and share **Review in Percy** from the Actions summary. Remove and re-add the label for a newer commit. **Re-run jobs** uses the original commit.
 - [ ] Acceptance testing in PR Environment
   * This change can be verified in a CMS Cloud PR environment. Run [this GitHub Action](https://github.com/CMS-Enterprise/emmy-app/actions/workflows/cms-pr-environment-checks.yml) with the existing PR number.
 - [ ] Acceptance testing after merge

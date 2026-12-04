@@ -29,6 +29,7 @@ RSpec.describe "Employer search errors", :js, type: :feature do
     search_field = find("#query").native.rect
     search_button = find_button(I18n.t("cbv.employer_searches.show.search")).native.rect
     expect(search_field.y).to be_within(1).of(search_button.y)
+    take_percy_snapshot("Income Verification - empty employer search error")
 
     fill_in "query", with: "Example Employer"
     expect(page).to have_selector("#query_error.usa-error-message", text: I18n.t("cbv.employer_searches.search_form.query_required"))
