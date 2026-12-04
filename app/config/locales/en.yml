@@ -107,7 +107,7 @@ en:
   activities:
     activities:
       activity_section:
-        unpaid_work_alert: Paid work you reported separately also counts towards your community engagement.
+        unpaid_work_alert: Paid work you reported separately also counts toward your community engagement.
       employment_focused_review:
         additional_comments: Additional comments
         employer_address: Address
@@ -226,7 +226,7 @@ en:
           header: Choose the type of education you want to add
           options:
             college:
-              hint: Multi-year program working towards a degree, such as Associate or Bachelor degrees.
+              hint: Multi-year program working toward a degree, such as Associate or Bachelor degrees.
               label: College or university
             high_school_ged:
               hint: High school or equivalent, such as General Educational Development.
@@ -317,7 +317,7 @@ en:
         additional_comments_title: Additional comments (optional)
         address: School address
         ce_explainer_body: If you are enrolled less than half-time, each credit hour counts as 13 hours toward the 80-hour community engagement requirement.
-        ce_explainer_title: How credit hours are counted towards community engagement
+        ce_explainer_title: How credit hours are counted toward community engagement
         community_engagement_hours: Community engagement hours
         contact_email: School official’s email
         contact_name: School official’s name
@@ -395,7 +395,7 @@ en:
               hint: We'll pull your hours and income from your payroll account. Works with ADP, Workday, Uber, Lyft, and most large employers.
               label: Connect your work automatically
             paid:
-              hint: Add details for a job where you can't view paystubs online, like a small employer, a job where you were paid in cash, or self-employment.
+              hint: Add details for a job where you can't view pay stubs online, like a small employer, a job where you were paid in cash, or self-employment.
               label: Enter paid work manually
             unpaid:
               hint: Add work where you either received no income or you received housing, food, or other goods instead of money.
@@ -403,10 +403,10 @@ en:
           seasonal_job_accordion:
             body: If you only worked during certain seasons or periods of the year, you must use Louisiana’s Self-Service Portal to report your seasonal job. You can still add other types of jobs with Emmy.
             title: What if my job is seasonal?
-      additional_comments_description: Share anything about your job you’d like %{agency_initials} to know. For example, if you’re no longer working at your job or your work was seasonal, you can note that here.
+      additional_comments_description: Share anything about your job you’d like %{agency_name} to know. For example, if you’re no longer working at your job or your work was seasonal, you can note that here.
       additional_comments_heading: Have anything else to share?
       document_upload_month_detail: "%{gross_income}, %{hours}"
-      document_upload_suggestion_text_html: "<ul><li>Paystubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you're self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer's HR department with monthly income and hours detailed</li></ul>"
+      document_upload_suggestion_text_html: "<ul><li>Pay stubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you're self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer's HR department with monthly income and hours detailed</li></ul>"
       hours_input:
         continue: Continue
         error_body_html: If you weren't paid this month, you can <a href="%{month_selection_url}">edit the months you selected</a>. You can report unpaid work later.
@@ -443,7 +443,7 @@ en:
         edit_employer: Edit %{employer_name} information
         employer_info: Employer information
         employment_focused:
-          comment_prompt: If you'd like to provide additional context, add a comment for %{agency_initials}.
+          comment_prompt: If you'd like to provide additional context, add a comment for %{agency_name}.
           description: Review the information you've added for %{employer_name}.
         gross_income: Gross income
         name: Name
@@ -498,7 +498,7 @@ en:
         contact_name: Contact name
         contact_phone_number: Contact phone number
         description: |-
-          If you’ve done unpaid work, that can still count towards your community engagement requirements.
+          If you’ve done unpaid work, that can still count toward your community engagement requirements.
 
           Paid work, including in-kind work and income from self-employment, should not be re-entered here.
         employer_name: Who you worked for
@@ -534,9 +534,9 @@ en:
     expired_invitations:
       show:
         agency_fallback: your benefits agency
-        body: This can happen if you've already submitted information via %{agency_acronym}'s self-service portal or if the time to submit has expired. Please reach out to %{agency_acronym} for assistance.
+        body: This can happen if you've already submitted information via %{agency_name}'s self-service portal or if the time to submit has expired. Please reach out to %{agency_name} for assistance.
         title: Your verification link is no longer valid
-        visit_agency: Visit %{agency_acronym} website
+        visit_agency: Visit %{agency_name} website
     hub:
       activity_added: Your %{activity_type} activity has been successfully added to your report.
       add: Add
@@ -549,7 +549,7 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income you reported earlier in your %{reporting_purpose} will contribute towards meeting community engagement requirements in addition to the activities you submit here.
+        income_body: Yes. Any income you reported earlier in your %{reporting_purpose} will contribute toward meeting community engagement requirements in addition to the activities you submit here.
         income_title: Does income count toward meeting requirements?
         reporting_purposes:
           application: application
