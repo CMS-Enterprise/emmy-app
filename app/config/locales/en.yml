@@ -611,6 +611,18 @@ en:
           search_results_header: Select your employer
           select_employer: Select %{name}
           tab_selected: "%{name} selected"
+      employment_selection:
+        show:
+          continue: Continue
+          description: Your payroll connection found %{job_count} jobs. Select all that apply. The ones you don’t select won’t be shared with %{agency_name}. Next, you'll review information from each job.
+          end_date: End date
+          error_no_selection: Select at least one job to continue
+          header: Select the jobs you’d like to report to %{agency_name}
+          not_provided: Not provided
+          select_all_apply: 'Please select all that apply:'
+          start_date: Start date
+          status: Employment status
+          unknown_employer: Unknown employer
       error_no_access: You don't have permission to access that information
       payment_details:
         show:
@@ -629,6 +641,7 @@ en:
             subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}.</p>"
           header: Review your information from %{employer_name}
           header_no_employer_name: Your information from your employer
+          job_count: Job %{current} of %{total}
           none_found: We didn't find any payments from this employer
           none_found_description: This typically happens when you haven't received income from this job between %{start_month} and %{end_month}. If you believe this is an error, add a comment below.
           subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}. This will be included in your community engagement report.</p>"

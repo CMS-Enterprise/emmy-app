@@ -99,12 +99,23 @@ module Aggregators::AggregatorReports
       }
     end
 
-    def income_report_employments
-      summarize_by_employer.map do |account_id, summary|
+    def income_report_employments(employment_id_filters: [], reporting_window_range: nil)
+      summarize_by_employer.filter_map do |report_key, summary|
+        next if employment_id_filters.any? && !employment_id_filters.include?(summary[:employment_id_filter])
+
         cbv_flow = flow
         payroll_account = cbv_flow.payroll_accounts.find do |account|
-          account.aggregator_account_id == account_id
+          account.aggregator_account_id == (summary[:employment_id_filter].present? ? report_key.split("_").first : report_key)
         end
+
+        paystubs = summary[:paystubs] || []
+        if reporting_window_range.present?
+          paystubs = paystubs.select do |paystub|
+            pay_date = paystub.pay_date&.to_date
+            pay_date && reporting_window_range.cover?(pay_date)
+          end
+        end
+
         {
           applicant_full_name: summary[:identity]&.full_name,
           applicant_ssn: summary[:identity]&.ssn,
@@ -113,13 +124,14 @@ module Aggregators::AggregatorReports
           employer_phone: summary[:employment]&.employer_phone_number,
           employer_address: summary[:employment]&.employer_address,
           employment_status: summary[:employment]&.status,
-          employment_type: summary[:employment]&.employment_type,
+          employment_type: summary[:employment]&.employment_type&.to_s,
           employment_start_date: summary[:employment]&.start_date,
           employment_end_date: summary[:employment]&.termination_date,
           pay_frequency: summary[:income]&.pay_frequency,
           compensation_amount: summary[:income]&.compensation_amount,
           compensation_unit: summary[:income]&.compensation_unit,
-          paystubs: (summary[:paystubs] || []).map do |paystub|
+          employment_id_filter: summary[:employment_id_filter],
+          paystubs: paystubs.map do |paystub|
             {
               pay_date: paystub.pay_date,
               pay_period_start: paystub.pay_period_start,

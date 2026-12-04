@@ -17,9 +17,24 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
       expect(payroll_account.has_fully_synced?).to be false
     end
 
-    it 'returns true when all supported jobs have corresponding webhook events' do
-      expect(synced_account.has_fully_synced?).to be true
-      expect(synced_account.webhook_events.count).to eq(Aggregators::Webhooks::Argyle.get_supported_jobs.count)
+    context 'when flow is an ActivityFlow' do
+      let(:activity_flow) { create(:activity_flow) }
+      let(:activity_payroll_account) { create(:payroll_account, :argyle, flow: activity_flow) }
+
+      it 'returns false even if jobs are completed but summaries do not exist' do
+        Aggregators::Webhooks::Argyle.get_supported_jobs.each do |job|
+          create(:webhook_event, payroll_account: activity_payroll_account, event_name: Aggregators::Webhooks::Argyle::EVENT_NAMES_BY_JOB[job].first, event_outcome: 'success')
+        end
+        expect(activity_payroll_account.has_fully_synced?).to be false
+      end
+
+      it 'returns true when jobs are completed and summaries exist' do
+        Aggregators::Webhooks::Argyle.get_supported_jobs.each do |job|
+          create(:webhook_event, payroll_account: activity_payroll_account, event_name: Aggregators::Webhooks::Argyle::EVENT_NAMES_BY_JOB[job].first, event_outcome: 'success')
+        end
+        create(:activity_flow_employment_summary, payroll_account: activity_payroll_account, activity_flow: activity_flow)
+        expect(activity_payroll_account.has_fully_synced?).to be true
+      end
     end
   end
 
