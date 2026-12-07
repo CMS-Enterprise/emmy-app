@@ -384,7 +384,7 @@ RSpec.describe ActivityFlow, type: :model do
 
   describe "#after_payroll_sync_succeeded" do
     let(:flow) { create(:activity_flow, reporting_window_months: 1) }
-    let(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1") }
+    let(:payroll_account) { create(:payroll_account, flow: flow, aggregator_account_id: "acct-1") }
     let(:report) { instance_double(Aggregators::AggregatorReports::AggregatorReport) }
 
     before do
@@ -427,7 +427,7 @@ RSpec.describe ActivityFlow, type: :model do
 
   describe "#monthly_summaries_by_account_employer_with_fallback" do
     let(:flow) { create(:activity_flow, reporting_window_months: 1) }
-    let!(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1", draft: false) }
+    let!(:payroll_account) { create(:payroll_account, flow: flow, aggregator_account_id: "acct-1", draft: false) }
     let(:month_string) { flow.reporting_months.first.strftime("%Y-%m") }
     let(:mock_report) { instance_double(Aggregators::AggregatorReports::AggregatorReport) }
 

@@ -203,7 +203,7 @@ class ActivityPdfReport
   end
 
   def payroll_accounts
-    @payroll_accounts ||= flow.payroll_accounts.published.where(synchronization_status: :succeeded)
+    @payroll_accounts ||= flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }
   end
 
   def employment_activities
