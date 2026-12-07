@@ -29,6 +29,7 @@ RSpec.describe "Expired CE links", :js, type: :feature do
       verify_page(page, title: expired_title)
 
       expect(page).to have_current_path(activities_flow_expired_invitation_path(client_agency_id: invitation.client_agency_id))
+      take_percy_snapshot("Community Engagement - expired link")
     end
   end
 
@@ -40,6 +41,7 @@ RSpec.describe "Expired CE links", :js, type: :feature do
       visit cbv_flow_session_end_path(timeout: true)
       verify_page(page, title: I18n.t("pages.activity_flow_timeout.header"))
       expect(page).to have_no_text(expired_title)
+      take_percy_snapshot("Community Engagement - session ended")
 
       visit URI(invitation.to_url).request_uri
       verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))

@@ -88,6 +88,7 @@ Rails.application.routes.draw do
         resource :payroll_consent, only: %i[show create], controller: "income/payroll_consents"
         resource :synchronizations, only: %i[show update], controller: "income/synchronizations"
         resource :synchronization_failures, only: %i[show], controller: "income/synchronization_failures"
+        resource :employment_selection, only: %i[show update], controller: "income/employment_selections"
         resource :payment_details, only: %i[show update], controller: "income/payment_details"
         resources :employment, only: %i[new create edit update], controller: "/activities/employment" do
           resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"

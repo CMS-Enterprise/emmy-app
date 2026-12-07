@@ -1,0 +1,58 @@
+<% content_for :title, t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>
+<h1>
+  <%= t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>
+</h1>
+
+<p><%= t("activities.income.employment_selection.show.description", job_count: @employment_summaries.count, agency_name: agency_translation("shared.agency_full_name")) %></p>
+
+<%= form_with(url: activities_flow_income_employment_selection_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
+  <%= hidden_field_tag "user[account_id]", @payroll_account.aggregator_account_id %>
+
+  <% if flash[:error].present? %>
+    <%= render Uswds::Alert.new(type: :error, class: "margin-bottom-2") do %>
+      <%= flash[:error] %>
+    <% end %>
+  <% end %>
+
+  <fieldset class="usa-fieldset">
+    <legend class="usa-sr-only"><%= t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %></legend>
+
+    <div class="margin-bottom-2 text-bold">
+      <%= t("activities.income.employment_selection.show.select_all_apply") %>
+    </div>
+
+    <% @employment_summaries.each do |summary| %>
+      <div class="usa-checkbox">
+        <%= check_box_tag "selected_employment_ids[]",
+                          summary.employment_id,
+                          summary.selected?,
+                          id: "employment_#{summary.employment_id}",
+                          class: "usa-checkbox__input usa-checkbox__input--tile" %>
+        <%= label_tag "employment_#{summary.employment_id}",
+                      class: "usa-checkbox__label" do %>
+          <div class="text-bold">
+            <%= summary.employer_name || t("activities.income.employment_selection.show.unknown_employer") %>
+          </div>
+          <div class="font-sans-xs margin-top-1">
+            <div class="margin-bottom-05">
+              <span><%= t("activities.income.employment_selection.show.status") %>:</span>
+              <%= summary.employment_status || t("activities.income.employment_selection.show.not_provided") %>
+            </div>
+            <div class="margin-bottom-05">
+              <span><%= t("activities.income.employment_selection.show.start_date") %>:</span>
+              <%= summary.employment_start_date&.strftime("%m/%d/%Y") || t("activities.income.employment_selection.show.not_provided") %>
+            </div>
+            <div>
+              <span><%= t("activities.income.employment_selection.show.end_date") %>:</span>
+              <%= summary.employment_termination_date&.strftime("%m/%d/%Y") || t("activities.income.employment_selection.show.not_provided") %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <div class="margin-top-5">
+    <%= form.submit t("activities.income.employment_selection.show.continue"), class: "usa-button usa-button--primary" %>
+  </div>
+<% end %>
