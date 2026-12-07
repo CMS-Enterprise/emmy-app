@@ -110,6 +110,18 @@ export default class ArgyleModalAdapter extends ModalAdapter {
               payload
             )
             break
+          case "personal_data_access_not_granted":
+            await trackUserAction(
+              "ApplicantEncounteredArgylePersonalDataAccessNotGrantedError",
+              payload
+            )
+            break
+          case "login_cancelled_by_the_user":
+            await trackUserAction("ApplicantCancelledArgyleLogin", payload)
+            break
+          case "known_employer_redirect":
+            await trackUserAction("ApplicantRedirectedToArgyleEmployerLogin", payload)
+            break
           default:
             await trackUserAction("ApplicantEncounteredArgyleUnknownLoginError", payload)
             break

@@ -18,6 +18,7 @@ RSpec.describe Aggregators::Webhooks::Argyle, type: :service do
         identities.added
         accounts.connected
         users.fully_synced
+        verifications.creation_failed
         paystubs.fully_synced
         gigs.fully_synced
       ]
