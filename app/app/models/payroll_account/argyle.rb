@@ -15,7 +15,7 @@ class PayrollAccount::Argyle < PayrollAccount
     SQL
   end
 
-  def has_fully_synced?
+  def has_received_all_webhooks?
     # Consider the sync finished if every webhook has returned either an error
     # or success. Any webhook with an "unknown" status will not impact the
     # result of this method.
@@ -24,6 +24,16 @@ class PayrollAccount::Argyle < PayrollAccount
         find_webhook_event_for_job(job, "error").present? ||
         find_webhook_event_for_job(job, "success").present?
     end
+  end
+
+  def has_fully_synced?
+    return false unless has_received_all_webhooks?
+
+    if flow.is_a?(ActivityFlow)
+      return activity_flow_employment_summaries.exists?
+    end
+
+    true
   end
 
   def job_succeeded?(job)

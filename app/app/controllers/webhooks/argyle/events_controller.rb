@@ -140,7 +140,7 @@ class Webhooks::Argyle::EventsController < ApplicationController
     end
 
     payroll_account = webhook_event.payroll_account
-    if payroll_account.has_fully_synced?
+    if payroll_account.has_received_all_webhooks?
       return if payroll_account.sync_succeeded? || payroll_account.sync_failed?
 
       report = Aggregators::AggregatorReports::ArgyleReport.new(

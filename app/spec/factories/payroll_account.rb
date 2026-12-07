@@ -76,6 +76,13 @@ FactoryBot.define do
         else
           payroll_account.synchronization_status = :failed
         end
+
+        if payroll_account.flow.is_a?(ActivityFlow) && payroll_account.activity_flow_employment_summaries.empty?
+          create(:activity_flow_employment_summary,
+                 payroll_account: payroll_account,
+                 activity_flow: payroll_account.flow,
+                 employment_id: evaluator.with_employment_id)
+        end
       end
     end
 
