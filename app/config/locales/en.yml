@@ -153,7 +153,11 @@ en:
         hours_label: "%{month} community service hours"
         month_indicator: Month %{current} / %{total}
         no_hours_checkbox: No community service hours with %{organization} in %{month}
+        selected_month_hours_label: How many hours did you volunteer?
         title: Community service hours
+      month_selection:
+        description: For each month selected within the reporting period, you will need to report how many hours you volunteered.
+        title: Select the months you volunteered with %{organization}
       new_title: Tell us about your community service organization
       organization_name: Organization name
       organization_name_hint: Enter the full and official name
@@ -425,6 +429,7 @@ en:
           field_error: Add hours to continue
           heading: Add your hours for %{organization}
           hours_hint: If you performed in-kind work, provide an estimate
+          hours_label: How many hours did you work?
       month_selections:
         edit:
           continue: Continue
@@ -434,7 +439,8 @@ en:
           legend: 'Please select all that apply:'
           paid_description: For each month, you will need to report how much you made and how many hours you worked.
           title: Select which months you worked for %{employer_name}
-          unpaid_or_in_kind_description: For each month, you will need to report how many hours you worked.
+          unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
+          unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)
@@ -677,8 +683,18 @@ en:
       new:
         description: Enter as much information as you can. This will help %{agency_acronym} get in touch with your work program, if needed.
         title: Tell us about your work or training program
+    month_selections:
+      edit:
+        continue: Continue
+        error_body: Select at least one month to continue
+        legend: 'Please select all that apply:'
     reporting_for:
       text_html: Reporting for %{name}
+    selected_month_hours:
+      error_body_html: If you did not participate this month, you can <a href="%{month_selection_url}">edit the months you selected</a>
+      field_error: Add hours to continue
+      heading: Add your hours for %{organization}
+      month_indicator: 'Month %{current} of %{total}:'
     submit:
       confirm: Share my report
       consent_label_html: 'Check this box to confirm: <ul class="margin-y-2"><li>The information provided by you is true and complete to the best of your knowledge.</li><li>You agree to inform the agency of any income not reflected in this report or any discrepancies found in the information gathered with this tool.</li><li>You understand that providing accurate and complete information is your responsibility, and any false or omitted information may have legal consequences.</li></ul> By sending this report, you authorize its use for income verification by authorized agency personnel.'
@@ -829,7 +845,11 @@ en:
         hours_label: "%{month} work program hours"
         month_indicator: Month %{current} / %{total}
         no_hours_checkbox: No work program hours with %{organization} in %{month}
+        selected_month_hours_label: How many hours did you attend?
         title: Work program hours
+      month_selection:
+        description: For each month selected within the reporting period, you will need to report how many hours you attended your work program.
+        title: Select the months you attended %{organization}
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)

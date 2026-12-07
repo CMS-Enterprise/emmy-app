@@ -266,7 +266,7 @@
   <% if @report.community_service_activities.any? %>
     <section class="margin-top-4">
       <% @report.community_service_activities.each_with_index do |activity, index| %>
-        <% rows = @report.activity_month_records(activity.volunteering_activity_months).map do |month, activity_month|
+        <% rows = @report.activity_month_records(activity.volunteering_activity_months, months: activity.months_to_report).map do |month, activity_month|
           [
             l(month, format: :month_year),
             activity_month ? format_decimal_amount(activity_month.hours) : not_provided
@@ -292,7 +292,7 @@
   <% if @report.work_program_activities.any? %>
     <section class="margin-top-4">
       <% @report.work_program_activities.each_with_index do |activity, index| %>
-        <% rows = @report.activity_month_records(activity.job_training_activity_months).map do |month, activity_month|
+        <% rows = @report.activity_month_records(activity.job_training_activity_months, months: activity.months_to_report).map do |month, activity_month|
           [
             l(month, format: :month_year),
             activity_month ? format_decimal_amount(activity_month.hours) : not_provided

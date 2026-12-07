@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       end
       resources :community_service, only: %i[new create edit update destroy], controller: "volunteering" do
         resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+        resource :month_selection, only: %i[edit update], controller: "/activities/month_selections"
         resources :months, only: %i[edit update], controller: "volunteering/months"
 
         member do
@@ -68,6 +69,7 @@ Rails.application.routes.draw do
       end
       resources :job_training, only: %i[new create edit update destroy], controller: "job_training" do
         resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+        resource :month_selection, only: %i[edit update], controller: "/activities/month_selections"
         resources :months, only: %i[edit update], controller: "job_training/months"
 
         member do

@@ -17,6 +17,7 @@ class JobTrainingActivity < Activity
   )
 
   include HasActivityMonths
+  include HasSelectableActivityMonths
   include DocumentUploadable
 
   FIELDS = %w[

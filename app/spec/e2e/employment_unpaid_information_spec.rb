@@ -38,7 +38,7 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example work"
     fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.contact_name"), with: "Example contact"
     click_button I18n.t("activities.employment_info.continue")
-    verify_page(page, title: I18n.t("activities.employment.month_selections.edit.title", employer_name: "Example work"))
+    verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: "Example work"))
     expect(page).to have_text(I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_description"))
 
     activity = EmploymentActivity.last
@@ -62,7 +62,7 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     expect(page).to have_no_selector(".usa-hint--required")
     expect(page).to have_no_text(I18n.t("us_form_with.required_fields_notice_html", asterisk: "*"))
 
-    fill_in I18n.t("activities.employment.hours_input.hours_label", month: I18n.l(first_month, format: :month)), with: "0"
+    fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "0"
     click_button I18n.t("activities.employment.hours_input.continue")
     verify_page(page, title: monthly_title)
     error = ActionView::Base.full_sanitizer.sanitize(
@@ -80,12 +80,12 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     within(".usa-alert--info") do
       click_link "edit the months you selected"
     end
-    verify_page(page, title: I18n.t("activities.employment.month_selections.edit.title", employer_name: "Example work"))
+    verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: "Example work"))
     expect(page).to have_field(I18n.l(first_month, format: :month_year), checked: true, visible: :all)
     click_button I18n.t("activities.employment.month_selections.edit.continue")
     verify_page(page, title: monthly_title)
 
-    fill_in I18n.t("activities.employment.hours_input.hours_label", month: I18n.l(first_month, format: :month)), with: "12"
+    fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "12"
     click_button I18n.t("activities.employment.hours_input.continue")
     # Both month forms have the same heading. Wait for the new month before
     # verify_page checks accessibility so Axe does not run during the Turbo visit.
@@ -94,7 +94,7 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
       normalize_ws: true
     )
     verify_page(page, title: monthly_title)
-    fill_in I18n.t("activities.employment.hours_input.hours_label", month: I18n.l(third_month, format: :month)), with: "8"
+    fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "8"
     click_button I18n.t("activities.employment.hours_input.continue")
     verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example work"), skip_axe_rules: %w[heading-order])
     expect(page).to have_text(
