@@ -14,10 +14,12 @@
     "build": "esbuild app/javascript/*.* --bundle --sourcemap --outdir=app/assets/builds --public-path=assets",
     "build:css": "postcss ./app/assets/stylesheets/application.postcss.css -o ./app/assets/builds/application.css",
     "test": "vitest",
+    "percy:e2e": "PERCY_VISUAL_RUN=1 E2E_RUN_TESTS=1 bundle exec ruby bin/percy exec -- bin/rspec spec/e2e",
     "format": "prettier --write \"app/javascript/**/*.{js,jsx,ts,tsx,json}\" \"spec/javascript/**/*.{js,jsx,ts,tsx,json}\"",
     "format:precommit": "prettier --write"
   },
   "devDependencies": {
+    "@percy/cli": "1.33.1",
     "@csstools/postcss-sass": "^5.1.1",
     "@scalar/api-reference": "^1.85.0",
     "autoprefixer": "^10.7.0",
@@ -31,6 +33,7 @@
     "postcss-nesting": "^14.0.3",
     "postcss-scss": "^4.0.9",
     "prettier": "^3.10.1",
+    "rimraf": "file:vendor/percy-rimraf",
     "sass": "^1.108.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
@@ -40,6 +43,15 @@
     "nanoid": "^5.0.9"
   },
   "overrides": {
+    "@percy/cli-doctor": {
+      "minimatch": "^11.0.10"
+    },
+    "@percy/core": {
+      "fast-xml-parser": "^5.12.1"
+    },
+    "get-uri": {
+      "basic-ftp": "^6.2.6"
+    },
     "serialize-javascript": "^7.0.3",
     "undici": "^8.12.2"
   }
