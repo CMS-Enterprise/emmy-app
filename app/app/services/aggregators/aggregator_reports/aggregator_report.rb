@@ -36,7 +36,7 @@ module Aggregators::AggregatorReports
 
     def is_ready_to_fetch?
       @payroll_accounts.all? do |payroll_account|
-        payroll_account.has_fully_synced?
+        payroll_account.has_received_all_webhooks?
       end
     end
 

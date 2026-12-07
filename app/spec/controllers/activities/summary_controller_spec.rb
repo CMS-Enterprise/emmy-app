@@ -815,10 +815,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
       it "renders Argyle employer details in the response" do
         payroll_account = create(:payroll_account, :argyle_fully_synced, flow: activity_flow, aggregator_account_id: "argyle-acct-123")
-        create(
-          :activity_flow_employment_summary,
-          activity_flow: activity_flow,
-          payroll_account: payroll_account,
+        payroll_account.activity_flow_employment_summaries.first.update!(
           employer_name: "Argyle Employer",
           employment_type: "w2",
           employer_address: "202 Westlake Ave N, Seattle, WA 98109",

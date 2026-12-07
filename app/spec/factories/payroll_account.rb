@@ -14,6 +14,7 @@ FactoryBot.define do
       # Use this to create a test case where a job has failed to sync for a
       # PayrollAccount.
       with_errored_jobs { %w[] }
+      with_employment_id { nil }
     end
 
     trait :pinwheel_fully_synced do
@@ -75,6 +76,12 @@ FactoryBot.define do
           payroll_account.synchronization_status = :succeeded
         else
           payroll_account.synchronization_status = :failed
+        end
+
+        if payroll_account.flow.is_a?(ActivityFlow) && payroll_account.activity_flow_employment_summaries.empty?
+          create(:activity_flow_employment_summary,
+                 payroll_account: payroll_account,
+                 activity_flow: payroll_account.flow)
         end
       end
     end

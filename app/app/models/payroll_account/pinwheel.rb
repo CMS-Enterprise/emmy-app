@@ -14,12 +14,16 @@ class PayrollAccount::Pinwheel < PayrollAccount
     additional_information: :string
   )
 
-  def has_fully_synced?
+  def has_received_all_webhooks?
     (supported_jobs.exclude?("paystubs") || find_webhook_event(JOBS_TO_WEBHOOK_EVENTS["paystubs"]).present?) &&
       (supported_jobs.exclude?("shifts") || find_webhook_event(JOBS_TO_WEBHOOK_EVENTS["shifts"]).present?) &&
       (supported_jobs.exclude?("employment") || find_webhook_event(JOBS_TO_WEBHOOK_EVENTS["employment"]).present?) &&
       (supported_jobs.exclude?("income") || find_webhook_event(JOBS_TO_WEBHOOK_EVENTS["income"]).present?) &&
       (supported_jobs.exclude?("identity") || find_webhook_event(JOBS_TO_WEBHOOK_EVENTS["identity"]).present?)
+  end
+
+  def has_fully_synced?
+    has_received_all_webhooks?
   end
 
   def job_succeeded?(job)
