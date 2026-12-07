@@ -54,6 +54,7 @@ RSpec.describe "CE payroll consent", :js, type: :feature do
       expect(find(".payroll-consent__icon svg").rect.height).to eq(24)
       expect(find(".payroll-consent__icon").rect.width).to eq(48)
       expect(find(".payroll-consent__icon").rect.height).to eq(48)
+      take_percy_snapshot("Community Engagement - payroll consent")
     end
   end
 

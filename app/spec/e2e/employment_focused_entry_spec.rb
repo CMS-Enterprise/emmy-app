@@ -165,6 +165,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
       expect(page).to have_content(I18n.t("shared.next_path.notice_no_answer"))
       verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
       expect(page).to have_text(reporting_for_text, count: 1)
+      take_percy_snapshot("Employment reporting - missing add another job answer")
 
       # --- Answering "yes" returns to the add-your-work page to add another job ---
       find("label[for='additional_jobs_true']").click
@@ -173,7 +174,10 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
       expect(page).to have_text(reporting_for_text, count: 1)
 
       # --- Add a second job, landing back on the add_jobs page with both jobs listed ---
-      add_manual_job(employer_name: "Beta Staffing", gross_income: "300", hours: "20", flow: flow)
+      # The review lists newest jobs first. Give the two jobs different times in replay mode.
+      Timecop.freeze(1.second.from_now) do
+        add_manual_job(employer_name: "Beta Staffing", gross_income: "300", hours: "20", flow: flow)
+      end
 
       verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
       expect(page).to have_text(reporting_for_text, count: 1)
@@ -189,10 +193,10 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
       expect(flow.reload.identity).to be_nil
       expect(applicant.reload.date_of_birth).to be_nil
       expect(page).to have_content(
-        I18n.t("activities.activities.employment_focused_review.employment_header", count: 1, employer_name: "Acme Co")
+        I18n.t("activities.activities.employment_focused_review.employment_header", count: 1, employer_name: "Beta Staffing")
       )
       expect(page).to have_content(
-        I18n.t("activities.activities.employment_focused_review.employment_header", count: 2, employer_name: "Beta Staffing")
+        I18n.t("activities.activities.employment_focused_review.employment_header", count: 2, employer_name: "Acme Co")
       )
     end
   end

@@ -11,6 +11,7 @@ RSpec.describe "Locale persistence across pages", :js, type: :feature do
     verify_page(page, title: I18n.t("cbv.entries.show.header", locale: :en))
     click_link I18n.t("shared.languages.es")
     expect(page).to have_content(I18n.t("cbv.entries.show.header", locale: :es))
+    take_percy_snapshot("Income Verification - entry in Spanish")
 
     # Navigate to next page - should stay in Spanish
     find('[data-cbv-entry-page-target="consentCheckbox"]').click

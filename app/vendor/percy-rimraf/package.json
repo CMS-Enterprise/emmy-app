@@ -1,0 +1,7 @@
+{
+  "name": "emmy-percy-rimraf",
+  "version": "3.0.2",
+  "private": true,
+  "description": "Callback-based cleanup for Percy's temporary browser profile",
+  "main": "index.cjs"
+}
