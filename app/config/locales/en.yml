@@ -456,7 +456,6 @@ en:
         unpaid_or_in_kind:
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your Community Engagement Report.
-          empty_value: "-"
           who_you_worked_for: Who you worked for
           work_contact_email: Work contact email
           work_contact_name: Work contact name

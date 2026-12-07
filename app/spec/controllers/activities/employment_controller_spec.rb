@@ -615,7 +615,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         table = rendered.find(:table, work_information)
         expect(table).to have_selector("thead th:first-child", exact_text: work_information, normalize_ws: true)
         email_row = table.find("tr", text: I18n.t("activities.employment.review.unpaid_or_in_kind.work_contact_email"))
-        expect(email_row).to have_selector("td", exact_text: I18n.t("activities.employment.review.unpaid_or_in_kind.empty_value"), normalize_ws: true)
+        expect(email_row).to have_selector("td", exact_text: I18n.t("shared.not_applicable"), normalize_ws: true)
         expect(rendered).to have_field(I18n.t("activities.employment.review.unpaid_or_in_kind.additional_comments_description_unpaid",
           agency_name: I18n.t("shared.agency_full_name.sandbox")))
       end
