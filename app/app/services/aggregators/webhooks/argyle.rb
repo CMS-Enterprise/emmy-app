@@ -41,6 +41,11 @@ module Aggregators::Webhooks
         type: :non_partial,
         job: %w[]
       },
+      "verifications.creation_failed" => {
+        status: :error,
+        type: :non_partial,
+        job: %w[]
+      },
 
       # The *.fully_synced events may take a long time to return; so we'll
       # store them for measurement purposes, but not tie any jobs' success to

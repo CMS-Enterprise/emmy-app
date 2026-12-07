@@ -98,6 +98,27 @@ describe("ArgyleModalAdapter", () => {
 
   describe("event:other", () => {
     it.each([
+      [
+        "personal_data_access_not_granted",
+        "ApplicantEncounteredArgylePersonalDataAccessNotGrantedError",
+      ],
+      ["login_cancelled_by_the_user", "ApplicantCancelledArgyleLogin"],
+      ["known_employer_redirect", "ApplicantRedirectedToArgyleEmployerLogin"],
+    ])("tracks %s separately without exiting Link", async (errorCode, eventName) => {
+      const payload = {
+        name: "login - opened",
+        properties: { errorCode, userId: "test-user", itemId: "test-item" },
+      }
+
+      await triggers.triggerUIEvent(payload)
+
+      expect(trackUserAction).toHaveBeenCalledTimes(2)
+      expect(trackUserAction).toHaveBeenLastCalledWith(eventName, payload)
+      expect(modalAdapterArgs.onExit).not.toHaveBeenCalled()
+      expect(modalAdapterArgs.onSuccess).not.toHaveBeenCalled()
+    })
+
+    it.each([
       ["triggerAccountCreated", "ApplicantCreatedArgyleAccount"],
       ["triggerAccountRemoved", "ApplicantRemovedArgyleAccount"],
       ["triggerAccountError", "ApplicantEncounteredArgyleAccountError"],
