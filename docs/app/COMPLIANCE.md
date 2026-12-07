@@ -40,6 +40,9 @@ npm ci
 
 Puppeteer installs its matching Chrome browser locally and in CI. Docker uses
 Debian Chromium (including arm64) and a Node version matching `.node-version`.
+The Docker build installs JavaScript development dependencies to compile assets,
+then prunes them before copying the application into the release image.
+Puppeteer remains a runtime dependency for PDF generation.
 `PUPPETEER_EXECUTABLE_PATH` can select a system browser.
 Docker/CI explicitly disable Chromium's OS sandbox because those container
 runtimes do not provide Chrome's required sandbox support; Chrome runs as the
