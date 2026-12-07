@@ -57,12 +57,12 @@ npm run percy:e2e -- --example "opens the review page when activities have been 
 ### Review a PR
 
 On a PR from an Emmy branch, add `visual-review` and share **Review in Percy**
-from the **E2E Tests** run summary. Remove and re-add the label for a newer commit.
-**Re-run jobs** uses the original commit.
+from the **Percy Visual Review** run summary. Remove and re-add the label for a
+newer commit. **Re-run jobs** uses the original commit.
 
 Percy selects snapshots from the PR diff. Shared or unmapped UI paths add
 representative snapshots. If no configured UI paths match, the labeled run
-skips E2E and upload. Regular E2E runs separately.
+skips snapshot capture and upload. Regular E2E runs separately.
 
 ### Add a snapshot
 
@@ -83,7 +83,7 @@ state on `main` before changing it.
 Set `PERCY_TOKEN` as an Actions secret and configure `main` as Percy’s default
 and auto-approved branch.
 
-After a batch of UI merges, use **Actions → E2E Tests → Run workflow** on
+After a batch of UI merges, use **Actions → Percy Visual Review → Run workflow** on
 `main`. The current 72 snapshots render at two widths across four browsers
 for **576 screenshots** per full run.
 

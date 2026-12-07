@@ -2,28 +2,15 @@ name: E2E Tests
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
     paths: ['app/**']
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   e2e:
-    name: ${{ github.event.action == 'labeled' && format('Percy review ({0})', github.event.label.name) || github.event_name == 'workflow_dispatch' && 'Percy baseline' || 'E2E Rspec' }}
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' &&
-       (github.event.action != 'labeled' ||
-        (github.event.label.name == 'visual-review' && github.event.pull_request.head.repo.full_name == github.repository)))
+    name: E2E Rspec
     runs-on: ubuntu-22.04
-    defaults:
-      run:
-        working-directory: app
-    env:
-      PERCY_REQUESTED: ${{ github.event_name == 'workflow_dispatch' || github.event.action == 'labeled' }}
-      PERCY_CLIENT_ERROR_LOGS: 'false'
     services:
       postgres:
         image: postgres
@@ -40,29 +27,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: ${{ env.PERCY_REQUESTED == 'true' && '0' || '1' }}
 
       - id: setup
         uses: ./.github/actions/setup-project
         with:
           rails_env: test
 
-      - id: percy_selection
-        name: Select Percy snapshots
-        if: env.PERCY_REQUESTED == 'true'
-        env:
-          PERCY_TOKEN_AVAILABLE: ${{ secrets.PERCY_TOKEN != '' }}
-        run: |
-          ruby bin/percy_ci_selection
-          if [[ -s "$GITHUB_OUTPUT" && "$PERCY_TOKEN_AVAILABLE" != "true" ]]; then
-            echo "::error::Set the PERCY_TOKEN Actions secret before requesting a Percy build."
-            exit 1
-          fi
-
       - id: e2e_tests
         name: Run e2e tests via rspec
-        if: env.PERCY_REQUESTED != 'true' || steps.percy_selection.outputs.snapshots != ''
+        working-directory: app
         continue-on-error: true
         env:
           # Keep these in-sync with the retry step below.
@@ -71,18 +44,12 @@ jobs:
           RAILS_MASTER_KEY: 0f5db7adba61669d4cc45dfa6b2464d7
           E2E_RUN_TESTS: 1
           E2E_AXE_MODE: full
-          PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
-        run: |
-          if [[ -n "$PERCY_SNAPSHOT_SELECTION" ]]; then
-            PERCY_VISUAL_RUN=1 \
-              npm exec -- percy exec --archive-dir "$RUNNER_TEMP/percy-first" -- bin/rspec ./spec/e2e
-          else
-            bin/rspec ./spec/e2e
-          fi
+        run: bin/rspec ./spec/e2e
 
       - id: e2e_tests_retry
-        name: Retry E2E tests
-        if: steps.e2e_tests.outcome == 'failure'
+        name: Retry E2E tests that fail
+        working-directory: app
+        if: steps.e2e_tests.outcome != 'success'
         env:
           # Keep these in-sync with the step above.
           RAILS_ENV: test
@@ -90,33 +57,11 @@ jobs:
           RAILS_MASTER_KEY: 0f5db7adba61669d4cc45dfa6b2464d7
           E2E_RUN_TESTS: 1
           E2E_AXE_MODE: full
-          PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
-        run: |
-          if [[ -n "$PERCY_SNAPSHOT_SELECTION" ]]; then
-            PERCY_VISUAL_RUN=1 \
-              npm exec -- percy exec --archive-dir "$RUNNER_TEMP/percy-retry" -- bin/rspec ./spec/e2e
-          else
-            bin/rspec ./spec/e2e --only-failures
-          fi
-
-      - id: percy_upload
-        name: Upload Percy snapshots from the successful run
-        if: success() && steps.percy_selection.outputs.snapshots != ''
-        env:
-          PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
-          PERCY_PARTIAL_BUILD: ${{ github.event_name == 'pull_request' && '1' || '' }}
-          PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
-          REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-          PERCY_ARCHIVE: ${{ steps.e2e_tests.outcome == 'success' && 'percy-first' || 'percy-retry' }}
-        run: ruby bin/percy_ci_upload "$RUNNER_TEMP/$PERCY_ARCHIVE"
-
-      - name: Report Percy failure
-        if: failure() && (steps.percy_selection.outcome == 'failure' || steps.percy_upload.outcome == 'failure')
-        run: |
-          echo "**Percy review failed.** Check the snapshot selection and upload steps for details. A build linked in the upload log may be incomplete." >> "$GITHUB_STEP_SUMMARY"
+        run: bin/rspec ./spec/e2e --only-failures
 
       - name: Add failure info to GH Actions step summary
-        if: failure() && steps.e2e_tests_retry.outcome == 'failure'
+        working-directory: app
+        if: failure()
         run: |
           shopt -s nullglob
 
