@@ -125,7 +125,8 @@ RUN apt-get update -qq && \
 # Copy application code
 COPY . .
 
-RUN npm ci
+# Asset compilation needs build tools from devDependencies.
+RUN npm ci --include=dev
 
 ##########################################################################################
 # DEV: Used for development and test
@@ -168,8 +169,10 @@ RUN bundle config set --local without development test && \
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile --gemfile app/ lib/
 
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
-RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+# Precompile assets without RAILS_MASTER_KEY, then remove build and test tools.
+# Puppeteer remains installed for PDF generation in RELEASE.
+RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
+    npm prune --omit=dev --ignore-scripts
 
 ##########################################################################################
 # RELEASE: Used for production
