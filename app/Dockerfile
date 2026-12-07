@@ -43,6 +43,7 @@ RUN apt-get update -qq && \
       libc-dev-bin \
       libc6 \
       libc6-dev \
+      libde265-0 \
       libfreetype-dev \
       libfreetype6 \
       libgpgme11t64 \
