@@ -131,7 +131,8 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       it "renders the unpaid or in-kind work content" do
         rendered = Capybara.string(response.body)
 
-        expect(rendered).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+        expect(rendered).to have_no_text(I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.description"))
         I18n.t("activities.employment_info.unpaid_or_in_kind.description").split("\n\n").each do |paragraph|
           expect(rendered).to have_text(paragraph)
         end
@@ -194,12 +195,25 @@ RSpec.describe Activities::EmploymentController, type: :controller do
   end
 
   context "with unpaid-only employment" do
+    let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+
     before { activity_flow.update!(unpaid_work_only: true) }
 
     it "shows the unpaid form even when the URL requests paid employment" do
       get :new, params: { compensation_type: "paid" }
 
-      expect(Capybara.string(response.body)).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
+      expect(rendered).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.description"))
+      expect(rendered).to have_no_text(I18n.t("activities.employment_info.unpaid_or_in_kind.description").split("\n\n").last)
+    end
+
+    it "uses unpaid-only copy when editing unpaid work" do
+      get :edit, params: { id: employment_activity.id }
+
+      rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
+      expect(rendered).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.description"))
     end
 
     it "returns to the hub when going back from a validation error" do
@@ -229,6 +243,21 @@ RSpec.describe Activities::EmploymentController, type: :controller do
     let(:perform_tracked_action) { get :edit, params: { id: employment_activity.id } }
     let(:tracked_flow) { activity_flow }
     let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow) }
+
+    context "when editing standard CE unpaid or in-kind work" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+
+      before { get :edit, params: { id: employment_activity.id } }
+
+      it "retains the original title and paragraphs" do
+        rendered = Capybara.string(response.body)
+
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+        expect(rendered).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.description").split("\n\n").first)
+        expect(rendered).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.description").split("\n\n").last)
+        expect(rendered).to have_no_text(I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.description"))
+      end
+    end
 
     it_behaves_like "an activity header controlled by employment focus", :activity_flow, -> { get :edit, params: { id: employment_activity.id } }
 

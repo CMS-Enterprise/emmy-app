@@ -302,6 +302,10 @@ en:
               body: This counts toward your community engagement hours as employment. You can report the hours you worked whether you were paid or not.
               link: Report as employment
               title: I had an internship, apprenticeship, or did employer-provided training
+              unpaid:
+                body: This counts toward your community engagement hours as unpaid work. You can report the hours you worked and were not paid for.
+                link: Report as unpaid work
+                title: I had an unpaid internship, apprenticeship, or did employer-provided training
             job_training:
               body: This counts toward your community engagement hours as a work program.
               link: Report as work program
@@ -504,6 +508,9 @@ en:
         employer_name: Who you worked for
         employer_name_error: Add who you worked for
         title: Tell us about the work you’ve done
+        unpaid:
+          description: Unpaid work (eg. unpaid internship, on-the-job training, or hours of self-employed work you weren’t paid for) counts towards your community engagement requirements.
+          title: Tell us about your unpaid work
         work_information_title: Work information
       zip_code: Zip code
     entries:
@@ -611,6 +618,18 @@ en:
           search_results_header: Select your employer
           select_employer: Select %{name}
           tab_selected: "%{name} selected"
+      employment_selection:
+        show:
+          continue: Continue
+          description: Your payroll connection found %{job_count} jobs. Select all that apply. The ones you don’t select won’t be shared with %{agency_name}. Next, you'll review information from each job.
+          end_date: End date
+          error_no_selection: Select at least one job to continue
+          header: Select the jobs you’d like to report to %{agency_name}
+          not_provided: Not provided
+          select_all_apply: 'Please select all that apply:'
+          start_date: Start date
+          status: Employment status
+          unknown_employer: Unknown employer
       error_no_access: You don't have permission to access that information
       payment_details:
         show:
