@@ -14,7 +14,9 @@
   <strong><%= t("activities.hub.empty_state_reporting_period_label") %></strong>
   <%= @flow.reporting_window_display %>
 </p>
-<p><%= @flow.employment_focused? ? t(".employment_focused.description") : t(".description") %></p>
+<p><%= @flow.employment_focused? ?
+  t(".employment_focused.description", employer_name: @employment_activity.employer_name, month_start: @employment_activity.month_start, month_end: @employment_activity.month_end) :
+  t(".description") %></p>
 
 <% if flash[:add_work_method_error].present? %>
   <%= render Uswds::Alert.new(type: :error, slim: true, class: "margin-y-4") do %>
