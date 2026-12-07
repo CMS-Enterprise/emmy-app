@@ -10,7 +10,7 @@ class Activities::Income::SynchronizationsController < Activities::BaseControlle
   end
 
   def update
-    if @payroll_account&.job_status("accounts") == :failed
+    if @payroll_account&.job_status("accounts") == :failed || @payroll_account.sync_failed?
       render turbo_stream: turbo_stream.action(:redirect, flow_navigator.income_sync_path(:synchronization_failures))
     elsif @payroll_account&.has_fully_synced?
       render turbo_stream: turbo_stream.action(
