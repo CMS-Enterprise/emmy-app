@@ -41,7 +41,7 @@ groups:
   Unpaid work:
     - app/app/views/activities/employment/
   Work program:
-    - app/app/views/activities/job_training/
+    - app/app/views/activities/work_programs/
 
 # Cover shared and unmapped UI changes with one state from each group.
 representatives:

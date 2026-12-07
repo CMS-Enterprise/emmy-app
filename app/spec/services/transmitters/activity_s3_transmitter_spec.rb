@@ -5,7 +5,7 @@ RSpec.describe Transmitters::ActivityS3Transmitter do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       completed_at: Time.zone.parse("2026-08-04 12:00:00"),
@@ -103,8 +103,8 @@ RSpec.describe Transmitters::ActivityS3Transmitter do
     first_timesheet = attach_document(volunteering, "Time Sheet.PDF")
     second_timesheet = attach_document(volunteering, "Time Sheet.jpg")
 
-    job_training = create(:job_training_activity, activity_flow: activity_flow)
-    enrollment = attach_document(job_training, "Enrollment Letter.jpeg")
+    work_program = create(:work_program_activity, activity_flow: activity_flow)
+    enrollment = attach_document(work_program, "Enrollment Letter.jpeg")
 
     education = create(
       :education_activity,

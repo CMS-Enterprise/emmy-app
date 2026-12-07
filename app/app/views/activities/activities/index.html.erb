@@ -215,11 +215,11 @@
     <% end %>
 
     <% if show_activity?(:work_programs) %>
-      <% work_programs_card_data = work_program_cards(@work_programs_activities) %>
+      <% work_programs_card_data = work_program_cards(@work_program_activities) %>
       <%= render "activities/activities/activity_section",
             activity_type: "work_programs",
             section_title: t("activities.work_programs.title"),
-            add_path: new_activities_flow_job_training_path,
+            add_path: new_activities_flow_work_program_path,
             empty_message: t("activities.hub.empty.work_programs"),
             cards: work_programs_card_data do %>
         <% work_programs_card_data.each do |card_data| %>

@@ -9,7 +9,7 @@ RSpec.describe Activities::VolunteeringController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -70,7 +70,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -139,7 +139,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end

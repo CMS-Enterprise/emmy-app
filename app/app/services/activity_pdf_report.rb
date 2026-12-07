@@ -79,7 +79,7 @@ class ActivityPdfReport
   end
 
   def work_program_activities
-    @work_program_activities ||= flow.job_training_activities.published.order(:created_at)
+    @work_program_activities ||= flow.work_program_activities.published.order(:created_at)
   end
 
   def included_activity_types

@@ -27,7 +27,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
       cbv_applicant: cbv_applicant,
       identity: identity,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       reporting_window_months: 2
@@ -176,7 +176,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
         content_type: "application/pdf"
       )
       create(
-        :job_training_activity,
+        :work_program_activity,
         activity_flow: activity_flow,
         program_name: "Career Prep",
         organization_address: "123 Main St",

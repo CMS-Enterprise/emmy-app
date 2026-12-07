@@ -128,7 +128,7 @@ module ActivitiesHelper
 
   def work_program_cards(activities)
     activities.map do |activity|
-      months = activity.job_training_activity_months.sort_by(&:month).filter_map do |activity_month|
+      months = activity.work_program_activity_months.sort_by(&:month).filter_map do |activity_month|
         next unless activity_month.hours.positive?
 
         { month: activity_month.month, hours: format_decimal_amount(activity_month.hours) }
@@ -136,7 +136,7 @@ module ActivitiesHelper
       {
         name: activity.program_name,
         months: months,
-        edit_path: review_activities_flow_job_training_path(id: activity.id, from_edit: 1)
+        edit_path: review_activities_flow_work_program_path(id: activity.id, from_edit: 1)
       }
     end
   end

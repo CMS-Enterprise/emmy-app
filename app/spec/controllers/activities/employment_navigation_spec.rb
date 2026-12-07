@@ -9,7 +9,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -88,7 +88,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -114,7 +114,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 3
         )
@@ -147,7 +147,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -180,7 +180,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 3
         )
@@ -223,7 +223,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_type: "application",
           reporting_window_months: 1

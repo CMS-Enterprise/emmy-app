@@ -82,7 +82,7 @@ class Activities::SummaryController < Activities::BaseController
 
   def load_summary_data
     @community_service_activities = @flow.volunteering_activities.published.order(created_at: :asc)
-    @work_programs_activities = @flow.job_training_activities.published.order(created_at: :asc)
+    @work_program_activities = @flow.work_program_activities.published.order(created_at: :asc)
     @education_activities = @flow.education_activities.published.order(created_at: :asc)
     @employment_payroll_accounts = @flow.payroll_accounts.published.select(&:sync_succeeded?)
     @self_attested_employment_activities = @flow.employment_activities.published.order(created_at: :asc)
@@ -102,7 +102,7 @@ class Activities::SummaryController < Activities::BaseController
       activities << { type: :community_service, activity: activity, created_at: activity.created_at }
     end
 
-    @work_programs_activities.each do |activity|
+    @work_program_activities.each do |activity|
       activities << { type: :work_programs, activity: activity, created_at: activity.created_at }
     end
 

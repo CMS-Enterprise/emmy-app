@@ -107,16 +107,16 @@ RSpec.describe Activities::Education::OtherController, type: :controller do
         end
       end
 
-      context "for job training" do
+      context "for work program" do
         let(:link) do
-          rendered.find_link(I18n.t("activities.education.other.show.accordion.job_training.link"))
+          rendered.find_link(I18n.t("activities.education.other.show.accordion.work_program.link"))
         end
 
-        it "tracks the job-training link and preserves work program entry" do
-          expect(link[:href]).to eq(new_activities_flow_job_training_path)
+        it "tracks the work-program link and preserves work program entry" do
+          expect(link[:href]).to eq(new_activities_flow_work_program_path)
           expect(link["data-controller"]).to eq("education-other")
           expect(link["data-action"]).to eq("click->education-other#trackLink")
-          expect(link["data-education-other-link-param"]).to eq("job_training")
+          expect(link["data-education-other-link-param"]).to eq("work_program")
         end
       end
 
@@ -175,12 +175,12 @@ RSpec.describe Activities::Education::OtherController, type: :controller do
         href: new_activities_flow_education_path(education_type: "other")
       )
 
-      # Section 2: job training
-      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.job_training.title"))
-      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.job_training.body"))
+      # Section 2: work program
+      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.work_program.title"))
+      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.work_program.body"))
       expect(page).to have_link(
-        I18n.t("activities.education.other.show.accordion.job_training.link"),
-        href: new_activities_flow_job_training_path
+        I18n.t("activities.education.other.show.accordion.work_program.link"),
+        href: new_activities_flow_work_program_path
       )
 
       # Section 3: internship / apprenticeship

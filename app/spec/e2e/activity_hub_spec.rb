@@ -166,17 +166,17 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     within("[data-activity-type='work_programs']") do
       click_button I18n.t("activities.hub.add")
     end
-    verify_page(page, title: I18n.t("activities.job_training.new.title"))
+    verify_page(page, title: I18n.t("activities.work_programs.new.title"))
     take_percy_snapshot("Work program - program details")
-    fill_in I18n.t("activities.job_training.form.organization_name"), with: "Career Center"
-    fill_in I18n.t("activities.job_training.form.program_name"), with: "Resume Workshop"
-    fill_in I18n.t("activities.job_training.form.street_address"), with: "123 Main St"
-    fill_in I18n.t("activities.job_training.form.city"), with: "Baton Rouge"
-    fill_in I18n.t("activities.job_training.form.state"), with: "Louisiana"
-    fill_in I18n.t("activities.job_training.form.zip_code"), with: "70801"
-    fill_in I18n.t("activities.job_training.form.contact_name"), with: "Jane Trainer"
-    fill_in I18n.t("activities.job_training.form.contact_email"), with: "jane@example.com"
-    click_button I18n.t("activities.job_training.form.continue")
+    fill_in I18n.t("activities.work_programs.form.organization_name"), with: "Career Center"
+    fill_in I18n.t("activities.work_programs.form.program_name"), with: "Resume Workshop"
+    fill_in I18n.t("activities.work_programs.form.street_address"), with: "123 Main St"
+    fill_in I18n.t("activities.work_programs.form.city"), with: "Baton Rouge"
+    fill_in I18n.t("activities.work_programs.form.state"), with: "Louisiana"
+    fill_in I18n.t("activities.work_programs.form.zip_code"), with: "70801"
+    fill_in I18n.t("activities.work_programs.form.contact_name"), with: "Jane Trainer"
+    fill_in I18n.t("activities.work_programs.form.contact_email"), with: "jane@example.com"
+    click_button I18n.t("activities.work_programs.form.continue")
 
     verify_page(page, title: I18n.t("activities.work_programs.hours_input.heading",
       month: I18n.l(flow.reporting_months.first, format: :month_year),
@@ -242,7 +242,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.summary.title"))
 
     volunteering = flow.volunteering_activities.last
-    job_training = flow.job_training_activities.last
+    work_program = flow.work_program_activities.last
 
     expect(page).to have_content volunteering.organization_name
     expect(page).to have_content volunteering.formatted_address
@@ -250,7 +250,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     expect(page).to have_content volunteering.coordinator_email
     expect(page).to have_content I18n.l(flow.reporting_months.first, format: :month_year)
     expect(page).to have_content I18n.l(flow.reporting_months.second, format: :month_year)
-    expect(page).to have_content job_training.program_name
+    expect(page).to have_content work_program.program_name
     expect(page).to have_content "Gainesville Wrecking"
     expect(page).to have_content "Donny Spears"
     expect(page).to have_content "$500.00"

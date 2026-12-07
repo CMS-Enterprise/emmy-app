@@ -80,7 +80,7 @@ module ActivityReportSchemas
       CeWorkProgramActivity: activity(%w[hours], self_attested.merge(contact).merge(
         type: { type: :string, enum: %w[work_program] },
         data_source: { type: :string, enum: %w[self_attested] },
-        organization_name: nullable_string.merge(description: "Organization or provider running the work or training program."),
+        organization_name: nullable_string.merge(description: "Organization or provider running the work program."),
         program_name: nullable_string.merge(description: "Full name of the work program.")
       )),
       CeEmploymentActivity: {

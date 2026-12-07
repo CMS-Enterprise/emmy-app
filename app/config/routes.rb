@@ -66,14 +66,21 @@ Rails.application.routes.draw do
           patch :save_review
         end
       end
-      resources :job_training, only: %i[new create edit update destroy], controller: "job_training" do
-        resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
-        resources :months, only: %i[edit update], controller: "job_training/months"
+      concern :work_program_routes do |options|
+        resources :work_programs, path: options[:path], only: %i[new create edit update destroy] do
+          resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+          resources :months, only: %i[edit update], controller: "work_programs/months"
 
-        member do
-          get :review
-          patch :save_review
+          member do
+            get :review
+            patch :save_review
+          end
         end
+      end
+      concerns :work_program_routes, path: "work_programs"
+      # Accept bookmarked URLs and forms opened before the activity was renamed.
+      scope as: :legacy, defaults: { work_program_form_key: "job_training_activity" } do
+        concerns :work_program_routes, path: "job_training"
       end
       resource :summary, only: %i[show update], controller: "summary"
       resource :submit, only: %i[show], controller: "submit", format: %i[html pdf]

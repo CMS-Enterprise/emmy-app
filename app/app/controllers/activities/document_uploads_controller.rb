@@ -5,7 +5,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
   TRACKED_ACTIVITIES = {
     education_id: [ "Education", :education_activity_id ],
     employment_id: [ "Employment", :employment_activity_id ],
-    job_training_id: [ "WorkProgram", :job_training_activity_id ],
+    work_program_id: [ "WorkProgram", :work_program_activity_id ],
     community_service_id: [ "CommunityService", :volunteering_activity_id ]
   }.freeze
 
@@ -70,9 +70,9 @@ class Activities::DocumentUploadsController < Activities::BaseController
         id: last_month_index,
         from_edit: params[:from_edit].presence
       )
-    elsif params[:job_training_id]
-      @back_url = edit_activities_flow_job_training_month_path(
-        job_training_id: @activity,
+    elsif params[:work_program_id]
+      @back_url = edit_activities_flow_work_program_month_path(
+        work_program_id: @activity,
         id: last_month_index,
         from_edit: params[:from_edit].presence
       )
@@ -105,8 +105,8 @@ class Activities::DocumentUploadsController < Activities::BaseController
   def set_activity
     @activity = if params[:community_service_id]
                   @flow.volunteering_activities.find(params[:community_service_id])
-                elsif params[:job_training_id]
-                  @flow.job_training_activities.find(params[:job_training_id])
+                elsif params[:work_program_id]
+                  @flow.work_program_activities.find(params[:work_program_id])
                 elsif params[:education_id]
                   @flow.education_activities.find(params[:education_id])
                 elsif params[:employment_id]
@@ -127,8 +127,8 @@ class Activities::DocumentUploadsController < Activities::BaseController
   def after_activity_path
     if params[:community_service_id]
       review_activities_flow_community_service_path(id: @activity, from_edit: params[:from_edit].presence)
-    elsif params[:job_training_id]
-      review_activities_flow_job_training_path(id: @activity, from_edit: params[:from_edit].presence)
+    elsif params[:work_program_id]
+      review_activities_flow_work_program_path(id: @activity, from_edit: params[:from_edit].presence)
     elsif params[:education_id]
       review_activities_flow_education_path(id: @activity, from_edit: params[:from_edit].presence)
     elsif params[:employment_id]
@@ -141,8 +141,8 @@ class Activities::DocumentUploadsController < Activities::BaseController
   def upload_path
     if params[:community_service_id]
       activities_flow_community_service_document_uploads_path(from_edit: params[:from_edit].presence, from_review: params[:from_review].presence)
-    elsif params[:job_training_id]
-      activities_flow_job_training_document_uploads_path(from_edit: params[:from_edit].presence, from_review: params[:from_review].presence)
+    elsif params[:work_program_id]
+      activities_flow_work_program_document_uploads_path(from_edit: params[:from_edit].presence, from_review: params[:from_review].presence)
     elsif params[:education_id]
       activities_flow_education_document_uploads_path(from_edit: params[:from_edit].presence, from_review: params[:from_review].presence)
     elsif params[:employment_id]
@@ -163,9 +163,9 @@ class Activities::DocumentUploadsController < Activities::BaseController
         from_edit: params[:from_edit].presence,
         from_review: params[:from_review].presence
       )
-    elsif params[:job_training_id]
-      new_activities_flow_job_training_document_upload_path(
-        job_training_id: @activity,
+    elsif params[:work_program_id]
+      new_activities_flow_work_program_document_upload_path(
+        work_program_id: @activity,
         from_edit: params[:from_edit].presence,
         from_review: params[:from_review].presence
       )
@@ -197,9 +197,9 @@ class Activities::DocumentUploadsController < Activities::BaseController
         id: attachment,
         from_edit: params[:from_edit].presence
       )
-    elsif params[:job_training_id]
-      activities_flow_job_training_document_upload_path(
-        job_training_id: @activity,
+    elsif params[:work_program_id]
+      activities_flow_work_program_document_upload_path(
+        work_program_id: @activity,
         id: attachment,
         from_edit: params[:from_edit].presence
       )
@@ -286,10 +286,10 @@ class Activities::DocumentUploadsController < Activities::BaseController
         tracking_config.last => @activity.id,
         rejected_count: @document_upload_scan_rejected_filenames.size
       )
-    elsif params[:job_training_id].present? && @activity.errors.any?
+    elsif params[:work_program_id].present? && @activity.errors.any?
       track_event(
         TrackEvent::WorkProgramDocumentUploadValidationFailed,
-        job_training_activity_id: @activity.id,
+        work_program_activity_id: @activity.id,
         error_fields: @activity.errors.attribute_names.map(&:to_s)
       )
     end

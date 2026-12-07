@@ -1,4 +1,4 @@
-class JobTrainingActivity < Activity
+class WorkProgramActivity < Activity
   include Redactable
 
   has_redactable_fields(
@@ -35,8 +35,8 @@ class JobTrainingActivity < Activity
 
   validates :organization_name, :program_name, presence: true
 
-  has_many :job_training_activity_months, dependent: :destroy
-  has_activity_months :job_training_activity_months
+  has_many :work_program_activity_months, dependent: :destroy
+  has_activity_months :work_program_activity_months
 
   def self.activity_type
     :work_programs
@@ -53,18 +53,18 @@ class JobTrainingActivity < Activity
   end
 
   def document_upload_months_to_verify
-    job_training_activity_months.map(&:month)
+    work_program_activity_months.map(&:month)
   end
 
   def document_upload_details_for_month(month)
-    month_record = job_training_activity_months
+    month_record = work_program_activity_months
       .find { |activity_month| activity_month.month == month }
 
     I18n.t("shared.hours", count: ApplicationHelper.format_decimal_amount(month_record.hours)) if month_record
   end
 
   def document_upload_suggestion_text
-    "activities.job_training.document_upload_suggestion_text_html"
+    "activities.work_programs.document_upload_suggestion_text_html"
   end
 
   def document_upload_header_title_i18n_key
