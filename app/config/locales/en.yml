@@ -313,7 +313,7 @@ en:
             work_program:
               body: This counts toward your community engagement hours as a work program.
               link: Report as work program
-              title: I was enrolled in a work program
+              title: I was enrolled in a job training program
           exit_to_home: Exit to home page
           header: Reporting other types of education
       review:
@@ -822,10 +822,10 @@ en:
         contact_section_title: Work program contact information
         continue: Continue
         organization_name: Organization or provider name
-        organization_name_hint: Enter the name of the organization that runs the work program
+        organization_name_hint: Enter the name of the organization that runs the work or training program
         organization_section_title: Work program information
         program_name: Program name
-        program_name_hint: Enter the full name of the work program you participated in
+        program_name_hint: Enter the full name of the work or training program you participated in
         state: State
         street_address: Street address
         street_address_line_2: Street address line 2
@@ -840,7 +840,7 @@ en:
         title: Work program hours
       new:
         description: Enter as much information as you can. This will help %{agency_acronym} get in touch with your work program, if needed.
-        title: Tell us about your work program
+        title: Tell us about your work or training program
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)

@@ -10,7 +10,7 @@ describe("EducationOtherController", () => {
          data-education-other-link-param="not_listed">Education not listed</a>
       <a href="#work-program" data-controller="education-other"
          data-action="click->education-other#trackLink"
-         data-education-other-link-param="work_program">Work program</a>
+         data-education-other-link-param="work_program">Job training</a>
       <a href="#internship" data-controller="education-other"
          data-action="click->education-other#trackLink"
          data-education-other-link-param="internship">Internship</a>
