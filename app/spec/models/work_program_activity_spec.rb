@@ -1,6 +1,18 @@
 require 'rails_helper'
 
 RSpec.describe WorkProgramActivity, type: :model do
+  describe "upload compatibility across releases" do
+    let(:activity) { create(:work_program_activity) }
+
+    it "stores the existing record type and resolves it back to the work program" do
+      activity.document_uploads.attach(io: StringIO.new("proof"), filename: "proof.txt", content_type: "text/plain")
+
+      attachment = ActiveStorage::Attachment.find_by!(record_type: "JobTrainingActivity", record_id: activity.id, name: "document_uploads")
+      expect(attachment.record).to eq(activity)
+      expect(activity.reload.document_uploads_attachments.sole).to eq(attachment)
+    end
+  end
+
   describe "name validations" do
     let(:activity_flow) { create(:activity_flow, reporting_window_months: 1, work_program_activities_count: 0) }
 

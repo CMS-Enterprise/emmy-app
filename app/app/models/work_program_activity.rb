@@ -1,4 +1,7 @@
 class WorkProgramActivity < Activity
+  # Web and worker releases share this table during rolling deployments.
+  self.table_name = "job_training_activities"
+
   include Redactable
 
   has_redactable_fields(
@@ -35,8 +38,13 @@ class WorkProgramActivity < Activity
 
   validates :organization_name, :program_name, presence: true
 
-  has_many :work_program_activity_months, dependent: :destroy
+  has_many :work_program_activity_months, foreign_key: :job_training_activity_id, inverse_of: :work_program_activity, dependent: :destroy
   has_activity_months :work_program_activity_months
+
+  # Both releases must be able to find uploads created by the other.
+  def self.polymorphic_name
+    "JobTrainingActivity"
+  end
 
   def self.activity_type
     :work_programs

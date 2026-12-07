@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_222041) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -292,6 +292,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.index ["first_name", "last_name", "date_of_birth"], name: "index_identities_on_first_name_and_last_name_and_date_of_birth", unique: true
   end
 
+  create_table "job_training_activities", force: :cascade do |t|
+    t.bigint "activity_flow_id", null: false
+    t.text "additional_comments"
+    t.string "city"
+    t.string "contact_email"
+    t.string "contact_name"
+    t.string "contact_phone_number"
+    t.datetime "created_at", null: false
+    t.string "data_source", default: "self_attested", null: false
+    t.boolean "draft", default: false, null: false
+    t.string "organization_address"
+    t.string "organization_name"
+    t.string "program_name"
+    t.string "state"
+    t.string "street_address"
+    t.string "street_address_line_2"
+    t.datetime "updated_at", null: false
+    t.string "zip_code"
+    t.datetime "redacted_at"
+    t.index ["activity_flow_id"], name: "index_job_training_activities_on_activity_flow_id"
+  end
+
+  create_table "job_training_activity_months", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.decimal "hours", precision: 10, scale: 2, default: "0.0", null: false
+    t.bigint "job_training_activity_id", null: false
+    t.date "month", null: false
+    t.datetime "updated_at", null: false
+    t.index ["job_training_activity_id"], name: "index_job_training_activity_months_on_job_training_activity_id"
+  end
+
   create_table "nsc_enrollment_terms", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.decimal "credit_hours", precision: 10, scale: 2
@@ -509,37 +540,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.index ["payroll_account_id"], name: "index_webhook_events_on_payroll_account_id"
   end
 
-  create_table "work_program_activities", force: :cascade do |t|
-    t.bigint "activity_flow_id", null: false
-    t.text "additional_comments"
-    t.string "city"
-    t.string "contact_email"
-    t.string "contact_name"
-    t.string "contact_phone_number"
-    t.datetime "created_at", null: false
-    t.string "data_source", default: "self_attested", null: false
-    t.boolean "draft", default: false, null: false
-    t.string "organization_address"
-    t.string "organization_name"
-    t.string "program_name"
-    t.string "state"
-    t.string "street_address"
-    t.string "street_address_line_2"
-    t.datetime "updated_at", null: false
-    t.string "zip_code"
-    t.datetime "redacted_at"
-    t.index ["activity_flow_id"], name: "index_work_program_activities_on_activity_flow_id"
-  end
-
-  create_table "work_program_activity_months", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.decimal "hours", precision: 10, scale: 2, default: "0.0", null: false
-    t.bigint "work_program_activity_id", null: false
-    t.date "month", null: false
-    t.datetime "updated_at", null: false
-    t.index ["work_program_activity_id"], name: "index_work_program_activity_months_on_work_program_activity_id"
-  end
-
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activity_flow_employment_summaries", "activity_flows"
@@ -557,6 +557,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   add_foreign_key "employment_activity_months", "employment_activities"
   add_foreign_key "household_members", "activity_flow_invitations"
   add_foreign_key "household_members", "households"
+  add_foreign_key "job_training_activities", "activity_flows"
+  add_foreign_key "job_training_activity_months", "job_training_activities"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -566,6 +568,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   add_foreign_key "volunteering_activities", "activity_flows"
   add_foreign_key "volunteering_activity_months", "volunteering_activities"
   add_foreign_key "webhook_events", "payroll_accounts"
-  add_foreign_key "work_program_activities", "activity_flows"
-  add_foreign_key "work_program_activity_months", "work_program_activities"
 end
