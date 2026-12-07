@@ -81,8 +81,7 @@ FactoryBot.define do
         if payroll_account.flow.is_a?(ActivityFlow) && payroll_account.activity_flow_employment_summaries.empty?
           create(:activity_flow_employment_summary,
                  payroll_account: payroll_account,
-                 activity_flow: payroll_account.flow,
-                 employment_id: evaluator.with_employment_id)
+                 activity_flow: payroll_account.flow)
         end
       end
     end
