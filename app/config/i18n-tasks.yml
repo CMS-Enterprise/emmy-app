@@ -169,6 +169,7 @@ ignore_missing:
     - "households.*"
     - "shared.edit_month"
     - "time.formats.default"
+    - "help.close_modal"
 
     # Currently awaiting translation:
     # - "example.strings.*"   # Tag with ticket number that created or modified the string

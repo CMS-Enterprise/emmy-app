@@ -544,6 +544,14 @@ en:
         body: This can happen if you've already submitted information via %{agency_acronym}'s self-service portal or if the time to submit has expired. Please reach out to %{agency_acronym} for assistance.
         title: Your verification link is no longer valid
         visit_agency: Visit %{agency_acronym} website
+    help:
+      index:
+        option_four: I'm running into issues with Emmy
+        option_one: How will Emmy use my information?
+        option_three: What if I don't have any information to report?
+        option_two: What if I don't have all my information?
+        select_prompt: 'Select an option below:'
+        title: Need help?
     hub:
       activity_added: Your %{activity_type} activity has been successfully added to your report.
       add: Add
@@ -1403,6 +1411,7 @@ en:
   health_check:
     pdf_rendering: The PDF works!
   help:
+    close_modal: Close this window
     index:
       company_id: I don't know my company ID
       credentials: I don't feel comfortable entering my login credentials
