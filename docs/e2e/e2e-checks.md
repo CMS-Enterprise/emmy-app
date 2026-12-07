@@ -84,8 +84,8 @@ Set `PERCY_TOKEN` as an Actions secret and configure `main` as Percy’s default
 and auto-approved branch.
 
 After a batch of UI merges, use **Actions → Percy Visual Review → Run workflow** on
-`main`. The current 72 snapshots render at two widths across four browsers
-for **576 screenshots** per full run.
+`main`. The current 76 snapshots render at two widths across four browsers
+for **608 screenshots** per full run.
 
 ## "Record mode" vs "Replay mode"
 Tests run by default in "replay mode", which replays E2E recordings so we don't make requests to third-party systems (like Argyle/Pinwheel). When adding or changing a test, we first need to use "record mode" to save the aggregator data recordings, and commit the `spec/support/fixtures/e2e/` folder for that recording.
