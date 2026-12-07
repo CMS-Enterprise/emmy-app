@@ -390,17 +390,17 @@ en:
             header: Choose how you want to add your job
             options:
               unpaid:
-                hint: Add work where you received housing, food, or other goods instead of money.
-                label: Enter in-kind work manually
+                hint: Enter details about work where you received housing, food, or other goods instead of money.
+                label: Manually add in-kind work
           header: Choose how you want to add your work
           legend: 'Please select an option:'
           options:
             automatic:
-              hint: We'll pull your hours and income from your payroll account. Works with ADP, Workday, Uber, Lyft, and most large employers.
-              label: Connect your work automatically
+              hint: Connect your payroll account to add hours and income details. Works with ADP, Workday, Uber, Lyft, and most large employers.
+              label: Automatically add job
             paid:
-              hint: Add details for a job where you can't view paystubs online, like a small employer, a job where you were paid in cash, or self-employment.
-              label: Enter paid work manually
+              hint: Enter details for a job where you can't view pay stubs online, like a small employer, a job where you were paid in cash, or self-employment.
+              label: Manually add paid work
             unpaid:
               hint: Add work where you either received no income or you received housing, food, or other goods instead of money.
               label: Enter unpaid or in-kind work
