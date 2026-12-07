@@ -2,7 +2,8 @@
   <h3>
     <%= t(".unpaid_work_details") %>
   </h3>
-  <%= render "activities/employment/unpaid_work_contact_table", employment_activity: activity %>
+  <%= render "activities/employment/unpaid_work_contact_table", employment_activity: activity,
+        field_header: t(".unpaid_work_details"), empty_value: t("shared.not_applicable") %>
 <% else %>
   <%= render ContactInfoReviewTableComponent.new(
     field_header: t("shared.table_headers.employer_information"),

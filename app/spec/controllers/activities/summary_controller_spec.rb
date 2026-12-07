@@ -671,6 +671,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       context "when the applicant selects unpaid work" do
         let(:work) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
         let(:activity_heading) { I18n.t("activities.summary.activity_header_numbered", number: 1, type: I18n.t("activities.employment.unpaid_title")) }
+        let(:table_heading) { I18n.t("activities.summary.self_attested_employment_table.unpaid_work_details") }
         let(:contact_labels) do
           I18n.t(%w[
             unpaid_or_in_kind.who_you_worked_for
@@ -689,8 +690,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
         it "identifies the unpaid work activity and labels its contact details" do
           review = Capybara.string(response.body)
           expect(review).to have_selector("h2", exact_text: activity_heading, normalize_ws: true)
-          expect(review).to have_selector("h3", exact_text: I18n.t("activities.summary.self_attested_employment_table.unpaid_work_details"), normalize_ws: true)
-          contacts = review.find(:table, I18n.t("activities.employment.review.unpaid_work_information"))
+          expect(review).to have_selector("h3", exact_text: table_heading, normalize_ws: true)
+          contacts = review.find(:table, table_heading)
           expect(contacts.all("tbody th").map { |cell| cell.text.squish }).to eq(contact_labels)
         end
       end
