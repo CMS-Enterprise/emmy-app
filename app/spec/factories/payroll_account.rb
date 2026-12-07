@@ -14,6 +14,7 @@ FactoryBot.define do
       # Use this to create a test case where a job has failed to sync for a
       # PayrollAccount.
       with_errored_jobs { %w[] }
+      with_employment_id { nil }
     end
 
     trait :pinwheel_fully_synced do
