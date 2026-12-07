@@ -15,7 +15,7 @@
   <%= @flow.reporting_window_display %>
 </p>
 <p><%= @flow.employment_focused? ?
-  t(".employment_focused.description", employer_name: @employment_activity.employer_name, month_start: @employment_activity.month_start, month_end: @employment_activity.month_end) :
+  t(".employment_focused.description", employer_name: @employment_activity&.employer_name, month_start: I18n.l(@flow.reporting_window_range.begin, format: :month_year), month_end: I18n.l(@flow.reporting_window_range.end, format: :month_year)) :
   t(".description") %></p>
 
 <% if flash[:add_work_method_error].present? %>

@@ -121,7 +121,7 @@ en:
         employment_header: 'Job %{count}: %{employer_name}'
         gross_income: Gross income
         header: Review and submit the jobs you've added
-        hours_and_income: Hours and income
+        hours_and_income: Income and hours
         hours_worked: Hours worked
         month: Month
         monthly_details: Monthly details
