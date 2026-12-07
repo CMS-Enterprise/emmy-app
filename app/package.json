@@ -33,6 +33,7 @@
     "postcss-nesting": "^14.0.3",
     "postcss-scss": "^4.0.9",
     "prettier": "^3.10.1",
+    "rimraf": "file:vendor/percy-rimraf",
     "sass": "^1.108.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
