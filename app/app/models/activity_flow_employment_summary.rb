@@ -37,7 +37,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
 
     rows = rows.where(selected: true).includes(:payroll_account)
 
-    return nil unless rows.size >= payroll_accounts.size
+    return nil unless payroll_accounts.all? { |pa| rows.any? { |row| row.payroll_account_id == pa.id } }
 
     rows.group_by { |row| row.payroll_account.aggregator_account_id }.transform_values do |account_rows|
       account_rows.map do |row|

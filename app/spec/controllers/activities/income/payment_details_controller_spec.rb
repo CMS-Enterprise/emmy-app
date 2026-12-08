@@ -175,7 +175,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           activity_flow_id: flow.id,
           invitation_id: flow.activity_flow_invitation_id,
           aggregator_account_id: payroll_account.id,
-          payments_length: 1,
+          employment_count: 1,
           has_employment_data: true,
           has_paystubs_data: true,
           has_income_data: true

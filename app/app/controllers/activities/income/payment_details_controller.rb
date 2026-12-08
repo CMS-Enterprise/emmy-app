@@ -129,18 +129,15 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
   def track_viewed_event
     return unless response.successful? && @payroll_account_reports.present?
 
-    @payroll_account_reports.each do |report|
-      track_event(TrackEvent::ApplicantViewedPaymentDetails, {
-        time: Time.now.to_i,
-        activity_flow_id: @flow.id,
-        aggregator_account_id: @payroll_account.id,
-        payments_length: report.paystubs&.length,
-        has_employment_data: has_employment_data?,
-        has_paystubs_data: has_paystubs_data?,
-        has_income_data: has_income_data?,
-        employment_id: report.employment_id_filter
-      })
-    end
+    track_event(TrackEvent::ApplicantViewedPaymentDetails, {
+      time: Time.now.to_i,
+      activity_flow_id: @flow.id,
+      aggregator_account_id: @payroll_account.id,
+      employment_count: @payroll_account_reports.length,
+      has_employment_data: has_employment_data?,
+      has_paystubs_data: has_paystubs_data?,
+      has_income_data: has_income_data?
+    })
   end
 
   def track_saved_event
