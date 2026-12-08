@@ -626,6 +626,7 @@ en:
           error_no_selection: Select at least one job to continue
           header: Select the jobs you’d like to report to %{agency_name}.
           not_provided: Not provided
+          select_all_apply: Select all that apply
           start_date: Start date
           status: Employment status
           title: Employment selection

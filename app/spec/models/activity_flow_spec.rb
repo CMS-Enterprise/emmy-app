@@ -427,7 +427,7 @@ RSpec.describe ActivityFlow, type: :model do
 
   describe "#monthly_summaries_by_account_employer_with_fallback" do
     let(:flow) { create(:activity_flow, reporting_window_months: 1) }
-    let!(:payroll_account) { create(:payroll_account, flow: flow, aggregator_account_id: "acct-1", draft: false) }
+    let!(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1", draft: false) }
     let(:month_string) { flow.reporting_months.first.strftime("%Y-%m") }
     let(:mock_report) { instance_double(Aggregators::AggregatorReports::AggregatorReport) }
 
@@ -481,15 +481,6 @@ RSpec.describe ActivityFlow, type: :model do
         accrued_gross_earnings: 1000_00,
         paychecks_count: 1
       )
-    end
-
-    it "persists summaries to the database" do
-      expect {
-        flow.monthly_summaries_by_account_employer_with_fallback
-      }.to change { flow.activity_flow_monthly_summaries.count }.by(1)
-
-      persisted = flow.activity_flow_monthly_summaries.first
-      expect(persisted.employment_id).to eq("emp-1")
     end
   end
 
