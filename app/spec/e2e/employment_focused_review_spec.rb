@@ -51,7 +51,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
 
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking"),
+      title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Gainesville Wrecking"),
       skip_axe_rules: %w[heading-order]
     )
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true

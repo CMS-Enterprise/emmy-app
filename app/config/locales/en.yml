@@ -197,6 +197,8 @@ en:
           suggestions_html: "<ul><li>Tuition receipt</li><li>Student portal screenshot</li><li>Official course enrollment for the current term from the Office of the Registrar</li><li>Copy of class schedule for the current term</li><li>Transcript from most recent enrollment period</li></ul>"
           term_end: Term end date
           term_start: Term start date
+        employment_or_unpaid:
+          title: Upload documents for %{name}
         empty_confirmation:
           close: Close this window
           continue: Continue without uploading
@@ -215,12 +217,12 @@ en:
           unsupported: We could not process that file. It may be encrypted, password protected, or in a format we do not support. Remove any password protection, or try a different file, and upload it again.
           unsupported_type: Select a %{types} file.
           upload_failed: We could not upload that file. Check your connection and try again.
-        input_hint: Select %{types} files under 40 MB.
+        input_hint: Select %{types} files
         input_label: Add documents
         scanning_status: We're checking your documents for security issues. This may take a moment.
         suggestion_text_html: "<ul><li>Document Type Placeholder 1</li><li>Document Type Placeholder 2</li><li>Document Type Placeholder 3</li></ul>"
         suggestion_title: Suggested documents
-        title: Upload documents for %{name}
+        title: Upload supporting documents for %{name}
         title_generic: Upload supporting documents
       remove_file: Remove file
     education:

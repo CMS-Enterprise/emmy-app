@@ -5,13 +5,17 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
   render_views
 
+  let(:employment_focused) { false }
+  let(:unpaid_work_only) { false }
   let(:activity_flow) do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
       job_training_activities_count: 0,
       education_activities_count: 0,
-      reporting_window_months: 1
+      reporting_window_months: 1,
+      employment_focused: employment_focused,
+      unpaid_work_only: unpaid_work_only
     )
   end
 
@@ -99,6 +103,51 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       expect(controller).to have_received(:track_event).once.with(TrackEvent::WorkProgramDocumentUploadValidationFailed,
         job_training_activity_id: activity.id, error_fields: %w[document_uploads])
+    end
+  end
+
+  describe "flow-specific upload copy" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: compensation_type) }
+    let(:compensation_type) { :paid }
+    let(:rendered) { Capybara.string(response.body) }
+
+    before { get :new, params: { employment_id: activity.id } }
+
+    it "keeps the original title for standard CE" do
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+    end
+
+    context "with unpaid work in standard CE" do
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "keeps the original title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+      end
+    end
+
+    context "in an employment-focused flow" do
+      let(:employment_focused) { true }
+
+      it "uses the new title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
+
+      context "with in-kind work" do
+        let(:compensation_type) { :unpaid_or_in_kind }
+
+        it "uses the new title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+        end
+      end
+    end
+
+    context "in an unpaid-work-only flow" do
+      let(:unpaid_work_only) { true }
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "uses the new title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
     end
   end
 
