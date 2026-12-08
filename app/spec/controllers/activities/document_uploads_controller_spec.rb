@@ -45,7 +45,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "shows the program's suggested documents and starts with the upload explanation collapsed" do
-        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: activity.organization_name))
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: activity.program_name))
         expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t(activity.document_upload_suggestion_text)).text)
         expect(rendered).to have_selector("button[aria-expanded='false']", text: I18n.t("activities.document_uploads.upload_guidance.why_upload"))
         expect(rendered).to have_text(I18n.t("activities.document_uploads.upload_guidance.why_upload_description",
@@ -563,7 +563,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       it "shows the school, term dates, supplied enrollment level, and fractional credits" do
         expect(rendered).to have_selector("li strong", text: term_label)
         expect(rendered).to have_selector("li",
-          text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
+          text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
           exact_text: true, normalize_ws: true)
       end
 
@@ -578,7 +578,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the unsure answer and fractional credits" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.unknown")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
+            text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.unknown")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -589,7 +589,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the supplied status on its own" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.half_time")})",
+            text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.half_time")}",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -600,7 +600,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the supplied status on its own" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.full_time")})",
+            text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.full_time")}",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -611,7 +611,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the saved zero credits and an inapplicable enrollment level" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} (#{I18n.t("shared.not_applicable")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
+            text: "#{term_label} #{I18n.t("shared.not_applicable")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -622,7 +622,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows NSC's enrollment status and the supplied credits" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} (#{I18n.t("components.enrollment_term_table_component.status.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
+            text: "#{term_label} #{I18n.t("components.enrollment_term_table_component.status.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
             exact_text: true, normalize_ws: true)
         end
       end

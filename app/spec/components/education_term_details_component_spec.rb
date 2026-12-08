@@ -21,18 +21,6 @@ RSpec.describe EducationTermDetailsComponent, type: :component do
     expect(rendered).to have_selector("li", text: "Credit hours: 3.5", normalize_ws: true)
   end
 
-  context "on a tokenized upload page" do
-    subject(:rendered) { render_inline(described_class.new(activity: activity, tokenized: true)) }
-
-    before { activity.credit_hours = nil }
-
-    it "shows month and year for term dates and omits unreported credit hours" do
-      expect(rendered).to have_selector("li", text: "#{I18n.t('activities.document_uploads.new.education.term_start')}: 01/2026", normalize_ws: true)
-      expect(rendered).to have_selector("li", text: "#{I18n.t('activities.document_uploads.new.education.term_end')}: 05/2026", normalize_ws: true)
-      expect(rendered).to have_no_text(I18n.t("activities.document_uploads.new.education.credit_hours"))
-    end
-  end
-
   context "when term details are missing" do
     let(:activity) { EducationActivity.new }
 

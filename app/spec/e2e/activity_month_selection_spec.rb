@@ -55,7 +55,7 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     verify_hours_page(program_name, last_month, current: 2, total: 2)
     enter_hours(hours_scope, "8")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: organization_name))
+    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: program_name))
     click_link I18n.t("activities.activity_header_component.back")
     verify_hours_page(program_name, last_month, current: 2, total: 2)
 

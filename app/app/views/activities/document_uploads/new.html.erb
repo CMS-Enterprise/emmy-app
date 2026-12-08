@@ -29,17 +29,17 @@
   <% end %>
 <% end %>
 
-<%= tag.h1 title, class: ("margin-top-4 tablet:margin-top-2" if tokenized) %>
+<h1><%= title %></h1>
 <p><%= !tokenized && @activity.manual_education_upload? ? t(".education.description") : t(".description") %></p>
 <% if @activity.manual_education_upload? %>
-  <%= render EducationTermDetailsComponent.new(activity: @activity, tokenized: tokenized) %>
+  <%= render EducationTermDetailsComponent.new(activity: @activity) %>
 <% else %>
   <ul>
     <% @activity.document_upload_verification_items.each do |item| %>
       <li>
         <strong><%= item[:label] %></strong>
         <% if item[:details].present? %>
-          <% if !tokenized && @activity.is_a?(EducationActivity) %>
+          <% if @activity.is_a?(EducationActivity) %>
             <%= item[:details] %>
           <% else %>
             (<%= item[:details] %>)
@@ -54,8 +54,7 @@
   <%= render "previous_uploads" %>
 <% end %>
 
-<%= form_with(builder: UswdsFormBuilder, scope: :activity, model: @activity, url: upload_path, method: :post, id: "document-upload-form",
-    html: { class: ("usa-form usa-form--large activity-document-upload" if tokenized) }, data: {
+<%= form_with(builder: UswdsFormBuilder, scope: :activity, model: @activity, url: upload_path, method: :post, id: "document-upload-form", data: {
       controller: "document-upload",
       action: "submit->document-upload#confirmEmptyUpload",
       document_upload_presign_url_value: activities_flow_presigned_uploads_path,

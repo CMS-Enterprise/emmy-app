@@ -30,6 +30,6 @@ RSpec.describe "Work program month validation", :js, type: :feature do
     expect(page).to have_selector(".usa-error-message", text: I18n.t("#{scope}.field_error"))
     click_button I18n.t("#{scope}.continue")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: activity.organization_name))
+    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: activity.program_name))
   end
 end

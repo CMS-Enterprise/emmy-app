@@ -4,21 +4,6 @@
 /*
  * Document uploads
  */
-@include at-media-max("tablet") {
-  .activity-document-upload {
-    // Space between the suggested documents list and the following accordion.
-    > ul {
-      margin-bottom: units(4);
-    }
-
-    .usa-button[type="submit"] {
-      margin-top: units(4);
-      // The layout supplies another four units below the form.
-      margin-bottom: units(1);
-    }
-  }
-}
-
 .document-uploads {
   margin-bottom: units(4);
   margin-top: units(4);

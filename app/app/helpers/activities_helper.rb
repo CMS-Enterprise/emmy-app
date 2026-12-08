@@ -13,7 +13,7 @@ module ActivitiesHelper
       return t(activity.document_upload_title_i18n_key, name: activity.document_upload_object_title)
     end
 
-    name = activity.is_a?(WorkProgramActivity) ? activity.organization_name : activity.document_upload_object_title
+    name = activity.document_upload_object_title
     name.present? ? t("activities.document_uploads.new.activity_title", name: name) : t("activities.document_uploads.new.activity_title_generic")
   end
 
