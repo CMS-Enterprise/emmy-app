@@ -160,7 +160,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.hub.title"))
     expect(page).to have_content "Helping Hands"
     expect(page).to have_selector("p", text: "#{I18n.t("activities.hub.empty_state_reporting_period_label")} #{flow.reporting_window_display}", normalize_ws: true)
-    expect(page).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{flow.required_month_count}", normalize_ws: true)
+    expect(page).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: flow.required_month_count)}", normalize_ws: true)
 
     # Add a Work Program activity
     within("[data-activity-type='work_programs']") do
