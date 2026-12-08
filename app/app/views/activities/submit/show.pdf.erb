@@ -292,7 +292,7 @@
   <% if @report.work_program_activities.any? %>
     <section class="margin-top-4">
       <% @report.work_program_activities.each_with_index do |activity, index| %>
-        <% rows = @report.activity_month_records(activity.job_training_activity_months, months: activity.months_to_report).map do |month, activity_month|
+        <% rows = @report.activity_month_records(activity.work_program_activity_months, months: activity.months_to_report).map do |month, activity_month|
           [
             l(month, format: :month_year),
             activity_month ? format_decimal_amount(activity_month.hours) : not_provided
@@ -306,8 +306,8 @@
             name: activity.program_name
           ),
           columns: [
-            t("activities.summary.job_training.month"),
-            t("activities.summary.job_training.community_engagement_hours")
+            t("activities.summary.work_program.month"),
+            t("activities.summary.work_program.community_engagement_hours")
           ],
           rows: rows,
           documents: @report.document_names_for(activity) %>

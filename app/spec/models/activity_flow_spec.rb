@@ -497,7 +497,7 @@ RSpec.describe ActivityFlow, type: :model do
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -514,7 +514,7 @@ RSpec.describe ActivityFlow, type: :model do
 
     [
       [ :volunteering_activity, :activity_flow ],
-      [ :job_training_activity, :activity_flow ],
+      [ :work_program_activity, :activity_flow ],
       [ :education_activity, :activity_flow ],
       [ :employment_activity, :activity_flow ],
       [ :payroll_account, :flow ]

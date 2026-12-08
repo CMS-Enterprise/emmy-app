@@ -13,7 +13,7 @@ RSpec.describe Transmitters::ActivityJsonTransmitter do
       :activity_flow,
       cbv_applicant: cbv_applicant,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       with_identity: false,
@@ -58,8 +58,8 @@ RSpec.describe Transmitters::ActivityJsonTransmitter do
       create(:volunteering_activity_month, volunteering_activity: volunteering, month: month, hours: 40)
     end
 
-    job_training = create(
-      :job_training_activity,
+    work_program = create(
+      :work_program_activity,
       activity_flow: activity_flow,
       organization_name: "Goodwill",
       program_name: "WIOA",
@@ -68,10 +68,10 @@ RSpec.describe Transmitters::ActivityJsonTransmitter do
       contact_phone_number: "5045555678"
     )
     activity_flow.reporting_months.each do |month|
-      create(:job_training_activity_month, job_training_activity: job_training, month: month, hours: 20)
+      create(:work_program_activity_month, work_program_activity: work_program, month: month, hours: 20)
     end
 
-    job_training.document_uploads.attach(
+    work_program.document_uploads.attach(
       io: StringIO.new("synthetic document"),
       filename: "WIOA Participation Letter.pdf",
       content_type: "application/pdf"

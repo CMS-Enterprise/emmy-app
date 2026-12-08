@@ -1,8 +1,8 @@
 FactoryBot.define do
-  factory :job_training_activity do
+  factory :work_program_activity do
     activity_flow { association(:activity_flow,
                                 volunteering_activities_count: 0,
-                                job_training_activities_count: 0,
+                                work_program_activities_count: 0,
                                 education_activities_count: 0) }
     organization_name { "Goodwill" }
     program_name { "Resume Workshop" }
@@ -21,8 +21,8 @@ FactoryBot.define do
     after(:create) do |activity, evaluator|
       next if evaluator.hours.nil?
 
-      create(:job_training_activity_month,
-        job_training_activity: activity,
+      create(:work_program_activity_month,
+        work_program_activity: activity,
         month: evaluator.date.beginning_of_month,
         hours: evaluator.hours)
     end

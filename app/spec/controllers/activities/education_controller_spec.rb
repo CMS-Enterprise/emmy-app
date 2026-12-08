@@ -11,7 +11,7 @@ RSpec.describe Activities::EducationController, type: :controller do
       :activity_flow,
       education_activities_count: 0,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       with_identity: true
     )
   }
@@ -1180,7 +1180,7 @@ RSpec.describe Activities::EducationController, type: :controller do
           reporting_window_months: 2,
           education_activities_count: 0,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           with_identity: true
         )
       end
@@ -1221,7 +1221,7 @@ RSpec.describe Activities::EducationController, type: :controller do
           reporting_window_months: 2,
           education_activities_count: 0,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           with_identity: true
         )
       end

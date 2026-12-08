@@ -50,7 +50,7 @@
     <% when :community_service %>
       <%= render partial: "activities/summary/volunteering_table", locals: { activity: activity_data[:activity] } %>
     <% when :work_programs %>
-      <%= render partial: "activities/summary/job_training_table", locals: { activity: activity_data[:activity] } %>
+      <%= render partial: "activities/summary/work_program_table", locals: { activity: activity_data[:activity] } %>
     <% when :employment %>
       <% if activity_data[:payroll_account].present? %>
         <%= render partial: "activities/summary/employment_table",

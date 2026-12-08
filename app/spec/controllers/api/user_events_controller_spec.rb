@@ -28,14 +28,14 @@ RSpec.describe Api::UserEventsController, type: :controller do
         end
       end
 
-      context "for job training" do
-        let(:link_name) { "job_training" }
+      context "for work program" do
+        let(:link_name) { "work_program" }
 
         it "accepts the event and includes the tokenized flow context" do
           expect(response).to have_http_status(:ok)
           expect(EventTrackingJob).to have_received(:perform_later).with(
             TrackEvent::EducationOtherLinkClicked, anything,
-            hash_including(link: "job_training", cbv_flow_id: flow.id,
+            hash_including(link: "work_program", cbv_flow_id: flow.id,
               cbv_applicant_id: flow.cbv_applicant_id, invitation_id: flow.invitation_id,
               client_agency_id: flow.cbv_applicant.client_agency_id)).once
         end

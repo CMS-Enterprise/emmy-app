@@ -47,7 +47,7 @@ groups:
     - app/app/views/activities/employment/
   Work program:
     - app/app/views/activities/_month_hours.html.erb
-    - app/app/views/activities/job_training/
+    - app/app/views/activities/work_programs/
     - app/app/views/activities/month_selections/edit.html.erb
     - app/app/views/shared/_month_selection_fields.html.erb
     - app/app/views/shared/_selected_month_hours_input.html.erb
