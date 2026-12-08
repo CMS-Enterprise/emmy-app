@@ -15,12 +15,11 @@
   <% is_w2_worker = payroll_account_report.employment.employment_type == :w2 %>
   <% emp_name = employer_name(payroll_account_report) %>
   <% header = emp_name ? t(".header", employer_name: emp_name) : t(".header_no_employer_name") %>
-  <% total_jobs = @payroll_account_reports.size %>
 
   <% if index == 0 %>
     <% content_for :title, header %>
-    <% if total_jobs > 1 %>
-      <div class="usa-label font-heading-lg text-bold text-primary"><%= t(".job_count", current: index + 1, total: total_jobs) %></div>
+    <% if @total_jobs_count > 1 && @current_job_index.present? %>
+      <div class="usa-label font-heading-lg text-bold text-primary"><%= t(".job_count", current: @current_job_index, total: @total_jobs_count) %></div>
     <% end %>
     <h1 class="margin-top-2">
       <%= header %>
@@ -44,9 +43,6 @@
         ) %>
   <% else %>
     <hr class="margin-y-5">
-    <% if total_jobs > 1 %>
-      <div class="usa-label font-heading-lg text-bold text-primary"><%= t(".job_count", current: index + 1, total: total_jobs) %></div>
-    <% end %>
     <h2 class="margin-top-2"><%= header %></h2>
   <% end %>
 
@@ -101,26 +97,36 @@
 
 <div class="usa-form-group margin-top-5">
   <h2><%= @flow.employment_focused? ? t("activities.employment.additional_comments_heading") : t(".additional_information_header") %></h2>
-  <%= form_with(model: @payroll_account, scope: :payroll_account, url: @payment_details_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
-    <%= hidden_field_tag "user[account_id]", params[:user][:account_id] %>
+  <% if @next_employment_id.present? %>
+    <%= link_to t(".continue"), activities_flow_income_payment_details_path({current_employment_id: @next_employment_id, user: {account_id: params[:user][:account_id]}}),  class: "usa-button usa-button--primary width-full tablet:width-auto" %>
+  <% else %>
+    <%= form_with(model: @payroll_account, scope: :payroll_account, url: @payment_details_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
+      <%= hidden_field_tag "user[account_id]", params[:user][:account_id] %>
 
-    <% if @flow.employment_focused? %>
-      <p id="employment-additional-information-hint">
-        <%= t("activities.employment.additional_comments_description", agency_name: agency_translation("shared.agency_full_name")) %>
-      </p>
-      <%= form.label :additional_information, t(".additional_information_header"), class: "usa-label text-bold" %>
-    <% else %>
-      <% additional_information_label = t(".additional_information_label", agency_name: agency_translation("shared.agency_full_name")) %>
-      <%= form.label :additional_information, additional_information_label, class: "usa-label" %>
+      <% if @flow.employment_focused? %>
+        <p id="employment-additional-information-hint">
+          <%= t("activities.employment.additional_comments_description", agency_name: agency_translation("shared.agency_full_name")) %>
+        </p>
+        <%= form.label :additional_information, t(".additional_information_header"), class: "usa-label text-bold" %>
+      <% else %>
+        <% additional_information_label = t(".additional_information_label", agency_name: agency_translation("shared.agency_full_name")) %>
+        <%= form.label :additional_information, additional_information_label, class: "usa-label" %>
+      <% end %>
+      <%= form.text_area :additional_information, class: "usa-textarea", rows: 5,
+          aria: { describedby: @flow.employment_focused? ? "employment-additional-information-hint" : nil } %>
+      <%= form.submit t(".continue"),
+            class: class_names("usa-button usa-button--primary", "margin-bottom-0" => show_common_questions) %>
     <% end %>
-    <%= form.text_area :additional_information, class: "usa-textarea", rows: 5,
-        aria: { describedby: @flow.employment_focused? ? "employment-additional-information-hint" : nil } %>
-    <%= form.submit t(".continue"),
-          class: class_names("usa-button usa-button--primary", "margin-bottom-0" => show_common_questions) %>
   <% end %>
 </div>
 
 <% if show_common_questions %>
-  <% employment_types = @payroll_account_reports.map { |report| report.employment.employment_type } %>
+  <% all_selected_employment_ids = @flow.activity_flow_employment_summaries.where(payroll_account: @payroll_account, selected: true).pluck(:employment_id) %>
+  <% all_account_reports = @aggregator_report.find_account_reports(@payroll_account.aggregator_account_id) %>
+  <% employment_types = if all_selected_employment_ids.any?
+                          all_account_reports.select { |r| all_selected_employment_ids.include?(r.employment_id_filter) }.map { |report| report.employment.employment_type }.uniq
+                        else
+                          [ all_account_reports.first&.employment&.employment_type ].compact
+                        end %>
   <%= render "common_questions", employment_types: employment_types %>
 <% end %>
