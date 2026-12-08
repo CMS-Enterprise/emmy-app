@@ -62,14 +62,7 @@ class Webhooks::Pinwheel::EventsController < ApplicationController
         invitation_id: @cbv_flow.invitation_id,
         platform_name: params["payload"]["platform_name"]
       })
-    elsif @payroll_account.has_received_all_webhooks?
-      # If we have already reached a terminal state, don't re-process the report.
-      # Note: We skip this check in test to allow for testing the report processing
-      # even when using a pre-synced factory.
-      unless Rails.env.test?
-        return if @payroll_account.sync_succeeded? || @payroll_account.sync_failed?
-      end
-
+    elsif @payroll_account.has_fully_synced?
       report = Aggregators::AggregatorReports::PinwheelReport.new(
         payroll_accounts: [ @payroll_account ],
         pinwheel_service: @pinwheel,

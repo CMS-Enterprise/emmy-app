@@ -28,7 +28,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
   end
 
   def self.load_complete_summary_data(activity_flow:)
-    payroll_accounts = activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }
+    payroll_accounts = activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }
     return nil if payroll_accounts.empty?
 
     rows = activity_flow.activity_flow_employment_summaries
@@ -38,11 +38,9 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
     # Note: If no selected rows exist, we return all rows for completeness check.
     # This ensures that for flows where users haven't selected anything yet (or in tests),
     # we still see the data.
-    selected_rows = rows.where(selected: true)
-    rows = selected_rows.any? ? selected_rows : rows
-    rows = rows.includes(:payroll_account)
+    rows = rows.where(selected: true).includes(:payroll_account)
 
-    return nil if rows.empty?
+    return nil unless rows.size >= payroll_accounts.size
 
     rows.group_by { |row| row.payroll_account.aggregator_account_id }.transform_values do |account_rows|
       account_rows.map do |row|
@@ -70,7 +68,7 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
     report = AggregatorReportFetcher.new(activity_flow).report
     return {} unless report&.has_fetched?
 
-    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }.each do |payroll_account|
+    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.each do |payroll_account|
       persist_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
       ActivityFlowMonthlySummary.upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
