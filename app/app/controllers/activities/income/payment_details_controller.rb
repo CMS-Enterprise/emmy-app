@@ -28,10 +28,20 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
     end
 
-    selected_employment_ids = @flow.activity_flow_employment_summaries
+    selected_employments = @flow.activity_flow_employment_summaries
                                    .where(payroll_account: @payroll_account, selected: true)
-                                   .pluck(:employment_id)
+                                   .order(employment_id: :asc)
 
+    @total_jobs_count = selected_employments.count
+    if params[:current_employment_id].present?
+      @current_job_index = selected_employments.pluck(:employment_id).index(params[:current_employment_id])&.+(1)
+      @next_employment_id = selected_employments.where("employment_id > ?", params[:current_employment_id]).pluck(:employment_id).first
+      selected_employments = selected_employments.where(employment_id: params[:current_employment_id])
+    elsif @total_jobs_count > 1
+      first_employment_id = selected_employments.pluck(:employment_id).first
+      return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: first_employment_id)
+    end
+    selected_employment_ids = selected_employments.pluck(:employment_id)
     all_account_reports = @aggregator_report.find_account_reports(account_id)
 
     @payroll_account_reports = if selected_employment_ids.any?
