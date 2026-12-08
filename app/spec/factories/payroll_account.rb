@@ -31,6 +31,11 @@ FactoryBot.define do
             event_outcome: evaluator.with_errored_jobs.include?(job) ? "error" : "success"
           )
         end
+        if payroll_account.necessary_jobs_succeeded?
+          payroll_account.synchronization_status = :succeeded
+        else
+          payroll_account.synchronization_status = :failed
+        end
       end
     end
 
