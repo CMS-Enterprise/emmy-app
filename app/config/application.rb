@@ -63,12 +63,11 @@ module IvCbvPayroll
       config.hosts << agency.agency_domain
     end
 
-    # The load balancer health check should pass whatever Host it sends.
-    # Match "/health" exactly: a prefix match let "/health/../robots.txt"
-    # skip the allowed-hosts check (FFS-5119).
-    config.host_authorization = {
-      exclude: ->(request) { %r{\A/health\z}.match?(request.path) }
-    }
+    # Only the load balancer's health check (exactly "/health") skips host
+    # authorization and the SSL redirect. Every other path, including
+    # "/health/*", needs an allowed host.
+    config.x.health_check_request = ->(request) { request.path == "/health" }
+    config.host_authorization = { exclude: config.x.health_check_request }
 
     # ViewComponent and Lookbook configuration
     config.lookbook.project_name = "EMMY Component Gallery"
