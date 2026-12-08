@@ -13,7 +13,7 @@ class ActivityFlowMonthlySummary < ApplicationRecord
   # calculator and views expect (account_id => employment_id => month => data).
   # Returns nil when data is incomplete so callers know to fall back to the API.
   def self.load_complete_summary_data(activity_flow:)
-    synced_accounts = activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }
+    synced_accounts = activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }
     return nil if synced_accounts.empty?
 
     months = activity_flow.reporting_months.map(&:beginning_of_month)
@@ -24,7 +24,7 @@ class ActivityFlowMonthlySummary < ApplicationRecord
                      else
                        # If no selections made, we expect at least one row per account per month
                        # for the sync to be considered "complete" enough to show.
-                       activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }.size * months.size
+                       activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.size * months.size
                      end
 
     rows = activity_flow.activity_flow_monthly_summaries
@@ -63,7 +63,7 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     report = AggregatorReportFetcher.new(activity_flow).report
     return {} unless report&.has_fetched?
 
-    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }.each do |payroll_account|
+    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.each do |payroll_account|
       upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
       ActivityFlowEmploymentSummary.persist_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
@@ -79,7 +79,7 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     report = AggregatorReportFetcher.new(activity_flow).report
     return {} unless report&.has_fetched?
 
-    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }.each do |payroll_account|
+    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.each do |payroll_account|
       upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
       ActivityFlowEmploymentSummary.persist_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
@@ -98,19 +98,6 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     account_reports.each do |account_report|
       employment_id = account_report.employment_id_filter
       months_data = report.monthly_summary_for_account(aggregator_account_id, employment_id_filter: employment_id) || {}
-
-      # For providers like Pinwheel where paystubs aren't linked to employments,
-      # we might get an empty summary if we filter by a non-nil employment_id.
-      # Fall back to un-filtered summaries if we only have one employment.
-      #
-      # Note: We check if report is a real object or a double to avoid breaking
-      # tests that use strict mocks.
-      is_mock = report.respond_to?(:__rspec_load_mock_proxy) ||
-                report.instance_variable_defined?(:@mock_proxy) ||
-                report.class.name.include?("RSpec")
-      if months_data.empty? && account_reports.one? && employment_id.present? && !is_mock
-        months_data = report.monthly_summary_for_account(aggregator_account_id, employment_id_filter: nil) || {}
-      end
 
       reporting_months.each do |month_date|
         month_string = month_date.strftime("%Y-%m")
