@@ -9,7 +9,7 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
   let(:activity) { create(:employment_activity, activity_flow: flow) }
   let(:heading) { I18n.t("activities.document_uploads.new.empty_confirmation.heading") }
   let(:continue_without_uploading) { I18n.t("activities.document_uploads.new.empty_confirmation.continue") }
-  let(:upload_title) { I18n.t("activities.document_uploads.new.title", name: activity.employer_name) }
+  let(:upload_title) { I18n.t("activities.document_uploads.new.activity_title", name: activity.employer_name) }
 
   before do
     visit activities_flow_start_path(token: invitation.auth_token)
@@ -18,7 +18,7 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
     activity.update_selected_months!([ flow.reporting_months.first ])
     create(:employment_activity_month, employment_activity: activity, month: flow.reporting_months.first, hours: 10, gross_income: 100)
     visit new_activities_flow_income_employment_document_upload_path(employment_id: activity)
-    verify_page(page, title: upload_title, skip_axe_rules: %w[heading-order])
+    verify_page(page, title: upload_title)
   end
 
   it "lets the user go back, dismiss with Escape, and explicitly continue to review" do
@@ -69,14 +69,14 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
     expect(page).to have_current_path(new_activities_flow_income_employment_document_upload_path(employment_id: activity))
     take_percy_snapshot("Document upload - session warning")
     click_button I18n.t("session_timeout.modal.extend_button")
-    verify_page(page, title: upload_title, skip_axe_rules: %w[heading-order])
+    verify_page(page, title: upload_title)
   end
 
   context "with a previously uploaded document" do
     before do
       activity.document_uploads.attach(io: StringIO.new("Synthetic document"), filename: "evidence.txt", content_type: "text/plain")
       visit new_activities_flow_income_employment_document_upload_path(employment_id: activity)
-      verify_page(page, title: upload_title, skip_axe_rules: %w[heading-order])
+      verify_page(page, title: upload_title)
     end
 
     it "continues directly to review" do

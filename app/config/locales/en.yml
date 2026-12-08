@@ -449,6 +449,7 @@ en:
           title: Select which months you worked for %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
+      paid_document_suggestions_html: "<ul><li>Pay stubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you’re self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer’s HR department with monthly income and hours detailed</li></ul>"
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)

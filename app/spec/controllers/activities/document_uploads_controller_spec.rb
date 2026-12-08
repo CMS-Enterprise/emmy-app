@@ -45,7 +45,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "shows the program's suggested documents and starts with the upload explanation collapsed" do
-        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: activity.program_name))
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: activity.organization_name))
         expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t(activity.document_upload_suggestion_text)).text)
         expect(rendered).to have_selector("button[aria-expanded='false']", text: I18n.t("activities.document_uploads.upload_guidance.why_upload"))
         expect(rendered).to have_text(I18n.t("activities.document_uploads.upload_guidance.why_upload_description",
@@ -491,6 +491,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       get :new, params: { employment_id: employment_activity.id }
 
       rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: employment_activity.employer_name))
+      expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t("activities.employment.paid_document_suggestions_html")).text)
       displayed_months = rendered.all("main li strong").map(&:text)
       expect(displayed_months).to eq([
         I18n.l(first_month, format: :month),
@@ -526,12 +528,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       )
       expect(rendered).to have_no_text(I18n.l(second_month, format: :month))
       expect(rendered).to have_no_text(ActiveSupport::NumberHelper.number_to_currency(500))
-      expect(rendered).to have_selector(
-        "button", text: I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_title")
-      )
-      expect(response.body).to include(
-        I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html")
-      )
+      expect(rendered).to have_text(I18n.t("activities.employment.unpaid_title"))
+      expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html")).text)
     end
 
     context "with partially self-attested education upload details" do

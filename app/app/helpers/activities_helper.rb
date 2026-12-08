@@ -8,6 +8,15 @@ module ActivitiesHelper
     [ applicant.first_name.strip, applicant.last_name.strip ].join(" ")
   end
 
+  def document_upload_page_title(activity)
+    unless activity.activity_flow.tokenized?
+      return t(activity.document_upload_title_i18n_key, name: activity.document_upload_object_title)
+    end
+
+    name = activity.is_a?(WorkProgramActivity) ? activity.organization_name : activity.document_upload_object_title
+    name.present? ? t("activities.document_uploads.new.activity_title", name: name) : t("activities.document_uploads.new.activity_title_generic")
+  end
+
   # i18n-tasks-use t('activities.document_uploads.new.errors.empty')
   # i18n-tasks-use t('activities.document_uploads.new.errors.too_large')
   # i18n-tasks-use t('activities.document_uploads.new.errors.unsupported_type')

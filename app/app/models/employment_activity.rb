@@ -119,6 +119,8 @@ class EmploymentActivity < Activity
   def document_upload_suggestion_text
     return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html" if uses_unpaid_work_flow?
 
+    return "activities.employment.paid_document_suggestions_html" if activity_flow.tokenized?
+
     "activities.employment.document_upload_suggestion_text_html"
   end
 
@@ -129,6 +131,8 @@ class EmploymentActivity < Activity
   end
 
   def document_upload_header_title_i18n_key
-    activity_flow.unpaid_work_only? ? "activities.employment.unpaid_title" : "activities.employment.title_singular"
+    return "activities.employment.unpaid_title" if activity_flow.unpaid_work_only? || (activity_flow.tokenized? && uses_unpaid_work_flow?)
+
+    "activities.employment.title_singular"
   end
 end

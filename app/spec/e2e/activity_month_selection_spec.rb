@@ -18,6 +18,7 @@ RSpec.describe "Activity month selection", :js, type: :feature do
   end
 
   it "records work program hours for the selected months in order" do # rubocop:disable RSpec/ExampleLength
+    organization_name = "Career Center"
     program_name = "Resume Workshop"
     hours_scope = "activities.work_programs.hours_input"
     selection_title = I18n.t("activities.work_programs.month_selection.title", organization: program_name)
@@ -27,7 +28,7 @@ RSpec.describe "Activity month selection", :js, type: :feature do
 
     within("[data-activity-type='work_programs']") { click_button I18n.t("activities.hub.add") }
     verify_page(page, title: I18n.t("activities.work_programs.new.title"))
-    fill_in I18n.t("activities.work_programs.form.organization_name"), with: "Career Center"
+    fill_in I18n.t("activities.work_programs.form.organization_name"), with: organization_name
     fill_in I18n.t("activities.work_programs.form.program_name"), with: program_name
     click_button I18n.t("activities.work_programs.form.continue")
     verify_page(page, title: selection_title)
@@ -54,7 +55,7 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     verify_hours_page(program_name, last_month, current: 2, total: 2)
     enter_hours(hours_scope, "8")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: program_name))
+    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: organization_name))
     click_link I18n.t("activities.activity_header_component.back")
     verify_hours_page(program_name, last_month, current: 2, total: 2)
 
