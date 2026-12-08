@@ -564,6 +564,7 @@ en:
           bullets_html:
             - Going back to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> and clicking on your link again
             - Trying again later
+          footer_html: If you're still experiencing issues with Emmy, you can submit your information through <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a>.
         dont_have_all_information:
           title: What if I don't have all my information?
           intro: "If you don't have all your information, you can submit what you have. %{agency_name} will reach out to you if they need additional information."
