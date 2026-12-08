@@ -29,7 +29,7 @@
   <% end %>
 <% end %>
 
-<h1><%= title %></h1>
+<%= tag.h1 title, class: ("margin-top-4 tablet:margin-top-2" if tokenized) %>
 <p><%= !tokenized && @activity.manual_education_upload? ? t(".education.description") : t(".description") %></p>
 <% if @activity.manual_education_upload? %>
   <%= render EducationTermDetailsComponent.new(activity: @activity, tokenized: tokenized) %>
@@ -54,7 +54,8 @@
   <%= render "previous_uploads" %>
 <% end %>
 
-<%= form_with(builder: UswdsFormBuilder, scope: :activity, model: @activity, url: upload_path, method: :post, id: "document-upload-form", data: {
+<%= form_with(builder: UswdsFormBuilder, scope: :activity, model: @activity, url: upload_path, method: :post, id: "document-upload-form",
+    html: { class: ("usa-form usa-form--large activity-document-upload" if tokenized) }, data: {
       controller: "document-upload",
       action: "submit->document-upload#confirmEmptyUpload",
       document_upload_presign_url_value: activities_flow_presigned_uploads_path,
