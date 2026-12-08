@@ -15,7 +15,6 @@ require "action_cable/engine"
 # require "rails/test_unit/railtie"
 require_relative "../lib/client_agency_config.rb"
 require_relative "../lib/internal_environment.rb"
-require_relative "../lib/reject_dot_segment_paths.rb"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -64,14 +63,11 @@ module IvCbvPayroll
       config.hosts << agency.agency_domain
     end
 
-    # Reject "." / ".." path segments before any other middleware (including
-    # ActionDispatch::Static) can normalize them. See RejectDotSegmentPaths.
-    config.middleware.insert_before 0, RejectDotSegmentPaths
-
-    # Health check endpoints should be accessible from any host. Match the
-    # routes exactly so a "/health" prefix can't be used to skip the check.
+    # The load balancer health check should pass whatever Host it sends.
+    # Match "/health" exactly: a prefix match let "/health/../robots.txt"
+    # skip the allowed-hosts check (FFS-5119).
     config.host_authorization = {
-      exclude: ->(request) { %r{\A/health(/test_queueing|/test_rendering)?\z}.match?(request.path) }
+      exclude: ->(request) { %r{\A/health\z}.match?(request.path) }
     }
 
     # ViewComponent and Lookbook configuration
