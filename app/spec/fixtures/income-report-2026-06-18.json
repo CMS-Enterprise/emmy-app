@@ -131,16 +131,6 @@
                   }
                 ]
             },
-            "employment_id_filter": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-            },
             "pay_frequency": {
                 "anyOf": [
                   {

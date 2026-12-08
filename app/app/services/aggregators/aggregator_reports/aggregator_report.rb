@@ -130,7 +130,6 @@ module Aggregators::AggregatorReports
           pay_frequency: summary[:income]&.pay_frequency,
           compensation_amount: summary[:income]&.compensation_amount,
           compensation_unit: summary[:income]&.compensation_unit,
-          employment_id_filter: summary[:employment_id_filter],
           paystubs: paystubs.map do |paystub|
             {
               pay_date: paystub.pay_date,
