@@ -1,0 +1,67 @@
+ui_paths:
+  - app/app/views/
+  - app/app/components/
+  - app/app/assets/
+  - app/app/javascript/
+  - app/app/helpers/
+  - app/config/locales/
+
+# Keys match the first part of a snapshot name, before " - ".
+groups:
+  Income Verification:
+    - app/app/views/cbv/
+    - app/app/views/help/
+  Activity Hub:
+    - app/app/views/activities/activities/
+    - app/app/views/activities/summary/
+  Community Engagement:
+    - app/app/views/activities/employment/add_your_work/show.html.erb
+    - app/app/views/activities/entries/
+    - app/app/views/activities/expired_invitations/
+    - app/app/views/activities/income/
+    - app/app/views/activities/submit/
+    - app/app/views/activities/success/
+    - app/app/views/activities/summary/
+    - app/app/views/pages/activity_flow_timeout.html.erb
+  Community service:
+    - app/app/views/activities/_month_hours.html.erb
+    - app/app/views/activities/month_selections/edit.html.erb
+    - app/app/views/activities/volunteering/
+    - app/app/views/shared/_month_selection_fields.html.erb
+    - app/app/views/shared/_selected_month_hours_input.html.erb
+  Document upload:
+    - app/app/views/activities/document_uploads/
+  Education:
+    - app/app/views/activities/education/
+  Employment:
+    - app/app/views/activities/employment/
+    - app/app/views/shared/_month_selection_fields.html.erb
+  Employment reporting:
+    - app/app/views/activities/activities/
+    - app/app/views/activities/employment/
+    - app/app/views/activities/entries/
+    - app/app/views/activities/success/
+  Landing page:
+    - app/app/views/pages/home.html.erb
+  Unpaid work:
+    - app/app/views/activities/employment/
+  Work program:
+    - app/app/views/activities/_month_hours.html.erb
+    - app/app/views/activities/job_training/
+    - app/app/views/activities/month_selections/edit.html.erb
+    - app/app/views/shared/_month_selection_fields.html.erb
+    - app/app/views/shared/_selected_month_hours_input.html.erb
+
+# Cover shared and unmapped UI changes with one state from each group.
+representatives:
+  - Activity Hub - community service added
+  - Community Engagement - review with multiple activity types
+  - Community service - monthly hours
+  - Document upload - file attached
+  - Education - verified and self-attested review
+  - Employment - monthly hours and income
+  - Employment reporting - review and submit
+  - Income Verification - employer search
+  - Landing page
+  - Unpaid work - monthly hours
+  - Work program - review

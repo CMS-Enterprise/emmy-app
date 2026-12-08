@@ -117,10 +117,10 @@ class ActivityPdfReport
     @payroll_details[payroll_account.id] = details
   end
 
-  def activity_month_records(records)
+  def activity_month_records(records, months: flow.reporting_months)
     records_by_month = records.index_by { |record| record.month.beginning_of_month }
 
-    flow.reporting_months.map do |month|
+    months.map do |month|
       month = month.beginning_of_month
       [ month, records_by_month[month] ]
     end

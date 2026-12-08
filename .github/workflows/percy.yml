@@ -1,0 +1,116 @@
+name: Percy Visual Review
+
+on:
+  pull_request:
+    types: [labeled]
+    paths: ['app/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  percy:
+    name: ${{ github.event_name == 'workflow_dispatch' && 'Percy baseline' || format('Percy review ({0})', github.event.label.name) }}
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.label.name == 'visual-review' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: app
+    env:
+      PERCY_CLIENT_ERROR_LOGS: 'false'
+    services:
+      postgres:
+        image: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_DB: iv_cbv_payroll_test
+          POSTGRES_USER: cidbuser
+          POSTGRES_PASSWORD: postgres
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: setup
+        uses: ./.github/actions/setup-project
+        with:
+          rails_env: test
+
+      - id: percy_selection
+        name: Select Percy snapshots
+        env:
+          PERCY_TOKEN_AVAILABLE: ${{ secrets.PERCY_TOKEN != '' }}
+        run: |
+          ruby bin/percy_ci_selection
+          if [[ -s "$GITHUB_OUTPUT" && "$PERCY_TOKEN_AVAILABLE" != "true" ]]; then
+            echo "::error::Set the PERCY_TOKEN Actions secret before requesting a Percy build."
+            exit 1
+          fi
+
+      - id: e2e_tests
+        name: Capture Percy snapshots
+        if: steps.percy_selection.outputs.snapshots != ''
+        continue-on-error: true
+        env:
+          # Keep these in-sync with the retry step below.
+          RAILS_ENV: test
+          DATABASE_URL: ${{ steps.setup.outputs.database_url }}
+          RAILS_MASTER_KEY: 0f5db7adba61669d4cc45dfa6b2464d7
+          E2E_RUN_TESTS: 1
+          E2E_AXE_MODE: full
+          PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
+        run: PERCY_VISUAL_RUN=1 npm exec -- percy exec --archive-dir "$RUNNER_TEMP/percy-first" -- bin/rspec ./spec/e2e
+
+      - id: e2e_tests_retry
+        name: Retry Percy snapshot capture
+        if: steps.e2e_tests.outcome == 'failure'
+        env:
+          # Keep these in-sync with the step above.
+          RAILS_ENV: test
+          DATABASE_URL: ${{ steps.setup.outputs.database_url }}
+          RAILS_MASTER_KEY: 0f5db7adba61669d4cc45dfa6b2464d7
+          E2E_RUN_TESTS: 1
+          E2E_AXE_MODE: full
+          PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
+        run: PERCY_VISUAL_RUN=1 npm exec -- percy exec --archive-dir "$RUNNER_TEMP/percy-retry" -- bin/rspec ./spec/e2e
+
+      - id: percy_upload
+        name: Upload Percy snapshots from the successful run
+        if: success() && steps.percy_selection.outputs.snapshots != ''
+        env:
+          PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
+          PERCY_PARTIAL_BUILD: ${{ github.event_name == 'pull_request' && '1' || '' }}
+          PERCY_SNAPSHOT_SELECTION: ${{ steps.percy_selection.outputs.snapshots }}
+          REVIEW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          PERCY_ARCHIVE: ${{ steps.e2e_tests.outcome == 'success' && 'percy-first' || 'percy-retry' }}
+        run: ruby bin/percy_ci_upload "$RUNNER_TEMP/$PERCY_ARCHIVE"
+
+      - name: Report Percy failure
+        if: failure() && (steps.percy_selection.outcome == 'failure' || steps.percy_upload.outcome == 'failure')
+        run: |
+          echo "**Percy review failed.** Check the snapshot selection and upload steps for details. A build linked in the upload log may be incomplete." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Add failure info to GH Actions step summary
+        if: failure() && steps.e2e_tests_retry.outcome == 'failure'
+        run: |
+          shopt -s nullglob
+
+          {
+            echo "## Last 100 lines of log/test.log";
+            echo "<details><summary>Expand to see logs</summary>";
+            echo '<pre>';
+            tail -n100 log/test.log;
+            echo '</pre>';
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"

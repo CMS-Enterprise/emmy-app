@@ -1,4 +1,8 @@
-<% title = t(".title", employer_name: @employment_activity.employer_name) %>
+<% title = if @employment_activity.uses_unpaid_work_flow?
+             t(".unpaid_or_in_kind_title", employer_name: @employment_activity.employer_name)
+           else
+             t(".title", employer_name: @employment_activity.employer_name)
+           end %>
 <% unpaid = @flow.unpaid_work_only? %>
 <% content_for :title, title %>
 
@@ -43,25 +47,8 @@
       ),
       method: :patch
     ) do |f| %>
-  <%= hidden_field_tag "employment_activity[selected_months][]", "" %>
-  <fieldset class="<%= class_names("usa-fieldset", "margin-top-2" => !@error) %>">
-    <legend class="usa-legend font-body-sm text-bold margin-bottom-1">
-      <%= t(".legend") %>
-    </legend>
-    <% @reporting_months.each do |month| %>
-      <% field_id = "employment_activity_selected_months_#{month.strftime('%Y_%m')}" %>
-      <div class="usa-checkbox">
-        <%= check_box_tag "employment_activity[selected_months][]",
-              month.iso8601,
-              @selected_months.include?(month),
-              id: field_id,
-              class: "usa-checkbox__input usa-checkbox__input--tile" %>
-        <%= label_tag field_id,
-              l(month, format: :month_year),
-              class: "usa-checkbox__label" %>
-      </div>
-    <% end %>
-  </fieldset>
+  <%= render "shared/month_selection_fields", form: f, legend: t(".legend"), error: @error,
+        reporting_months: @reporting_months, selected_months: @selected_months %>
 
   <%= f.submit t(".continue"), class: "margin-top-4" %>
 <% end %>

@@ -1,7 +1,18 @@
+require "percy/capybara" if ENV["PERCY_VISUAL_RUN"] == "1"
+
 module E2e
   module TestHelpers
     # Tracks paths already axe-checked in this process, for E2E_AXE_MODE=sample.
     AXED_PATHS = Set.new
+
+    def take_percy_snapshot(name)
+      return unless ENV["PERCY_VISUAL_RUN"] == "1"
+      if (selection = ENV["PERCY_SNAPSHOT_SELECTION"])
+        return unless File.readlines(selection, chomp: true).include?(name)
+      end
+
+      page.percy_snapshot(name)
+    end
 
     # Verify that the page is correct: having the expected title, no missing
     # translations, and everything else.
