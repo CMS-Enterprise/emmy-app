@@ -138,16 +138,99 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include("back-nav")
       end
 
-      it "shows job count when multiple employments are selected" do
-        # Create a second employment for the same account
-        # In reality, this would come from the aggregator report.
-        # But we need to make sure selected_employment_ids has more than one ID.
-        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_1", selected: true)
-        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_2", selected: true)
 
-        # To keep it simple, let's just test that it DOES NOT show when only one job.
-        get :show, params: { user: { account_id: account_id } }
-        expect(response.body).not_to include("Job 1 of")
+      context "with multiple selected employments" do
+        let(:emp_id_1) { "a3e3a4ff-ff5f-4b7c-b347-3e497a729aac" }
+        let(:emp_id_2) { "another-employment-id" }
+        let!(:summary1) { ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_1, selected: true) }
+        let!(:summary2) { ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_2, selected: true) }
+
+        before do
+          # Mock the aggregator report to return two reports
+          income1 = double(pay_frequency: "bi-weekly", compensation_unit: "hourly", compensation_amount: 2000)
+          income2 = double(pay_frequency: "monthly", compensation_unit: "salary", compensation_amount: 5000)
+          report1 = Aggregators::AggregatorReports::AggregatorReport::AccountReportStruct.new(
+            nil, income1,
+            double(
+              employer_name: "Acme",
+              status: "employed",
+              employment_type: :w2,
+              start_date: "2020-01-01",
+              termination_date: nil,
+              employer_phone_number: "555-1234",
+              employer_address: "123 Main St"
+            ),
+            [], [], emp_id_1
+          )
+          report2 = Aggregators::AggregatorReports::AggregatorReport::AccountReportStruct.new(
+            nil, income2,
+            double(
+              employer_name: "Globex",
+              status: "employed",
+              employment_type: :w2,
+              start_date: "2020-01-01",
+              termination_date: nil,
+              employer_phone_number: "555-5678",
+              employer_address: "456 Oak Ave"
+            ),
+            [], [], emp_id_2
+          )
+          allow_any_instance_of(Aggregators::AggregatorReports::PinwheelReport).to receive(:find_account_reports).with(account_id).and_return([ report1, report2 ])
+        end
+
+        it "redirects to the first employment when multiple are selected and no current_employment_id is provided" do
+          get :show, params: { user: { account_id: account_id } }
+
+          expect(response).to redirect_to(activities_flow_income_payment_details_path(current_employment_id: emp_id_1, user: { account_id: account_id }))
+        end
+
+        it "shows only the current employment and a link to the next one when current_employment_id is provided" do
+          get :show, params: { user: { account_id: account_id }, current_employment_id: emp_id_1 }
+
+          expect(assigns(:payroll_account_reports).length).to eq(1)
+          expect(assigns(:next_employment_id)).to eq(emp_id_2)
+
+          page = Capybara.string(response.body)
+          expect(page).to have_text("Job 1 of 2")
+
+          # The view uses link_to which generates an <a> tag. have_link should work,
+          # but let's check for the exact href which has nested params.
+          # In the test, we expect current_employment_id to be part of the user hash or separate param
+          # The controller uses params[:current_employment_id] directly.
+          # The link_to in view: activities_flow_income_payment_details_path({current_employment_id: @next_employment_id, user: {account_id: params[:user][:account_id]}})
+          # This results in ?current_employment_id=...&user[account_id]=...
+          expected_href = activities_flow_income_payment_details_path(current_employment_id: emp_id_2, user: { account_id: account_id })
+          expect(page).to have_link(I18n.t("activities.income.payment_details.show.continue"), href: expected_href)
+          expect(page).to have_no_field("payroll_account_additional_information")
+        end
+
+        it "shows the second job index when on the second employment" do
+          get :show, params: { user: { account_id: account_id }, current_employment_id: emp_id_2 }
+
+          expect(response.body).to include("Job 2 of 2")
+        end
+
+        it "does not show the job count when only one employment is selected" do
+          ActivityFlowEmploymentSummary.delete_all
+          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_1, selected: true)
+
+          get :show, params: { user: { account_id: account_id } }
+
+          expect(response.body).not_to include("Job 1 of 1")
+        end
+
+        it "shows the only employment fully when only one is selected" do
+          # Already have summary1 and summary2 from context, but let's override with just one
+          ActivityFlowEmploymentSummary.delete_all
+          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_1, selected: true)
+
+          get :show, params: { user: { account_id: account_id } }
+
+          expect(response).to be_successful
+          expect(assigns(:payroll_account_reports).length).to eq(1)
+          expect(assigns(:next_employment_id)).to be_nil
+          expect(response.body).to have_field("payroll_account_additional_information")
+        end
       end
 
       it "describes a multi-month reporting window with month labels" do
