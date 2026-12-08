@@ -1,22 +1,12 @@
-<% content_for :activity_flow_header do %>
-  <%= render ActivityFlowHeaderComponent.new(
-    title: t("activities.community_service.title_singular"),
-    exit_url: activities_flow_root_path,
-    back_url: @back_url,
-    track_event_prefix: "CommunityService"
-  ) %>
-<% end %>
-
-<% from_review = params[:from_review].present? %>
-<% from_edit = params[:from_edit].present? %>
-<% hours_input_partial = @volunteering_activity.uses_selected_month_hours? ? "shared/selected_month_hours_input" : "shared/hours_input" %>
-<%= render hours_input_partial,
-    activity_month: @activity_month,
-    form_url: activities_flow_community_service_month_path(community_service_id: @volunteering_activity, id: @month_index, from_review: from_review ? 1 : nil, from_edit: from_edit ? 1 : nil),
+<%= render "activities/month_hours",
+    activity: @volunteering_activity,
     activity_name: @volunteering_activity.organization_name,
-    current_month: @current_month,
-    months: @months,
-    month_index: @month_index,
-    month_selection_url: (@volunteering_activity.requires_month_selection? ? month_selection_path : nil),
+    title: t("activities.community_service.title_singular"),
+    track_event_prefix: "CommunityService",
     t_scope: "activities.community_service.hours_input",
-    submit_label: from_review ? t("activities.hub.save") : nil %>
+    form_url: activities_flow_community_service_month_path(
+      community_service_id: @volunteering_activity,
+      id: @month_index,
+      from_review: params[:from_review].presence && 1,
+      from_edit: params[:from_edit].presence && 1
+    ) %>
