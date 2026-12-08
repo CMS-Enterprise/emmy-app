@@ -139,15 +139,27 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       end
 
       it "shows job count when multiple employments are selected" do
-        # Create a second employment for the same account
-        # In reality, this would come from the aggregator report.
-        # But we need to make sure selected_employment_ids has more than one ID.
-        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_1", selected: true)
-        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_2", selected: true)
+        argyle_account_id = ArgyleApiHelper::BOB_ACCOUNT_ID
+        argyle_payroll_account = create(
+          :payroll_account,
+          :argyle_fully_synced,
+          flow: flow,
+          aggregator_account_id: argyle_account_id
+        )
 
-        # To keep it simple, let's just test that it DOES NOT show when only one job.
-        get :show, params: { user: { account_id: account_id } }
-        expect(response.body).not_to include("Job 1 of")
+        # Create multiple employments for the same account
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: argyle_payroll_account, employment_id: "emp_1", selected: true)
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: argyle_payroll_account, employment_id: "emp_2", selected: true)
+
+        argyle_stub_request_identities_response("multi_employment")
+        argyle_stub_request_paystubs_response("bob")
+        argyle_stub_request_gigs_response("bob")
+        argyle_stub_request_account_response("bob")
+
+        get :show, params: { user: { account_id: argyle_account_id } }
+
+        expect(response.body).to include("Job 1 of 2")
+        expect(response.body).to include("Job 2 of 2")
       end
 
       it "describes a multi-month reporting window with month labels" do
