@@ -35,9 +35,6 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
                         .unredacted
                         .where(payroll_account_id: payroll_accounts.map(&:id))
 
-    # Note: If no selected rows exist, we return all rows for completeness check.
-    # This ensures that for flows where users haven't selected anything yet (or in tests),
-    # we still see the data.
     rows = rows.where(selected: true).includes(:payroll_account)
 
     return nil unless rows.size >= payroll_accounts.size
