@@ -23,8 +23,7 @@
    footer = t(topic_key.("footer_html"), **agency_interpolations, default: "")
 
    steps = t(topic_scope, default: {}).select { |key, _| key.to_s.start_with?("step") }
-   bullets = Array(t(topic_key.("bullets_html"), **agency_interpolations, default: nil))
-%>
+   bullets = Array(t(topic_key.("bullets_html"), **agency_interpolations, default: nil)) %>
 <p id="<%= description_id %>"><%= intro if intro.present? %></p>
 
 <% if security_message.present? %>

@@ -7,7 +7,7 @@ describe("HelpController", () => {
     document.body.innerHTML = `
       <div id="help-modal" data-controller="help" data-help-url="/help"></div>
       <div id="ce-help-modal" data-controller="help" data-help-url="/activities/help"></div>
-      <turbo-frame id="help_modal_content"></turbo-frame>
+      <turbo-frame id="ce_help_modal_content"></turbo-frame>
       <a href="#help-modal" data-source="nav">Help</a>
       <a href="#ce-help-modal" data-source="nav" data-variant="ce" data-frame-id="ce_help_modal_content">Help</a>
     `
