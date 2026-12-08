@@ -54,6 +54,11 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Gainesville Wrecking"),
       skip_axe_rules: %w[heading-order]
     )
+    within("#document-upload-suggestions") do
+      expect(page).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"))
+      expect(page.all("li").map(&:text)).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+      expect(page).to have_no_selector("button")
+    end
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
 

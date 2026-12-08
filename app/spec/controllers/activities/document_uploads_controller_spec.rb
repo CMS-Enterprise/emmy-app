@@ -110,11 +110,17 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: compensation_type) }
     let(:compensation_type) { :paid }
     let(:rendered) { Capybara.string(response.body) }
+    let(:upload_params) { { employment_id: activity.id } }
 
-    before { get :new, params: { employment_id: activity.id } }
+    before { get :new, params: upload_params }
 
     it "keeps the original title for standard CE" do
       expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+    end
+
+    it "keeps the document suggestions in an accordion for standard CE" do
+      expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
+      expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
     end
 
     context "with unpaid work in standard CE" do
@@ -122,6 +128,11 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       it "keeps the original title" do
         expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "keeps the unpaid document suggestions in an accordion" do
+        expect(rendered).to have_button(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_title"))
+        expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
       end
     end
 
@@ -132,11 +143,26 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
       end
 
+      it "shows the document suggestions as a list without an accordion" do
+        suggestions = rendered.find("#document-upload-suggestions")
+
+        expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
+        expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+        expect(suggestions).to have_no_selector("button")
+      end
+
       context "with in-kind work" do
         let(:compensation_type) { :unpaid_or_in_kind }
 
         it "uses the new title" do
           expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+        end
+
+        it "shows the same always-visible document list" do
+          suggestions = rendered.find("#document-upload-suggestions")
+
+          expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+          expect(suggestions).to have_no_selector("button")
         end
       end
     end
@@ -147,6 +173,25 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       it "uses the new title" do
         expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "shows the unpaid document suggestions as a list without an accordion" do
+        suggestions = rendered.find("#document-upload-suggestions")
+
+        expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
+        expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions"))
+        expect(suggestions).to have_no_selector("button")
+      end
+
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the community service document accordion" do
+          expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
+          expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+          expect(rendered).to have_no_text(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions").first)
+        end
       end
     end
   end

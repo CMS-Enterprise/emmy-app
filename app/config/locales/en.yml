@@ -197,7 +197,15 @@ en:
           suggestions_html: "<ul><li>Tuition receipt</li><li>Student portal screenshot</li><li>Official course enrollment for the current term from the Office of the Registrar</li><li>Copy of class schedule for the current term</li><li>Transcript from most recent enrollment period</li></ul>"
           term_end: Term end date
           term_start: Term start date
+        employment_focused:
+          suggestions:
+          - Pay stubs
+          - 1099 or W-2 tax document
+          - Schedule C (1040) tax document if you’re self-employed
+          - Bank statement showing income earned
+          - Official email or letter from your employer’s HR department with monthly income and hours detailed
         employment_or_unpaid:
+          suggestions_heading: 'Documents you can upload:'
           title: Upload documents for %{name}
         empty_confirmation:
           close: Close this window
@@ -224,6 +232,11 @@ en:
         suggestion_title: Suggested documents
         title: Upload supporting documents for %{name}
         title_generic: Upload supporting documents
+        unpaid_work_only:
+          suggestions:
+          - Letter of employment or contract with role, responsibilities and key dates.
+          - Proof of employment forms from a work supervisor or employer.
+          - Invoices sent, if self-employed.
       remove_file: Remove file
     education:
       add_your_education:
