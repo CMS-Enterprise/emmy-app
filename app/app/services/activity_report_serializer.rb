@@ -174,7 +174,6 @@ class ActivityReportSerializer
 
       employment_payroll_entries(report, employment_id_filters).each do |entry|
         entry["employment_type"] = nil unless account.type == "argyle"
-        entry.delete("employment_id_filter")
         entries_by_month[entry["month"]] << entry
       end
     end
