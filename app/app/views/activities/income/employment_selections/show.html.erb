@@ -21,10 +21,6 @@
       <%= t("activities.income.employment_selection.show.select_all_apply") %>
     </div>
 
-    <div class="margin-bottom-2 text-bold">
-      <%= t("activities.income.employment_selection.show.select_all_apply") %>
-    </div>
-
     <% @employment_summaries.each do |summary| %>
       <div class="usa-checkbox">
         <%= check_box_tag "selected_employment_ids[]",
