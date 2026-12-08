@@ -127,7 +127,7 @@ class DataRetentionService
         activity.employment_activity_months.unredacted.each(&:redact!)
         activity.redact! unless activity.redacted_at?
       end
-      flow.job_training_activities.unredacted.each(&:redact!)
+      flow.work_program_activities.unredacted.each(&:redact!)
       flow.volunteering_activities.unredacted.each(&:redact!)
       flow.redact!(touch: false) unless flow.redacted_at?
 

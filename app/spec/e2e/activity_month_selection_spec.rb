@@ -26,10 +26,10 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     expect(flow).to have_attributes(reporting_window_months: 12, required_month_count: 1)
 
     within("[data-activity-type='work_programs']") { click_button I18n.t("activities.hub.add") }
-    verify_page(page, title: I18n.t("activities.job_training.new.title"))
-    fill_in I18n.t("activities.job_training.form.organization_name"), with: "Career Center"
-    fill_in I18n.t("activities.job_training.form.program_name"), with: program_name
-    click_button I18n.t("activities.job_training.form.continue")
+    verify_page(page, title: I18n.t("activities.work_programs.new.title"))
+    fill_in I18n.t("activities.work_programs.form.organization_name"), with: "Career Center"
+    fill_in I18n.t("activities.work_programs.form.program_name"), with: program_name
+    click_button I18n.t("activities.work_programs.form.continue")
     verify_page(page, title: selection_title)
     take_percy_snapshot("Work program - select reporting months")
 
@@ -58,11 +58,11 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     click_link I18n.t("activities.activity_header_component.back")
     verify_hours_page(program_name, last_month, current: 2, total: 2)
 
-    activity = flow.job_training_activities.sole
+    activity = flow.work_program_activities.sole
     expect(activity.activity_months.order(:month).pluck(:month, :hours)).to eq([ [ first_month, 12.5 ], [ last_month, 8 ] ])
     expect(EventTrackingJob).to have_received(:perform_later).with(
       TrackEvent::WorkProgramMonthSelectionSubmitted, anything,
-      hash_including(job_training_activity_id: activity.id, selected_months: [ first_month, last_month ].map { |month| I18n.l(month, format: :month_year) })
+      hash_including(work_program_activity_id: activity.id, selected_months: [ first_month, last_month ].map { |month| I18n.l(month, format: :month_year) })
     ).twice
   end
 

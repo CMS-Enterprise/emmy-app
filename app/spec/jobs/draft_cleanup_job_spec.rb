@@ -27,14 +27,14 @@ RSpec.describe DraftCleanupJob do
 
   it "deletes drafts across all activity types" do
     old_volunteering = create(:volunteering_activity, activity_flow: flow, draft: true, created_at: 25.hours.ago)
-    old_job_training = create(:job_training_activity, activity_flow: flow, draft: true, created_at: 25.hours.ago)
+    old_work_program = create(:work_program_activity, activity_flow: flow, draft: true, created_at: 25.hours.ago)
     old_employment = create(:employment_activity, activity_flow: flow, draft: true, created_at: 25.hours.ago)
     old_education = create(:education_activity, activity_flow: flow, draft: true, created_at: 25.hours.ago)
 
     described_class.perform_now
 
     expect(VolunteeringActivity.exists?(old_volunteering.id)).to be(false)
-    expect(JobTrainingActivity.exists?(old_job_training.id)).to be(false)
+    expect(WorkProgramActivity.exists?(old_work_program.id)).to be(false)
     expect(EmploymentActivity.exists?(old_employment.id)).to be(false)
     expect(EducationActivity.exists?(old_education.id)).to be(false)
   end

@@ -114,7 +114,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     context "for Employment" do
       let(:flow) do
         create(:activity_flow, cbv_applicant: applicant, employment_focused: true,
-          volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+          volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       end
 
       it "offers a way to add work" do
@@ -184,7 +184,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
   describe "common questions" do
     let(:current_flow) do
-      create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0,
+      create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0,
         education_activities_count: 0, reporting_window_months: 1)
     end
     let(:rendered) { Capybara.string(response.body) }
@@ -234,7 +234,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       let(:required_month_count) { 2 }
 
       let(:current_flow) do
-        create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0,
+        create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0,
           education_activities_count: 0, reporting_window_type: "renewal", reporting_window_months: 11,
           renewal_required_months: 2)
       end
@@ -250,7 +250,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     context "with a 12-month application" do
       let(:reporting_purpose) { I18n.t("activities.hub.common_questions.reporting_purposes.renewal") }
       let(:current_flow) do
-        create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0,
+        create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0,
           education_activities_count: 0, reporting_window_type: "application", reporting_window_months: 12)
       end
 
@@ -264,7 +264,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     context "with a lookback period greater than 12 months" do
       let(:reporting_purpose) { I18n.t("activities.hub.common_questions.reporting_purposes.renewal") }
       let(:current_flow) do
-        create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0,
+        create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0,
           education_activities_count: 0, reporting_window_type: "application", reporting_window_months: 13)
       end
 
@@ -365,9 +365,9 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
     it "shows current flow work programs activities" do
       expect(
-        assigns(:work_programs_activities)
+        assigns(:work_program_activities)
       ).to match_array(
-             current_flow.job_training_activities
+             current_flow.work_program_activities
            )
     end
 
@@ -415,7 +415,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   describe "hiding draft activities on the hub" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
 
     before do
       session[:flow_id] = current_flow.id
@@ -441,12 +441,12 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
     it "only hides draft activities of the matching type" do
       _draft_volunteering = create(:volunteering_activity, activity_flow: current_flow, draft: true)
-      published_job_training = create(:job_training_activity, activity_flow: current_flow, draft: false)
+      published_work_program = create(:work_program_activity, activity_flow: current_flow, draft: false)
 
       get :index
 
       expect(assigns(:community_service_activities)).to be_empty
-      expect(assigns(:work_programs_activities)).to contain_exactly(published_job_training)
+      expect(assigns(:work_program_activities)).to contain_exactly(published_work_program)
     end
 
     it "hides draft payroll accounts from the hub" do
@@ -468,7 +468,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
     it "shows review and submit when a published activity exists alongside a draft" do
       create(:volunteering_activity, activity_flow: current_flow, draft: false)
-      create(:job_training_activity, activity_flow: current_flow, draft: true)
+      create(:work_program_activity, activity_flow: current_flow, draft: true)
 
       get :index
 
@@ -478,7 +478,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
   context "when no activities are added" do
     let(:current_flow) do
-      create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+      create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
     end
 
     before do
@@ -508,7 +508,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
         create(
           :activity_flow,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 1
         )
@@ -528,7 +528,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when at least one activity is added" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
 
     before do
       create(:volunteering_activity, activity_flow: current_flow, hours: 1)
@@ -549,7 +549,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
         :activity_flow,
         reporting_window_months: 1,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -582,7 +582,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
         :activity_flow,
         reporting_window_months: 1,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -618,7 +618,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
           reporting_window_type: "renewal",
           reporting_window_months: 6,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -661,7 +661,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
           reporting_window_type: "renewal",
           reporting_window_months: 6,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -687,7 +687,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
           reporting_window_type: "renewal",
           reporting_window_months: 6,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -727,7 +727,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when education activity has no enrollment records" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
 
     before do
       create(:education_activity, activity_flow: current_flow, status: :no_enrollments)
@@ -742,7 +742,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when education activity has enrollment records" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
     let(:education_activity) { create(:education_activity, activity_flow: current_flow) }
 
     before do
@@ -778,7 +778,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when education activity has less-than-half-time enrollment records" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
     let(:education_activity) { create(:education_activity, activity_flow: current_flow, data_source: :partially_self_attested) }
 
     before do
@@ -820,7 +820,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0,
         reporting_window_months: 2
       )
@@ -879,7 +879,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0,
         reporting_window_months: 2
       )
@@ -931,7 +931,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when summer carryover applies for an education activity" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
 
     before do
       current_flow.shift_reporting_window_start!("2025-07-01")
@@ -979,7 +979,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when summer carryover applies with no summer term" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
 
     before do
       current_flow.shift_reporting_window_start!("2025-07-01")
@@ -1008,7 +1008,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when validated education terms overlap in the same reporting month" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
 
     before do
       current_flow.shift_reporting_window_start!("2025-06-01")
@@ -1045,7 +1045,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when self-attested education activity is added" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
     let(:education_activity) do
       create(
         :education_activity,
@@ -1081,7 +1081,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   context "when a self-attested education term is added" do
     let(:credit_hours) { 3.5 }
     let(:current_flow) do
-      create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0,
+      create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0,
         education_activities_count: 0, reporting_window_months: 2)
     end
     let(:education_activity) do
@@ -1125,7 +1125,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when self-attested employment activities are added" do
-    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+    let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
 
     before do
       employment_activity = create(:employment_activity, activity_flow: current_flow, employer_name: "Gainesville Wrecking")
@@ -1154,7 +1154,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -1181,7 +1181,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
         :activity_flow,
         employment_focused: true,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -1252,7 +1252,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       let(:current_flow) do
         create(:activity_flow, cbv_applicant: applicant, activity_flow_invitation: invitation,
           employment_focused: true, with_identity: false, volunteering_activities_count: 0,
-          job_training_activities_count: 0, education_activities_count: 0)
+          work_program_activities_count: 0, education_activities_count: 0)
       end
 
       context "with a manual job" do

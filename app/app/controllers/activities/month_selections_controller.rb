@@ -13,7 +13,8 @@ class Activities::MonthSelectionsController < Activities::BaseController
   end
 
   def update
-    submitted_months = params.require(@activity.model_name.param_key).permit(selected_months: []).fetch(:selected_months, [])
+    form_key = request.path_parameters.fetch(:work_program_form_key, @activity.model_name.param_key)
+    submitted_months = params.require(form_key).permit(selected_months: []).fetch(:selected_months, [])
     @selected_months = @reporting_months.select { |month| submitted_months.include?(month.iso8601) }
 
     if @selected_months.empty?
@@ -36,7 +37,7 @@ class Activities::MonthSelectionsController < Activities::BaseController
     @activity = if community_service?
                   @flow.volunteering_activities.find(params[:community_service_id])
                 else
-                  @flow.job_training_activities.find(params[:job_training_id])
+                  @flow.work_program_activities.find(params[:work_program_id])
                 end
   end
 
@@ -49,7 +50,7 @@ class Activities::MonthSelectionsController < Activities::BaseController
     if community_service?
       edit_activities_flow_community_service_path(id: @activity, from_edit: from_edit)
     else
-      edit_activities_flow_job_training_path(id: @activity, from_edit: from_edit)
+      edit_activities_flow_work_program_path(id: @activity, from_edit: from_edit)
     end
   end
 
@@ -58,7 +59,7 @@ class Activities::MonthSelectionsController < Activities::BaseController
     if community_service?
       activities_flow_community_service_month_selection_path(community_service_id: @activity, from_edit: from_edit)
     else
-      activities_flow_job_training_month_selection_path(job_training_id: @activity, from_edit: from_edit)
+      activities_flow_work_program_month_selection_path(work_program_id: @activity, from_edit: from_edit)
     end
   end
 
@@ -67,7 +68,7 @@ class Activities::MonthSelectionsController < Activities::BaseController
     if community_service?
       edit_activities_flow_community_service_month_path(community_service_id: @activity, id: 0, from_edit: from_edit)
     else
-      edit_activities_flow_job_training_month_path(job_training_id: @activity, id: 0, from_edit: from_edit)
+      edit_activities_flow_work_program_month_path(work_program_id: @activity, id: 0, from_edit: from_edit)
     end
   end
 

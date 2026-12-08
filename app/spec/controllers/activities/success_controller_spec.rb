@@ -65,7 +65,7 @@ RSpec.describe Activities::SuccessController, type: :controller do
         create(:activity_flow, cbv_applicant: applicant, activity_flow_invitation: invitation,
           employment_focused: employment_focused, unpaid_work_only: unpaid_work_only,
           completed_at: Time.current, confirmation_code: "SANDBOX123",
-          volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+          volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       end
       let(:agency_name) { I18n.t("shared.agency_full_name.#{client_agency_id}") }
       let(:agency_config) { Rails.application.config.client_agencies[client_agency_id] }

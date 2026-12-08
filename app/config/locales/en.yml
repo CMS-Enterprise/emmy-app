@@ -80,16 +80,6 @@ en:
             self_attested_term_start:
               blank: Enter a term start date to continue
               invalid: Add a valid date with month and year
-        job_training_activity:
-          attributes:
-            organization_name:
-              blank: Add the organization or provider name
-            program_name:
-              blank: Add the program name
-        job_training_activity_month:
-          attributes:
-            hours:
-              greater_than_or_equal_to: Hours must be 0 or more
         nsc_enrollment_term:
           attributes:
             supplemental_enrollment_status:
@@ -101,6 +91,16 @@ en:
             organization_name:
               blank: Add the organization name
         volunteering_activity_month:
+          attributes:
+            hours:
+              greater_than_or_equal_to: Hours must be 0 or more
+        work_program_activity:
+          attributes:
+            organization_name:
+              blank: Add the organization or provider name
+            program_name:
+              blank: Add the program name
+        work_program_activity_month:
           attributes:
             hours:
               greater_than_or_equal_to: Hours must be 0 or more
@@ -310,14 +310,14 @@ en:
                 body: This counts toward your community engagement hours as unpaid work. You can report the hours you worked and were not paid for.
                 link: Report as unpaid work
                 title: I had an unpaid internship, apprenticeship, or did employer-provided training
-            job_training:
-              body: This counts toward your community engagement hours as a work program.
-              link: Report as work program
-              title: I was enrolled in a job training program
             not_listed:
               body: If you were enrolled in a different type of education program, report what you have and a caseworker will follow up with more information if needed.
               link: Report education manually
               title: The type of education program I was in is not listed
+            work_program:
+              body: This counts toward your community engagement hours as a work program.
+              link: Report as work program
+              title: I was enrolled in a job training program
           exit_to_home: Exit to home page
           header: Reporting other types of education
       review:
@@ -701,28 +701,6 @@ en:
           header: We’re gathering details from your employer
         status:
           fetching_payroll_description: This may take a few minutes. Please keep this window open while we work on this.
-    job_training:
-      document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
-      edit_title: Edit Work Program Activity
-      form:
-        city: City
-        contact_email: Contact email
-        contact_name: Contact name
-        contact_phone_number: Contact phone number
-        contact_section_title: Work program contact information
-        continue: Continue
-        organization_name: Organization or provider name
-        organization_name_hint: Enter the name of the organization that runs the work or training program
-        organization_section_title: Work program information
-        program_name: Program name
-        program_name_hint: Enter the full name of the work or training program you participated in
-        state: State
-        street_address: Street address
-        street_address_line_2: Street address line 2
-        zip_code: Zip code
-      new:
-        description: Enter as much information as you can. This will help %{agency_acronym} get in touch with your work program, if needed.
-        title: Tell us about your work or training program
     month_selections:
       edit:
         continue: Continue
@@ -861,7 +839,12 @@ en:
         employer_name: Employer name
         gross_income: Gross income
         month: Month
-      job_training:
+      legal_agreement: Legal agreement
+      monthly_details: Monthly details
+      no_activities_added: Add at least one activity before submitting your report.
+      submit: Submit to %{agency_name}
+      title: Review and submit your community engagement report
+      work_program:
         address: Address
         community_engagement_hours: Community engagement hours
         contact_email: Contact email
@@ -870,14 +853,27 @@ en:
         month: Month
         organization_provider_name: Organization/Provider name
         program_name: Program name
-      legal_agreement: Legal agreement
-      monthly_details: Monthly details
-      no_activities_added: Add at least one activity before submitting your report.
-      submit: Submit to %{agency_name}
-      title: Review and submit your community engagement report
     unpaid_work:
       title: Unpaid work
     work_programs:
+      document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
+      edit_title: Edit Work Program Activity
+      form:
+        city: City
+        contact_email: Contact email
+        contact_name: Contact name
+        contact_phone_number: Contact phone number
+        contact_section_title: Work program contact information
+        continue: Continue
+        organization_name: Organization or provider name
+        organization_name_hint: Enter the name of the organization that runs the work or training program
+        organization_section_title: Work program information
+        program_name: Program name
+        program_name_hint: Enter the full name of the work or training program you participated in
+        state: State
+        street_address: Street address
+        street_address_line_2: Street address line 2
+        zip_code: Zip code
       hours_input:
         continue: Continue
         field_error: Add hours for at least one month
@@ -890,6 +886,9 @@ en:
       month_selection:
         description: For each month selected within the reporting period, you will need to report how many hours you attended your work program.
         title: Select the months you attended %{organization}
+      new:
+        description: Enter as much information as you can. This will help %{agency_acronym} get in touch with your work program, if needed.
+        title: Tell us about your work or training program
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)

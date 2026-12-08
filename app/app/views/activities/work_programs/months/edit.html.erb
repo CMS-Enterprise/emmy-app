@@ -1,11 +1,11 @@
 <%= render "activities/month_hours",
-    activity: @job_training_activity,
-    activity_name: @job_training_activity.program_name,
+    activity: @work_program_activity,
+    activity_name: @work_program_activity.program_name,
     title: t("activities.work_programs.title_singular"),
     track_event_prefix: "WorkProgram",
     t_scope: "activities.work_programs.hours_input",
-    form_url: activities_flow_job_training_month_path(
-      job_training_id: @job_training_activity,
+    form_url: activities_flow_work_program_month_path(
+      work_program_id: @work_program_activity,
       id: @month_index,
       from_review: params[:from_review].presence && 1,
       from_edit: params[:from_edit].presence && 1

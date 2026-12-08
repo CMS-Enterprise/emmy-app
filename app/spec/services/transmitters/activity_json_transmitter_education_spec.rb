@@ -16,7 +16,7 @@ RSpec.describe Transmitters::ActivityJsonTransmitter do
   let(:invitation) { create(:activity_flow_invitation, reference_id: "demo-#{scenario_key}") }
   let(:activity_flow) do
     create(:activity_flow, cbv_applicant: cbv_applicant, identity: identity, activity_flow_invitation: invitation,
-      volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0,
+      volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0,
       employment_activities_count: 0, created_at: Time.zone.parse("2026-09-01 12:00:00"),
       completed_at: Time.zone.parse("2026-09-01 14:00:00"), reporting_window_months: 6,
       confirmation_code: "EDUCATION-SAMPLE")

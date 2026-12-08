@@ -91,7 +91,7 @@ RSpec.describe ActivitiesHelper do
   end
 
   describe "#community_service_cards" do
-    let(:flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
     let(:first_month) { flow.reporting_window_range.begin.beginning_of_month }
 
     context "with community service activities" do
@@ -158,14 +158,14 @@ RSpec.describe ActivitiesHelper do
   end
 
   describe "#work_program_cards" do
-    let(:flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
     let(:first_month) { flow.reporting_months.first.beginning_of_month }
 
     it "uses program_name as card name" do
-      activity = create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
-      create(:job_training_activity_month, job_training_activity: activity, month: first_month, hours: 5)
+      activity = create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
+      create(:work_program_activity_month, work_program_activity: activity, month: first_month, hours: 5)
 
-      result = helper.work_program_cards(flow.job_training_activities)
+      result = helper.work_program_cards(flow.work_program_activities)
 
       expect(result.first[:name]).to eq("Career Prep")
       expect(result.first[:months].first[:hours]).to eq(5)
@@ -173,11 +173,11 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "filters out months with no hours" do
-      activity = create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
-      create(:job_training_activity_month, job_training_activity: activity, month: first_month, hours: 0)
-      create(:job_training_activity_month, job_training_activity: activity, month: first_month + 1.month, hours: 8)
+      activity = create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
+      create(:work_program_activity_month, work_program_activity: activity, month: first_month, hours: 0)
+      create(:work_program_activity_month, work_program_activity: activity, month: first_month + 1.month, hours: 8)
 
-      result = helper.work_program_cards(flow.job_training_activities)
+      result = helper.work_program_cards(flow.work_program_activities)
 
       expect(result.first[:months]).to eq([
         { month: first_month + 1.month, hours: 8 }
@@ -185,24 +185,24 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "returns one card per activity even with same program name" do
-      activity_1 = create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
-      activity_2 = create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
-      create(:job_training_activity_month, job_training_activity: activity_1, month: first_month, hours: 5)
-      create(:job_training_activity_month, job_training_activity: activity_2, month: first_month + 1.month, hours: 8)
+      activity_1 = create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
+      activity_2 = create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
+      create(:work_program_activity_month, work_program_activity: activity_1, month: first_month, hours: 5)
+      create(:work_program_activity_month, work_program_activity: activity_2, month: first_month + 1.month, hours: 8)
 
-      result = helper.work_program_cards(flow.job_training_activities)
+      result = helper.work_program_cards(flow.work_program_activities)
 
       expect(result.length).to eq(2)
     end
 
-    it "includes edit path to job training review with from_edit" do
-      activity = create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
-      create(:job_training_activity_month, job_training_activity: activity, month: first_month, hours: 5)
+    it "includes edit path to work program review with from_edit" do
+      activity = create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main")
+      create(:work_program_activity_month, work_program_activity: activity, month: first_month, hours: 5)
 
-      result = helper.work_program_cards(flow.job_training_activities)
+      result = helper.work_program_cards(flow.work_program_activities)
 
       expect(result.first[:edit_path]).to eq(
-        helper.review_activities_flow_job_training_path(id: activity.id, from_edit: 1)
+        helper.review_activities_flow_work_program_path(id: activity.id, from_edit: 1)
       )
     end
   end
@@ -210,7 +210,7 @@ RSpec.describe ActivitiesHelper do
   describe "#education_cards" do
     around { |example| travel_to(Date.new(2025, 11, 15)) { example.run } }
 
-    let(:flow) { create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:flow) { create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
     let(:first_month) { flow.reporting_window_range.begin }
     let(:second_month) { first_month + 1.month }
     let(:reporting_months) { [ first_month, second_month ] }
@@ -498,7 +498,7 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "shows the spring enrollment status on the summer card when carryover applies" do
-      summer_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+      summer_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       summer_flow.shift_reporting_window_start!("2025-07-01")
       summer_months = summer_flow.reporting_months
       activity = create(:education_activity, activity_flow: summer_flow, status: "succeeded")
@@ -532,7 +532,7 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "shows the spring enrollment status on the summer card when no summer term exists" do
-      summer_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+      summer_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       summer_flow.shift_reporting_window_start!("2025-07-01")
       summer_months = summer_flow.reporting_months
       activity = create(:education_activity, activity_flow: summer_flow, status: "succeeded")
@@ -560,7 +560,7 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "shows spring carryover on partially self-attested cards in a long reporting window" do
-      long_flow = create(:activity_flow, reporting_window_months: 12, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+      long_flow = create(:activity_flow, reporting_window_months: 12, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       long_flow.shift_reporting_window_start!("2025-01-01")
       long_reporting_months = long_flow.reporting_months
       activity = create(
@@ -600,7 +600,7 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "shows spring carryover months on partially self-attested cards when only spring and fall terms exist" do
-      spring_fall_flow = create(:activity_flow, reporting_window_months: 4, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+      spring_fall_flow = create(:activity_flow, reporting_window_months: 4, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       spring_fall_flow.shift_reporting_window_start!("2025-06-01")
       spring_fall_reporting_months = spring_fall_flow.reporting_months
       activity = create(
@@ -638,7 +638,7 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "builds one validated card when two terms overlap the same reporting month" do
-      june_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+      june_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       june_flow.shift_reporting_window_start!("2025-06-01")
       june_months = june_flow.reporting_months
       activity = create(:education_activity, activity_flow: june_flow, status: "succeeded")
@@ -670,7 +670,7 @@ RSpec.describe ActivitiesHelper do
   end
 
   describe "#employment_cards" do
-    let(:flow) { create(:activity_flow, reporting_window_months: 1, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:flow) { create(:activity_flow, reporting_window_months: 1, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
     let(:reporting_range) { flow.reporting_window_range }
     let(:first_month) { reporting_range.begin }
     let(:month_key) { first_month.strftime("%Y-%m") }
@@ -796,7 +796,7 @@ RSpec.describe ActivitiesHelper do
   end
 
   describe "#employment_activity_cards" do
-    let(:flow) { create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:flow) { create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
     let(:activity) { create(:employment_activity, activity_flow: flow, employer_name: "Gainesville Wrecking") }
     let(:first_month) { flow.reporting_months.first.beginning_of_month }
     let(:second_month) { flow.reporting_months.second.beginning_of_month }
@@ -838,7 +838,7 @@ RSpec.describe ActivitiesHelper do
   end
 
   describe "#combined_employment_card_data" do
-    let(:flow) { create(:activity_flow, reporting_window_months: 1, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+    let(:flow) { create(:activity_flow, reporting_window_months: 1, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
     let(:reporting_range) { flow.reporting_window_range }
     let(:account_id) { "test-account-123" }
     let(:payroll_account) { build(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: account_id) }

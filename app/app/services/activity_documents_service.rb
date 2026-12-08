@@ -3,7 +3,7 @@ require "rack/mime"
 class ActivityDocumentsService
   ACTIVITY_ASSOCIATIONS = %i[
     volunteering_activities
-    job_training_activities
+    work_program_activities
     education_activities
     employment_activities
   ].freeze

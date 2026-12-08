@@ -7,7 +7,7 @@ FactoryBot.define do
 
     transient do
       volunteering_activities_count { Faker::Number.within(range: 0..2).to_i }
-      job_training_activities_count { Faker::Number.within(range: 0..2).to_i }
+      work_program_activities_count { Faker::Number.within(range: 0..2).to_i }
       education_activities_count { Faker::Number.within(range: 0..2).to_i }
       employment_activities_count { 0 }
       with_identity { Faker::Boolean.boolean }
@@ -26,8 +26,8 @@ FactoryBot.define do
         activity_flow: flow
       )
       create_list(
-        :job_training_activity,
-        context.job_training_activities_count,
+        :work_program_activity,
+        context.work_program_activities_count,
         activity_flow: flow
       )
       create_list(

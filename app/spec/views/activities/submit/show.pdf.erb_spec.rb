@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "activities/submit/show.pdf.erb", type: :view do
   let(:invitation) { nil }
   let(:flow) do
-    create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0,
+    create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0,
       education_activities_count: 0, employment_activities_count: 0, reporting_window_months: 3,
       activity_flow_invitation: invitation)
   end
