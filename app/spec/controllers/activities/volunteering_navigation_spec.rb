@@ -90,6 +90,17 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
       expect(Capybara.string(response.body)).to have_link("Back", href: expected)
     end
 
+    context "with a tokenized activity created before month selection" do
+      before { activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation)) }
+
+      it "links back to organization information from the first month" do
+        get :edit, params: { community_service_id: volunteering_activity.id, id: 0 }
+
+        expect(Capybara.string(response.body)).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: edit_activities_flow_community_service_path(id: volunteering_activity))
+      end
+    end
+
     it "month 1 back goes to month 0" do
       get :edit, params: { community_service_id: volunteering_activity.id, id: 1 }
       expected = edit_activities_flow_community_service_month_path(

@@ -68,6 +68,20 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
       expect(activity.draft).to be(true)
     end
 
+    context "with a one-month tokenized application" do
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation), reporting_window_type: "application")
+      end
+
+      it "starts with the first hours screen" do
+        post :create, params: work_program_params
+
+        activity = activity_flow.work_program_activities.sole
+        expect(activity.selected_months).to eq([])
+        expect(response).to redirect_to(edit_activities_flow_work_program_month_path(work_program_id: activity.id, id: 0))
+      end
+    end
+
     it "redirects to month 0 when total hours are below the threshold" do
       create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Local Food Bank", hours: 78)
 
@@ -168,6 +182,18 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
 
       expect(response).to redirect_to(review_activities_flow_work_program_path(id: work_program_activity, from_edit: 1))
     end
+
+    context "with a tokenized activity created before month selection" do
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation), reporting_window_months: 2)
+      end
+
+      it "continues from program information directly to hours" do
+        patch :update, params: { id: work_program_activity.id, work_program_activity: { contact_name: "Taylor Smith" } }
+
+        expect(response).to redirect_to(edit_activities_flow_work_program_month_path(work_program_id: work_program_activity, id: 0))
+      end
+    end
   end
 
   describe "GET #review" do
@@ -244,6 +270,22 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
 
   describe "PATCH #save_review" do
     let(:work_program_activity) { create(:work_program_activity, activity_flow: activity_flow) }
+
+    context "with a selected month that still needs hours" do
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation), reporting_window_months: 2)
+        first_month, second_month = activity_flow.reporting_months
+        work_program_activity.update!(draft: true, selected_months: [ first_month, second_month ])
+        create(:work_program_activity_month, work_program_activity: work_program_activity, month: first_month, hours: 10)
+      end
+
+      it "returns to the missing month and keeps the activity a draft" do
+        patch :save_review, params: { id: work_program_activity.id, work_program_activity: { additional_comments: "" } }
+
+        expect(response).to redirect_to(edit_activities_flow_work_program_month_path(work_program_id: work_program_activity, id: 1))
+        expect(work_program_activity.reload).to be_draft
+      end
+    end
 
     it "saves additional comments and redirects to the hub" do
       patch :save_review, params: { id: work_program_activity.id, work_program_activity: { additional_comments: "Some notes" } }

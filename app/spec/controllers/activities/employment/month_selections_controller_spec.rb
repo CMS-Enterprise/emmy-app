@@ -94,6 +94,8 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       get :edit, params: { employment_id: employment_activity.id }
 
       rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title",
+        employer_name: employment_activity.employer_name))
       expect(rendered).to have_text(
         I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_description")
       )

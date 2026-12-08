@@ -63,5 +63,10 @@
       <% end %>
     </div>
     <%= render partial: "help/help_modal" %>
+    <%= render partial: "help/help_modal", locals: {
+      modal_id: "ce-help-modal",
+      help_template: "activities/help/index",
+      help_url: nil
+    } %>
   </body>
 </html>

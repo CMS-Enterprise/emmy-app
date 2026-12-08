@@ -1,7 +1,8 @@
 class Activities::WorkPrograms::MonthsController < Activities::BaseController
   before_action :set_work_program_activity
+  before_action :ensure_months_selected, only: %i[edit update]
 
-  include MonthlyHoursInput
+  include SelectedMonthlyHoursInput
   include NavigationTracking
 
   before_action :set_back_url, only: %i[edit update]
@@ -43,6 +44,8 @@ class Activities::WorkPrograms::MonthsController < Activities::BaseController
                   )
                 elsif @month_index > 0
                   hours_input_path(@month_index - 1, from_edit: params[:from_edit].presence)
+                elsif @work_program_activity.requires_month_selection?
+                  month_selection_path
                 else
                   edit_activities_flow_work_program_path(id: @work_program_activity)
                 end
@@ -62,6 +65,10 @@ class Activities::WorkPrograms::MonthsController < Activities::BaseController
 
   def hours_input_path(month_index, from_edit: nil)
     edit_activities_flow_work_program_month_path(work_program_id: @work_program_activity, id: month_index, from_edit: from_edit.presence)
+  end
+
+  def month_selection_path
+    edit_activities_flow_work_program_month_selection_path(work_program_id: @work_program_activity, from_edit: params[:from_edit].presence)
   end
 
   def activity_display_name

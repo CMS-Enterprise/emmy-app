@@ -11,6 +11,7 @@ class Activities::WorkProgramsController < Activities::BaseController
   include NavigationTracking
 
   before_action :set_work_program_activity, only: %i[edit update destroy review save_review]
+  before_action :ensure_review_ready, only: %i[review save_review]
   before_action :set_back_url, only: %i[edit review]
 
   after_action :track_info_viewed_event, only: %i[new edit]
@@ -21,10 +22,12 @@ class Activities::WorkProgramsController < Activities::BaseController
   end
 
   def create
-    @work_program_activity = @flow.work_program_activities.new(work_program_activity_params.merge(draft: true))
+    @work_program_activity = @flow.work_program_activities.new(
+      work_program_activity_params.merge(draft: true, selected_months: @flow.tokenized? ? [] : nil)
+    )
     if @work_program_activity.save
       track_info_submission
-      redirect_to edit_activities_flow_work_program_month_path(work_program_id: @work_program_activity, id: 0)
+      redirect_to month_entry_path
     else
       track_info_validation_failed
       render :new, status: :unprocessable_content
@@ -37,11 +40,7 @@ class Activities::WorkProgramsController < Activities::BaseController
       if params[:from_review].present?
         redirect_to review_activities_flow_work_program_path(id: @work_program_activity, from_edit: params[:from_edit].presence)
       else
-        redirect_to edit_activities_flow_work_program_month_path(
-          work_program_id: @work_program_activity,
-          id: 0,
-          from_edit: params[:from_edit].presence
-        )
+        redirect_to month_entry_path
       end
     else
       track_info_validation_failed
@@ -66,6 +65,26 @@ class Activities::WorkProgramsController < Activities::BaseController
   end
 
   private
+
+  def ensure_review_ready
+    return unless @work_program_activity.uses_selected_month_hours?
+    return redirect_to month_entry_path if @work_program_activity.months_to_report.empty?
+
+    month_index = @work_program_activity.first_unreported_month_index
+    redirect_to month_hours_path(month_index) if month_index
+  end
+
+  def month_entry_path
+    if @work_program_activity.requires_month_selection?
+      edit_activities_flow_work_program_month_selection_path(work_program_id: @work_program_activity, from_edit: params[:from_edit].presence)
+    else
+      month_hours_path(0)
+    end
+  end
+
+  def month_hours_path(month_index)
+    edit_activities_flow_work_program_month_path(work_program_id: @work_program_activity, id: month_index, from_edit: params[:from_edit].presence)
+  end
 
   def track_info_viewed_event
     return unless response.successful?

@@ -73,6 +73,15 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
         expect(rendered).to have_selector("h1", text: heading, exact_text: true, normalize_ws: true)
         expect(rendered).to have_title(/#{Regexp.escape(heading)}/)
       end
+
+      it "identifies the month in the unpaid hours label for generic links" do
+        employment_activity.update!(compensation_type: :unpaid_or_in_kind)
+
+        get :edit, params: { employment_id: employment_activity.id, id: 0 }
+
+        month = I18n.l(activity_flow.reporting_months.first, format: :month)
+        expect(Capybara.string(response.body)).to have_field(I18n.t("activities.employment.hours_input.hours_label", month: month))
+      end
     end
 
 
@@ -213,7 +222,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
             normalize_ws: true
           )
           expect(rendered).to have_field(
-            I18n.t("activities.employment.hours_input.hours_label", month: I18n.l(third_month, format: :month))
+            I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label")
           )
           expect(rendered).to have_text(I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_hint"))
           expect(rendered).to have_no_selector('input[name="employment_activity_month[gross_income]"]')

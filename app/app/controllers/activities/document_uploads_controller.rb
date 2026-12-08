@@ -59,21 +59,16 @@ class Activities::DocumentUploadsController < Activities::BaseController
   end
 
   def set_back_url
-    last_month_index = if params[:employment_id]
-                         @activity.months_to_report.length - 1
-                       else
-                         progress_calculator.reporting_months.length - 1
-                       end
     if params[:community_service_id]
       @back_url = edit_activities_flow_community_service_month_path(
         community_service_id: @activity,
-        id: last_month_index,
+        id: @activity.months_to_report.length - 1,
         from_edit: params[:from_edit].presence
       )
     elsif params[:work_program_id]
       @back_url = edit_activities_flow_work_program_month_path(
         work_program_id: @activity,
-        id: last_month_index,
+        id: @activity.months_to_report.length - 1,
         from_edit: params[:from_edit].presence
       )
     elsif params[:education_id]
@@ -96,7 +91,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
     elsif params[:employment_id]
       @back_url = edit_activities_flow_income_employment_month_path(
         employment_id: @activity,
-        id: last_month_index,
+        id: @activity.months_to_report.length - 1,
         from_edit: params[:from_edit].presence
       )
     end

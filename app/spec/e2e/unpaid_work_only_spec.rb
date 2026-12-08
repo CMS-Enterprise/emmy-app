@@ -75,9 +75,8 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       # Monthly hours: report time worked without an income field.
       verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: "Example unpaid work"))
       activity = EmploymentActivity.last
-      month = activity.activity_flow.reporting_months.first
       expect(page).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
-      fill_in I18n.t("activities.employment.hours_input.hours_label", month: I18n.l(month, format: :month)), with: "12"
+      fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "12"
       click_button I18n.t("activities.employment.hours_input.continue")
 
       # Documents: continue without uploading a document.
