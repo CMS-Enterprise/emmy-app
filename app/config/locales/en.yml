@@ -629,7 +629,6 @@ en:
           select_all_apply: Select all that apply
           start_date: Start date
           status: Employment status
-          title: Employment selection
           unknown_employer: Unknown employer
       error_no_access: You don't have permission to access that information
       payment_details:
