@@ -546,12 +546,31 @@ en:
         visit_agency: Visit %{agency_acronym} website
     help:
       index:
-        option_four: I'm running into issues with Emmy
-        option_one: How will Emmy use my information?
-        option_three: What if I don't have any information to report?
-        option_two: What if I don't have all my information?
+        information_use: How will Emmy use my information?
+        running_into_issues: I'm running into issues with Emmy
+        dont_have_any_information: What if I don't have any information to report?
+        dont_have_all_information: What if I don't have all my information?
         select_prompt: 'Select an option below:'
         title: Need help?
+      go_back: Go back
+      show:
+        how_emmy_uses_information:
+          title: How will Emmy use my information?
+          intro: Emmy will securely send your information to %{agency_name} so they can determine your Medicaid eligibility.
+          heading: Emmy will not save or store your information, and doesn't make any eligibility determinations.
+        running_into_issues:
+          title: I'm running into issues with Emmy
+          intro: "If you're running into issues with Emmy, we recommend:"
+          bullets_html:
+            - Going back to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> and clicking on your link again
+            - Trying again later
+        dont_have_all_information:
+          title: What if I don't have all my information?
+          intro: "If you don't have all your information, you can submit what you have. %{agency_name} will reach out to you if they need additional information."
+          heading: "Please note: you can only use Emmy once to submit your information."
+        dont_have_any_information:
+          title: What if I don't have any information to report?
+          intro_html: If you don't have any jobs or community engagement to report, you may not need to use Emmy. Return to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> or contact %{agency_name} for support.
     hub:
       activity_added: Your %{activity_type} activity has been successfully added to your report.
       add: Add

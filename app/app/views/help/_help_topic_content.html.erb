@@ -1,19 +1,50 @@
-<p id="help-modal-description"><%= t("help.show.#{topic}.intro") if t("help.show.#{topic}.intro", default: "").present? %></p>
+<% i18n_scope = local_assigns.fetch(:i18n_scope, "help.show")
+   description_id = local_assigns.fetch(:description_id, "help-modal-description") %>
+<% if t("#{i18n_scope}.#{topic}.intro_html", default: '').present? %>
+  <% intro = t("#{i18n_scope}.#{topic}.intro_html",
+    agency_name: agency_translation("shared.agency_full_name"),
+    agency_contact_website: current_agency.agency_contact_website,
+    default: "") %>
+<% else %>
+  <% intro = t("#{i18n_scope}.#{topic}.intro", agency_name: agency_translation("shared.agency_full_name"),default: "") %>
+<% end %>
+<p id="<%= description_id %>"><%= intro if intro.present? %></p>
 
-<% if t("help.show.#{topic}.security_message", default: '').present? %>
-  <p><%= t("help.show.#{topic}.security_message") %></p>
+<% if t("#{i18n_scope}.#{topic}.security_message", default: '').present? %>
+  <p><%= t("#{i18n_scope}.#{topic}.security_message") %></p>
 <% end %>
 
-<ol>
-  <% steps = t("help.show.#{topic}", default: {}).select { |k, _| k.to_s.start_with?("step") } %>
-  <% steps.each do |step, _| %>
-    <li>
-      <strong><%= t("help.show.#{topic}.#{step}.title") %></strong>
-      <ul class="help-modal__main-bullets">
-        <% Array(t("help.show.#{topic}.#{step}.content", default: [])).each do |content| %>
-          <li><%= content %></li>
-        <% end %>
-      </ul>
-    </li>
+<% steps = t("#{i18n_scope}.#{topic}", default: {}).select { |k, _| k.to_s.start_with?("step") } %>
+<% if steps.any?%>
+  <ol>
+    <% steps.each do |step, _| %>
+      <li>
+        <strong><%= t("#{i18n_scope}.#{topic}.#{step}.title") %></strong>
+        <ul class="help-modal__main-bullets">
+          <% Array(t("#{i18n_scope}.#{topic}.#{step}.content", default: [])).each do |content| %>
+            <li><%= content %></li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ol>
   <% end %>
-</ol>
+
+  <% bullets = Array(t("#{i18n_scope}.#{topic}.bullets_html",
+    agency_name: agency_translation("shared.agency_full_name"),
+    agency_contact_website: current_agency.agency_contact_website,
+    default: [])) %>
+  <% if bullets.any? %>
+    <ul class="help-modal__main-bullets">
+      <% bullets.each do |bullet| %>
+        <li><%= bullet %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if t("#{i18n_scope}.#{topic}.heading", default: "").present? %>
+    <p>
+      <strong><%= t("#{i18n_scope}.#{topic}.heading") %></strong>
+    </p>
+    <p><%= t("#{i18n_scope}.#{topic}.body", default: "") %></p>
+  <% end %>

@@ -9,7 +9,7 @@ describe("HelpController", () => {
       <div id="ce-help-modal" data-controller="help"></div>
       <turbo-frame id="help_modal_content"></turbo-frame>
       <a href="#help-modal" data-source="nav">Help</a>
-      <a href="#ce-help-modal" data-source="nav" data-variant="ce">Help</a>
+      <a href="#ce-help-modal" data-source="nav" data-variant="ce" data-help-url="/activities/help" data-frame-id="ce_help_modal_content">Help</a>
     `
 
     window.Stimulus.register("help", HelpController)
@@ -25,8 +25,10 @@ describe("HelpController", () => {
   })
 
   it("tracks the ce variant and does not touch the turbo frame", () => {
-    const frame = document.querySelector("#help_modal_content")
-    frame.src = "/should-not-change"
+    const incomeFrame = document.querySelector("#help_modal_content")
+    const ceFrame = document.querySelector("#ce_help_modal_content")
+    incomeFrame.src = "/should-not-change"
+    ceFrame.src = "/left-on-a-topic"
 
     document.querySelector('a[href="#ce-help-modal"]').click()
 
@@ -34,7 +36,8 @@ describe("HelpController", () => {
       source: "nav",
       variant: "ce",
     })
-    expect(frame.src).toBe("/should-not-change")
+    expect(incomeFrame.src).toBe("/should-not-change")
+    expect(ceFrame.src).toBe("/left-on-a-topic")
   })
 
   it("ignores clicks on unrelated links", () => {
