@@ -220,7 +220,7 @@ en:
         scanning_status: We're checking your documents for security issues. This may take a moment.
         suggestion_text_html: "<ul><li>Document Type Placeholder 1</li><li>Document Type Placeholder 2</li><li>Document Type Placeholder 3</li></ul>"
         suggestion_title: Suggested documents
-        title: Upload supporting documents for %{name}
+        title: Upload documents for %{name}
         title_generic: Upload supporting documents
       remove_file: Remove file
     education:
