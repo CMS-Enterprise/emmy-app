@@ -1,0 +1,15 @@
+<% field_name = "#{form.object_name}[selected_months][]" %>
+<%= hidden_field_tag field_name, "" %>
+<fieldset class="<%= class_names("usa-fieldset", "margin-top-2" => !error) %>">
+  <legend class="usa-legend font-body-sm text-bold margin-bottom-1">
+    <%= legend %>
+  </legend>
+  <% reporting_months.each do |month| %>
+    <% field_id = "#{form.object_name}_selected_months_#{month.strftime('%Y_%m')}" %>
+    <div class="usa-checkbox">
+      <%= check_box_tag field_name, month.iso8601, selected_months.include?(month),
+            id: field_id, class: "usa-checkbox__input usa-checkbox__input--tile" %>
+      <%= label_tag field_id, l(month, format: :month_year), class: "usa-checkbox__label" %>
+    </div>
+  <% end %>
+</fieldset>
