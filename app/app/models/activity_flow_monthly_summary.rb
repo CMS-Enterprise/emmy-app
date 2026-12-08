@@ -17,14 +17,15 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     return nil if synced_accounts.empty?
 
     months = activity_flow.reporting_months.map(&:beginning_of_month)
-    selected_employments = activity_flow.activity_flow_employment_summaries.where(selected: true)
+    selected_employments = activity_flow.activity_flow_employment_summaries.where(selected: true).where(payroll_account: synced_accounts)
 
     expected_count = if selected_employments.any?
-                       selected_employments.size * months.size
+                       accounts_with_selections = selected_employments.map(&:payroll_account_id).uniq
+                       accounts_without_selections = synced_accounts.reject { |pa| accounts_with_selections.include?(pa.id) }
+
+                       (selected_employments.size + accounts_without_selections.size) * months.size
                      else
-                       # If no selections made, we expect at least one row per account per month
-                       # for the sync to be considered "complete" enough to show.
-                       activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.size * months.size
+                       synced_accounts.size * months.size
                      end
 
     rows = activity_flow.activity_flow_monthly_summaries

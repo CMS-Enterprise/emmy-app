@@ -239,4 +239,37 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
       end
     end
   end
+
+  describe ".load_complete_summary_data" do
+    let(:flow) { create(:activity_flow, reporting_window_months: 1) }
+    let(:month) { flow.reporting_months.first.beginning_of_month }
+
+    context "with two payroll accounts, one with employments, one without" do
+      let!(:account_with_emp) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1") }
+      let!(:account_without_emp) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-2") }
+
+      before do
+        # Create a selected employment for only one account
+        create(:activity_flow_employment_summary,
+               activity_flow: flow,
+               payroll_account: account_with_emp,
+               employment_id: "emp-1",
+               selected: true)
+
+        # Create monthly summaries only for the account with employment
+        create(:activity_flow_monthly_summary,
+               activity_flow: flow,
+               payroll_account: account_with_emp,
+               employment_id: "emp-1",
+               month: month)
+      end
+
+      it "returns nil because data for the second account is missing" do
+        # This is the expected behavior. If it's buggy, it might return a non-nil hash
+        # because expected_count might only be (1 employment * 1 month) = 1.
+        # And we have 1 row.
+        expect(described_class.load_complete_summary_data(activity_flow: flow)).to be_nil
+      end
+    end
+  end
 end
