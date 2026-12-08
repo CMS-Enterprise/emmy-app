@@ -1,0 +1,16 @@
+<% heading_id = local_assigns.fetch(:heading_id, "help-feedback-heading") %>
+<section class="border-top-1px border-base-light margin-top-3 padding-top-3" aria-labelledby="<%= heading_id %>">
+  <h3 id="<%= heading_id %>" class="font-heading-sm margin-0">
+    <%= t("help.index.feedback_heading") %>
+  </h3>
+  <p class="font-body-xs margin-top-05 margin-bottom-3">
+    <%= t("help.index.feedback_description") %>
+  </p>
+  <%= render LinkWithIconComponent.new(
+    t("shared.footer.feedback"),
+    url: feedbacks_path(referer: request.referer || request.original_url),
+    icon: "forum",
+    class: "usa-button usa-button--outline display-flex width-full margin-right-0",
+    target: "_blank"
+  ) %>
+</section>

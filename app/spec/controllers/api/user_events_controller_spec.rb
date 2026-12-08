@@ -156,6 +156,52 @@ RSpec.describe Api::UserEventsController, type: :controller do
     end
   end
 
+  describe "Argyle connection outcomes" do
+    let(:flow) { create(:cbv_flow) }
+
+    before do
+      session[:flow_id] = flow.id
+      allow(EventTrackingJob).to receive(:perform_later)
+      post :user_action, params: { events: {
+        event_name: event_name,
+        attributes: { name: "login - opened", properties: { errorCode: error_code } }
+      } }
+    end
+
+    context "when data sharing permission is missing" do
+      let(:event_name) { "ApplicantEncounteredArgylePersonalDataAccessNotGrantedError" }
+      let(:error_code) { "personal_data_access_not_granted" }
+
+      it "queues the specific event for Mixpanel" do
+        expect(response).to have_http_status(:ok)
+        expect(EventTrackingJob).to have_received(:perform_later).with(event_name, anything,
+          hash_including(cbv_flow_id: flow.id, properties: { "errorCode" => error_code }))
+      end
+    end
+
+    context "when the user cancels login" do
+      let(:event_name) { "ApplicantCancelledArgyleLogin" }
+      let(:error_code) { "login_cancelled_by_the_user" }
+
+      it "queues the cancellation for Mixpanel" do
+        expect(response).to have_http_status(:ok)
+        expect(EventTrackingJob).to have_received(:perform_later).with(event_name, anything,
+          hash_including(cbv_flow_id: flow.id, properties: { "errorCode" => error_code }))
+      end
+    end
+
+    context "when Argyle identifies the employer" do
+      let(:event_name) { "ApplicantRedirectedToArgyleEmployerLogin" }
+      let(:error_code) { "known_employer_redirect" }
+
+      it "queues the redirect separately from login failures" do
+        expect(response).to have_http_status(:ok)
+        expect(EventTrackingJob).to have_received(:perform_later).with(event_name, anything,
+          hash_including(cbv_flow_id: flow.id, properties: { "errorCode" => error_code }))
+      end
+    end
+  end
+
   describe "#user_action" do
     let!(:cbv_flow) { create :cbv_flow }
     let(:valid_params) do

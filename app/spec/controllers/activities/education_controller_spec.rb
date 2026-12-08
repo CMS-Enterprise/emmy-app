@@ -30,6 +30,15 @@ RSpec.describe Activities::EducationController, type: :controller do
       expect(response.body).to have_content(activity_flow.identity.date_of_birth.strftime("%B %-d, %Y"))
     end
 
+    it "links the manual entry option to the self-attestation form" do
+      get :verify
+
+      expect(response.body).to have_link(
+        I18n.t("activities.education.verify.manual_entry"),
+        href: new_activities_flow_education_path
+      )
+    end
+
     context "when NSC is disabled" do
       it "redirects to the self-attestation new path" do
         stub_environment_variable("NSC_DISABLED", "true") do
@@ -729,6 +738,69 @@ RSpec.describe Activities::EducationController, type: :controller do
         )
       end
 
+      context "after adding credit hours for another term" do
+        let(:invitation) { create(:activity_flow_invitation) }
+        let(:review_content) { Capybara.string(response.body) }
+
+        before do
+          activity_flow.update!(activity_flow_invitation: invitation,
+            unpaid_work_only: invitation.unpaid_work_only,
+            created_at: Time.zone.local(2026, 10, 1), reporting_window_months: 3)
+          profile = Launcher::FakeNscScenarios.by_key("duplicate_enrollments_dedupe")
+          activity_flow.identity.update!(first_name: profile.first_name, last_name: profile.last_name, date_of_birth: profile.date_of_birth)
+          Launcher::FakeNscDataFetcherService.new(education_activity: education_activity).fetch
+          term = education_activity.nsc_enrollment_terms.order(:term_begin).first
+          term.update!(enrollment_status: :less_than_half_time, credit_hours: 4)
+
+          get :review, params: { id: education_activity.id }
+        end
+
+        it "renders status history as rows within the same enrollment on final review" do
+          expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
+          expect(review_content).to have_no_button("Enrollment status history")
+          history = review_content.find("table", text: "Leave of absence")
+          expect(history).to have_selector("th", exact_text: "Enrollment status")
+          expect(history.all("td[data-label='Enrollment status']").map { |cell| cell.text.squish }).to eq([
+            "Leave of absence (as of August 3, 2026)",
+            "Withdrawn (as of August 2, 2026)",
+            "Enrolled (as of August 1, 2026)"
+          ])
+        end
+
+        it "keeps the initial enrollment order and uses the same table layout for both enrollments" do
+          get :edit, params: { id: education_activity.id }
+          initial_content = Capybara.string(response.body)
+          initial_headings = initial_content.all("h2", text: /Enrollment #\d information/).map { |heading| heading.text.squish }
+          initial_dates = initial_content.all("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_term')}']").map { |cell| cell.text.squish }
+
+          get :review, params: { id: education_activity.id }
+          tables = review_content.all("table", text: I18n.t("activities.summary.education.term_details"), count: 2)
+
+          expect(review_content.all("h2", text: /Enrollment #\d information/).map { |heading| heading.text.squish }).to eq(initial_headings)
+          tables.zip(initial_dates).each do |table, dates|
+            expect(table.all("tbody tr").first).to have_text(dates, normalize_ws: true)
+          end
+          expect(review_content).to have_selector("table thead", count: 4)
+          expect(review_content).to have_no_selector("table.details-table")
+          expect(review_content).to have_no_selector("h3", text: "Additional details", exact_text: true)
+        end
+
+        it "keeps the other term's supplemental hours and edit link" do
+          expect(review_content).to have_selector("td[data-label='#{I18n.t('activities.education.review.credit_hours_self_attested')}']", text: "4", exact_text: true)
+          expect(review_content).to have_link(I18n.t("activities.education.review.edit"),
+            href: edit_activities_flow_education_term_credit_hour_path(education_id: education_activity, id: 0, from_review: 1))
+        end
+
+        context "with an unpaid-work-only invitation" do
+          let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
+
+          it "also groups the two enrollments in the unpaid-work-only flow" do
+            expect(review_content).to have_selector("h2", text: /Enrollment #\d information/, count: 2)
+            expect(review_content.find("table", text: "Leave of absence")).to have_selector("tbody tr", count: 3)
+          end
+        end
+      end
+
       it "renders enrollment review details for a single enrollment and fallback term hours" do
         create(
           :nsc_enrollment_term,
@@ -759,20 +831,36 @@ RSpec.describe Activities::EducationController, type: :controller do
         expect(response.body).to include("0")
       end
 
-      it "renders term-hours table for an enrolled term" do
-        create(
-          :nsc_enrollment_term,
-          education_activity: education_activity,
-          school_name: "University of Illinois",
-          enrollment_status: :enrolled,
-          credit_hours: 4
-        )
+      context "with Enrolled and Less than half-time certifications for the same term" do
+        let(:first_date) { activity_flow.reporting_window_range.begin }
+        let(:enrolled_date) { first_date }
+        let(:details) { Capybara.string(response.body).find("table", text: I18n.t("activities.summary.education.term_details")) }
 
-        get :review, params: { id: education_activity.id }
+        before do
+          create(:nsc_enrollment_term, :enrolled, education_activity: education_activity,
+            school_certified_on: enrolled_date, supplemental_enrollment_status: "unknown", credit_hours: 3)
+          create(:nsc_enrollment_term, :less_than_half_time, education_activity: education_activity,
+            school_certified_on: first_date + 1.day, credit_hours: 2)
+          get :review, params: { id: education_activity.id }
+        end
 
-        doc = Capybara.string(response.body)
-        expect(doc).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), count: 1)
-        expect(response.body).to include(I18n.t("activities.education.review.community_engagement_hours"))
+        it "keeps the older Enrolled row's reported credits and edit link" do
+          row = details.find("tbody tr", text: "Enrolled")
+          expect(row).to have_selector("td[data-label='Credit hours (self-attested)']", exact_text: "3")
+          expect(row).to have_link("Edit", href: edit_activities_flow_education_term_credit_hour_path(
+            education_id: education_activity.id, id: 0, from_review: 1))
+        end
+
+        context "when Enrolled is the latest certification" do
+          let(:enrolled_date) { first_date + 2.days }
+
+          it "attributes the older Less than half-time status to the school" do
+            row = details.find("tbody tr", text: "Less than half-time")
+            expect(details).to have_selector("th", exact_text: "Enrollment status")
+            expect(row).to have_selector("td[data-label='Enrollment status']", text: "Less than half-time")
+            expect(row).to have_selector("td[data-label='Enrollment status (self-attested)']", exact_text: "N/A")
+          end
+        end
       end
 
       context "with supplemental enrollment details" do
@@ -789,10 +877,7 @@ RSpec.describe Activities::EducationController, type: :controller do
         it "shows the NSC status and certification date alongside the self-attested term details" do
           enrollment_table = review_content.all("table")[1]
 
-          expect(enrollment_table).to have_text(I18n.t("activities.education.review.enrolled"))
-          expect(enrollment_table).to have_text(I18n.t("activities.education.edit.status_as_of",
-            date: I18n.l(enrolled_term.school_certified_on, format: :long)))
-          expect(enrollment_table).to have_no_text(I18n.t("components.enrollment_term_table_component.status.enrolled"))
+          expect(enrollment_table).to have_selector("td", exact_text: "Enrolled (as of September 15, 2026)", normalize_ws: true)
           expect(review_content).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), exact_text: true)
         end
 
@@ -834,7 +919,28 @@ RSpec.describe Activities::EducationController, type: :controller do
           end
         end
 
-        context "with term display order different from input order" do
+        context "with a previous status in the same term" do
+          before do
+            create(:nsc_enrollment_term, education_activity: education_activity,
+              school_name: enrolled_term.school_name, term_begin: enrolled_term.term_begin,
+              term_end: enrolled_term.term_end, enrollment_status: :withdrawn,
+              school_certified_on: Date.new(2026, 9, 1))
+            get :review, params: { id: education_activity.id }
+          end
+
+          it "keeps supplemental values and edit links on their own status row" do
+            rows = review_content.all("table")[1].all("tbody tr")
+
+            expect(rows.length).to eq(2)
+            expect(rows.first).to have_text("2.5")
+            expect(rows.first).to have_link(I18n.t("activities.education.review.edit"))
+            expect(rows.last).to have_text("Withdrawn")
+            expect(rows.last).to have_no_link(I18n.t("activities.education.review.edit"))
+            expect(rows.last).to have_no_text("2.5")
+          end
+        end
+
+        context "with school-name order different from initial enrollment order" do
           before do
             create(:nsc_enrollment_term, :enrolled, education_activity: education_activity,
               term_begin: enrolled_term.term_begin, term_end: enrolled_term.term_end,
@@ -844,30 +950,11 @@ RSpec.describe Activities::EducationController, type: :controller do
           it "uses the input queue index in each review edit link" do
             get :review, params: { id: education_activity.id, from_edit: 1 }
 
-            first_section = review_content.all("table")[1]
-            expect(first_section).to have_link(I18n.t("activities.education.review.edit"),
+            second_section = review_content.all("table")[3]
+            expect(second_section).to have_link(I18n.t("activities.education.review.edit"),
               href: edit_activities_flow_education_term_credit_hour_path(education_id: education_activity, id: 1, from_review: 1, from_edit: 1))
           end
         end
-      end
-
-      it "renders term-hours edit link to the term credit-hours screen" do
-        create(
-          :nsc_enrollment_term,
-          :less_than_half_time,
-          education_activity: education_activity,
-          school_name: "University of Illinois"
-        )
-
-        get :review, params: { id: education_activity.id }
-
-        expect(response.body).to include(
-          edit_activities_flow_education_term_credit_hour_path(
-            education_id: education_activity.id,
-            id: 0,
-            from_review: 1
-          )
-        )
       end
 
       it "gives both term edit links a school-specific accessible name" do
@@ -1178,14 +1265,19 @@ RSpec.describe Activities::EducationController, type: :controller do
       end
     end
 
-    context "when publishing newly verified education" do
+    context "when a verified withdrawal supersedes enrollment" do
       let(:education_activity) { create(:education_activity, activity_flow: activity_flow, data_source: :validated, draft: true) }
 
       before do
+        first_day = activity_flow.reporting_window_range.begin
+        create(:nsc_enrollment_term, :enrolled, education_activity: education_activity, school_certified_on: first_day)
+        create(:nsc_enrollment_term, education_activity: education_activity, enrollment_status: :withdrawn, school_certified_on: first_day + 1.day)
         patch :update, params: { id: education_activity.id, education_activity: { additional_comments: "" } }
       end
 
-      it "queues the added alert" do
+      it "publishes the activity and returns to the hub with the added alert" do
+        expect(education_activity.reload).not_to be_draft
+        expect(response).to redirect_to(activities_flow_root_path)
         expect(flash[:activity_added]).to eq(:education)
       end
     end

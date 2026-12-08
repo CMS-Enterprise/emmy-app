@@ -1,4 +1,5 @@
-<% title = @employment_activity.uses_unpaid_work_flow? ? t("activities.employment_info.unpaid_or_in_kind.title") : t("activities.employment_info.title") %>
+<% work_content = @flow.unpaid_work_only? ? t("activities.employment_info.unpaid_or_in_kind.unpaid") : t("activities.employment_info.unpaid_or_in_kind") %>
+<% title = @employment_activity.uses_unpaid_work_flow? ? work_content.fetch(:title) : t("activities.employment_info.title") %>
 <% content_for :title, title %>
 
 <% unless @flow.employment_focused? %>
@@ -17,7 +18,7 @@
 </h1>
 
 <% if @employment_activity.uses_unpaid_work_flow? %>
-  <% t("activities.employment_info.unpaid_or_in_kind.description").split("\n\n").each do |paragraph| %>
+  <% work_content.fetch(:description).split("\n\n").each do |paragraph| %>
     <p><%= paragraph %></p>
   <% end %>
 <% end %>

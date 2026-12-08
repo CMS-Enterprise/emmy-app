@@ -27,5 +27,6 @@ RSpec.describe "e2e CBV flow test", :js, type: :feature do
 
     click_link I18n.t("cbv.employer_searches.show.can_not_find_employer")
     verify_page(page, title: I18n.t("cbv.missing_results.show.header", agency_full_name: I18n.t("shared.agency_full_name.sandbox")))
+    take_percy_snapshot("Income Verification - employer not found")
   end
 end

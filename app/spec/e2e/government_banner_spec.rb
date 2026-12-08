@@ -10,12 +10,14 @@ RSpec.describe "Government banner", :js, type: :feature do
   it "expands and collapses the official website guidance" do
     visit root_path
     verify_page(page, title: I18n.t("pages.home.header"))
+    take_percy_snapshot("Landing page")
 
     expect(page).to have_no_text(I18n.t("application.government_banner.gov_heading"))
     click_button I18n.t("application.government_banner.how_you_know")
     expect(page).to have_text(I18n.t("application.government_banner.gov_heading"))
     expect(page).to have_text(I18n.t("application.government_banner.https_heading"))
     expect(page).to be_axe_clean
+    take_percy_snapshot("Landing page - government banner expanded")
 
     click_button I18n.t("application.government_banner.how_you_know")
     expect(page).to have_no_text(I18n.t("application.government_banner.gov_heading"))

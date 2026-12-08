@@ -35,6 +35,18 @@ module Launcher
         ]
       ),
       UserProfile.new(
+        scenario_key: "supplemental_enrollment_history_quinn",
+        first_name: "Quinn",
+        last_name: "Testuser",
+        date_of_birth: Date.new(1994, 10, 12),
+        terms: [
+          { school_name: "Maple Grove College", enrollment_status: :enrolled },
+          { school_name: "Maple Grove College", enrollment_status: :less_than_half_time, certification_day_offset: 1 },
+          { school_name: "Cedar Grove College", enrollment_status: :less_than_half_time },
+          { school_name: "Cedar Grove College", enrollment_status: :enrolled, certification_day_offset: 1 }
+        ]
+      ),
+      UserProfile.new(
         scenario_key: "partial_enrollment_riley",
         first_name: "Riley",
         last_name: "Testuser",

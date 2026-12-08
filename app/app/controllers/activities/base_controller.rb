@@ -1,4 +1,6 @@
 class Activities::BaseController < FlowController
+  include ActivityFlowInvitationUsability
+
   before_action :redirect_unless_activity_hub_enabled, :set_flow
   before_action :ensure_activity_flow_not_yet_complete
   before_action :redirect_if_activity_invitation_used
@@ -90,8 +92,7 @@ class Activities::BaseController < FlowController
   end
 
   def invitation_unusable?(invitation)
-    agency = Rails.application.config.client_agencies[invitation.client_agency_id]
-    super || (!agency.allow_activity_invitation_reuse && invitation.used?)
+    activity_flow_invitation_unusable?(invitation)
   end
 
   def ensure_activity_flow_not_yet_complete
@@ -102,10 +103,7 @@ class Activities::BaseController < FlowController
     return if @flow.nil? || @flow.complete?
 
     invitation = @flow.activity_flow_invitation
-    return unless invitation
-
-    agency = Rails.application.config.client_agencies[invitation.client_agency_id]
-    return if agency.allow_activity_invitation_reuse || !invitation.used?
+    return unless activity_flow_invitation_unusable?(invitation)
 
     track_expired_event(invitation)
     redirect_to expired_invitation_path(invitation)

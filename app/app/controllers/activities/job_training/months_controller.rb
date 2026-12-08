@@ -1,7 +1,8 @@
 class Activities::JobTraining::MonthsController < Activities::BaseController
   before_action :set_job_training_activity
+  before_action :ensure_months_selected, only: %i[edit update]
 
-  include MonthlyHoursInput
+  include SelectedMonthlyHoursInput
   include NavigationTracking
 
   before_action :set_back_url, only: %i[edit update]
@@ -43,6 +44,8 @@ class Activities::JobTraining::MonthsController < Activities::BaseController
                   )
                 elsif @month_index > 0
                   hours_input_path(@month_index - 1, from_edit: params[:from_edit].presence)
+                elsif @job_training_activity.requires_month_selection?
+                  month_selection_path
                 else
                   edit_activities_flow_job_training_path(id: @job_training_activity)
                 end
@@ -62,6 +65,10 @@ class Activities::JobTraining::MonthsController < Activities::BaseController
 
   def hours_input_path(month_index, from_edit: nil)
     edit_activities_flow_job_training_month_path(job_training_id: @job_training_activity, id: month_index, from_edit: from_edit.presence)
+  end
+
+  def month_selection_path
+    edit_activities_flow_job_training_month_selection_path(job_training_id: @job_training_activity, from_edit: params[:from_edit].presence)
   end
 
   def activity_display_name

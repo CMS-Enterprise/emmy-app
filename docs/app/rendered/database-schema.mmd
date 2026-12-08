@@ -43,6 +43,7 @@ erDiagram
 		string compensation_unit
 		datetime created_at
 		string employer_address
+		string employment_id
 		string employer_name
 		string employer_phone_number
 		date employment_start_date
@@ -51,6 +52,7 @@ erDiagram
 		string employment_type
 		string pay_frequency
 		datetime redacted_at
+		boolean selected
 		datetime updated_at
 	}
 	ActivityFlowInvitation {
@@ -69,6 +71,7 @@ erDiagram
 	ActivityFlowMonthlySummary {
 		integer accrued_gross_earnings_cents
 		datetime created_at
+		string employment_id
 		date month
 		integer paychecks_count
 		datetime redacted_at
@@ -218,6 +221,7 @@ erDiagram
 		string organization_name
 		string program_name
 		datetime redacted_at
+		date selected_months
 		string state
 		string street_address
 		string street_address_line_2
@@ -361,6 +365,7 @@ erDiagram
 		integer hours
 		string organization_name
 		datetime redacted_at
+		date selected_months
 		string state
 		string street_address
 		string street_address_line_2

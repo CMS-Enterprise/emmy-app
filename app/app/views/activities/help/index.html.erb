@@ -1,0 +1,9 @@
+<h2 id="ce-help-modal-heading"><%= t("activities.help.index.title") %></h2>
+<p id="ce-help-modal-description"><%= t("activities.help.index.select_prompt") %></p>
+
+<%= link_to t("activities.help.index.option_one"), "#", class: "usa-button help-modal__button" %>
+<%= link_to t("activities.help.index.option_two"), "#", class: "usa-button help-modal__button" %>
+<%= link_to t("activities.help.index.option_three"), "#", class: "usa-button help-modal__button" %>
+<%= link_to t("activities.help.index.option_four"), "#", class: "usa-button help-modal__button" %>
+
+<%= render "help/feedback_section", heading_id: "ce-help-feedback-heading" %>

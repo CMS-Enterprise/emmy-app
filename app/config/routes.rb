@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       end
       resources :community_service, only: %i[new create edit update destroy], controller: "volunteering" do
         resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+        resource :month_selection, only: %i[edit update], controller: "/activities/month_selections"
         resources :months, only: %i[edit update], controller: "volunteering/months"
 
         member do
@@ -68,6 +69,7 @@ Rails.application.routes.draw do
       end
       resources :job_training, only: %i[new create edit update destroy], controller: "job_training" do
         resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+        resource :month_selection, only: %i[edit update], controller: "/activities/month_selections"
         resources :months, only: %i[edit update], controller: "job_training/months"
 
         member do
@@ -86,6 +88,7 @@ Rails.application.routes.draw do
         resource :payroll_consent, only: %i[show create], controller: "income/payroll_consents"
         resource :synchronizations, only: %i[show update], controller: "income/synchronizations"
         resource :synchronization_failures, only: %i[show], controller: "income/synchronization_failures"
+        resource :employment_selection, only: %i[show update], controller: "income/employment_selections"
         resource :payment_details, only: %i[show update], controller: "income/payment_details"
         resources :employment, only: %i[new create edit update], controller: "/activities/employment" do
           resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
@@ -143,6 +146,7 @@ Rails.application.routes.draw do
   end
 
   namespace :api do
+    get "document_scan_statuses/:signed_id", to: "document_scan_statuses#show", as: :document_scan_status
     scope :v1 do
       post "/invitations", to: "invitations#create"
       delete "/invitations/:token", to: "invitations#expire"

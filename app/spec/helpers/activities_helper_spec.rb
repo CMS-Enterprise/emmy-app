@@ -53,6 +53,31 @@ RSpec.describe ActivitiesHelper do
     end
   end
 
+  describe "#document_upload_error_message" do
+    let(:client_agency) do
+      instance_double(
+        ClientAgencyConfig::ClientAgency,
+        max_document_upload_size_bytes: 10.megabytes,
+        allowed_document_types: %w[pdf png]
+      )
+    end
+
+    it "renders the unsupported-file message for AWS's upper-cased reason" do
+      expect(helper.document_upload_error_message(client_agency, "UNSUPPORTED"))
+        .to eq(I18n.t("activities.document_uploads.new.errors.unsupported"))
+    end
+
+    it "renders the GuardDuty threat message" do
+      expect(helper.document_upload_error_message(client_agency, :guardduty_threat_found))
+        .to eq(I18n.t("activities.document_uploads.new.errors.guardduty_threat_found"))
+    end
+
+    it "falls back to a generic message for an unrecognized rejection reason" do
+      expect(helper.document_upload_error_message(client_agency, "some_future_reason"))
+        .to eq(I18n.t("activities.document_uploads.new.errors.scan_rejected"))
+    end
+  end
+
   describe "#document_upload_allowed_types_sentence" do
     it "formats the agency's configured types for user-facing copy" do
       client_agency = instance_double(
@@ -651,16 +676,26 @@ RSpec.describe ActivitiesHelper do
     let(:month_key) { first_month.strftime("%Y-%m") }
     let(:account_id) { "test-account-123" }
 
-    let(:mock_employment) { double(employer_name: "ACME Corp") }
-    let(:mock_account_report) { double(employment: mock_employment) }
+    let(:mock_employment) { double(employer_name: "ACME Corp", employment_matching_id: "emp-123") }
+    let(:mock_account_report) { double(employment: mock_employment, employment_id_filter: "emp-123") }
     let(:mock_report) do
       instance_double(Aggregators::AggregatorReports::AggregatorReport).tap do |report|
-        allow(report).to receive(:find_account_report).with(account_id).and_return(mock_account_report)
-        allow(report).to receive(:summarize_by_month).and_return({
-          account_id => {
-            month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
-          }
-        })
+        allow(report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report ])
+        allow(report).to receive(:monthly_summary_for_account) do |acc_id, employment_id_filter: nil|
+          summary = if employment_id_filter
+                      "#{acc_id}_#{employment_id_filter}"
+                    else
+                      acc_id
+                    end
+          {
+            account_id => {
+              month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
+            },
+            "#{account_id}_emp-123" => {
+              month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 80.0, total_gig_hours: 5.0 }
+            }
+          }[summary]
+        end
       end
     end
 
@@ -691,12 +726,10 @@ RSpec.describe ActivitiesHelper do
     it "filters inactive monthly data and preserves hundredths of an hour" do
       second_month = first_month + 1.month
       third_month = first_month + 2.months
-      allow(mock_report).to receive(:summarize_by_month).and_return({
-        account_id => {
-          third_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 0.0, total_gig_hours: 0.0 },
-          second_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 80.0, total_gig_hours: 5.45 },
-          month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 42.24, total_gig_hours: 0.0 }
-        }
+      allow(mock_report).to receive(:monthly_summary_for_account).and_return({
+        third_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 0.0, total_gig_hours: 0.0 },
+        second_month.strftime("%Y-%m") => { accrued_gross_earnings: 0, total_w2_hours: 80.0, total_gig_hours: 5.45 },
+        month_key => { accrued_gross_earnings: 2500_00, total_w2_hours: 42.24, total_gig_hours: 0.0 }
       })
 
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
@@ -714,19 +747,51 @@ RSpec.describe ActivitiesHelper do
     end
 
     it "falls back to N/A when employer name is unavailable" do
-      allow(mock_report).to receive(:find_account_report).with(account_id).and_return(nil)
+      allow(mock_report).to receive(:find_account_reports).with(account_id).and_return([])
 
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
 
-      expect(result.first[:name]).to eq(I18n.t("activities.employment.title"))
+      expect(result).to be_empty
     end
 
     it "handles accounts with no monthly data" do
-      allow(mock_report).to receive(:summarize_by_month).and_return({})
+      allow(mock_report).to receive(:monthly_summary_for_account).and_return({})
 
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
 
       expect(result.first[:months]).to be_empty
+    end
+
+    context "with multiple employments for a single account" do
+      let(:mock_employment_2) { double(employer_name: "Globex Corp", employment_matching_id: "emp-456") }
+      let(:mock_account_report_2) { double(employment: mock_employment_2, employment_id_filter: "emp-456") }
+
+      before do
+        allow(mock_report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report, mock_account_report_2 ])
+        allow(mock_report).to receive(:monthly_summary_for_account) do |acc_id, employment_id_filter: nil|
+          {
+            "#{account_id}_emp-123" => {
+              month_key => { accrued_gross_earnings: 1000_00, total_w2_hours: 40.0, total_gig_hours: 0.0 }
+            },
+            "#{account_id}_emp-456" => {
+              month_key => { accrued_gross_earnings: 2000_00, total_w2_hours: 80.0, total_gig_hours: 0.0 }
+            }
+          }["#{acc_id}_#{employment_id_filter}"]
+        end
+      end
+
+      it "returns one card per employment" do
+        result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
+
+        expect(result.size).to eq(2)
+        expect(result.map { |r| r[:name] }).to contain_exactly("ACME Corp", "Globex Corp")
+
+        acme_card = result.find { |r| r[:name] == "ACME Corp" }
+        expect(acme_card[:months].first[:gross_earnings]).to eq(1000_00)
+
+        globex_card = result.find { |r| r[:name] == "Globex Corp" }
+        expect(globex_card[:months].first[:gross_earnings]).to eq(2000_00)
+      end
     end
   end
 
@@ -780,9 +845,9 @@ RSpec.describe ActivitiesHelper do
     let(:employment_activity) { create(:employment_activity, activity_flow: flow, employer_name: "Gainesville Wrecking") }
     let(:mock_report) do
       instance_double(Aggregators::AggregatorReports::AggregatorReport).tap do |report|
-        account_report = double(employment: double(employer_name: "ACME Corp"))
-        allow(report).to receive(:find_account_report).with(account_id).and_return(account_report)
-        allow(report).to receive(:summarize_by_month).and_return({ account_id => {} })
+        account_report = double(employment: double(employer_name: "ACME Corp"), employment_id_filter: "emp-123")
+        allow(report).to receive(:find_account_reports).with(account_id).and_return([ account_report ])
+        allow(report).to receive(:monthly_summary_for_account).and_return({})
       end
     end
 
