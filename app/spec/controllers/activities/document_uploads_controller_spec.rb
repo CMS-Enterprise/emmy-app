@@ -186,7 +186,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(upload_form[:"data-document-upload-allowed-types-value"]).to eq(allowed_content_types)
       expect(file_input[:accept]).to eq(allowed_content_types)
       expect(rendered).to have_text(
-        I18n.t("activities.document_uploads.new.file_requirements", types: allowed_types, limit: "40 MB")
+        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types)
       )
     end
 
@@ -665,8 +665,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       expect(response).to have_http_status(:ok)
       rendered = Capybara.string(response.body)
-      expect(rendered).to have_selector("h2", text: I18n.t("activities.document_uploads.new.input_label"))
-      expect(rendered).to have_selector("h3", text: I18n.t("activities.document_uploads.new.uploaded_count", document_count: 1))
+      uploaded_heading = rendered.find("h3", text: I18n.t("activities.document_uploads.new.uploaded_count", document_count: 1))
+      expect(uploaded_heading).to have_xpath("following::label", text: I18n.t("activities.document_uploads.new.input_label"))
       expect(response.body).to include("verification.pdf")
       expect(response.body).to include(I18n.t("activities.document_uploads.remove_file"))
       expect(response.body).to include("file_present")

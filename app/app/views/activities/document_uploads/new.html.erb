@@ -83,16 +83,19 @@
   <div hidden data-document-upload-target="signedIds"></div>
 
   <% if tokenized %>
-    <h2><%= t(".input_label") %></h2>
-  <% elsif !@activity.manual_education_upload? %>
-    <%= render "selected_uploads" %>
+    <h2 class="usa-sr-only"><%= t(".input_label") %></h2>
   <% end %>
+  <% selected_uploads = render "selected_uploads",
+      attachments: tokenized ? @activity.document_uploads : [],
+      heading_level: tokenized ? 3 : 2,
+      heading_key: tokenized ? "activities.document_uploads.new.uploaded_count" : "activities.document_uploads.heading" %>
+  <%= selected_uploads unless @activity.manual_education_upload? %>
 
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),
-      label_class: tokenized ? "usa-sr-only" : "font-heading-lg text-bold",
-      hint: tokenized ? t(".file_requirements", types: upload_allowed_types_sentence, limit: number_to_human_size(upload_max_file_size)) : t(".input_hint", types: upload_allowed_types_sentence),
+      label_class: "font-heading-lg text-bold",
+      hint: t(".input_hint", types: upload_allowed_types_sentence),
       accept: upload_allowed_content_types,
       data: {
         document_upload_target: "input",
@@ -103,7 +106,6 @@
   <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
 
   <% if tokenized %>
-    <%= render "selected_uploads", attachments: @activity.document_uploads, heading_level: 3, heading_key: "activities.document_uploads.new.uploaded_count" %>
     <%= render "upload_guidance", activity: @activity %>
   <% else %>
     <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
@@ -112,10 +114,10 @@
         <%= t(@activity.document_upload_suggestion_text) %>
       <% end %>
     <% end %>
-    <% if @activity.manual_education_upload? %>
-      <%= render "previous_uploads" %>
-      <%= render "selected_uploads" %>
-    <% end %>
+  <% end %>
+  <% if @activity.manual_education_upload? %>
+    <%= render "previous_uploads" unless tokenized %>
+    <%= selected_uploads %>
   <% end %>
 
   <p class="document_uploads__scanning-status" hidden data-document-upload-target="scanningStatus" aria-live="polite">
