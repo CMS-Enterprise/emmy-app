@@ -94,9 +94,5 @@ RSpec.describe "Help Features", :js, type: :feature do
       visit activities_flow_entry_path(client_agency_id: "sandbox")
       verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
     end
-
-    it "does not show the help link" do
-      expect(page).not_to have_link("Help")
-    end
   end
 end

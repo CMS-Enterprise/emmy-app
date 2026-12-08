@@ -10,7 +10,7 @@
    # the agency by name or link to its website.
    agency_interpolations = {
     agency_name: agency_translation("shared.agency_full_name"),
-    agency_contact_website: current_agency.agency_contact_website
+    agency_contact_website: current_agency&.agency_contact_website
    }
 
    # Prefer the "_html" version of a field if it exists, falling back to the plain text version otherwise.
