@@ -59,7 +59,7 @@ Rails.application.configure do
   config.force_ssl = true
   config.ssl_options = {
     redirect: {
-      exclude: ->(request) { %r{^/health}.match?(request.path) }
+      exclude: config.x.health_check_request
     }
   }
 
