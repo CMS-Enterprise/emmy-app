@@ -54,7 +54,7 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     verify_hours_page(program_name, last_month, current: 2, total: 2)
     enter_hours(hours_scope, "8")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: program_name), skip_axe_rules: %w[heading-order])
+    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: program_name))
     click_link I18n.t("activities.activity_header_component.back")
     verify_hours_page(program_name, last_month, current: 2, total: 2)
 
@@ -83,7 +83,7 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     take_percy_snapshot("Community service - selected month hours")
     enter_hours(hours_scope, "15")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: organization), skip_axe_rules: %w[heading-order])
+    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: organization))
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
     review_title = I18n.t("activities.community_service.review.title", organization_name: organization)

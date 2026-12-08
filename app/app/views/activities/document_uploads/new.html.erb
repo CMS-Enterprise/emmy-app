@@ -1,10 +1,17 @@
-<% title = t(@activity.document_upload_title_i18n_key, name: @activity.document_upload_object_title) %>
+<% activity_upload = @flow.tokenized? && !@activity.is_a?(EmploymentActivity) %>
+<% name = @activity.document_upload_object_title %>
+<% title = if activity_upload
+             name.present? ? t(".activity_title", name: name) : t(".activity_title_generic")
+           else
+             t(@activity.document_upload_title_i18n_key, name: name)
+           end %>
 <% upload_max_file_size = current_agency.max_document_upload_size_bytes %>
 <% upload_allowed_content_types = current_agency.allowed_document_content_types.join(",") %>
 <% upload_allowed_types_sentence = document_upload_allowed_types_sentence(current_agency) %>
 <% content_for :title, title %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title', name: 'name') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title_generic') %>
+<%# i18n-tasks-use t('activities.document_uploads.new.uploaded_count', document_count: 1) %>
 <%# i18n-tasks-use t('activities.document_uploads.new.suggestion_text_html') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.suggestion_title') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.education.suggestion_title') %>
@@ -27,27 +34,27 @@
 <% end %>
 
 <h1><%= title %></h1>
-<p><%= @activity.manual_education_upload? ? t(".education.description") : t(".description") %></p>
+<p><%= !activity_upload && @activity.manual_education_upload? ? t(".education.description") : t(".description") %></p>
 <% if @activity.manual_education_upload? %>
-  <%= render EducationTermDetailsComponent.new(activity: @activity) %>
+  <%= render EducationTermDetailsComponent.new(activity: @activity, tokenized: activity_upload) %>
 <% else %>
-<ul>
-  <% @activity.document_upload_verification_items.each do |item| %>
-    <li>
-      <strong><%= item[:label] %></strong>
-      <% if item[:details].present? %>
-        <% if @activity.is_a?(EducationActivity) %>
-          <%= item[:details] %>
-        <% else %>
-          (<%= item[:details] %>)
+  <ul>
+    <% @activity.document_upload_verification_items.each do |item| %>
+      <li>
+        <strong><%= item[:label] %></strong>
+        <% if item[:details].present? %>
+          <% if !activity_upload && @activity.is_a?(EducationActivity) %>
+            <%= item[:details] %>
+          <% else %>
+            (<%= item[:details] %>)
+          <% end %>
         <% end %>
-      <% end %>
-    </li>
-  <% end %>
-</ul>
+      </li>
+    <% end %>
+  </ul>
 <% end %>
 
-<% unless @activity.manual_education_upload? %>
+<% unless activity_upload || @activity.manual_education_upload? %>
   <%= render "previous_uploads" %>
 <% end %>
 
@@ -57,9 +64,6 @@
       document_upload_presign_url_value: activities_flow_presigned_uploads_path,
       document_upload_max_file_size_value: upload_max_file_size,
       document_upload_allowed_types_value: upload_allowed_content_types,
-      document_upload_heading_template_value: t("activities.document_uploads.heading", document_count: "%{count}"),
-      document_upload_remove_label_value: t("activities.document_uploads.remove_file"),
-      document_upload_icon_href_value: uswds_sprite_icon_href("file_present"),
       document_upload_error_empty_value: t(".errors.empty"),
       document_upload_error_too_large_value: t(".errors.too_large", limit: number_to_human_size(upload_max_file_size)),
       document_upload_error_unsupported_type_value: t(".errors.unsupported_type", types: upload_allowed_types_sentence),
@@ -81,13 +85,17 @@
 
   <div hidden data-document-upload-target="signedIds"></div>
 
-  <%= render "selected_uploads" unless @activity.manual_education_upload? %>
+  <% if activity_upload %>
+    <h2><%= t(".input_label") %></h2>
+  <% elsif !@activity.manual_education_upload? %>
+    <%= render "selected_uploads" %>
+  <% end %>
 
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),
-      label_class: "font-heading-lg text-bold",
-      hint: t(".input_hint", types: upload_allowed_types_sentence),
+      label_class: activity_upload ? "usa-sr-only" : "font-heading-lg text-bold",
+      hint: activity_upload ? t(".file_requirements", types: upload_allowed_types_sentence, limit: number_to_human_size(upload_max_file_size)) : t(".input_hint", types: upload_allowed_types_sentence),
       accept: upload_allowed_content_types,
       data: {
         document_upload_target: "input",
@@ -97,15 +105,20 @@
 
   <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
 
-  <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
-    <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
-    <% accordion.with_accordion_item do %>
-      <%= t(@activity.document_upload_suggestion_text) %>
+  <% if activity_upload %>
+    <%= render "selected_uploads", attachments: @activity.document_uploads, heading_level: 3, heading_key: "activities.document_uploads.new.uploaded_count" %>
+    <%= render "upload_guidance", activity: @activity %>
+  <% else %>
+    <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
+      <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
+      <% accordion.with_accordion_item do %>
+        <%= t(@activity.document_upload_suggestion_text) %>
+      <% end %>
     <% end %>
-  <% end %>
-  <% if @activity.manual_education_upload? %>
-    <%= render "previous_uploads" %>
-    <%= render "selected_uploads" %>
+    <% if @activity.manual_education_upload? %>
+      <%= render "previous_uploads" %>
+      <%= render "selected_uploads" %>
+    <% end %>
   <% end %>
 
   <p class="document_uploads__scanning-status" hidden data-document-upload-target="scanningStatus" aria-live="polite">

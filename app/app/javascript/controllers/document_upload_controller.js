@@ -7,6 +7,7 @@ export default class extends Controller {
   static targets = [
     "input",
     "listSection",
+    "itemTemplate",
     "list",
     "listHeading",
     "error",
@@ -20,9 +21,6 @@ export default class extends Controller {
     presignUrl: String,
     maxFileSize: Number,
     allowedTypes: String,
-    headingTemplate: String,
-    removeLabel: String,
-    iconHref: String,
     errorEmpty: String,
     errorTooLarge: String,
     errorUnsupportedType: String,
@@ -140,7 +138,10 @@ export default class extends Controller {
   // message asking them to retry.
   async #watchScanStatus(upload) {
     const signedId = upload.signed_id
-    const url = this.scanStatusPathValue.replace("SIGNED_ID_PLACEHOLDER", encodeURIComponent(signedId))
+    const url = this.scanStatusPathValue.replace(
+      "SIGNED_ID_PLACEHOLDER",
+      encodeURIComponent(signedId)
+    )
     const deadline = Date.now() + this.scanTimeoutValue
 
     try {
@@ -310,37 +311,11 @@ export default class extends Controller {
   }
 
   #buildItem(upload) {
-    const item = document.createElement("li")
-    item.className = "document-uploads__item"
+    const item = this.itemTemplateTarget.content.firstElementChild.cloneNode(true)
     item.dataset.signedId = upload.signed_id
-
-    const file = document.createElement("div")
-    file.className = "document-uploads__file"
-
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-    icon.setAttribute("class", "usa-icon document-uploads__icon")
-    icon.setAttribute("aria-hidden", "true")
-    icon.setAttribute("focusable", "false")
-    icon.setAttribute("role", "img")
-
-    const use = document.createElementNS("http://www.w3.org/2000/svg", "use")
-    use.setAttribute("href", this.iconHrefValue)
-    icon.appendChild(use)
-
-    const filename = document.createElement("span")
-    filename.className = "document-uploads__filename"
-    filename.textContent = upload.filename
-
-    file.append(icon, filename)
-
-    const remove = document.createElement("button")
-    remove.type = "button"
-    remove.className = "usa-button usa-button--unstyled margin-0 document-uploads__remove-link"
-    remove.dataset.action = "document-upload#remove"
-    remove.textContent = this.removeLabelValue
-    remove.setAttribute("aria-label", `${this.removeLabelValue} ${upload.filename}`)
-
-    item.append(file, remove)
+    item.querySelector(".document-uploads__filename").textContent = upload.filename
+    const remove = item.querySelector("button")
+    remove.setAttribute("aria-label", `${remove.textContent.trim()} ${upload.filename}`)
 
     return item
   }
@@ -349,7 +324,10 @@ export default class extends Controller {
     const count = this.listTarget.children.length
 
     this.listSectionTarget.hidden = count === 0
-    this.listHeadingTarget.textContent = this.headingTemplateValue.replace("%{count}", count)
+    this.listHeadingTarget.textContent = this.listHeadingTarget.dataset.headingTemplate.replace(
+      "%{count}",
+      count
+    )
   }
 
   async #json(response) {

@@ -187,6 +187,8 @@ en:
       heading: Uploaded documents (%{document_count})
       heading_previous: Previously uploaded documents (%{document_count})
       new:
+        activity_title: Upload documents for %{name}
+        activity_title_generic: Upload documents
         continue: Continue to review
         description: 'Upload documents that verify the information you entered for:'
         education:
@@ -215,6 +217,7 @@ en:
           unsupported: We could not process that file. It may be encrypted, password protected, or in a format we do not support. Remove any password protection, or try a different file, and upload it again.
           unsupported_type: Select a %{types} file.
           upload_failed: We could not upload that file. Check your connection and try again.
+        file_requirements: Select %{types} files under %{limit}.
         input_hint: Select %{types} files
         input_label: Add documents
         scanning_status: We're checking your documents for security issues. This may take a moment.
@@ -222,7 +225,12 @@ en:
         suggestion_title: Suggested documents
         title: Upload supporting documents for %{name}
         title_generic: Upload supporting documents
+        uploaded_count: Documents uploaded (%{document_count})
       remove_file: Remove file
+      upload_guidance:
+        suggested_documents: 'Documents you can upload:'
+        why_upload: Why do I need to upload documents?
+        why_upload_description: Adding supporting documents helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
     education:
       add_your_education:
         show:

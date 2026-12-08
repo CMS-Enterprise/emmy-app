@@ -44,6 +44,14 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         get :new, params: { work_program_id: activity.id }
       end
 
+      it "shows the program's suggested documents and starts with the upload explanation collapsed" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: activity.program_name))
+        expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t(activity.document_upload_suggestion_text)).text)
+        expect(rendered).to have_selector("button[aria-expanded='false']", text: I18n.t("activities.document_uploads.upload_guidance.why_upload"))
+        expect(rendered).to have_text(I18n.t("activities.document_uploads.upload_guidance.why_upload_description",
+          agency_name: I18n.t("shared.agency_full_name.sandbox")))
+      end
+
       it "renders a confirmation dialog whose submit button belongs to the upload form" do
         expect(rendered).to have_selector("#empty-document-upload-modal", visible: :all,
           text: I18n.t("activities.document_uploads.new.empty_confirmation.heading"))
@@ -166,6 +174,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       allowed_content_types = client_agency.allowed_document_content_types.join(",")
       allowed_types = controller.helpers.document_upload_allowed_types_sentence(client_agency)
 
+      activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
       get :new, params: { community_service_id: volunteering_activity.id }
 
       rendered = Capybara.string(response.body)
@@ -177,7 +186,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(upload_form[:"data-document-upload-allowed-types-value"]).to eq(allowed_content_types)
       expect(file_input[:accept]).to eq(allowed_content_types)
       expect(rendered).to have_text(
-        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types)
+        I18n.t("activities.document_uploads.new.file_requirements", types: allowed_types, limit: "40 MB")
       )
     end
 
@@ -550,21 +559,20 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "shows the school's upload title" do
-        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: term.school_name))
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: term.school_name))
       end
 
       it "shows the school, term dates, supplied enrollment level, and fractional credits" do
         expect(rendered).to have_selector("li strong", text: term_label)
         expect(rendered).to have_selector("li",
-          text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
+          text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
           exact_text: true, normalize_ws: true)
       end
 
       it "suggests the five education supporting documents" do
-        suggestions = rendered.find("#document-upload-suggestions", visible: :all)
-        expect(suggestions).to have_text(I18n.t("activities.document_uploads.new.education.suggestion_title"))
+        expect(rendered).to have_text(I18n.t("activities.document_uploads.upload_guidance.suggested_documents"))
         expected_documents = Capybara.string(I18n.t("activities.document_uploads.new.education.suggestions_html"))
-        expect(suggestions.all("li", visible: :all).map(&:text)).to eq(expected_documents.all("li").map(&:text))
+        expect(rendered.find("form > ul").all("li").map(&:text)).to eq(expected_documents.all("li").map(&:text))
       end
 
       context "when the applicant is unsure of their enrollment level" do
@@ -572,7 +580,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the unsure answer and fractional credits" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.unknown")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
+            text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.unknown")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -583,7 +591,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the supplied status on its own" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.half_time")}",
+            text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.half_time")})",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -594,7 +602,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the supplied status on its own" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} #{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.full_time")}",
+            text: "#{term_label} (#{I18n.t("activities.education.add_your_term.edit.enrollment_status_options.full_time")})",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -605,7 +613,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows the saved zero credits and an inapplicable enrollment level" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} #{I18n.t("shared.not_applicable")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
+            text: "#{term_label} (#{I18n.t("shared.not_applicable")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -616,7 +624,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "shows NSC's enrollment status and the supplied credits" do
           expect(rendered).to have_selector("li",
-            text: "#{term_label} #{I18n.t("components.enrollment_term_table_component.status.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)}",
+            text: "#{term_label} (#{I18n.t("components.enrollment_term_table_component.status.less_than_half_time")}, #{I18n.t("shared.credit_hours", count: credit_hours)})",
             exact_text: true, normalize_ws: true)
         end
       end
@@ -633,7 +641,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         end
 
         it "uses the generic title and lists both schools on the same upload page" do
-          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title_generic"), exact_text: true)
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title_generic"), exact_text: true)
           expect(rendered).to have_selector("li", text: term.school_name)
           expect(rendered).to have_selector("li", text: other_term.school_name)
           expect(rendered).to have_text(I18n.t("shared.credit_hours", count: ApplicationHelper.format_decimal_amount(other_term.credit_hours)))
@@ -654,10 +662,13 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         content_type: "application/pdf"
       )
 
+      activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
       get :new, params: { community_service_id: volunteering_activity.id }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(I18n.t("activities.document_uploads.heading_previous", document_count: 1))
+      rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h2", text: I18n.t("activities.document_uploads.new.input_label"))
+      expect(rendered).to have_selector("h3", text: I18n.t("activities.document_uploads.new.uploaded_count", document_count: 1))
       expect(response.body).to include("verification.pdf")
       expect(response.body).to include(I18n.t("activities.document_uploads.remove_file"))
       expect(response.body).to include("file_present")
