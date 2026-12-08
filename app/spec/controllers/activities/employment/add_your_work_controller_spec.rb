@@ -112,9 +112,13 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
       expect(response.body).not_to include("hint=")
     end
 
-    it "renders the activity flow header for a flow that is not employment-focused" do
+    it "links the activity header and exit confirmation to the activity hub" do
       get :show
-      expect(Capybara.string(response.body)).to have_selector("[data-controller='activity-flow-header']")
+
+      rendered = Capybara.string(response.body)
+      header = rendered.find("[data-controller='activity-flow-header']")
+      expect(header).to have_link(I18n.t("activities.activity_header_component.exit"), href: activities_flow_root_path)
+      expect(rendered).to have_link(I18n.t("activities.activity_header_component.modal.exit_link"), href: activities_flow_root_path, visible: :all)
     end
 
     context "with an employment-focused flow" do
