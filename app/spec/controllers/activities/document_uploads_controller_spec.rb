@@ -121,6 +121,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     it "keeps the document suggestions in an accordion for standard CE" do
       expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
       expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+      expect(rendered).to have_no_selector("#document-upload-reason")
     end
 
     context "with unpaid work in standard CE" do
@@ -133,6 +134,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       it "keeps the unpaid document suggestions in an accordion" do
         expect(rendered).to have_button(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_title"))
         expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+        expect(rendered).to have_no_selector("#document-upload-reason")
       end
     end
 
@@ -149,6 +151,15 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
         expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
         expect(suggestions).to have_no_selector("button")
+      end
+
+      it "explains why documents are needed between the list and continue button" do
+        reason = rendered.find("#document-upload-reason")
+
+        expect(reason).to have_button(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title"))
+        expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
+        expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
+          .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
       end
 
       context "with in-kind work" do
@@ -183,6 +194,15 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         expect(suggestions).to have_no_selector("button")
       end
 
+      it "shows the same explanation between the list and continue button" do
+        reason = rendered.find("#document-upload-reason")
+
+        expect(reason).to have_button(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title"))
+        expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
+        expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
+          .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
+      end
+
       context "with a community service upload" do
         let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
         let(:upload_params) { { community_service_id: activity.id } }
@@ -190,6 +210,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         it "keeps the community service document accordion" do
           expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
           expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+          expect(rendered).to have_no_selector("#document-upload-reason")
           expect(rendered).to have_no_text(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions").first)
         end
       end

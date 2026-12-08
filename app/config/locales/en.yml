@@ -207,6 +207,8 @@ en:
         employment_or_unpaid:
           suggestions_heading: 'Documents you can upload:'
           title: Upload documents for %{name}
+          upload_reason_body: Adding supporting documents helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
+          upload_reason_title: Why do I need to upload documents?
         empty_confirmation:
           close: Close this window
           continue: Continue without uploading

@@ -115,6 +115,14 @@
         <% end %>
       </ul>
     </section>
+    <div class="usa-accordion--icon-end">
+      <%= render AccordionComponent.new(id: "document-upload-reason", heading_level: 2) do |accordion| %>
+        <% accordion.with_title { t(".employment_or_unpaid.upload_reason_title") } %>
+        <% accordion.with_accordion_item do %>
+          <%= t(".employment_or_unpaid.upload_reason_body", agency_name: agency_translation("shared.agency_full_name")) %>
+        <% end %>
+      <% end %>
+    </div>
   <% else %>
     <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
       <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
