@@ -114,6 +114,30 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
     it_behaves_like "an activity header controlled by employment focus", :activity_flow, -> { get :new, params: { employment_id: create(:employment_activity, activity_flow: activity_flow).id } }
 
+    context "with previously uploaded documents in a tokenized flow" do
+      let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
+      let(:rendered) { Capybara.string(response.body) }
+
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
+        activity.document_uploads.attach(
+          io: StringIO.new("%PDF-1.4"), filename: "verification.pdf", content_type: "application/pdf"
+        )
+        get :new, params: { work_program_id: activity.id }
+      end
+
+      it "places the upload input before both document lists and the suggestions" do
+        expect(rendered).to have_selector("label.document-uploads__label", text: "Add documents")
+        expect(rendered).to have_text("Select PDF, PNG, JPEG, BMP, or TIFF files under 40 MB.")
+        expect(rendered).to have_text("verification.pdf")
+
+        input = rendered.find("input[type='file']", visible: :all)
+        expect(input).to have_xpath("following::h2", text: I18n.t("activities.document_uploads.heading_previous", document_count: 1))
+        expect(input).to have_xpath("following::div[@data-document-upload-target='listSection']", visible: :all)
+        expect(input).to have_xpath("following::div[@id='document-upload-suggestions']", visible: :all)
+      end
+    end
+
     it "renders the upload form for a volunteering activity" do
       volunteering_activity = create(
         :volunteering_activity,
@@ -138,7 +162,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         visible: :all
       )
       expect(ordered_elements.map { |element| element[:"data-document-upload-target"] })
-        .to eq([ "listSection", "input" ])
+        .to eq([ "input", "listSection" ])
       expect(upload_form[:"data-document-upload-error-empty-value"])
         .to eq(I18n.t("activities.document_uploads.new.errors.empty"))
       expect(upload_form[:"data-document-upload-error-multiple-files-value"])
@@ -177,7 +201,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(upload_form[:"data-document-upload-allowed-types-value"]).to eq(allowed_content_types)
       expect(file_input[:accept]).to eq(allowed_content_types)
       expect(rendered).to have_text(
-        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types)
+        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types,
+          limit: controller.helpers.number_to_human_size(client_agency.max_document_upload_size_bytes))
       )
     end
 

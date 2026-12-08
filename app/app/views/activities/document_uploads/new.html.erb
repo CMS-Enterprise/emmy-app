@@ -47,10 +47,6 @@
 </ul>
 <% end %>
 
-<% unless @activity.manual_education_upload? %>
-  <%= render "previous_uploads" %>
-<% end %>
-
 <%= form_with(builder: UswdsFormBuilder, scope: :activity, model: @activity, url: upload_path, method: :post, id: "document-upload-form", data: {
       controller: "document-upload",
       action: "submit->document-upload#confirmEmptyUpload",
@@ -81,13 +77,11 @@
 
   <div hidden data-document-upload-target="signedIds"></div>
 
-  <%= render "selected_uploads" unless @activity.manual_education_upload? %>
-
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),
-      label_class: "font-heading-lg text-bold",
-      hint: t(".input_hint", types: upload_allowed_types_sentence),
+      label_class: "document-uploads__label text-bold",
+      hint: t(".input_hint", types: upload_allowed_types_sentence, limit: number_to_human_size(upload_max_file_size)),
       accept: upload_allowed_content_types,
       data: {
         document_upload_target: "input",
@@ -97,17 +91,15 @@
 
   <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
 
+  <%= render "previous_uploads" %>
+  <%= render "selected_uploads" %>
+
   <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
     <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
     <% accordion.with_accordion_item do %>
       <%= t(@activity.document_upload_suggestion_text) %>
     <% end %>
   <% end %>
-  <% if @activity.manual_education_upload? %>
-    <%= render "previous_uploads" %>
-    <%= render "selected_uploads" %>
-  <% end %>
-
   <p class="document_uploads__scanning-status" hidden data-document-upload-target="scanningStatus" aria-live="polite">
     <svg class="usa-icon usa-icon--size-3 document-uploads__scanning-icon rotate" aria-hidden="true" focusable="false" role="img">
       <use xlink:href="<%= uswds_sprite_icon_href("autorenew") %>"></use>
