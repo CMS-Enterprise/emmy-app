@@ -1,0 +1,118 @@
+require "rails_helper"
+
+RSpec.describe Activities::OverridesController do
+  include_context "activity_hub"
+  render_views
+
+  let(:incoming) { create(:activity_flow_invitation) }
+  let(:original) { create(:activity_flow_invitation) }
+  let(:active) { ActivityFlow.create_from_invitation(original, SecureRandom.uuid) }
+  let(:rendered) { Capybara.string(response.body) }
+  let(:token) { incoming.auth_token }
+
+  before do
+    session[:flow_type] = "activity"
+    session[:flow_id] = active.id
+    get :show, params: { token: token }
+  end
+
+  it "offers a generic warning when the incoming invitation has no name" do
+    expect(rendered).to have_selector("h2", text: I18n.t("activities.overrides.show.heading"))
+    expect(rendered).to have_button(I18n.t("activities.overrides.show.confirm"))
+    expect(session[:flow_id]).to eq(active.id)
+    expect(incoming.activity_flows).to be_empty
+  end
+
+  context "when the same named member opens their link again" do
+    let(:original) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant)) }
+    let(:incoming) { original }
+
+    it "offers the unnamed warning and starts a fresh report only after confirmation" do
+      expect(rendered).to have_selector("h2", text: I18n.t("activities.overrides.show.heading"))
+      expect(rendered).to have_no_text(original.cbv_applicant.first_name)
+      confirmation = rendered.find("input[name='confirmation']", visible: :all).value
+      post :create, params: { token: token, confirmation: confirmation }
+      expect(original.activity_flows.sole.id).to eq(session[:flow_id])
+      expect(ActivityFlow.exists?(active.id)).to be(false)
+    end
+  end
+
+  context "when another invitation identifies the same member" do
+    let(:original) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, individual_id: "member-1")) }
+    let(:incoming) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, individual_id: "member-1")) }
+
+    it "uses the unnamed warning" do
+      expect(rendered).to have_selector("h2", text: I18n.t("activities.overrides.show.heading"))
+      expect(rendered).to have_no_text(incoming.cbv_applicant.first_name)
+    end
+  end
+
+  describe "confirmation" do
+    let!(:confirmation) { rendered.find("input[name='confirmation']", visible: :all).value }
+    let!(:draft) { create(:volunteering_activity, activity_flow: active) }
+
+    def confirm
+      post :create, params: { token: token, confirmation: confirmation }
+    end
+
+    it "deletes only the active draft and binds the session to the incoming invitation" do
+      other = ActivityFlow.create_from_invitation(original, SecureRandom.uuid)
+      confirm
+      expect(response).to redirect_to(activities_flow_entry_path)
+      expect(session[:flow_id]).to eq(incoming.activity_flows.sole.id)
+      expect(ActivityFlow.exists?(active.id)).to be(false)
+      expect(VolunteeringActivity.exists?(draft.id)).to be(false)
+      expect(other.reload).to be_persisted
+    end
+
+    it "preserves the current report if an older confirmation is submitted" do
+      newer = ActivityFlow.create_from_invitation(original, SecureRandom.uuid)
+      session[:flow_id] = newer.id
+      expect { confirm }.not_to change(ActivityFlow, :count)
+      expect(session[:flow_id]).to eq(newer.id)
+      expect(newer.reload).to be_persisted
+    end
+
+    it "requires the confirmation from the warning page" do
+      post :create, params: { token: token }
+      expect(response).to redirect_to(activities_flow_override_path(token: token))
+      expect(draft.reload).to be_persisted
+    end
+
+    it "preserves progress if creating the replacement fails" do
+      allow(ActivityFlow).to receive(:create_from_invitation).and_raise(ActiveRecord::RecordInvalid)
+      expect { confirm }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(draft.reload).to be_persisted
+      expect(session[:flow_id]).to eq(active.id)
+    end
+
+    it "rejects a confirmation for a different destination" do
+      other = create(:activity_flow_invitation)
+      post :create, params: { token: other.auth_token, confirmation: confirmation }
+      expect(other.activity_flows).to be_empty
+      expect(draft.reload).to be_persisted
+    end
+
+    it "rechecks expiration before deleting progress" do
+      incoming.update!(expires_at: 1.second.ago)
+      confirm
+      expect(response).to redirect_to(activities_flow_expired_invitation_path(client_agency_id: incoming.client_agency_id))
+      expect(draft.reload).to be_persisted
+      expect(session[:flow_id]).to eq(active.id)
+    end
+
+    it "preserves a report submitted after the warning appeared" do
+      active.update!(completed_at: Time.current)
+      confirm
+      expect(active.reload).to be_complete
+      expect(draft.reload).to be_persisted
+    end
+
+    it "does not start a second report when confirmation is retried" do
+      confirm
+      replacement = incoming.activity_flows.sole
+      expect { confirm }.not_to change(ActivityFlow, :count)
+      expect(session[:flow_id]).to eq(replacement.id)
+    end
+  end
+end

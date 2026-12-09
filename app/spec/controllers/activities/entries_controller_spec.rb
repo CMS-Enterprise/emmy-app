@@ -187,6 +187,50 @@ RSpec.describe Activities::EntriesController do
         end
       end
 
+      context "with an in-progress report in this browser" do
+        let(:active_invitation) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, individual_id: "member-1")) }
+        let(:active) { ActivityFlow.create_from_invitation(active_invitation, SecureRandom.uuid) }
+
+        before do
+          session[:flow_type] = "activity"
+          session[:flow_id] = active.id
+        end
+
+        it "warns when the same link is opened again without starting a new report" do
+          expect { get :show, params: { token: active_invitation.auth_token } }.not_to change(ActivityFlow, :count)
+          expect(response).to redirect_to(activities_flow_override_path(token: active_invitation.auth_token))
+          expect(session[:flow_id]).to eq(active.id)
+        end
+
+        it "warns when another link is opened for the same agency member" do
+          invitation.update!(cbv_applicant: create(:cbv_applicant, individual_id: "member-1"))
+          get :show, params: { token: invitation.auth_token }
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+          expect(session[:flow_id]).to eq(active.id)
+        end
+
+        it "requires confirmation even when names match but the agency member IDs differ" do
+          invitation.update!(cbv_applicant: create(:cbv_applicant, individual_id: "member-2"))
+          expect { get :show, params: { token: invitation.auth_token } }.not_to change(ActivityFlow, :count)
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+          expect(session[:flow_id]).to eq(active.id)
+        end
+
+        it "keeps identical member IDs from different agencies separate" do
+          invitation.update!(client_agency_id: "la_ldh", cbv_applicant: create(:cbv_applicant, :la_ldh, individual_id: "member-1"))
+          get :show, params: { token: invitation.auth_token }
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+        end
+
+        it "starts the new report directly once the old report has been submitted" do
+          active.update!(completed_at: Time.current)
+          get :show, params: { token: invitation.auth_token }
+          expect(response).to have_http_status(:ok)
+          expect(session[:flow_id]).to eq(invitation.activity_flows.sole.id)
+          expect(active.reload).to be_complete
+        end
+      end
+
       context "with agency-supplied names" do
         let(:applicant) { create(:cbv_applicant, first_name: "Lisa", last_name: "Williams") }
         let(:invitation) { create(:activity_flow_invitation, cbv_applicant: applicant) }

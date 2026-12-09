@@ -130,6 +130,8 @@ Rails.application.routes.draw do
       end
 
       # Tokenized links
+      get "start/:token/override", to: "overrides#show", as: :override
+      post "start/:token/override", to: "overrides#create"
       get "start/:token", to: "entries#show", as: :start, token: /[^\/]+/
 
       # Generic links by agency
