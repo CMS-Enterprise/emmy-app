@@ -121,10 +121,10 @@ class ActivityPdfReport
 
     summaries = if entry.is_a?(EmploymentEntry) && entry.employment_id.present?
                   summaries_by_account[entry.employment_id] || {}
-                elsif summaries_by_account.values.first.is_a?(Hash)
-                  # Handle nested structure when entry is just a PayrollAccount (e.g. in tests)
-                  # or if no employment_id was provided. Fall back to the first employment found.
-                  summaries_by_account.values.first
+                elsif entry.is_a?(PayrollAccount) && entry.type == "pinwheel"
+                  summaries_by_account[nil] || {}
+                elsif entry.is_a?(PayrollAccount) && entry.type == "argyle"
+                  raise "need to clean this up: #{summaries_by_account.inspect}"
                 else
                   summaries_by_account
                 end
