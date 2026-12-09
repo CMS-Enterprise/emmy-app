@@ -124,7 +124,8 @@ class ActivityPdfReport
                 elsif entry.is_a?(PayrollAccount) && entry.type == "pinwheel"
                   summaries_by_account[nil] || {}
                 elsif entry.is_a?(PayrollAccount) && entry.type == "argyle"
-                  raise "need to clean this up: #{summaries_by_account.inspect}"
+                  # Argyle accounts shouldn't reach this condition--let's raise and monitor just in case during the transition something funny happens
+                  raise "Argyle account #{account_id} has no employment ID"
                 else
                   summaries_by_account
                 end

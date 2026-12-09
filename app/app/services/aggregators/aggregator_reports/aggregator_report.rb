@@ -100,12 +100,13 @@ module Aggregators::AggregatorReports
     end
 
     def income_report_employments(employment_id_filters: [], reporting_window_range: nil)
-      summarize_by_employer.filter_map do |report_key, summary|
+      summary_collection = summarize_by_employer
+      summary_collection.filter_map do |report_key, summary|
         next if employment_id_filters.any? && !employment_id_filters.include?(summary[:employment_id_filter])
 
         cbv_flow = flow
         payroll_account = cbv_flow.payroll_accounts.find do |account|
-          account.aggregator_account_id == (summary[:employment_id_filter].present? ? report_key.split("_").first : report_key)
+          account.aggregator_account_id == summary_collection.account_id_for(report_key)
         end
 
         paystubs = summary[:paystubs] || []
@@ -155,34 +156,92 @@ module Aggregators::AggregatorReports
     end
 
     def summarize_by_employer
-      @payroll_accounts.each_with_object({}) do |payroll_account, hash|
-        account_id = payroll_account.aggregator_account_id
-        account_reports = find_account_reports(account_id)
+      EmployerSummary.new(self)
+    end
 
-        account_reports.each do |account_report|
-          report_key = if account_reports.size > 1 && account_report.employment_id_filter.present?
-                         "#{account_id}_#{account_report.employment_id_filter}"
-                       else
-                         account_id
-                       end
+    class EmployerSummary
+      include Enumerable
 
-          has_income_data = payroll_account.job_succeeded?("income")
-          has_employment_data = payroll_account.job_succeeded?("employment")
-          has_identity_data = payroll_account.job_succeeded?("identity")
-          has_paystubs_data = payroll_account.job_succeeded?("paystubs")
+      def initialize(report)
+        @report = report
+        @summary_hash = generate_summary_hash
+      end
 
-          hash[report_key] ||= {
-            total: account_report.paystubs.sum { |paystub| paystub.gross_pay_amount || 0 },
-            has_income_data: has_income_data,
-            has_employment_data: has_employment_data,
-            has_identity_data: has_identity_data,
-            employment: has_employment_data ? account_report.employment : nil,
-            income: has_income_data ? account_report.income : nil,
-            identity: has_identity_data ? account_report.identity : nil,
-            paystubs: has_paystubs_data ? account_report.paystubs : nil,
-            gigs: account_report.gigs,
-            employment_id_filter: account_report.employment_id_filter
-          }
+      def each(&block)
+        @summary_hash.each(&block)
+      end
+
+      def [](key)
+        @summary_hash[key]
+      end
+
+      def keys
+        @summary_hash.keys
+      end
+
+      def each_with_index(&block)
+        @summary_hash.each_with_index(&block)
+      end
+
+      def filter_map(&block)
+        @summary_hash.filter_map(&block)
+      end
+
+      def any?
+        @summary_hash.any?
+      end
+
+      def empty?
+        @summary_hash.empty?
+      end
+
+      def size
+        @summary_hash.size
+      end
+
+      def values
+        @summary_hash.values
+      end
+
+      def account_id_for(report_key)
+        summary = self[report_key]
+        return report_key if summary.nil?
+
+        summary[:employment_id_filter].present? ? report_key.split("_").first : report_key
+      end
+
+      private
+
+      def generate_summary_hash
+        @report.payroll_accounts.each_with_object({}) do |payroll_account, hash|
+          account_id = payroll_account.aggregator_account_id
+          account_reports = @report.find_account_reports(account_id)
+
+          account_reports.each do |account_report|
+            report_key = if account_reports.size > 1 && account_report.employment_id_filter.present?
+                           "#{account_id}_#{account_report.employment_id_filter}"
+                         else
+                           account_id
+                         end
+
+            has_income_data = payroll_account.job_succeeded?("income")
+            has_employment_data = payroll_account.job_succeeded?("employment")
+            has_identity_data = payroll_account.job_succeeded?("identity")
+            has_paystubs_data = payroll_account.job_succeeded?("paystubs")
+
+            hash[report_key] ||= {
+              total: account_report.paystubs.sum { |paystub| paystub.gross_pay_amount || 0 },
+              has_income_data: has_income_data,
+              has_employment_data: has_employment_data,
+              has_identity_data: has_identity_data,
+              employment: has_employment_data ? account_report.employment : nil,
+              income: has_income_data ? account_report.income : nil,
+              identity: has_identity_data ? account_report.identity : nil,
+              paystubs: has_paystubs_data ? account_report.paystubs : nil,
+              gigs: account_report.gigs,
+              employment_id_filter: account_report.employment_id_filter
+            }
+          end
         end
       end
     end

@@ -320,7 +320,7 @@ RSpec.describe Aggregators::AggregatorReports::AggregatorReport, type: :service 
     end
 
     it 'does not crash when summarize_by_employer returns nil for various keys' do
-      allow(report).to receive(:summarize_by_employer).and_return({
+      summary_data = {
         "some_account_id" => {
           total: 0,
           has_income_data: false,
@@ -332,7 +332,11 @@ RSpec.describe Aggregators::AggregatorReports::AggregatorReport, type: :service 
           paystubs: nil,
           gigs: nil
         }
-      })
+      }
+      employer_summary = Aggregators::AggregatorReports::AggregatorReport::EmployerSummary.new(report)
+      employer_summary.instance_variable_set(:@summary_hash, summary_data)
+
+      allow(report).to receive(:summarize_by_employer).and_return(employer_summary)
 
       # Expect no error when calling income_report
       expect { report.income_report }.not_to raise_error
