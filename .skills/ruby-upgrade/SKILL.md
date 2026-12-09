@@ -13,7 +13,7 @@ description: >
 
 Reference upgrades:
 
-- `07b200b2` (#2329, upstream `CMS-Enterprise/emmy-app`): 3.4.9 -> 3.4.12. Also
+- `07b200b2` (#2329, in old repo DSACMS/iv-cbv-payroll): 3.4.9 -> 3.4.12. Also
   pruned Dockerfile package pins that the new base image already covered.
 - `3519ddc7` (#118): 3.4.12 -> 3.4.13. Four one-line changes; every existing pin
   was still needed.
@@ -55,7 +55,7 @@ all four were updated.
 
 ```sh
 cd app
-eval "$(rbenv init - bash)"
+eval "$(rbenv init -)"
 RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix openssl@3) --with-libyaml-dir=$(brew --prefix libyaml)" \
   rbenv install -s          # reads app/.ruby-version
 rbenv rehash
@@ -107,10 +107,14 @@ A new base image may already ship the patched versions, so those pins can be
 removed (07b200b2 did this). It may not, in which case the pins stay (3519ddc7).
 Decide from evidence, not by assuming.
 
+Check the `linux/amd64` base image, because that is what `make release-build`
+builds. Without `--platform`, Docker on Apple Silicon pulls the arm64 image.
+
 For each pinned package, compare the base image's installed version with the apt
 candidate:
 ```sh
-docker run --rm ruby:<NEW> bash -c 'apt-get update -qq >/dev/null 2>&1;
+docker run --rm --platform linux/amd64 ruby:<NEW> bash -c '
+  apt-get update -qq >/dev/null 2>&1;
   for p in <pkg1> <pkg2> ...; do
     inst=$(dpkg-query -W -f="\${Version}" $p 2>/dev/null || echo none)
     cand=$(apt-cache policy $p | awk "/Candidate/{print \$2}")
@@ -124,7 +128,8 @@ docker run --rm ruby:<NEW> bash -c 'apt-get update -qq >/dev/null 2>&1;
 
 Also list what Trivy flags in the base image on its own:
 ```sh
-trivy image -q --pkg-types os --ignore-unfixed --severity HIGH,CRITICAL ruby:<NEW>
+trivy image -q --platform linux/amd64 --pkg-types os --ignore-unfixed \
+  --severity HIGH,CRITICAL ruby:<NEW>
 ```
 A package flagged here may already be fixed in the final app image. For example,
 `libpq5` gets upgraded as a dependency of `postgresql-client-17`. Step 6 is the
