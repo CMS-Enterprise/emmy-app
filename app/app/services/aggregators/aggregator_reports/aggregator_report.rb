@@ -70,14 +70,12 @@ module Aggregators::AggregatorReports
         employment_id_filter = employment&.employment_matching_id
         employment_filter = employment_filter_for(account_id, employment_id_filter)
 
-        # Note that, once we filter by employment match, we do not yet have a good solution for displaying multiple
-        # incomes or identities at this time. We just take the first.
         AccountReportStruct.new(
           @identities.filter(&employment_filter).first,
           @incomes.filter(&employment_filter).first,
           employment,
           @paystubs.filter(&employment_filter),
-          @gigs.find_all { |gig| gig.account_id == account_id },
+          @gigs.filter(&employment_filter),
           employment_id_filter
         )
       end
