@@ -141,6 +141,15 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     context "in an employment-focused flow" do
       let(:employment_focused) { true }
 
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the original community service title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.document_upload_object_title), exact_text: true)
+        end
+      end
+
       it "uses the new title" do
         expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
       end
@@ -206,6 +215,10 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       context "with a community service upload" do
         let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
         let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the original community service title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.document_upload_object_title), exact_text: true)
+        end
 
         it "keeps the community service document accordion" do
           expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))

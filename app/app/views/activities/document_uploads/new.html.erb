@@ -1,6 +1,7 @@
 <% employment_or_unpaid_flow = @flow.employment_focused? || @flow.unpaid_work_only? %>
+<% employment_or_unpaid_upload = employment_or_unpaid_flow && @activity.is_a?(EmploymentActivity) %>
 <% title_key = @activity.document_upload_title_i18n_key %>
-<% title_key = "activities.document_uploads.new.employment_or_unpaid.title" if employment_or_unpaid_flow && title_key == "activities.document_uploads.new.title" %>
+<% title_key = "activities.document_uploads.new.employment_or_unpaid.title" if employment_or_unpaid_upload && title_key == "activities.document_uploads.new.title" %>
 <% title = t(title_key, name: @activity.document_upload_object_title) %>
 <% upload_max_file_size = current_agency.max_document_upload_size_bytes %>
 <% upload_allowed_content_types = current_agency.allowed_document_content_types.join(",") %>
@@ -101,7 +102,7 @@
 
   <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
 
-  <% if employment_or_unpaid_flow && @activity.is_a?(EmploymentActivity) %>
+  <% if employment_or_unpaid_upload %>
     <% suggestions = @flow.employment_focused? ? t(".employment_focused.suggestions") : t(".unpaid_work_only.suggestions") %>
     <section id="document-upload-suggestions" aria-labelledby="document-upload-suggestions-heading" class="margin-top-3">
       <h2 id="document-upload-suggestions-heading" class="font-body-md text-bold margin-y-0">
