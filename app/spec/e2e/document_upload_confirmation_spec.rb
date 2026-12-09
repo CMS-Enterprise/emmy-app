@@ -9,7 +9,7 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
   let(:activity) { create(:employment_activity, activity_flow: flow) }
   let(:heading) { I18n.t("activities.document_uploads.new.empty_confirmation.heading") }
   let(:continue_without_uploading) { I18n.t("activities.document_uploads.new.empty_confirmation.continue") }
-  let(:upload_title) { I18n.t("activities.document_uploads.new.activity_title", name: activity.employer_name) }
+  let(:upload_title) { I18n.t("activities.document_uploads.new.title", name: activity.employer_name) }
 
   before do
     visit activities_flow_start_path(token: invitation.auth_token)

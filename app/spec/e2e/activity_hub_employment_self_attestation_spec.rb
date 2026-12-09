@@ -157,7 +157,7 @@ RSpec.describe "e2e Employment self-attestation review flow", :js, type: :featur
     # Document upload page
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.activity_title", name: "Gainesville Wrecking")
+      title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking")
     )
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")

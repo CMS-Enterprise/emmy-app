@@ -101,7 +101,7 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     verify_page(page, title: monthly_title)
     fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "8"
     click_button I18n.t("activities.employment.hours_input.continue")
-    verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: "Example work"))
+    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example work"))
     take_percy_snapshot("Document upload - supporting document guidance")
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")

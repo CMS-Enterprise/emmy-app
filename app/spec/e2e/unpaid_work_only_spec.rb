@@ -80,7 +80,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       click_button I18n.t("activities.employment.hours_input.continue")
 
       # Documents: continue without uploading a document.
-      verify_page(page, title: I18n.t("activities.document_uploads.new.activity_title", name: "Example unpaid work"))
+      verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example unpaid work"))
       click_button I18n.t("activities.document_uploads.new.continue")
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 

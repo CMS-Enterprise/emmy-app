@@ -45,7 +45,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "shows the program's suggested documents and starts with the upload explanation collapsed" do
-        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: activity.program_name))
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.program_name))
         expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t(activity.document_upload_suggestion_text)).text)
         expect(rendered).to have_selector("button[aria-expanded='false']", text: I18n.t("activities.document_uploads.upload_guidance.why_upload"))
         expect(rendered).to have_text(I18n.t("activities.document_uploads.upload_guidance.why_upload_description",
@@ -136,17 +136,16 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(response.body).to include(I18n.t("activities.document_uploads.new.title", name: "Local Food Bank"))
       expect(response.body).to include(I18n.t("shared.hours", count: 6))
       expect(response.body).to include(activities_flow_community_service_document_uploads_path)
-      expect(response.body).not_to include(I18n.t("activities.document_uploads.heading_previous", document_count: 0))
-      expect(response.body).to include(I18n.t("activities.document_uploads.new.input_label"))
 
       rendered = Capybara.string(response.body)
       upload_form = rendered.find("form[data-controller='document-upload']", visible: :all)
+      expect(upload_form).to have_selector("h2:not(.usa-sr-only)", text: I18n.t("activities.document_uploads.new.input_label"))
       ordered_elements = upload_form.all(
         "[data-document-upload-target='listSection'], input[type='file']",
         visible: :all
       )
       expect(ordered_elements.map { |element| element[:"data-document-upload-target"] })
-        .to eq([ "listSection", "input" ])
+        .to eq([ "input", "listSection" ])
       expect(upload_form[:"data-document-upload-error-empty-value"])
         .to eq(I18n.t("activities.document_uploads.new.errors.empty"))
       expect(upload_form[:"data-document-upload-error-multiple-files-value"])
@@ -186,7 +185,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(upload_form[:"data-document-upload-allowed-types-value"]).to eq(allowed_content_types)
       expect(file_input[:accept]).to eq(allowed_content_types)
       expect(rendered).to have_text(
-        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types)
+        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types, limit: "40 MB")
       )
     end
 
@@ -244,7 +243,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       before { get :new, params: { education_id: education_activity.id } }
 
       it "shows four bullets with bold labels and plain dates, enrollment, and credits" do
-        expect(rendered).to have_text(I18n.t("activities.document_uploads.new.education.description"))
+        expect(rendered).to have_text(I18n.t("activities.document_uploads.new.description"))
         expect(rendered).to have_selector("li", text: "#{I18n.t("activities.document_uploads.new.education.term_start")}: 01/05/2026", normalize_ws: true)
         expect(rendered).to have_selector("li", text: "#{I18n.t("activities.document_uploads.new.education.term_end")}: 05/15/2026", normalize_ws: true)
         expect(rendered).to have_selector("li", text: "#{I18n.t("activities.document_uploads.new.education.enrollment_status")}: #{education_activity.self_attested_enrollment_status_display}", normalize_ws: true)
@@ -267,14 +266,12 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "places existing and newly selected documents after the upload input" do
           input = rendered.find("input[type='file']", visible: :all)
-          expect(input).to have_xpath("following::h2", text: I18n.t("activities.document_uploads.heading_previous", document_count: 1))
-          expect(input).to have_xpath("following::div[@data-document-upload-target='listSection']", visible: :all)
+          expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
         end
       end
 
       it "suggests exactly the five supporting documents" do
-        suggestions = rendered.find("#document-upload-suggestions", visible: :all)
-        expect(suggestions).to have_text(I18n.t("activities.document_uploads.new.education.suggestion_title"))
+        suggestions = rendered.find("form > ul")
         expected_documents = Capybara.string(I18n.t("activities.document_uploads.new.education.suggestions_html"))
         expect(suggestions.all("li", visible: :all).map(&:text)).to eq(expected_documents.all("li").map(&:text))
       end
@@ -468,9 +465,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         )
       )
       expect(response.body).to include(activities_flow_income_employment_document_uploads_path)
-      expect(Capybara.string(response.body)).to have_selector(
-        "button", text: I18n.t("activities.document_uploads.new.suggestion_title")
-      )
+      expect(Capybara.string(response.body)).to have_text(I18n.t("activities.document_uploads.upload_guidance.suggested_documents"))
       expect(response.body).to include(I18n.t("activities.employment.document_upload_suggestion_text_html"))
     end
 
@@ -491,8 +486,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       get :new, params: { employment_id: employment_activity.id }
 
       rendered = Capybara.string(response.body)
-      expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: employment_activity.employer_name))
-      expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t("activities.employment.paid_document_suggestions_html")).text)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: employment_activity.employer_name))
+      expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t("activities.employment.document_upload_suggestion_text_html")).text)
       displayed_months = rendered.all("main li strong").map(&:text)
       expect(displayed_months).to eq([
         I18n.l(first_month, format: :month),
@@ -557,7 +552,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "shows the school's upload title" do
-        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title", name: term.school_name))
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: term.school_name))
       end
 
       it "shows the school, term dates, supplied enrollment level, and fractional credits" do
@@ -639,7 +634,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         end
 
         it "uses the generic title and lists both schools on the same upload page" do
-          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.activity_title_generic"), exact_text: true)
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title_generic"), exact_text: true)
           expect(rendered).to have_selector("li", text: term.school_name)
           expect(rendered).to have_selector("li", text: other_term.school_name)
           expect(rendered).to have_text(I18n.t("shared.credit_hours", count: ApplicationHelper.format_decimal_amount(other_term.credit_hours)))
@@ -665,8 +660,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       expect(response).to have_http_status(:ok)
       rendered = Capybara.string(response.body)
-      uploaded_heading = rendered.find("h3", text: I18n.t("activities.document_uploads.new.uploaded_count", document_count: 1))
-      expect(uploaded_heading).to have_xpath("following::label", text: I18n.t("activities.document_uploads.new.input_label"))
+      file_input = rendered.find_field(I18n.t("activities.document_uploads.new.input_label"), type: "file")
+      expect(file_input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
       expect(response.body).to include("verification.pdf")
       expect(response.body).to include(I18n.t("activities.document_uploads.remove_file"))
       expect(response.body).to include("file_present")

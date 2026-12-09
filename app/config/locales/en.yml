@@ -187,15 +187,11 @@ en:
       heading: Uploaded documents (%{document_count})
       heading_previous: Previously uploaded documents (%{document_count})
       new:
-        activity_title: Upload documents for %{name}
-        activity_title_generic: Upload documents
         continue: Continue to review
         description: 'Upload documents that verify the information you entered for:'
         education:
           credit_hours: Credit hours
-          description: 'Upload documents that verify the information you entered:'
           enrollment_status: Enrollment status
-          suggestion_title: Suggested supporting documents
           suggestions_html: "<ul><li>Tuition receipt</li><li>Student portal screenshot</li><li>Official course enrollment for the current term from the Office of the Registrar</li><li>Copy of class schedule for the current term</li><li>Transcript from most recent enrollment period</li></ul>"
           term_end: Term end date
           term_start: Term start date
@@ -217,15 +213,15 @@ en:
           unsupported: We could not process that file. It may be encrypted, password protected, or in a format we do not support. Remove any password protection, or try a different file, and upload it again.
           unsupported_type: Select a %{types} file.
           upload_failed: We could not upload that file. Check your connection and try again.
-        input_hint: Select %{types} files
+        input_hint: Select %{types} files under %{limit}.
         input_label: Add documents
         scanning_status: We're checking your documents for security issues. This may take a moment.
         suggestion_text_html: "<ul><li>Document Type Placeholder 1</li><li>Document Type Placeholder 2</li><li>Document Type Placeholder 3</li></ul>"
-        suggestion_title: Suggested documents
-        title: Upload supporting documents for %{name}
-        title_generic: Upload supporting documents
-        uploaded_count: Documents uploaded (%{document_count})
+        title: Upload documents for %{name}
+        title_generic: Upload documents
       remove_file: Remove file
+      selected_uploads:
+        uploaded_count: Documents uploaded (%{document_count})
       upload_guidance:
         suggested_documents: 'Documents you can upload:'
         why_upload: Why do I need to upload documents?
@@ -421,7 +417,7 @@ en:
       additional_comments_description: Share anything about your job you’d like %{agency_initials} to know. For example, if you’re no longer working at your job or your work was seasonal, you can note that here.
       additional_comments_heading: Have anything else to share?
       document_upload_month_detail: "%{gross_income}, %{hours}"
-      document_upload_suggestion_text_html: "<ul><li>Paystubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you're self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer's HR department with monthly income and hours detailed</li></ul>"
+      document_upload_suggestion_text_html: "<ul><li>Pay stubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you’re self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer’s HR department with monthly income and hours detailed</li></ul>"
       hours_input:
         continue: Continue
         error_body_html: If you weren't paid this month, you can <a href="%{month_selection_url}">edit the months you selected</a>. You can report unpaid work later.
@@ -448,7 +444,6 @@ en:
           title: Select which months you worked for %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
-      paid_document_suggestions_html: "<ul><li>Pay stubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you’re self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer’s HR department with monthly income and hours detailed</li></ul>"
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)
@@ -481,7 +476,6 @@ en:
       title_singular: Employment
       unpaid_or_in_kind:
         document_upload_suggestion_text_html: "<ul><li>Letter of employment or contract with role, responsibilities and key dates.</li><li>Proof of employment forms from a work supervisor or employer.</li><li>Invoices sent, if self-employed.</li></ul>"
-        document_upload_suggestion_title: Suggested supporting documents
       unpaid_title: Unpaid work
     employment_info:
       city: City

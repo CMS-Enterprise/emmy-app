@@ -73,7 +73,7 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     # Document upload
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.activity_title", name: "University of Illinois")
+      title: I18n.t("activities.document_uploads.new.title", name: "University of Illinois")
     )
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
