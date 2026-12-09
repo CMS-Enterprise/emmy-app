@@ -117,6 +117,9 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     context "with previously uploaded documents in a tokenized flow" do
       let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
       let(:rendered) { Capybara.string(response.body) }
+      let(:client_agency) { Rails.application.config.client_agencies[activity_flow.cbv_applicant.client_agency_id] }
+      let(:allowed_types) { controller.helpers.document_upload_allowed_types_sentence(client_agency) }
+      let(:file_size_limit) { controller.helpers.number_to_human_size(client_agency.max_document_upload_size_bytes) }
 
       before do
         activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
@@ -127,8 +130,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "places the upload input before both document lists and the suggestions" do
-        expect(rendered).to have_selector("label.document-uploads__label", text: "Add documents")
-        expect(rendered).to have_text("Select PDF, PNG, JPEG, BMP, or TIFF files under 40 MB.")
+        expect(rendered).to have_selector("label.document-uploads__label", text: I18n.t("activities.document_uploads.new.input_label"))
+        expect(rendered).to have_text(I18n.t("activities.document_uploads.new.input_hint", types: allowed_types, limit: file_size_limit))
         expect(rendered).to have_text("verification.pdf")
 
         input = rendered.find("input[type='file']", visible: :all)
