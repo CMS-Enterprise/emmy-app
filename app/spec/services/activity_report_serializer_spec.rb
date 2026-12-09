@@ -12,7 +12,7 @@ RSpec.describe ActivityReportSerializer do
       cbv_applicant: cbv_applicant,
       employment_focused: employment_focused,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       with_identity: false,
@@ -82,8 +82,8 @@ RSpec.describe ActivityReportSerializer do
     create(:volunteering_activity_month, volunteering_activity: volunteering, month: first_month, hours: 40)
     create(:volunteering_activity_month, volunteering_activity: volunteering, month: second_month, hours: 12.5)
 
-    job_training = create(:job_training_activity, activity_flow: activity_flow)
-    create(:job_training_activity_month, job_training_activity: job_training, month: second_month, hours: 8)
+    work_program = create(:work_program_activity, activity_flow: activity_flow)
+    create(:work_program_activity_month, work_program_activity: work_program, month: second_month, hours: 8)
 
     expect(report["ce_report"].keys).to include("report_variant")
     expect(report["ce_report"]["report_variant"]).to eq("employment")
@@ -146,8 +146,8 @@ RSpec.describe ActivityReportSerializer do
   end
 
   it "emits work program entries with the singular type name the agency spec uses" do
-    job_training = create(
-      :job_training_activity,
+    work_program = create(
+      :work_program_activity,
       activity_flow: activity_flow,
       organization_name: "Goodwill",
       program_name: "Resume Workshop",
@@ -155,7 +155,7 @@ RSpec.describe ActivityReportSerializer do
       contact_email: "casey@example.org",
       contact_phone_number: "5045555678"
     )
-    create(:job_training_activity_month, job_training_activity: job_training, month: first_month, hours: 8)
+    create(:work_program_activity_month, work_program_activity: work_program, month: first_month, hours: 8)
 
     entry = report["ce_report"]["activities"]["work_program"]["2026-06"].sole
 
@@ -865,9 +865,9 @@ RSpec.describe ActivityReportSerializer do
       create(:volunteering_activity_month, volunteering_activity: volunteering, month: first_month, hours: 40)
       volunteering_document = attach_document(volunteering, "Time Sheet.PDF")
 
-      job_training = create(:job_training_activity, activity_flow: activity_flow)
-      create(:job_training_activity_month, job_training_activity: job_training, month: first_month, hours: 8)
-      job_training_document = attach_document(job_training, "WIOA Participation Letter.pdf")
+      work_program = create(:work_program_activity, activity_flow: activity_flow)
+      create(:work_program_activity_month, work_program_activity: work_program, month: first_month, hours: 8)
+      work_program_document = attach_document(work_program, "WIOA Participation Letter.pdf")
 
       expect(report["ce_report"]["documents"]).to eq([
         {
@@ -876,7 +876,7 @@ RSpec.describe ActivityReportSerializer do
           "file_type" => "pdf"
         },
         {
-          "document_id" => "DOC-#{job_training_document.id}",
+          "document_id" => "DOC-#{work_program_document.id}",
           "document_name" => "SANDBOX123_work_programs_wioa_participation_letter.pdf",
           "file_type" => "pdf"
         }
@@ -884,7 +884,7 @@ RSpec.describe ActivityReportSerializer do
       expect(report["ce_report"]["activities"]["community_service"]["2026-06"].sole["document_ids"])
         .to eq([ "DOC-#{volunteering_document.id}" ])
       expect(report["ce_report"]["activities"]["work_program"]["2026-06"].sole["document_ids"])
-        .to eq([ "DOC-#{job_training_document.id}" ])
+        .to eq([ "DOC-#{work_program_document.id}" ])
     end
 
     it "lists education documents and references them from each reported month" do

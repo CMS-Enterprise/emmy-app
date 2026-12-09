@@ -5,7 +5,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
 
   render_views
 
-  let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+  let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
 
   before do
     session[:flow_id] = activity_flow.id
@@ -319,7 +319,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 2
         )
@@ -341,7 +341,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_type: "application",
           reporting_window_months: 1
@@ -452,7 +452,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 2
         )
@@ -480,7 +480,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_type: "application",
           reporting_window_months: 1
@@ -549,7 +549,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 2
         )
@@ -694,7 +694,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 3
         )

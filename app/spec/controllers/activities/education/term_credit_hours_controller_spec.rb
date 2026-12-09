@@ -9,7 +9,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 1
     )
@@ -127,7 +127,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0,
         reporting_window_months: 6
       )
@@ -183,7 +183,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
         create(
           :activity_flow,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 6
         )
@@ -335,7 +335,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
         create(
           :activity_flow,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 6
         )

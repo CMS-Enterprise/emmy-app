@@ -4,54 +4,54 @@
   <%= table.with_header_cell(scope: "col") { t("shared.table_headers.your_details") } %>
   <%= table.with_row do |row| %>
     <%= row.with_data_cell(is_header: true) do %>
-      <%= t("activities.summary.job_training.organization_provider_name") %>
+      <%= t("activities.summary.work_program.organization_provider_name") %>
     <% end %>
-    <%= row.with_data_cell(data_label: t("activities.summary.job_training.organization_provider_name")) do %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.organization_provider_name")) do %>
       <%= activity.organization_name.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
   <%= table.with_row do |row| %>
     <%= row.with_data_cell(is_header: true) do %>
-      <%= t("activities.summary.job_training.program_name") %>
+      <%= t("activities.summary.work_program.program_name") %>
     <% end %>
-    <%= row.with_data_cell(data_label: t("activities.summary.job_training.program_name")) do %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.program_name")) do %>
       <%= activity.program_name.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
   <%= table.with_row do |row| %>
     <%= row.with_data_cell(is_header: true) do %>
-      <%= t("activities.summary.job_training.address") %>
+      <%= t("activities.summary.work_program.address") %>
     <% end %>
-    <%= row.with_data_cell(data_label: t("activities.summary.job_training.address")) do %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.address")) do %>
       <%= activity.formatted_address.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
   <%= table.with_row do |row| %>
     <%= row.with_data_cell(is_header: true) do %>
-      <%= t("activities.summary.job_training.contact_name") %>
+      <%= t("activities.summary.work_program.contact_name") %>
     <% end %>
-    <%= row.with_data_cell(data_label: t("activities.summary.job_training.contact_name")) do %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.contact_name")) do %>
       <%= activity.contact_name.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
   <%= table.with_row do |row| %>
     <%= row.with_data_cell(is_header: true) do %>
-      <%= t("activities.summary.job_training.contact_email") %>
+      <%= t("activities.summary.work_program.contact_email") %>
     <% end %>
-    <%= row.with_data_cell(data_label: t("activities.summary.job_training.contact_email")) do %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.contact_email")) do %>
       <%= activity.contact_email.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
   <%= table.with_row do |row| %>
     <%= row.with_data_cell(is_header: true) do %>
-      <%= t("activities.summary.job_training.contact_phone") %>
+      <%= t("activities.summary.work_program.contact_phone") %>
     <% end %>
-    <%= row.with_data_cell(data_label: t("activities.summary.job_training.contact_phone")) do %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.contact_phone")) do %>
       <%= activity.contact_phone_number.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
@@ -64,14 +64,14 @@
   caption: monthly_details,
   activity_hours_review: true
 )) do |table| %>
-  <%= table.with_header_cell(is_header: true, scope: "col") { t("activities.summary.job_training.month") } %>
-  <%= table.with_header_cell(is_header: true, scope: "col") { t("activities.summary.job_training.community_engagement_hours") } %>
+  <%= table.with_header_cell(is_header: true, scope: "col") { t("activities.summary.work_program.month") } %>
+  <%= table.with_header_cell(is_header: true, scope: "col") { t("activities.summary.work_program.community_engagement_hours") } %>
 
-  <% activity.job_training_activity_months.order(:month).each do |month_hours| %>
+  <% activity.work_program_activity_months.order(:month).each do |month_hours| %>
     <%= table.with_row do |row| %>
-      <%= row.with_data_cell(data_label: t("activities.summary.job_training.month"), is_header: true)
+      <%= row.with_data_cell(data_label: t("activities.summary.work_program.month"), is_header: true)
              .with_content(I18n.l(month_hours.month, format: :month_year)) %>
-      <%= row.with_data_cell(data_label: t("activities.summary.job_training.community_engagement_hours"))
+      <%= row.with_data_cell(data_label: t("activities.summary.work_program.community_engagement_hours"))
              .with_content(format_decimal_amount(month_hours.hours)) %>
     <% end %>
   <% end %>

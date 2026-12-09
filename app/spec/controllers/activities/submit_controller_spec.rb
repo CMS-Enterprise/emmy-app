@@ -27,7 +27,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
       cbv_applicant: cbv_applicant,
       identity: identity,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       reporting_window_months: 2
@@ -176,7 +176,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
         content_type: "application/pdf"
       )
       create(
-        :job_training_activity,
+        :work_program_activity,
         activity_flow: activity_flow,
         program_name: "Career Prep",
         organization_address: "123 Main St",
@@ -335,10 +335,10 @@ RSpec.describe Activities::SubmitController, type: :controller do
       activity_flow.update!(completed_at: frozen_time, confirmation_code: test_confirmation_code,
         activity_flow_invitation: create(:activity_flow_invitation, cbv_applicant: cbv_applicant))
       first_month, second_month = activity_flow.reporting_months
-      job_training = create(:job_training_activity, activity_flow: activity_flow, selected_months: [ first_month, second_month ])
-      create(:job_training_activity_month, job_training_activity: job_training, month: first_month, hours: 5)
-      create(:job_training_activity_month, job_training_activity: job_training, month: second_month, hours: 8)
-      job_training.update_selected_months!([ second_month ])
+      work_program = create(:work_program_activity, activity_flow: activity_flow, selected_months: [ first_month, second_month ])
+      create(:work_program_activity_month, work_program_activity: work_program, month: first_month, hours: 5)
+      create(:work_program_activity_month, work_program_activity: work_program, month: second_month, hours: 8)
+      work_program.update_selected_months!([ second_month ])
       volunteering = create(:volunteering_activity, activity_flow: activity_flow, selected_months: [ second_month ])
       create(:volunteering_activity_month, volunteering_activity: volunteering, month: second_month, hours: 19)
 
