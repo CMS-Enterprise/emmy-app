@@ -246,7 +246,6 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
 
     context "with two payroll accounts, one with employments, one without" do
       let!(:account_with_emp) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1") }
-      let!(:account_without_emp) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-2") }
 
       before do
         # Create a selected employment for only one account
@@ -262,6 +261,8 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
                payroll_account: account_with_emp,
                employment_id: "emp-1",
                month: month)
+
+        create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-2")
       end
 
       it "returns nil because data for the second account is missing" do
