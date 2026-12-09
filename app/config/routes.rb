@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       end
       resources :community_service, only: %i[new create edit update destroy], controller: "volunteering" do
         resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+        resource :month_selection, only: %i[edit update], controller: "/activities/month_selections"
         resources :months, only: %i[edit update], controller: "volunteering/months"
 
         member do
@@ -66,14 +67,22 @@ Rails.application.routes.draw do
           patch :save_review
         end
       end
-      resources :job_training, only: %i[new create edit update destroy], controller: "job_training" do
-        resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
-        resources :months, only: %i[edit update], controller: "job_training/months"
+      concern :work_program_routes do |options|
+        resources :work_programs, path: options[:path], only: %i[new create edit update destroy] do
+          resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
+          resource :month_selection, only: %i[edit update], controller: "/activities/month_selections"
+          resources :months, only: %i[edit update], controller: "work_programs/months"
 
-        member do
-          get :review
-          patch :save_review
+          member do
+            get :review
+            patch :save_review
+          end
         end
+      end
+      concerns :work_program_routes, path: "work_programs"
+      # Accept bookmarked URLs and forms opened before the activity was renamed.
+      scope as: :legacy, defaults: { work_program_form_key: "job_training_activity" } do
+        concerns :work_program_routes, path: "job_training"
       end
       resource :summary, only: %i[show update], controller: "summary"
       resource :submit, only: %i[show], controller: "submit", format: %i[html pdf]
@@ -86,6 +95,7 @@ Rails.application.routes.draw do
         resource :payroll_consent, only: %i[show create], controller: "income/payroll_consents"
         resource :synchronizations, only: %i[show update], controller: "income/synchronizations"
         resource :synchronization_failures, only: %i[show], controller: "income/synchronization_failures"
+        resource :employment_selection, only: %i[show update], controller: "income/employment_selections"
         resource :payment_details, only: %i[show update], controller: "income/payment_details"
         resources :employment, only: %i[new create edit update], controller: "/activities/employment" do
           resources :document_uploads, only: %i[new create destroy], controller: "/activities/document_uploads"
@@ -143,6 +153,7 @@ Rails.application.routes.draw do
   end
 
   namespace :api do
+    get "document_scan_statuses/:signed_id", to: "document_scan_statuses#show", as: :document_scan_status
     scope :v1 do
       post "/invitations", to: "invitations#create"
       delete "/invitations/:token", to: "invitations#expire"

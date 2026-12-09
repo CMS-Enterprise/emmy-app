@@ -389,22 +389,28 @@ RSpec.describe ActivityFlow, type: :model do
 
     before do
       allow(report).to receive_messages(
-        has_fetched?: true,
-        summarize_by_month: { "acct-1" => {} }
+        has_fetched?: true
       )
-      allow(report).to receive(:find_account_report).with("acct-1").and_return(
-        double(
-          employment: instance_double(Aggregators::ResponseObjects::Employment,
-            employer_name: "Test Employer",
-            employment_type: :w2,
-            employer_phone_number: nil,
-            employer_address: nil,
-            status: nil,
-            start_date: nil,
-            termination_date: nil
-          ),
-          income: nil
-        )
+      allow(report).to receive(:monthly_summary_for_account)
+        .with("acct-1", employment_id_filter: "emp-1")
+        .and_return({})
+      allow(report).to receive(:find_account_reports).with("acct-1").and_return(
+        [
+          double(
+            employment_id_filter: "emp-1",
+            employment: instance_double(Aggregators::ResponseObjects::Employment,
+              employment_matching_id: "emp-1",
+              employer_name: "Test Employer",
+              employment_type: :w2,
+              employer_phone_number: nil,
+              employer_address: nil,
+              status: nil,
+              start_date: nil,
+              termination_date: nil
+            ),
+            income: nil
+          )
+        ]
       )
     end
 
@@ -414,6 +420,75 @@ RSpec.describe ActivityFlow, type: :model do
       }
         .to change { flow.activity_flow_monthly_summaries.count }.by(flow.reporting_months.size)
         .and change { flow.activity_flow_employment_summaries.count }.by(1)
+
+      expect(payroll_account.flow).to eq(flow)
+    end
+  end
+
+  describe "#monthly_summaries_by_account_employer_with_fallback" do
+    let(:flow) { create(:activity_flow, reporting_window_months: 1) }
+    let!(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1", draft: false) }
+    let(:month_string) { flow.reporting_months.first.strftime("%Y-%m") }
+    let(:mock_report) { instance_double(Aggregators::AggregatorReports::AggregatorReport) }
+
+    before do
+      allow(mock_report).to receive_messages(
+        has_fetched?: true
+      )
+      allow(mock_report).to receive(:monthly_summary_for_account)
+        .with("acct-1", employment_id_filter: "emp-1")
+        .and_return(
+          {
+            month_string => {
+              total_w2_hours: 40.0,
+              total_gig_hours: 0.0,
+              accrued_gross_earnings: 1000_00,
+              total_mileage: 0.0,
+              paystubs: [ double ]
+            }
+          }
+        )
+      allow(mock_report).to receive(:find_account_reports).with("acct-1").and_return(
+        [
+          double(
+            employment_id_filter: "emp-1",
+            employment: instance_double(Aggregators::ResponseObjects::Employment,
+              employment_matching_id: "emp-1",
+              employer_name: "Fetched Employer",
+              employment_type: :w2,
+              employer_phone_number: nil,
+              employer_address: nil,
+              status: nil,
+              start_date: nil,
+              termination_date: nil
+            ),
+            income: nil
+          )
+        ]
+      )
+      allow(AggregatorReportFetcher).to receive(:new).with(flow).and_return(double(report: mock_report))
+    end
+
+    it "returns summaries grouped by account and employer" do
+      summary = flow.monthly_summaries_by_account_employer_with_fallback
+
+      expect(payroll_account.aggregator_account_id).to eq("acct-1")
+      expect(summary).to have_key("acct-1")
+      expect(summary["acct-1"]).to have_key(month_string)
+      expect(summary["acct-1"][month_string]).to include(
+        total_w2_hours: 40.0,
+        accrued_gross_earnings: 1000_00,
+        paychecks_count: 1
+      )
+    end
+
+    it "persists summaries to the database" do
+      expect {
+        flow.monthly_summaries_by_account_employer_with_fallback
+      }.to change { flow.activity_flow_monthly_summaries.count }.by(1)
+
+      persisted = flow.activity_flow_monthly_summaries.first
+      expect(persisted.employment_id).to eq("emp-1")
     end
   end
 
@@ -422,7 +497,7 @@ RSpec.describe ActivityFlow, type: :model do
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -439,7 +514,7 @@ RSpec.describe ActivityFlow, type: :model do
 
     [
       [ :volunteering_activity, :activity_flow ],
-      [ :job_training_activity, :activity_flow ],
+      [ :work_program_activity, :activity_flow ],
       [ :education_activity, :activity_flow ],
       [ :employment_activity, :activity_flow ],
       [ :payroll_account, :flow ]

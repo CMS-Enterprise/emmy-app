@@ -21,7 +21,7 @@ class ActivityFlow < Flow
   has_one :household_member, through: :activity_flow_invitation
 
   has_many :volunteering_activities, dependent: :destroy
-  has_many :job_training_activities, dependent: :destroy
+  has_many :work_program_activities, dependent: :destroy
   has_many :education_activities, dependent: :destroy
   has_many :employment_activities, dependent: :destroy
   has_many :payroll_accounts, as: :flow, dependent: :destroy
@@ -123,7 +123,7 @@ class ActivityFlow < Flow
 
   def any_activities_added?
     volunteering_activities.published.exists? ||
-      job_training_activities.published.exists? ||
+      work_program_activities.published.exists? ||
       education_activities.published.exists? ||
       employment_activities.published.exists? ||
       payroll_accounts.published.exists?
@@ -149,6 +149,10 @@ class ActivityFlow < Flow
 
   def monthly_summaries_by_account_with_fallback
     ActivityFlowMonthlySummary.by_account_with_fallback(activity_flow: self)
+  end
+
+  def monthly_summaries_by_account_employer_with_fallback
+    ActivityFlowMonthlySummary.by_account_employer_with_fallback(activity_flow: self)
   end
 
   def employment_summaries_by_account_with_fallback

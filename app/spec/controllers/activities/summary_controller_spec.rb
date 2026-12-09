@@ -8,7 +8,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
   let(:activity_flow) {
     create(
       :activity_flow,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       volunteering_activities_count: 0,
       education_activities_count: 0
     )
@@ -88,20 +88,20 @@ RSpec.describe Activities::SummaryController, type: :controller do
     it "only shows activities belonging to the current activity flow" do
       visible_volunteering = create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Scoped", hours: 1)
       create(:volunteering_activity, activity_flow: other_flow, organization_name: "Ignored", hours: 2)
-      visible_job_training = create(:job_training_activity, activity_flow: activity_flow, program_name: "Resume Workshop", organization_address: "123 Main St", hours: 6)
-      create(:job_training_activity, activity_flow: other_flow, program_name: "Other Workshop", organization_address: "456 Elm St", hours: 8)
+      visible_work_program = create(:work_program_activity, activity_flow: activity_flow, program_name: "Resume Workshop", organization_address: "123 Main St", hours: 6)
+      create(:work_program_activity, activity_flow: other_flow, program_name: "Other Workshop", organization_address: "456 Elm St", hours: 8)
 
       get :show
 
       expect(assigns(:community_service_activities)).to contain_exactly(visible_volunteering)
-      expect(assigns(:work_programs_activities)).to contain_exactly(visible_job_training)
+      expect(assigns(:work_program_activities)).to contain_exactly(visible_work_program)
       expect(response.body).to include("Scoped")
       expect(response.body).to include("Resume Workshop")
     end
 
     it "builds all_activities list with all activity types" do
       create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Org A", hours: 1)
-      create(:job_training_activity, activity_flow: activity_flow, program_name: "Program B", organization_address: "123 Main St", hours: 6)
+      create(:work_program_activity, activity_flow: activity_flow, program_name: "Program B", organization_address: "123 Main St", hours: 6)
       education_activity = create(:education_activity, activity_flow: activity_flow, status: :succeeded)
       create(:nsc_enrollment_term, education_activity: education_activity, school_name: "Test University")
 
@@ -163,7 +163,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       activity_flow.update!(reporting_window_months: 2)
 
       activity = create(
-        :job_training_activity,
+        :work_program_activity,
         activity_flow: activity_flow,
         organization_name: "Habitat for Humanity",
         program_name: "Resume and Skills Program",
@@ -175,8 +175,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
         contact_email: "donny@habitat.com",
         contact_phone_number: "555-0100"
       )
-      first_month = create(:job_training_activity_month, job_training_activity: activity, month: activity_flow.reporting_months.first, hours: 45)
-      second_month = create(:job_training_activity_month, job_training_activity: activity, month: activity_flow.reporting_months.second, hours: 12)
+      first_month = create(:work_program_activity_month, work_program_activity: activity, month: activity_flow.reporting_months.first, hours: 45)
+      second_month = create(:work_program_activity_month, work_program_activity: activity, month: activity_flow.reporting_months.second, hours: 12)
 
       get :show
 
@@ -186,11 +186,11 @@ RSpec.describe Activities::SummaryController, type: :controller do
       expect(response.body).to include(activity.contact_name)
       expect(response.body).to include(activity.contact_email)
       expect(response.body).to include(activity.contact_phone_number)
-      expect(response.body).to include(I18n.t("activities.summary.job_training.community_engagement_hours"))
+      expect(response.body).to include(I18n.t("activities.summary.work_program.community_engagement_hours"))
 
       doc = Capybara.string(response.body)
       expect(doc).to have_css(
-        "td[data-label='#{I18n.t("activities.summary.job_training.contact_phone")}']",
+        "td[data-label='#{I18n.t("activities.summary.work_program.contact_phone")}']",
         text: activity.contact_phone_number
       )
 
@@ -198,6 +198,196 @@ RSpec.describe Activities::SummaryController, type: :controller do
       expect(response.body).to include(I18n.l(second_month.month, format: :month_year))
       expect(response.body).to include(ActiveSupport::NumberHelper.number_to_rounded(first_month.hours, precision: 2, strip_insignificant_zeros: true))
       expect(response.body).to include(ActiveSupport::NumberHelper.number_to_rounded(second_month.hours, precision: 2, strip_insignificant_zeros: true))
+    end
+
+    context "with tokenized education details" do
+      let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation)) }
+      let(:status) { :half_time }
+      let(:source) { :validated }
+      let!(:education) { create(:education_activity, activity_flow: activity_flow, data_source: source, status: :succeeded, education_type: "college_or_university") }
+      let!(:term) { create(:nsc_enrollment_term, education_activity: education, enrollment_status: status, credit_hours: 3.5) }
+      let(:rendered) do
+        get :show
+        Capybara.string(response.body)
+      end
+      let(:details) { rendered.find("table", text: I18n.t("activities.summary.education.term_details")) }
+
+      it "separates enrollment information from all term fields" do
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"), exact_text: true, normalize_ws: true)
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"), exact_text: true)
+        expect(details).to have_text(term.enrollment_status_display)
+        expect(details).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
+        expect(details).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
+      end
+
+      context "with terms created out of chronological order" do
+        before do
+          term.update!(term_begin: Date.new(2026, 7, 1), term_end: Date.new(2026, 7, 31))
+          create(:nsc_enrollment_term, education_activity: education,
+            term_begin: Date.new(2026, 9, 1), term_end: Date.new(2026, 9, 30))
+          create(:nsc_enrollment_term, education_activity: education,
+            term_begin: Date.new(2026, 8, 1), term_end: Date.new(2026, 8, 31))
+        end
+
+        it "orders term rows from newest to oldest" do
+          dates = details.all("th[data-label='#{I18n.t('activities.education.review.term')}']").map { |cell| cell.text.squish }
+
+          expect(dates).to eq([
+            "September 1, 2026 – September 30, 2026",
+            "August 1, 2026 – August 31, 2026",
+            "July 1, 2026 – July 31, 2026"
+          ])
+        end
+      end
+
+      context "with a non-enrolled status" do
+        let(:status) { :withdrawn }
+
+        it "renders the term and status with inapplicable hours marked N/A" do
+          row = details.find("tbody tr", text: term.enrollment_status_display)
+          expect(row).to have_selector("td[data-label='Credit hours']", exact_text: "N/A")
+          expect(row).to have_selector("td[data-label='Community engagement hours']", exact_text: "N/A")
+        end
+      end
+
+      context "with multiple statuses for the same school and term" do
+        let(:status) { :leave_of_absence }
+
+        before do
+          term.update!(school_certified_on: Date.new(2026, 9, 3))
+          create(:nsc_enrollment_term, education_activity: education, school_name: term.school_name,
+            term_begin: term.term_begin, term_end: term.term_end,
+            enrollment_status: :withdrawn, school_certified_on: Date.new(2026, 9, 2))
+          create(:nsc_enrollment_term, education_activity: education, school_name: term.school_name,
+            term_begin: term.term_begin, term_end: term.term_end,
+            enrollment_status: :enrolled, school_certified_on: Date.new(2026, 9, 1))
+        end
+
+        it "shows each certified status in a separate term row" do
+          label = I18n.t("components.enrollment_term_table_component.enrollment_status")
+          statuses = details.all("td[data-label='#{label}']").map { |cell| cell.text.squish }
+
+          expect(details).to have_selector("th[data-label='#{I18n.t('activities.education.review.term')}']", count: 3)
+          expect(statuses).to eq([
+            "Leave of absence (as of September 3, 2026)",
+            "Withdrawn (as of September 2, 2026)",
+            "Enrolled (as of September 1, 2026)"
+          ])
+          expect(rendered).to have_no_button("Enrollment status history")
+        end
+
+        context "after supplemental details were added" do
+          let(:source) { :partially_self_attested }
+
+          it "also keeps all three status rows together" do
+            expect(details).to have_selector("td[data-label='#{I18n.t('components.enrollment_term_table_component.enrollment_status')}']", count: 3)
+            expect(details).to have_text(I18n.t("activities.summary.education.credit_hours_self_attested"))
+            expect(details).to have_selector("td[data-label='#{I18n.t('activities.summary.education.credit_hours_self_attested')}']", text: "0", exact_text: true, count: 3)
+          end
+        end
+      end
+
+      context "with partially self-attested credit hours" do
+        let(:source) { :partially_self_attested }
+        let(:status) { :less_than_half_time }
+        let(:school_table) { rendered.find("table", text: I18n.t("components.enrollment_term_table_component.student_name_label")) }
+
+        it "shows fractional credits and engagement hours only in the term table" do
+          expect(details).to have_no_text(term.school_name)
+          expect(details).to have_selector("td", text: "3.5", exact_text: true)
+          expect(details).to have_selector("td", text: "45.5", exact_text: true)
+          expect(school_table).to have_no_text(term.enrollment_status_display)
+        end
+
+        context "with an earlier Enrolled certification for the same term" do
+          before do
+            term.update!(school_certified_on: term.term_begin + 1.day)
+            create(:nsc_enrollment_term, :enrolled, education_activity: education, school_name: term.school_name,
+              term_begin: term.term_begin, term_end: term.term_end, school_certified_on: term.term_begin,
+              supplemental_enrollment_status: "unknown", credit_hours: 3)
+          end
+
+          it "includes the earlier certification's reported credits and engagement hours on Review and Submit" do
+            row = details.find("tbody tr", text: "Enrolled")
+            expect(row).to have_selector("td[data-label='Credit hours (self-attested)']", exact_text: "3")
+            expect(row).to have_selector("td[data-label='Community engagement hours']", exact_text: "39")
+          end
+        end
+
+        context "with two schools in the same term" do
+          let(:first_table) { details.find("tbody tr", text: term.school_name.titlecase) }
+          let(:second_table) { details.find("tbody tr", text: "Other College") }
+
+          before do
+            create(:nsc_enrollment_term, :less_than_half_time, education_activity: education,
+              school_name: "Other College", term_begin: term.term_begin, term_end: term.term_end, credit_hours: 2)
+          end
+
+          it "associates each school's status and hours with its term row" do
+            expect(first_table).to have_selector("td", text: "3.5", exact_text: true)
+            expect(first_table).to have_selector("td", text: "45.5", exact_text: true)
+            expect(second_table).to have_selector("td", text: "2", exact_text: true)
+            expect(second_table).to have_selector("td", text: "26", exact_text: true)
+          end
+        end
+
+        context "with Y status" do
+          let(:status) { :enrolled }
+
+          it "shows the certified Enrolled label and includes the term fields" do
+            expect(details).to have_text(I18n.t("activities.submit.pdf.enrolled"))
+            expect(details).to have_selector("td", text: "3.5", exact_text: true)
+          end
+        end
+      end
+    end
+
+    context "with tokenized supplemental education details" do
+      let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation), education_activities_count: 0) }
+      let(:nsc_status) { :enrolled }
+      let(:supplemental_status) { "less_than_half_time" }
+      let(:certified_on) { Date.new(2026, 9, 15) }
+      let!(:education) { create(:education_activity, activity_flow: activity_flow, data_source: :partially_self_attested, status: :succeeded) }
+      let!(:term) do
+        create(:nsc_enrollment_term, education_activity: education, enrollment_status: nsc_status,
+          supplemental_enrollment_status: supplemental_status, school_certified_on: certified_on, credit_hours: 3.5)
+      end
+      let(:document) { Capybara.string(response.body) }
+      let(:status_label) { I18n.t("components.enrollment_term_table_component.enrollment_status") }
+      let(:self_attested_status_label) { I18n.t("activities.summary.education.enrollment_status_self_attested") }
+      let(:credit_hours_label) { I18n.t("activities.summary.education.credit_hours_self_attested") }
+      let(:details) { document.find("table", text: I18n.t("activities.summary.education.term_details")) }
+
+      before { get :show }
+
+      it "separates the certified status from self-attested status and credits" do
+        school_table = document.find("table", text: I18n.t("components.enrollment_term_table_component.student_name_label"))
+        expect(school_table).to have_no_text(status_label)
+        expect(details).to have_text(I18n.t("components.enrollment_term_table_component.status_as_of_date",
+          status: I18n.t("activities.submit.pdf.enrolled"), date: I18n.l(certified_on, format: :long)))
+        expect(details).to have_selector("em", exact_text: "(as of September 15, 2026)")
+        expect(details).to have_selector("td[data-label='#{self_attested_status_label}']", text: term.supplemental_enrollment_status_display)
+        expect(details).to have_selector("td[data-label='#{credit_hours_label}']", text: "3.5", exact_text: true)
+      end
+
+      context "without a certification date" do
+        let(:certified_on) { nil }
+
+        it "shows Enrolled without an empty date" do
+          expect(details).to have_selector("td[data-label='#{status_label}']", text: I18n.t("activities.submit.pdf.enrolled"), exact_text: true, normalize_ws: true)
+        end
+      end
+
+      context "with an NSC-reported less-than-half-time status" do
+        let(:nsc_status) { :less_than_half_time }
+        let(:supplemental_status) { nil }
+
+        it "labels only the manually entered credits as self-attested" do
+          expect(details).to have_no_text(self_attested_status_label)
+          expect(details).to have_text(term.enrollment_status_display)
+          expect(details).to have_selector("td[data-label='#{credit_hours_label}']", text: "3.5", exact_text: true)
+        end
+      end
     end
 
     context "with a self-attested education term" do
@@ -211,7 +401,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
           contact_phone_number: "2175550100", self_attested_enrollment_status: enrollment_status, credit_hours: credit_hours)
       end
       let(:rendered) { Capybara.string(response.body) }
-      let(:term_table) { rendered.find("table", text: I18n.t("activities.education.add_your_term.edit.term_start")) }
+      let(:term_table) { rendered.find("table", text: I18n.t("activities.summary.education.term_details")) }
 
       before do
         activity_flow.update!(reporting_window_months: 2)
@@ -227,7 +417,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       it "renders school information and the term details heading" do
         expect(rendered).to have_selector("tr", text: "#{I18n.t('activities.summary.education.school_name')} #{education_activity.school_name}", normalize_ws: true)
         expect(rendered).to have_selector("tr", text: "#{I18n.t('activities.summary.education.address')} #{education_activity.formatted_address}", normalize_ws: true)
-        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.details"))
+        expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"))
         expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"))
       end
 
@@ -242,23 +432,24 @@ RSpec.describe Activities::SummaryController, type: :controller do
         expect(rendered).to have_selector("tr", text: "#{I18n.t('activities.summary.education.contact_phone')} #{phone_number}", normalize_ws: true)
       end
 
-      it "renders enrollment status and separate term dates" do
-        expect(term_table).to have_selector("tr", text: "#{I18n.t('activities.education.add_your_term.edit.enrollment_status')} #{education_activity.self_attested_enrollment_status_display}", normalize_ws: true)
-        expect(term_table).to have_selector("tr", text: "#{I18n.t('activities.education.add_your_term.edit.term_start')} #{I18n.l(education_activity.self_attested_term_start, format: :month_year)}", normalize_ws: true)
-        expect(term_table).to have_selector("tr", text: "#{I18n.t('activities.education.add_your_term.edit.term_end')} #{I18n.l(education_activity.self_attested_term_end, format: :month_year)}", normalize_ws: true)
+      it "renders enrollment status and term dates" do
+        expect(term_table).to have_text(education_activity.self_attested_enrollment_status_display)
+        expect(term_table).to have_text(I18n.l(education_activity.self_attested_term_start, format: :long))
+        expect(term_table).to have_text(I18n.l(education_activity.self_attested_term_end, format: :long))
       end
 
-      it "renders fractional credit hours" do
-        expect(term_table).to have_selector("tr", text: "#{I18n.t('activities.education.review.credit_hours')} #{ApplicationHelper.format_decimal_amount(credit_hours)}", normalize_ws: true)
+      it "renders fractional credits and community engagement hours" do
+        expect(term_table).to have_selector("td[data-label='#{I18n.t('activities.summary.education.term_credit_hours')}']", text: "3.5", exact_text: true)
+        expect(term_table).to have_selector("td[data-label='#{I18n.t('activities.summary.education.community_engagement_hours')}']", text: "45.5", exact_text: true)
       end
 
       context "with full-time enrollment" do
         let(:enrollment_status) { "full_time" }
         let(:credit_hours) { nil }
 
-        it "hides credit hours" do
+        it "marks credit hours as not applicable" do
           expect(term_table).to have_text(education_activity.self_attested_enrollment_status_display)
-          expect(term_table).to have_no_text(I18n.t("activities.education.review.credit_hours"))
+          expect(term_table).to have_selector("td[data-label='#{I18n.t('activities.summary.education.term_credit_hours')}']", text: I18n.t("shared.not_applicable"), exact_text: true)
         end
       end
     end
@@ -336,10 +527,10 @@ RSpec.describe Activities::SummaryController, type: :controller do
       expect(contact_info_rows.map(&:text).grep(/River College/).size).to eq(1)
       expect(contact_info_rows.filter_map { |row|
         row if row.first("th")&.text&.strip == I18n.t("components.enrollment_term_table_component.enrollment_term")
-      }.size).to eq(2)
+      }.size).to eq(0)
       expect(contact_info_rows.filter_map { |row|
         row if row.first("th")&.text&.strip == I18n.t("components.enrollment_term_table_component.enrollment_status")
-      }.size).to eq(2)
+      }.size).to eq(0)
 
       monthly_details_headers = doc.all("table").last.all("thead th").map { |cell| cell.text.strip }
       expect(monthly_details_headers).to include(I18n.t("components.enrollment_term_table_component.enrollment_status"))
@@ -347,8 +538,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
       expect(monthly_details_headers).to include(I18n.t("activities.summary.education.community_engagement_hours"))
 
       monthly_detail_rows = doc.all("table").last.all("tbody tr")
-      expect(monthly_detail_rows.map { |row| row.all("th, td")[-2].text.strip }).to eq(%w[3 6])
-      expect(monthly_detail_rows.map { |row| row.all("th, td").last.text.strip }).to eq(%w[39 78])
+      expect(monthly_detail_rows.map { |row| row.all("th, td")[-2].text.strip }).to eq(%w[6 3])
+      expect(monthly_detail_rows.map { |row| row.all("th, td").last.text.strip }).to eq(%w[78 39])
     end
 
     it "renders multiple less-than-half-time enrollments from different schools in one table" do
@@ -424,7 +615,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
       education_info_tables = doc.all("table").select { |table| table.has_text?(I18n.t("shared.table_headers.education_information")) }
       expect(education_info_tables.size).to eq(2)
-      expect(education_info_tables.first.all("tbody tr").first).to have_text(I18n.t("components.enrollment_term_table_component.student_name_label"), normalize_ws: true)
+      expect(education_info_tables.first.all("tbody tr").first).to have_text(I18n.t("activities.summary.education.type"), normalize_ws: true)
 
       expect(response.body).to include(half_time_school_name)
       expect(response.body).to include(less_than_half_time_school_name)
@@ -467,7 +658,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       get :show
       doc = Capybara.string(response.body)
 
-      enrollment_table = doc.all("table").find { |table| table.has_text?(I18n.t("activities.summary.education.enrollment_details")) }
+      enrollment_table = doc.all("table").find { |table| table.has_text?(I18n.t("activities.summary.education.term_details")) }
       term_row = enrollment_table.all("tbody tr").first
 
       expect(term_row).to have_text(I18n.t("components.enrollment_term_table_component.status.full_time"), normalize_ws: true)
@@ -624,10 +815,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
       it "renders Argyle employer details in the response" do
         payroll_account = create(:payroll_account, :argyle_fully_synced, flow: activity_flow, aggregator_account_id: "argyle-acct-123")
-        create(
-          :activity_flow_employment_summary,
-          activity_flow: activity_flow,
-          payroll_account: payroll_account,
+        payroll_account.activity_flow_employment_summaries.first.update!(
           employer_name: "Argyle Employer",
           employment_type: "w2",
           employer_address: "202 Westlake Ave N, Seattle, WA 98109",
@@ -748,8 +936,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
           content_type: "application/pdf"
         )
 
-        job_training = create(:job_training_activity, activity_flow: activity_flow, program_name: "Workshop", hours: 6)
-        job_training.document_uploads.attach(
+        work_program = create(:work_program_activity, activity_flow: activity_flow, program_name: "Workshop", hours: 6)
+        work_program.document_uploads.attach(
           io: StringIO.new("%PDF-1.4"),
           filename: "training-cert.pdf",
           content_type: "application/pdf"
@@ -790,7 +978,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
         expect(response.body).not_to include(I18n.t("activities.document_uploads.remove_file"))
         expect(response.body).not_to include(new_activities_flow_income_employment_document_upload_path(employment_id: employment))
         expect(response.body).not_to include(new_activities_flow_community_service_document_upload_path(community_service_id: volunteering))
-        expect(response.body).not_to include(new_activities_flow_job_training_document_upload_path(job_training_id: job_training))
+        expect(response.body).not_to include(new_activities_flow_work_program_document_upload_path(work_program_id: work_program))
         expect(response.body).not_to include(new_activities_flow_education_document_upload_path(education_id: education))
       end
     end
@@ -829,7 +1017,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
     context "when no activities have been added" do
       let(:empty_flow) do
-        create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+        create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       end
 
       before do
@@ -927,7 +1115,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
           :activity_flow,
           employment_focused: true,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end

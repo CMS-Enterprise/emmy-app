@@ -20,8 +20,10 @@ RSpec.describe "timeout test", :js, type: :feature do
     within(".usa-modal__content") do
       verify_page(page, title: I18n.t("session_timeout.modal.heading"))
     end
+    take_percy_snapshot("Income Verification - session warning")
     click_link I18n.t("session_timeout.modal.end_button")
     verify_page(page, title: I18n.t("session_timeout.page.title"))
+    take_percy_snapshot("Income Verification - session ended")
 
     click_link "click here"
     expect(page).to have_content(I18n.t("cbv.entries.show.header"))

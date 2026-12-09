@@ -12,11 +12,26 @@ module ActivitiesHelper
   # i18n-tasks-use t('activities.document_uploads.new.errors.too_large')
   # i18n-tasks-use t('activities.document_uploads.new.errors.unsupported_type')
   # i18n-tasks-use t('activities.document_uploads.new.errors.upload_failed')
+  # i18n-tasks-use t('activities.document_uploads.new.errors.unsupported')
+  # i18n-tasks-use t('activities.document_uploads.new.errors.guardduty_threat_found')
+  # i18n-tasks-use t('activities.document_uploads.new.errors.scan_rejected')
   def document_upload_error_message(client_agency, reason)
-    t(
-      "activities.document_uploads.new.errors.#{reason}",
+    interpolations = {
       limit: number_to_human_size(client_agency.max_document_upload_size_bytes),
       types: document_upload_allowed_types_sentence(client_agency)
+    }
+
+    # Falls back to the generic scan_rejected message for any rejection
+    # reason that doesn't have its own copy yet, so the infra's lambda
+    # (see emmy-infra's upload_processing module) can introduce new
+    # RejectionReason tag values without requiring a matching app release.
+    # Downcased because AWS-native reasons like "UNSUPPORTED" arrive
+    # upper-cased, but our translation keys follow this file's existing
+    # lowercase convention.
+    t(
+      "activities.document_uploads.new.errors.#{reason.to_s.downcase}",
+      **interpolations,
+      default: t("activities.document_uploads.new.errors.scan_rejected", **interpolations)
     )
   end
 
@@ -33,34 +48,33 @@ module ActivitiesHelper
   def employment_cards(payroll_accounts, aggregator_report, reporting_range)
     return [] unless aggregator_report
 
-    monthly_summaries = aggregator_report.summarize_by_month(
-      from_date: reporting_range.begin,
-      to_date: reporting_range.end
-    )
+    payroll_accounts.flat_map do |account|
+      account_reports = aggregator_report.find_account_reports(account.aggregator_account_id)
+      account_reports.map do |account_report|
+        employer_name = account_report&.employment&.employer_name || t("activities.employment.title")
+        account_months = aggregator_report.monthly_summary_for_account(
+          account.aggregator_account_id,
+          employment_id_filter: account_report.employment_id_filter
+        ) || {}
+        months = account_months
+          .sort_by { |month_key, _| month_key }
+          .filter_map do |month_key, month_data|
+          next unless active_employment_month?(month_data)
 
-    payroll_accounts.map do |account|
-      account_report = aggregator_report.find_account_report(account.aggregator_account_id)
-      employer_name = account_report&.employment&.employer_name || t("activities.employment.title")
+          month_date = Date.parse("#{month_key}-01")
+          {
+            month: month_date,
+            gross_earnings: month_data[:accrued_gross_earnings].to_i,
+            hours: format_decimal_amount(total_employment_hours(month_data))
+          }
+        end
 
-      account_months = monthly_summaries[account.aggregator_account_id] || {}
-      months = account_months
-        .sort_by { |month_key, _| month_key }
-        .filter_map do |month_key, month_data|
-        next unless active_employment_month?(month_data)
-
-        month_date = Date.parse("#{month_key}-01")
         {
-          month: month_date,
-          gross_earnings: month_data[:accrued_gross_earnings].to_i,
-          hours: format_decimal_amount(total_employment_hours(month_data))
+          name: employer_name,
+          months: months,
+          edit_path: activities_flow_income_payment_details_path(user: { account_id: account.aggregator_account_id }, from_edit: 1)
         }
       end
-
-      {
-        name: employer_name,
-        months: months,
-        edit_path: activities_flow_income_payment_details_path(user: { account_id: account.aggregator_account_id }, from_edit: 1)
-      }
     end
   end
 
@@ -114,7 +128,7 @@ module ActivitiesHelper
 
   def work_program_cards(activities)
     activities.map do |activity|
-      months = activity.job_training_activity_months.sort_by(&:month).filter_map do |activity_month|
+      months = activity.work_program_activity_months.sort_by(&:month).filter_map do |activity_month|
         next unless activity_month.hours.positive?
 
         { month: activity_month.month, hours: format_decimal_amount(activity_month.hours) }
@@ -122,7 +136,7 @@ module ActivitiesHelper
       {
         name: activity.program_name,
         months: months,
-        edit_path: review_activities_flow_job_training_path(id: activity.id, from_edit: 1)
+        edit_path: review_activities_flow_work_program_path(id: activity.id, from_edit: 1)
       }
     end
   end

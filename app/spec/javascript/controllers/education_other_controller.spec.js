@@ -8,9 +8,9 @@ describe("EducationOtherController", () => {
       <a href="#not-listed" data-controller="education-other"
          data-action="click->education-other#trackLink"
          data-education-other-link-param="not_listed">Education not listed</a>
-      <a href="#job-training" data-controller="education-other"
+      <a href="#work-program" data-controller="education-other"
          data-action="click->education-other#trackLink"
-         data-education-other-link-param="job_training">Job training</a>
+         data-education-other-link-param="work_program">Job training</a>
       <a href="#internship" data-controller="education-other"
          data-action="click->education-other#trackLink"
          data-education-other-link-param="internship">Internship</a>
@@ -26,7 +26,7 @@ describe("EducationOtherController", () => {
     document.body.innerHTML = ""
   })
 
-  it.each(["not_listed", "job_training", "internship", "exit_to_home"])(
+  it.each(["not_listed", "work_program", "internship", "exit_to_home"])(
     "tracks %s once without preventing navigation",
     (link) => {
       const anchor = document.querySelector(`[data-education-other-link-param="${link}"]`)

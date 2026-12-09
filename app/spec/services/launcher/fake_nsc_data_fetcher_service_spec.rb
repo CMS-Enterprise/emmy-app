@@ -70,6 +70,26 @@ RSpec.describe Launcher::FakeNscDataFetcherService do
       end
     end
 
+    context "with Quinn's supplemental enrollment history" do
+      let(:profile) { Launcher::FakeNscScenarios.by_key("supplemental_enrollment_history_quinn") }
+      let(:identity) { create(:identity, first_name: profile.first_name, last_name: profile.last_name, date_of_birth: profile.date_of_birth) }
+      let(:window) { activity_flow.reporting_window_range }
+
+      before { service.fetch }
+
+      it "collects both certifications for the same term in opposite orders at the two schools" do
+        terms = education_activity.less_than_half_time_terms_in_reporting_window
+        expect(education_activity.reload).to be_partially_self_attested
+        expect(terms).to all(have_attributes(term_begin: window.begin, term_end: window.end))
+        expect(terms).to contain_exactly(
+          have_attributes(school_name: "Maple Grove College", enrollment_status: "enrolled", school_certified_on: window.begin),
+          have_attributes(school_name: "Maple Grove College", enrollment_status: "less_than_half_time", school_certified_on: window.begin + 1.day),
+          have_attributes(school_name: "Cedar Grove College", enrollment_status: "less_than_half_time", school_certified_on: window.begin),
+          have_attributes(school_name: "Cedar Grove College", enrollment_status: "enrolled", school_certified_on: window.begin + 1.day)
+        )
+      end
+    end
+
     context "with mixed Y and less-than-half-time enrollment" do
       let(:profile) { Launcher::FakeNscScenarios.by_key("partial_enrollment_riley") }
       let(:identity) do

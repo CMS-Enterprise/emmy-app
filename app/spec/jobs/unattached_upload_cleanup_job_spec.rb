@@ -6,7 +6,7 @@ RSpec.describe UnattachedUploadCleanupJob do
   let(:checksum) { Digest::SHA256.base64digest("%PDF-1.4") }
 
   def upload_blob(created_at:)
-    signed_id = PresignedUploadService.new(client_agency: client_agency).call([
+    signed_id = PresignedUploadService.new(client_agency: client_agency, activity_flow: activity_flow).call([
       { filename: "verification.pdf", content_type: "application/pdf", byte_size: 8, checksum: checksum }
     ]).first[:signed_id]
 

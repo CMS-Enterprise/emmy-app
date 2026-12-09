@@ -5,7 +5,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
 
   render_views
 
-  let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+  let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
   let(:volunteering_activity) { create(:volunteering_activity, activity_flow: activity_flow) }
 
   before do
@@ -54,7 +54,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
     end
 
     context "with no hours by the last month" do
-      let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 3) }
+      let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 3) }
 
       before do
         create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: activity_flow.reporting_months.first, hours: 0)
@@ -91,7 +91,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
     end
 
     context "with multiple reporting months" do
-      let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 3) }
+      let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 3) }
 
       it "advances to next month when hours are blank" do
         patch :update, params: { community_service_id: volunteering_activity.id, id: 0, volunteering_activity_month: { hours: "" } }
@@ -102,7 +102,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
   end
 
   describe "PATCH #update with from_review" do
-    let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 3) }
+    let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 3) }
 
     it "redirects back to review instead of advancing to next month" do
       patch :update, params: { community_service_id: volunteering_activity.id, id: 0, from_review: 1, volunteering_activity_month: { hours: 15 } }

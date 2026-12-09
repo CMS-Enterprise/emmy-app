@@ -1,7 +1,9 @@
 require "rails_helper"
 
 RSpec.describe EnrollmentTermTableComponent, type: :component do
-  subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term)) }
+  subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term, review: true)) }
+
+  let(:status) { :half_time }
 
   let(:term) do
     NscEnrollmentTerm.new(
@@ -10,13 +12,30 @@ RSpec.describe EnrollmentTermTableComponent, type: :component do
     )
   end
 
+  it "keeps school information separate from all term-related fields" do
+    school_table = rendered.css("table").first
+    term_table = rendered.css("table")[1]
+
+    expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"))
+    expect(rendered).to have_selector("h3", text: I18n.t("activities.summary.education.term_details"))
+    expect(school_table).to have_text(term.school_name)
+    expect(school_table).to have_no_text(I18n.l(term.term_begin, format: :long))
+    expect(school_table).to have_no_text(term.enrollment_status_display)
+    expect(term_table).to have_text(I18n.l(term.term_begin, format: :long))
+    expect(term_table).to have_text(term.enrollment_status_display)
+    expect(term_table).to have_text(I18n.t("activities.summary.education.term_credit_hours"))
+    expect(term_table).to have_text(I18n.t("activities.summary.education.community_engagement_hours"))
+    expect(term_table).to have_no_text(term.school_name)
+  end
+
   context "with full-time enrollment on review pages" do
     let(:status) { :full_time }
 
     it "shows the status without certification dates or enrollment history" do
+      expect(rendered).to have_selector("tr", text: I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status"))
       expect(rendered).to have_text(I18n.t("components.enrollment_term_table_component.status.full_time"))
-      expect(rendered).to have_no_text("As of")
-      expect(rendered).to have_no_button("View enrollment history")
+      expect(rendered).to have_no_button("Enrollment status history")
+      expect(rendered).to have_no_text("as of")
     end
   end
 
@@ -55,12 +74,12 @@ RSpec.describe EnrollmentTermTableComponent, type: :component do
   context "when the school has not released the enrollment status" do
     let(:status) { :enrolled }
 
-    it "describes the meaning of the raw Y code" do
-      expect(rendered).to have_text(I18n.t("components.enrollment_term_table_component.status.enrolled"))
+    it "displays Enrolled for status Y" do
+      expect(rendered).to have_selector("td", exact_text: "Enrolled", normalize_ws: true)
     end
 
     context "when the status row is hidden" do
-      subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term, show_enrollment_status: false)) }
+      subject(:rendered) { render_inline(described_class.new(nsc_enrollment_term: term, show_enrollment_status: false, review: true)) }
 
       it "omits the enrollment status row" do
         expect(rendered).to have_no_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))

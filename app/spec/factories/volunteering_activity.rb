@@ -2,7 +2,7 @@ FactoryBot.define do
   factory :volunteering_activity do
     activity_flow { association(:activity_flow,
                            volunteering_activities_count: 0,
-                           job_training_activities_count: 0,
+                           work_program_activities_count: 0,
                            education_activities_count: 0) }
     organization_name { "Local Food Bank" }
     street_address { "123 Main St" }

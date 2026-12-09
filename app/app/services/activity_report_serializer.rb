@@ -18,7 +18,7 @@ class ActivityReportSerializer
       ]
     },
     "work_program" => {
-      association: :job_training_activities,
+      association: :work_program_activities,
       fields: %w[
         organization_name
         program_name

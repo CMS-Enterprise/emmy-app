@@ -19,7 +19,7 @@ class ActivityFlowProgressCalculator
     @activity_flow = activity_flow
     @required_month_count = activity_flow.required_month_count
     @volunteering_activities = activity_flow.volunteering_activities.published
-    @job_training_activities = activity_flow.job_training_activities.published
+    @work_program_activities = activity_flow.work_program_activities.published
     @education_activities = activity_flow.education_activities.published
     @employment_activities = activity_flow.employment_activities.published
   end
@@ -57,12 +57,12 @@ class ActivityFlowProgressCalculator
   private
 
   def total_hours
-    volunteering_and_training_hours + education_hours + total_employment_hours
+    volunteering_and_work_program_hours + education_hours + total_employment_hours
   end
 
-  def volunteering_and_training_hours
+  def volunteering_and_work_program_hours
     reporting_months.sum do |month_start|
-      volunteering_hours_for_month(month_start) + training_hours_for_month(month_start)
+      volunteering_hours_for_month(month_start) + work_program_hours_for_month(month_start)
     end
   end
 
@@ -92,7 +92,7 @@ class ActivityFlowProgressCalculator
     employment_hours_for_month(month_start) +
       education_hours_for_month(month_start) +
       volunteering_hours_for_month(month_start) +
-      training_hours_for_month(month_start)
+      work_program_hours_for_month(month_start)
   end
 
   def volunteering_hours_for_month(month_start)
@@ -103,11 +103,11 @@ class ActivityFlowProgressCalculator
     end
   end
 
-  def training_hours_for_month(month_start)
+  def work_program_hours_for_month(month_start)
     month = month_start.beginning_of_month
 
-    @job_training_activities.sum do |activity|
-      activity.job_training_activity_months.where(month: month).sum(:hours)
+    @work_program_activities.sum do |activity|
+      activity.work_program_activity_months.where(month: month).sum(:hours)
     end
   end
 
@@ -165,7 +165,7 @@ class ActivityFlowProgressCalculator
     validated_employment_hours_for_month(month_start) +
       routing_education_hours_for_month(month_start) +
       validated_volunteering_hours_for_month(month_start) +
-      validated_training_hours_for_month(month_start)
+      validated_work_program_hours_for_month(month_start)
   end
 
   def validated_earnings_for_month(month_start)
@@ -194,12 +194,12 @@ class ActivityFlowProgressCalculator
     @education_activities.sum { |education| education.routing_hours_for_month(month_start) }
   end
 
-  def validated_training_hours_for_month(month_start)
+  def validated_work_program_hours_for_month(month_start)
     month = month_start.beginning_of_month
 
-    @job_training_activities
+    @work_program_activities
       .select(&:validated?)
-      .sum { |activity| activity.job_training_activity_months.where(month: month).sum(:hours) }
+      .sum { |activity| activity.work_program_activity_months.where(month: month).sum(:hours) }
   end
 
   def validated_volunteering_hours_for_month(month_start)

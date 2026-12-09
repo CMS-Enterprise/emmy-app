@@ -45,12 +45,14 @@ erDiagram
 		string employer_address
 		string employer_name
 		string employer_phone_number
+		string employment_id
 		date employment_start_date
 		string employment_status
 		date employment_termination_date
 		string employment_type
 		string pay_frequency
 		datetime redacted_at
+		boolean selected
 		datetime updated_at
 	}
 	ActivityFlowInvitation {
@@ -69,6 +71,7 @@ erDiagram
 	ActivityFlowMonthlySummary {
 		integer accrued_gross_earnings_cents
 		datetime created_at
+		string employment_id
 		date month
 		integer paychecks_count
 		datetime redacted_at
@@ -205,31 +208,6 @@ erDiagram
 		datetime redacted_at
 		datetime updated_at
 	}
-	JobTrainingActivity {
-		text additional_comments
-		string city
-		string contact_email
-		string contact_name
-		string contact_phone_number
-		datetime created_at
-		string data_source
-		boolean draft
-		string organization_address
-		string organization_name
-		string program_name
-		datetime redacted_at
-		string state
-		string street_address
-		string street_address_line_2
-		datetime updated_at
-		string zip_code
-	}
-	JobTrainingActivityMonth {
-		datetime created_at
-		decimal hours
-		date month
-		datetime updated_at
-	}
 	NscEnrollmentTerm {
 		datetime created_at
 		decimal credit_hours
@@ -361,6 +339,7 @@ erDiagram
 		integer hours
 		string organization_name
 		datetime redacted_at
+		date selected_months
 		string state
 		string street_address
 		string street_address_line_2
@@ -379,24 +358,50 @@ erDiagram
 		string event_outcome
 		datetime updated_at
 	}
+	WorkProgramActivity {
+		text additional_comments
+		string city
+		string contact_email
+		string contact_name
+		string contact_phone_number
+		datetime created_at
+		string data_source
+		boolean draft
+		string organization_address
+		string organization_name
+		string program_name
+		datetime redacted_at
+		date selected_months
+		string state
+		string street_address
+		string street_address_line_2
+		datetime updated_at
+		string zip_code
+	}
+	WorkProgramActivityMonth {
+		datetime created_at
+		decimal hours
+		date month
+		datetime updated_at
+	}
 	"ActiveStorage::Blob" ||--}o "ActiveStorage::Attachment" : ""
 	"ActiveStorage::VariantRecord" ||--}o "ActiveStorage::Attachment" : ""
 	EducationActivity ||--}o "ActiveStorage::Attachment" : ""
 	EmploymentActivity ||--}o "ActiveStorage::Attachment" : ""
-	JobTrainingActivity ||--}o "ActiveStorage::Attachment" : ""
 	VolunteeringActivity ||--}o "ActiveStorage::Attachment" : ""
+	WorkProgramActivity ||--}o "ActiveStorage::Attachment" : ""
 	"ActiveStorage::Blob" ||--}o "ActiveStorage::VariantRecord" : ""
 	"ActiveStorage::Blob" o|..|o "ActiveStorage::Blob" : ""
 	ActivityFlow ||--}o EducationActivity : ""
 	ActivityFlow ||--}o EmploymentActivity : ""
-	ActivityFlow ||--}o JobTrainingActivity : ""
 	ActivityFlow ||--}o VolunteeringActivity : ""
+	ActivityFlow ||--}o WorkProgramActivity : ""
 	CbvApplicant ||--}o ActivityFlow : ""
 	Identity o|--}o ActivityFlow : ""
 	ActivityFlowInvitation o|--}o ActivityFlow : ""
 	ActivityFlow o|..}o HouseholdMember : ""
 	ActivityFlow o|--}o VolunteeringActivity : ""
-	ActivityFlow o|--}o JobTrainingActivity : ""
+	ActivityFlow o|--}o WorkProgramActivity : ""
 	ActivityFlow o|--}o EducationActivity : ""
 	ActivityFlow o|--}o EmploymentActivity : ""
 	ActivityFlow ||--}o PayrollAccount : ""
@@ -417,8 +422,6 @@ erDiagram
 	EmploymentActivity o|..}o "ActiveStorage::Blob" : ""
 	EmploymentActivity ||--}o EmploymentActivityMonth : ""
 	Household ||--}o HouseholdMember : ""
-	JobTrainingActivity o|..}o "ActiveStorage::Blob" : ""
-	JobTrainingActivity ||--}o JobTrainingActivityMonth : ""
 	PayrollAccount ||--}o WebhookEvent : ""
 	"SolidQueue::BlockedExecution" o|--|o "SolidQueue::Semaphore" : ""
 	"SolidQueue::Process" ||--}o "SolidQueue::ClaimedExecution" : ""
@@ -432,3 +435,5 @@ erDiagram
 	"SolidQueue::RecurringTask" o|--}o "SolidQueue::RecurringExecution" : ""
 	VolunteeringActivity o|..}o "ActiveStorage::Blob" : ""
 	VolunteeringActivity ||--}o VolunteeringActivityMonth : ""
+	WorkProgramActivity o|..}o "ActiveStorage::Blob" : ""
+	WorkProgramActivity ||--}o WorkProgramActivityMonth : ""

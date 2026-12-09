@@ -5,7 +5,7 @@ RSpec.describe ActivityDocumentsService do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       confirmation_code: "SANDBOX123"
@@ -65,8 +65,8 @@ RSpec.describe ActivityDocumentsService do
   it "does not number the same document name used by different activity types" do
     volunteering = create(:volunteering_activity, activity_flow: activity_flow)
     attach_document(volunteering, "Timesheet.pdf")
-    job_training = create(:job_training_activity, activity_flow: activity_flow)
-    attach_document(job_training, "Timesheet.pdf")
+    work_program = create(:work_program_activity, activity_flow: activity_flow)
+    attach_document(work_program, "Timesheet.pdf")
 
     expect(described_class.new(activity_flow).all.map(&:file_name)).to eq([
       "SANDBOX123_community_service_timesheet.pdf",
@@ -93,10 +93,10 @@ RSpec.describe ActivityDocumentsService do
   it "records the activity each document belongs to" do
     volunteering = create(:volunteering_activity, activity_flow: activity_flow)
     attach_document(volunteering, "Time Sheet.pdf")
-    job_training = create(:job_training_activity, activity_flow: activity_flow)
-    attach_document(job_training, "Enrollment Letter.pdf")
+    work_program = create(:work_program_activity, activity_flow: activity_flow)
+    attach_document(work_program, "Enrollment Letter.pdf")
 
-    expect(described_class.new(activity_flow).all.map(&:activity)).to eq([ volunteering, job_training ])
+    expect(described_class.new(activity_flow).all.map(&:activity)).to eq([ volunteering, work_program ])
   end
 
   it "excludes documents attached to draft activities" do
@@ -113,5 +113,20 @@ RSpec.describe ActivityDocumentsService do
       content_type: Marcel::MimeType.for(name: filename)
     )
     activity.document_uploads_attachments.order(:id).last
+  end
+
+  it "excludes documents that failed the security scan" do
+    volunteering = create(:volunteering_activity, activity_flow: activity_flow)
+    rejected = attach_document(volunteering, "Rejected.pdf")
+    attach_document(volunteering, "Clean.pdf")
+
+    allow(DocumentScanStatusService).to receive(:call) do |blob|
+      status = blob == rejected.blob ? DocumentScanStatusService::REJECTED : DocumentScanStatusService::CLEAN
+      DocumentScanStatusService::Result.new(status, nil)
+    end
+
+    expect(described_class.new(activity_flow).all.map(&:file_name)).to eq([
+      "SANDBOX123_community_service_clean.pdf"
+    ])
   end
 end

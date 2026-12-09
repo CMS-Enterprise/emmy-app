@@ -1,0 +1,5 @@
+<%= link_to t("activities.education.review.edit"), edit_path, class: class_names,
+  aria: { label: t("activities.education.review.edit_term_details",
+    school_name: term.school_name,
+    term_begin: I18n.l(term.term_begin, format: :month_year),
+    term_end: I18n.l(term.term_end, format: :month_year)) } %>

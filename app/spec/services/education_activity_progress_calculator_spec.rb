@@ -135,7 +135,14 @@ RSpec.describe EducationActivityProgressCalculator do
           let(:supplemental_status) { "less_than_half_time" }
           let(:credit_hours) { BigDecimal("2.5") }
 
-          it "converts fractional credits to community engagement hours" do
+          before do
+            create(:nsc_enrollment_term, :enrolled, education_activity: education_activity,
+              school_name: "Former College", school_certified_on: month_start)
+            create(:nsc_enrollment_term, enrollment_status: :withdrawn, education_activity: education_activity,
+              school_name: "Former College", school_certified_on: month_start + 1.day)
+          end
+
+          it "credits the current school's fractional hours after withdrawal from another school" do
             expect(calculator.progress_hours_for_month(month_start)).to eq(credit_hours * EducationActivity::CREDIT_HOUR_CE_MULTIPLIER)
           end
         end

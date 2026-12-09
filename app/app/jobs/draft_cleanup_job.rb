@@ -3,7 +3,7 @@ class DraftCleanupJob < ApplicationJob
 
   def perform
     cutoff = CUTOFF.ago
-    [ VolunteeringActivity, JobTrainingActivity, EmploymentActivity, EducationActivity ].each do |klass|
+    [ VolunteeringActivity, WorkProgramActivity, EmploymentActivity, EducationActivity ].each do |klass|
       klass.where(draft: true, created_at: ...cutoff).destroy_all
     end
     PayrollAccount.where(draft: true, created_at: ...cutoff).destroy_all

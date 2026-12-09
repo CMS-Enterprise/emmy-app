@@ -9,7 +9,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 1
     )
@@ -127,7 +127,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0,
         reporting_window_months: 6
       )
@@ -150,17 +150,20 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
   end
 
   describe "GET #edit with mixed enrollment statuses" do
+    let(:enrollment_status) { "enrolled" }
+
     before do
+      enrollment_term.update!(credit_hours: 0)
       create(:nsc_enrollment_term,
         education_activity: education_activity,
         enrollment_status: "half_time",
         school_name: "Pine Valley College")
     end
 
-    it "shows checkbox when half-time and less-than-half-time terms are both present" do
-      get :edit, params: { education_id: education_activity.id, id: 0 }
+    it "restores the no-classes checkbox when editing a term saved with zero hours" do
+      get :edit, params: { education_id: education_activity.id, id: 0, from_review: 1 }
 
-      expect(response.body).to include("no_hours")
+      expect(page_content).to have_checked_field("no_hours")
     end
   end
 
@@ -180,7 +183,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
         create(
           :activity_flow,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 6
         )
@@ -332,7 +335,7 @@ RSpec.describe Activities::Education::TermCreditHoursController, type: :controll
         create(
           :activity_flow,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 6
         )

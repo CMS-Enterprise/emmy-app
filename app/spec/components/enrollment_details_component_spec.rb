@@ -14,8 +14,16 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
   end
   let(:terms) { [ latest, older ] }
 
+  it "keeps the initial details in one table without review headings or hours" do
+    expect(rendered.css("table").first).to have_text(latest.school_name.titlecase)
+    expect(rendered).to have_no_selector("h3", text: I18n.t("activities.summary.education.term_details"))
+    expect(rendered).to have_no_selector("h3", text: I18n.t("activities.summary.education.enrollment_details"))
+    expect(rendered).to have_no_text(I18n.t("activities.summary.education.term_credit_hours"))
+    expect(rendered).to have_no_text(I18n.t("activities.summary.education.community_engagement_hours"))
+  end
+
   it "shows the latest certified status in the main enrollment table" do
-    expect(rendered.css("table").first).to have_text("Withdrawn (As of September 15, 2026)", normalize_ws: true)
+    expect(rendered.css("table").first).to have_text("Withdrawn (as of September 15, 2026)", normalize_ws: true)
     expect(rendered.css("table").first).to have_no_text("Full-time")
   end
 
@@ -24,9 +32,10 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     expect(rendered.css("table").first).to have_text(I18n.l(latest.term_end, format: :long))
   end
 
-  it "puts previous statuses in a collapsed history accordion" do
-    expect(rendered).to have_selector("button[aria-expanded='false']", text: "View enrollment history")
-    expect(rendered.css(".usa-accordion__content")).to have_text("Full-time (As of September 1, 2026)", normalize_ws: true)
+  it "puts previous statuses and description in a collapsed history accordion" do
+    expect(rendered).to have_selector("button[aria-expanded='false']", text: "Enrollment status history (1)")
+    expect(rendered.css(".usa-accordion__content")).to have_text("All statuses listed in the term count toward your eligibility.")
+    expect(rendered.css(".usa-accordion__content")).to have_text("Full-time (as of September 1, 2026)", normalize_ws: true)
     expect(rendered.css(".usa-accordion__content")).to have_no_text("Withdrawn")
   end
 
@@ -35,8 +44,8 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
   end
 
   it "italicizes the parenthesized certification dates in the current status and history" do
-    expect(rendered.css("table").first).to have_selector("em", text: "(As of September 15, 2026)")
-    expect(rendered.css(".usa-accordion__content")).to have_selector("em", text: "(As of September 1, 2026)")
+    expect(rendered.css("table").first).to have_selector("em", text: "(as of September 15, 2026)")
+    expect(rendered.css(".usa-accordion__content")).to have_selector("em", text: "(as of September 1, 2026)")
   end
 
   context "when creation order differs from certification order" do
@@ -61,8 +70,8 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
 
     it "orders history by certification date, newest first" do
       rows = rendered.css(".usa-accordion__content tbody tr")
-      expect(rows.first).to have_text("Half-time (As of September 8, 2026)", normalize_ws: true)
-      expect(rows.last).to have_text("Full-time (As of September 1, 2026)", normalize_ws: true)
+      expect(rows.first).to have_text("Half-time (as of September 8, 2026)", normalize_ws: true)
+      expect(rows.last).to have_text("Full-time (as of September 1, 2026)", normalize_ws: true)
     end
   end
 
@@ -76,7 +85,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
       expect(rendered).to have_selector("h2", text: "Enrollment #1 information")
       expect(rendered).to have_selector("h2", text: "Enrollment #2 information")
       expect(rendered).to have_text("Other College", count: 1)
-      expect(rendered).to have_button("View enrollment history", count: 1)
+      expect(rendered).to have_button("Enrollment status history (1)", count: 1)
     end
   end
 
@@ -89,7 +98,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
 
     it "keeps the other term separate" do
       expect(rendered).to have_selector("h2", text: "Enrollment #2 information")
-      expect(rendered).to have_button("View enrollment history", count: 1)
+      expect(rendered).to have_button("Enrollment status history (1)", count: 1)
     end
   end
 
@@ -97,7 +106,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     let(:terms) { [ latest ] }
 
     it "omits the history accordion" do
-      expect(rendered).to have_no_button("View enrollment history")
+      expect(rendered).to have_no_button("Enrollment status history")
     end
   end
 
@@ -110,20 +119,22 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
       expect(enrollment_table).to have_text(latest.school_name.titlecase)
       expect(enrollment_table).to have_text(I18n.l(latest.term_begin, format: :long))
       expect(enrollment_table).to have_text(I18n.l(latest.term_end, format: :long))
-      expect(enrollment_table).to have_no_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))
+      expect(enrollment_table).to have_no_text(I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status"))
     end
 
     it "keeps other statuses in enrollment history" do
-      expect(rendered).to have_button(I18n.t("activities.education.edit.enrollment_history"))
+      expect(rendered).to have_button(I18n.t("activities.education.edit.enrollment_history", count: 1))
       expect(rendered).to have_selector(".usa-accordion__content", text: older.enrollment_status_display)
+      expect(rendered).to have_selector(".usa-accordion__content tr", text: I18n.t("components.enrollment_term_table_component.enrollment_history_status"))
     end
 
     context "when the previous status is also enrolled" do
       before { older.update!(enrollment_status: :enrolled) }
 
       it "hides status rows and the empty history accordion" do
-        expect(rendered).to have_no_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))
-        expect(rendered).to have_no_button(I18n.t("activities.education.edit.enrollment_history"))
+        expect(rendered).to have_selector("table", count: 1)
+        expect(rendered).to have_no_text(I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status"))
+        expect(rendered).to have_no_button("Enrollment status history")
       end
     end
   end
@@ -133,7 +144,8 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
 
     it "expands history and shows the previous enrolled status" do
       expect(rendered).to have_text(latest.enrollment_status_display)
-      expect(rendered).to have_selector("button[aria-expanded='true']", text: "View enrollment history")
+      expect(rendered).to have_selector("button[aria-expanded='true']", text: "Enrollment status history")
+      expect(rendered).to have_no_button(I18n.t("activities.education.edit.enrollment_history", count: 0))
       expect(rendered.css(".usa-accordion__content")).to have_text(older.enrollment_status_display)
     end
   end
@@ -148,7 +160,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     it "expands history with both enrolled and other statuses" do
       expect(rendered).to have_selector(".usa-accordion__content", text: older.enrollment_status_display)
       expect(rendered.css(".usa-accordion__content")).to have_text(enrolled_history.enrollment_status_display)
-      expect(rendered).to have_selector("button[aria-expanded='true']", text: "View enrollment history")
+      expect(rendered).to have_selector("button[aria-expanded='true']", text: "Enrollment status history")
     end
   end
 
@@ -177,7 +189,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     end
 
     it "preserves the existing omission of enrolled history" do
-      expect(rendered).to have_no_button("View enrollment history")
+      expect(rendered).to have_no_button("Enrollment status history")
     end
   end
 
@@ -189,7 +201,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
 
     it "keeps both enrollments and shows only the other status row" do
       expect(rendered).to have_text(enrolled_term.school_name)
-      expect(rendered).to have_selector("tr", text: I18n.t("components.enrollment_term_table_component.enrollment_status"), count: 1)
+      expect(rendered).to have_selector("tr", text: I18n.t("components.enrollment_term_table_component.most_recent_enrollment_status"), count: 1)
       expect(rendered).to have_text(latest.enrollment_status_display)
       expect(rendered).to have_no_text(enrolled_term.enrollment_status_display)
     end
@@ -199,7 +211,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     before { older.update!(enrollment_status: :withdrawn) }
 
     it "keeps the earlier certification in history" do
-      expect(rendered.css(".usa-accordion__content")).to have_text("Withdrawn (As of September 1, 2026)", normalize_ws: true)
+      expect(rendered.css(".usa-accordion__content")).to have_text("Withdrawn (as of September 1, 2026)", normalize_ws: true)
     end
   end
 
@@ -209,7 +221,7 @@ RSpec.describe EnrollmentDetailsComponent, type: :component do
     it "prefers the dated record without inventing a historical certification date" do
       expect(rendered.css("table").first).to have_text("Withdrawn")
       expect(rendered.css(".usa-accordion__content")).to have_text("Full-time")
-      expect(rendered.css(".usa-accordion__content")).to have_no_text("As of")
+      expect(rendered.css(".usa-accordion__content")).to have_no_text("as of")
     end
   end
 end

@@ -5,7 +5,7 @@ RSpec.describe Transmitters::HttpDocumentTransmitter do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       confirmation_code: "SANDBOX123"

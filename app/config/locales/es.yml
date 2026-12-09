@@ -514,7 +514,8 @@ es:
       company_id: No sé el ID de mi empresa
       credentials: No me siento cómodo ingresando mis credenciales de inicio de sesión
       employer: No puedo encontrar el empleador correcto
-      feedback: Informe de comentarios o errores
+      feedback_description: Ayúdenos a mejorar esta experiencia.
+      feedback_heading: "¿Sigue teniendo problemas?"
       password: No sé mi contraseña
       provider: No sé quién es mi proveedor de nómina
       select_prompt: 'Seleccione una de las siguientes opciones:'
@@ -673,6 +674,8 @@ es:
       sandbox: Medicaid
     footer:
       feedback: Compartir comentarios
+      privacy_policy: Política de privacidad
+      terms_of_service: Términos de servicio
     header:
       aria_label: Menú principal
       cbv_flow_title:

@@ -59,7 +59,7 @@ gem "faker", "~> 3.8"
 # Use Sass to process CSS
 # gem "sassc-rails"
 
-gem "datadog", "~> 2.48", require: false
+gem "datadog", "~> 2.49", require: false
 gem "mixpanel-ruby"
 gem "newrelic_rpm"
 gem "rails_semantic_logger", require: false
@@ -129,6 +129,7 @@ group :test do
   gem "climate_control", "~> 1.0"
   gem "webmock", ">= 3.24.0"
   gem "factory_bot", "~> 6.6"
+  gem "percy-capybara", "~> 5.0", require: false
   gem "rails-controller-testing"
   gem "vcr"
 end

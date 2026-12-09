@@ -52,12 +52,13 @@ RSpec.describe "Help Features", :js, type: :feature do
         expect(page).to have_link(I18n.t("help.index.credentials"))
 
         # Verify feedback link opens in new tab with correct URL
-        feedback_link = find_link(I18n.t("help.index.feedback"))
+        feedback_link = find_link(I18n.t("shared.footer.feedback"))
         feedback_uri = URI.parse(feedback_link[:href])
         expect(feedback_uri.path).to eq("/feedback")
         expect(CGI.parse(feedback_uri.query)["referer"]).to eq([ current_url ])
         expect(feedback_link[:target]).to eq("_blank")
       end
+      take_percy_snapshot("Income Verification - help menu")
     end
 
     it "can navigate between help topics" do
@@ -69,6 +70,7 @@ RSpec.describe "Help Features", :js, type: :feature do
       within(".usa-modal__content") do
         click_link I18n.t("help.index.username")
         verify_page(page, title: I18n.t("help.show.username.title"))
+        take_percy_snapshot("Income Verification - help topic")
 
         click_link I18n.t("help.show.go_back")
         verify_page(page, title: I18n.t("help.index.title"))

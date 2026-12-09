@@ -14,6 +14,7 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
   before do
     visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+    flow.update!(created_at: Time.zone.local(2026, 1, 26))
     activity.update_selected_months!([ flow.reporting_months.first ])
     create(:employment_activity_month, employment_activity: activity, month: flow.reporting_months.first, hours: 10, gross_income: 100)
     visit new_activities_flow_income_employment_document_upload_path(employment_id: activity)
@@ -21,9 +22,11 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
   end
 
   it "lets the user go back, dismiss with Escape, and explicitly continue to review" do
+    take_percy_snapshot("Document upload - no files")
     click_button I18n.t("activities.document_uploads.new.continue")
     expect(page).to have_selector("[role='dialog'][aria-modal='true']", text: heading)
     expect(page).to be_axe_clean
+    take_percy_snapshot("Document upload - continue without files")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.go_back")
     expect(page).to have_no_text(heading)
     expect(page).to have_selector("#document-upload-continue:focus")
@@ -64,6 +67,7 @@ RSpec.describe "Continuing without supporting documents", :js, type: :feature do
     expect(page).to have_no_text(heading)
     expect(page.evaluate_script("window.uploadSubmissionCount")).to eq(0)
     expect(page).to have_current_path(new_activities_flow_income_employment_document_upload_path(employment_id: activity))
+    take_percy_snapshot("Document upload - session warning")
     click_button I18n.t("session_timeout.modal.extend_button")
     verify_page(page, title: upload_title, skip_axe_rules: %w[heading-order])
   end

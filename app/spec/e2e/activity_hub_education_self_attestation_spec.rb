@@ -27,12 +27,14 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     # --- Step 1: Create a new self-attested education activity ---
     visit activities_flow_education_add_your_education_path
     verify_page(page, title: I18n.t("activities.education.add_your_education.show.header"))
+    take_percy_snapshot("Education - choose education type")
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.education.add_your_education.show.header"))
     expect(page).to have_selector(".usa-alert--error.usa-alert--slim", text: I18n.t("shared.next_path.notice_no_answer"))
     find("label[for='add_education_method_high_school_ged']").click
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.education.new.title"))
+    take_percy_snapshot("Education - school details")
     fill_in I18n.t("activities.education.new.school_name"), with: "University of Illinois"
     fill_in I18n.t("activities.education.new.street_address"), with: "601 E John St"
     fill_in I18n.t("activities.education.new.city"), with: "Champaign"
@@ -46,12 +48,14 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
 
     term_title = I18n.t("activities.education.add_your_term.edit.title", school_name: "University of Illinois")
     verify_page(page, title: term_title)
+    take_percy_snapshot("Education - term details")
     click_button I18n.t("activities.education.add_your_term.edit.continue")
     expect(page).to have_selector("#education_activity_self_attested_enrollment_status_error",
       text: I18n.t("activerecord.errors.models.education_activity.attributes.self_attested_enrollment_status.inclusion"), exact_text: true)
     verify_page(page, title: term_title)
     expect(page).to have_no_selector(".usa-alert--error")
     expect(page).to have_selector("#education_activity_self_attested_term_start:focus")
+    take_percy_snapshot("Education - incomplete term details")
 
     fill_in I18n.t("activities.education.add_your_term.edit.term_start"), with: "55/2026"
     fill_in I18n.t("activities.education.add_your_term.edit.term_end"), with: flow.reporting_months.last.strftime("%m/%Y")
@@ -94,6 +98,7 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     end
     click_button I18n.t("activities.education.review.ce_explainer_title")
     expect(page).to have_text(I18n.t("activities.education.review.ce_explainer_body"))
+    take_percy_snapshot("Education - self-attested review")
 
     # --- Step 2: Save and return to the hub ---
     click_button I18n.t("activities.education.review.save")
@@ -150,7 +155,7 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     expect(page).to have_content "601 E John St, Champaign, IL"
 
     # Edit the term from review
-    within(".activity-review-edit-header", text: I18n.t("activities.education.review.additional_details")) do
+    within(".activity-review-edit-header", text: I18n.t("activities.summary.education.term_details")) do
       click_link I18n.t("activities.hub.edit")
     end
     verify_page(page, title: I18n.t("activities.education.add_your_term.edit.title", school_name: "Updated University of Illinois"))
@@ -171,10 +176,11 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     visit activities_flow_summary_path
     verify_page(page, title: I18n.t("activities.summary.title"))
     expect(page).to have_selector("tr", text: "#{I18n.t('activities.summary.education.contact_title')} Academic advisor", normalize_ws: true)
-    within("table", text: I18n.t("activities.education.add_your_term.edit.term_start")) do
-      expect(page).to have_text(I18n.l(education_activity.self_attested_term_start, format: :month_year))
-      expect(page).to have_text(I18n.l(education_activity.self_attested_term_end, format: :month_year))
-      expect(page).to have_selector("tr", text: "#{I18n.t('activities.education.review.credit_hours')} #{ApplicationHelper.format_decimal_amount(education_activity.credit_hours)}", normalize_ws: true)
+    within("table", text: I18n.t("activities.summary.education.term_details")) do
+      expect(page).to have_text(I18n.l(education_activity.self_attested_term_start, format: :long))
+      expect(page).to have_text(I18n.l(education_activity.self_attested_term_end, format: :long))
+      expect(page).to have_selector("td[data-label='#{I18n.t('activities.summary.education.credit_hours_self_attested')}']",
+        text: ApplicationHelper.format_decimal_amount(education_activity.credit_hours).to_s, exact_text: true)
     end
   end
 end

@@ -63,13 +63,18 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
       expect(page).to have_text(income_body)
       expect(page).to have_text(requirements_body)
       verify_page(page, title: I18n.t("activities.hub.common_questions.heading"))
+      take_percy_snapshot("Activity Hub - common questions expanded")
     end
 
     it "opens the review page when activities have been added" do
       open_hub
-      create(:volunteering_activity, activity_flow: ActivityFlow.last)
+      take_percy_snapshot("Activity Hub - empty")
+      activity = create(:volunteering_activity, activity_flow: ActivityFlow.last)
+      activity_month = create(:volunteering_activity_month, volunteering_activity: activity, hours: 20)
       visit activities_flow_root_path
       verify_page(page, title: I18n.t("activities.hub.title"))
+      expect(page).to have_content(I18n.t("activities.hub.cards.hours", count: ApplicationHelper.format_decimal_amount(activity_month.hours)))
+      take_percy_snapshot("Activity Hub - community service added")
 
       expect(page).to have_button(I18n.t("activities.hub.review_and_submit"))
       click_button I18n.t("activities.hub.review_and_submit")
@@ -77,6 +82,9 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
       expect(page).to have_selector("h1 + p",
         text: I18n.t("activities.summary.description", agency_name: I18n.t("shared.agency_full_name.sandbox")),
         exact_text: true, normalize_ws: true)
+      expect(page).to have_selector("td[data-label='#{I18n.t("activities.summary.community_service.community_engagement_hours")}']",
+        text: ApplicationHelper.format_decimal_amount(activity_month.hours).to_s, exact_text: true)
+      take_percy_snapshot("Activity Hub - review and submit")
     end
   end
 
@@ -87,6 +95,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
 
     visit activities_flow_entry_path(client_agency_id: "sandbox") # This would normally be inferred
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+    take_percy_snapshot("Community Engagement - entry")
     click_link I18n.t("activities.entries.show.continue")
 
     verify_page(page, title: I18n.t("activities.hub.title"))
@@ -105,10 +114,12 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.community_service.new_title"))
     organization_field = find_field(I18n.t("activities.community_service.organization_name"))
     expect(organization_field[:required]).to be_truthy
+    take_percy_snapshot("Community service - organization details")
     click_button I18n.t("activities.community_service.continue")
     verify_page(page, title: I18n.t("activities.community_service.new_title"))
     expect(page).to have_selector("#volunteering_activity_organization_name_error",
       text: I18n.t("activerecord.errors.models.volunteering_activity.attributes.organization_name.blank"))
+    take_percy_snapshot("Community service - missing organization")
     fill_in I18n.t("activities.community_service.organization_name"), with: "Helping Hands"
     fill_in I18n.t("activities.community_service.street_address"), with: "123 Main St"
     fill_in I18n.t("activities.community_service.city"), with: "Springfield"
@@ -121,6 +132,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
 
     verify_page(page, title: I18n.t("activities.community_service.hours_input.heading",
       month: I18n.l(flow.reporting_months.first, format: :month_year), organization: "Helping Hands"))
+    take_percy_snapshot("Community service - monthly hours")
     fill_in I18n.t("activities.community_service.hours_input.hours_label", month: I18n.l(flow.reporting_months.first, format: :month_year)), with: "20"
     click_button I18n.t("activities.community_service.hours_input.continue")
 
@@ -134,6 +146,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
 
     expect(page).to have_content(I18n.t("activities.document_uploads.heading", document_count: 1))
     expect(page).to have_content("document_upload.pdf")
+    take_percy_snapshot("Document upload - file attached")
     click_button I18n.t("activities.document_uploads.new.continue")
 
     # Review page
@@ -141,6 +154,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     expect(page).to have_content "123 Main St, Springfield, IL"
     expect(page).to have_content "Jane Doe"
     expect(page).to have_content "jane@example.com"
+    take_percy_snapshot("Community service - review")
     click_button I18n.t("activities.community_service.review.save")
 
     verify_page(page, title: I18n.t("activities.hub.title"))
@@ -152,20 +166,22 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     within("[data-activity-type='work_programs']") do
       click_button I18n.t("activities.hub.add")
     end
-    verify_page(page, title: I18n.t("activities.job_training.new.title"))
-    fill_in I18n.t("activities.job_training.form.organization_name"), with: "Career Center"
-    fill_in I18n.t("activities.job_training.form.program_name"), with: "Resume Workshop"
-    fill_in I18n.t("activities.job_training.form.street_address"), with: "123 Main St"
-    fill_in I18n.t("activities.job_training.form.city"), with: "Baton Rouge"
-    fill_in I18n.t("activities.job_training.form.state"), with: "Louisiana"
-    fill_in I18n.t("activities.job_training.form.zip_code"), with: "70801"
-    fill_in I18n.t("activities.job_training.form.contact_name"), with: "Jane Trainer"
-    fill_in I18n.t("activities.job_training.form.contact_email"), with: "jane@example.com"
-    click_button I18n.t("activities.job_training.form.continue")
+    verify_page(page, title: I18n.t("activities.work_programs.new.title"))
+    take_percy_snapshot("Work program - program details")
+    fill_in I18n.t("activities.work_programs.form.organization_name"), with: "Career Center"
+    fill_in I18n.t("activities.work_programs.form.program_name"), with: "Resume Workshop"
+    fill_in I18n.t("activities.work_programs.form.street_address"), with: "123 Main St"
+    fill_in I18n.t("activities.work_programs.form.city"), with: "Baton Rouge"
+    fill_in I18n.t("activities.work_programs.form.state"), with: "Louisiana"
+    fill_in I18n.t("activities.work_programs.form.zip_code"), with: "70801"
+    fill_in I18n.t("activities.work_programs.form.contact_name"), with: "Jane Trainer"
+    fill_in I18n.t("activities.work_programs.form.contact_email"), with: "jane@example.com"
+    click_button I18n.t("activities.work_programs.form.continue")
 
     verify_page(page, title: I18n.t("activities.work_programs.hours_input.heading",
       month: I18n.l(flow.reporting_months.first, format: :month_year),
       organization: "Resume Workshop"))
+    take_percy_snapshot("Work program - monthly hours")
     fill_in I18n.t("activities.work_programs.hours_input.hours_label", month: I18n.l(flow.reporting_months.first, format: :month_year)), with: "6"
     click_button I18n.t("activities.work_programs.hours_input.continue")
 
@@ -183,6 +199,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
     verify_page(page, title: I18n.t("activities.work_programs.review.title", program_name: "Resume Workshop"))
+    take_percy_snapshot("Work program - review")
     click_button I18n.t("activities.work_programs.review.save")
     verify_page(page, title: I18n.t("activities.hub.title"))
     expect(page).to have_content "Resume Workshop"
@@ -225,7 +242,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.summary.title"))
 
     volunteering = flow.volunteering_activities.last
-    job_training = flow.job_training_activities.last
+    work_program = flow.work_program_activities.last
 
     expect(page).to have_content volunteering.organization_name
     expect(page).to have_content volunteering.formatted_address
@@ -233,26 +250,30 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     expect(page).to have_content volunteering.coordinator_email
     expect(page).to have_content I18n.l(flow.reporting_months.first, format: :month_year)
     expect(page).to have_content I18n.l(flow.reporting_months.second, format: :month_year)
-    expect(page).to have_content job_training.program_name
+    expect(page).to have_content work_program.program_name
     expect(page).to have_content "Gainesville Wrecking"
     expect(page).to have_content "Donny Spears"
     expect(page).to have_content "$500.00"
+    take_percy_snapshot("Community Engagement - review with multiple activity types")
 
     # /activities/summary
     click_button I18n.t("activities.summary.submit", agency_name: I18n.t("shared.agency_full_name.sandbox"))
     verify_page(page, title: I18n.t("activities.summary.title"))
     expect(page).to have_content I18n.t("activities.submit.consent_required")
+    take_percy_snapshot("Community Engagement - missing consent")
     find("label[for='activity_flow_consent_to_submit']").click
     click_button I18n.t("activities.summary.submit", agency_name: I18n.t("shared.agency_full_name.sandbox"))
 
     # /activities/success
     verify_page(page, title: I18n.t("activities.success.show.title", agency_name: agency_name))
     expect(page).to have_content I18n.t("activities.success.show.download_pdf")
+    take_percy_snapshot("Community Engagement - confirmation")
   end
 
   def add_self_attested_employment_activity
     within("[data-activity-type='employment']") { click_button I18n.t("activities.hub.add") }
     verify_page(page, title: I18n.t("activities.employment.add_your_work.show.header"))
+    take_percy_snapshot("Community Engagement - add work")
     find("label[for='add_work_method_enter_paid_manually']").click
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.employment_info.title"))
@@ -322,8 +343,11 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     find("label[for='add_work_method_connect_automatically']").click
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.income.employer_searches.show.header"))
+    take_percy_snapshot("Community Engagement - employer search")
     click_link I18n.t("activities.activity_header_component.exit")
     within("#exit-confirmation-modal") do
+      expect(page).to have_button(I18n.t("activities.activity_header_component.modal.back_button"))
+      take_percy_snapshot("Community Engagement - exit confirmation")
       click_button I18n.t("activities.activity_header_component.modal.back_button")
     end
     expect(page).to have_no_selector("#exit-confirmation-modal.is-visible")
@@ -355,9 +379,11 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     end
     # /activities/income/synchronizations
     verify_page(page, title: I18n.t("activities.income.synchronizations.show.header"), wait: 15)
+    take_percy_snapshot("Community Engagement - syncing payroll")
     # /activities/income/payment_details
     @e2e.replay_webhooks
     verify_page(page, title: I18n.t("activities.income.payment_details.show.header", employer_name: ""), wait: 60)
+    take_percy_snapshot("Community Engagement - pay details")
     payment_details_url = page.current_url
     click_link I18n.t("activities.activity_header_component.back")
     verify_page(page, title: I18n.t("activities.income.employer_searches.show.header"))
@@ -407,6 +433,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     click_button I18n.t("continue")
 
     verify_page(page, title: I18n.t("activities.education.verify.header"))
+    take_percy_snapshot("Education - verify enrollment")
 
     performing_active_jobs do
       click_button I18n.t("activities.education.verify.continue")
@@ -414,6 +441,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     end
     expect(page).to have_content I18n.t("activities.education.error.enter_manually_button")
     expect(page).to have_content I18n.t("activities.education.error.retry_button")
+    take_percy_snapshot("Education - enrollment lookup failed")
 
     expect(EducationActivity.last.education_type).to eq("college_or_university")
     click_link I18n.t("activities.education.error.enter_manually_button")
@@ -440,7 +468,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.hub.title"))
 
     current_flow = ActivityFlow.order(created_at: :desc).first
-    education_activity = create(:education_activity, activity_flow: current_flow)
+    education_activity = create(:education_activity, activity_flow: current_flow, credit_hours: 4, additional_comments: nil)
     create(:nsc_enrollment_term, education_activity:)
 
     visit activities_flow_root_path
@@ -450,6 +478,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     click_button I18n.t("activities.hub.review_and_submit")
     verify_page(page, title: I18n.t("activities.summary.title"))
     expect(page).to have_content "Test University"
+    take_percy_snapshot("Community Engagement - review with education")
 
     click_button I18n.t("activities.summary.submit", agency_name: I18n.t("shared.agency_full_name.sandbox"))
     expect(page).to have_selector(".usa-checkbox > .usa-error-message", text: I18n.t("activities.submit.consent_required"))

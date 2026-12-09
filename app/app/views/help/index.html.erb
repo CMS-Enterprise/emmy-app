@@ -9,7 +9,5 @@
   <%= render "help/help_topic_link", topic: "provider", text: t("help.index.provider") %>
   <%= render "help/help_topic_link", topic: "credentials", text: t("help.index.credentials") %>
 
-  <%= link_to feedbacks_path(referer: request.original_url), class: "usa-button help-modal__button", target: "_blank" do %>
-    <%= t("help.index.feedback") %>
-  <% end %>
+  <%= render "help/feedback_section" %>
 <% end %>

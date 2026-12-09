@@ -9,7 +9,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 1
     )
@@ -35,13 +35,13 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
   end
 
   describe "empty upload confirmation" do
-    let(:activity) { create(:job_training_activity, activity_flow: activity_flow) }
+    let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
     let(:rendered) { Capybara.string(response.body) }
 
     context "in a tokenized flow" do
       before do
         activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
-        get :new, params: { job_training_id: activity.id }
+        get :new, params: { work_program_id: activity.id }
       end
 
       it "renders a confirmation dialog whose submit button belongs to the upload form" do
@@ -52,7 +52,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     end
 
     context "in a generic flow" do
-      before { get :new, params: { job_training_id: activity.id } }
+      before { get :new, params: { work_program_id: activity.id } }
 
       it "does not add the confirmation modal" do
         expect(rendered).to have_no_selector("#empty-document-upload-modal", visible: :all)
@@ -62,30 +62,30 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
   end
 
   describe "work program tracking" do
-    let(:activity) { create(:job_training_activity, activity_flow: activity_flow) }
+    let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
 
     before { allow(controller).to receive(:track_event).and_call_original }
 
     it "tracks the upload view and enables shared navigation tracking" do
-      get :new, params: { job_training_id: activity.id }
+      get :new, params: { work_program_id: activity.id }
 
-      expect(controller).to have_received(:track_event).with(TrackEvent::WorkProgramDocumentUploadViewed, job_training_activity_id: activity.id)
+      expect(controller).to have_received(:track_event).with(TrackEvent::WorkProgramDocumentUploadViewed, work_program_activity_id: activity.id)
       expect(Capybara.string(response.body)).to have_selector('[data-activity-flow-header-track-event-prefix-value="WorkProgram"]')
     end
 
     it "tracks continuing without attachments" do
-      post :create, params: { job_training_id: activity.id }
+      post :create, params: { work_program_id: activity.id }
 
       expect(controller).to have_received(:track_event).with(TrackEvent::WorkProgramDocumentUploadSubmitted,
-        job_training_activity_id: activity.id, document_count: 0)
+        work_program_activity_id: activity.id, document_count: 0)
     end
 
     it "tracks successful uploads without sending file contents or names" do
-      post :create, params: { job_training_id: activity.id,
+      post :create, params: { work_program_id: activity.id,
         activity: { document_uploads: [ fixture_file_upload("document_upload.pdf", "application/pdf") ] } }
 
       expect(controller).to have_received(:track_event).with(TrackEvent::WorkProgramDocumentUploadSubmitted,
-        job_training_activity_id: activity.id, document_count: 1)
+        work_program_activity_id: activity.id, document_count: 1)
     end
 
     it "tracks upload validation errors without counting a successful submission" do
@@ -95,10 +95,10 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         false
       end
 
-      post :create, params: { job_training_id: activity.id, activity: { document_uploads: [ fixture_file_upload("document_upload.pdf", "application/pdf") ] } }
+      post :create, params: { work_program_id: activity.id, activity: { document_uploads: [ fixture_file_upload("document_upload.pdf", "application/pdf") ] } }
 
       expect(controller).to have_received(:track_event).once.with(TrackEvent::WorkProgramDocumentUploadValidationFailed,
-        job_training_activity_id: activity.id, error_fields: %w[document_uploads])
+        work_program_activity_id: activity.id, error_fields: %w[document_uploads])
     end
   end
 
@@ -145,6 +145,20 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         .to eq(I18n.t("activities.document_uploads.new.errors.multiple_files"))
     end
 
+    it "gives the client-side scan-rejection tracking its event prefix and activity context" do
+      volunteering_activity = create(:volunteering_activity, activity_flow: activity_flow)
+      create(:volunteering_activity_month, volunteering_activity: volunteering_activity, hours: 6)
+
+      get :new, params: { community_service_id: volunteering_activity.id }
+
+      rendered = Capybara.string(response.body)
+      upload_form = rendered.find("form[data-controller='document-upload']", visible: :all)
+
+      expect(upload_form[:"data-document-upload-track-event-prefix-value"]).to eq("CommunityService")
+      expect(JSON.parse(upload_form[:"data-document-upload-track-attributes-value"]))
+        .to eq({ "volunteering_activity_id" => volunteering_activity.id })
+    end
+
     it "uses the current agency's document upload configuration" do
       volunteering_activity = create(:volunteering_activity, activity_flow: activity_flow)
       create(:volunteering_activity_month, volunteering_activity: volunteering_activity, hours: 6)
@@ -178,20 +192,20 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(response.body).to include(activities_flow_community_service_document_uploads_path(from_review: 1))
     end
 
-    it "renders the upload form for a job training activity" do
-      job_training_activity = create(
-        :job_training_activity,
+    it "renders the upload form for a work program activity" do
+      work_program_activity = create(
+        :work_program_activity,
         activity_flow: activity_flow,
         program_name: "Resume Workshop",
         hours: 10
       )
 
-      get :new, params: { job_training_id: job_training_activity.id }
+      get :new, params: { work_program_id: work_program_activity.id }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("activities.document_uploads.new.title", name: "Resume Workshop"))
       expect(response.body).to include(I18n.t("shared.hours", count: 10))
-      expect(response.body).to include(activities_flow_job_training_document_uploads_path)
+      expect(response.body).to include(activities_flow_work_program_document_uploads_path)
     end
 
     it "renders the upload form for an education activity" do
@@ -515,7 +529,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       let(:activity_flow) do
         create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation),
           reporting_window_months: 1, education_activities_count: 0,
-          volunteering_activities_count: 0, job_training_activities_count: 0)
+          volunteering_activities_count: 0, work_program_activities_count: 0)
       end
       let(:enrollment_status) { "enrolled" }
       let(:supplemental_status) { "less_than_half_time" }
@@ -685,12 +699,12 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(response).to redirect_to(review_activities_flow_education_path(id: education_activity))
     end
 
-    it "redirects to review for job training when no upload params are provided" do
-      job_training_activity = create(:job_training_activity, activity_flow: activity_flow)
+    it "redirects to review for work program when no upload params are provided" do
+      work_program_activity = create(:work_program_activity, activity_flow: activity_flow)
 
-      post :create, params: { job_training_id: job_training_activity.id }
+      post :create, params: { work_program_id: work_program_activity.id }
 
-      expect(response).to redirect_to(review_activities_flow_job_training_path(id: job_training_activity))
+      expect(response).to redirect_to(review_activities_flow_work_program_path(id: work_program_activity))
     end
 
     it "redirects to review for employment when no upload params are provided" do
@@ -728,6 +742,49 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       it_behaves_like "tracks an event", TrackEvent::CommunityServiceDocumentUploadSubmitted,
         extra_attributes: -> { { volunteering_activity_id: kind_of(Integer), document_count: 0 } }
+    end
+
+    context "when an attached document failed the security scan" do
+      let(:volunteering_activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:blob) do
+        ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("%PDF-1.4"),
+          filename: "encrypted.pdf",
+          content_type: "application/pdf",
+          service_name: PresignedUploadService::SERVICE_NAME
+        )
+      end
+
+      before do
+        allow(DocumentScanStatusService).to receive(:call)
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::REJECTED, "encrypted"))
+      end
+
+      it "purges the rejected upload and re-renders with an error" do
+        expect {
+          post :create, params: {
+            community_service_id: volunteering_activity.id,
+            activity: { document_uploads: [ blob.signed_id ] }
+          }
+        }.not_to change(ActiveStorage::Blob, :count)
+
+        expect(response).to render_template(:new)
+        expect(flash.now[:alert]).to include("encrypted.pdf")
+        expect(volunteering_activity.reload.document_uploads).to be_empty
+      end
+
+      context "scan rejection tracking" do
+        let(:tracked_flow) { activity_flow }
+        let(:perform_tracked_action) do
+          post :create, params: {
+            community_service_id: volunteering_activity.id,
+            activity: { document_uploads: [ blob.signed_id ] }
+          }
+        end
+
+        it_behaves_like "tracks an event", TrackEvent::CommunityServiceDocumentUploadScanRejected,
+          extra_attributes: -> { { volunteering_activity_id: kind_of(Integer), rejected_count: 1 } }
+      end
     end
 
     it "does not track EducationDocumentUploadSubmitted when the update fails" do
@@ -778,11 +835,11 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     end
 
     it "renders new when the update fails" do
-      job_training_activity = create(:job_training_activity, activity_flow: activity_flow)
-      allow_any_instance_of(JobTrainingActivity).to receive(:update).and_return(false)
+      work_program_activity = create(:work_program_activity, activity_flow: activity_flow)
+      allow_any_instance_of(WorkProgramActivity).to receive(:update).and_return(false)
 
       post :create, params: {
-        job_training_id: job_training_activity.id,
+        work_program_id: work_program_activity.id,
         activity: { document_uploads: [ "existing-upload-token" ] }
       }
 
@@ -797,9 +854,16 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       let(:signed_id) do
         client_agency = Rails.application.config.client_agencies[activity_flow.cbv_applicant.client_agency_id]
-        PresignedUploadService.new(client_agency: client_agency).call([
+        upload = PresignedUploadService.new(client_agency: client_agency, activity_flow: activity_flow).call([
           { filename: "verification.pdf", content_type: "application/pdf", byte_size: 8, checksum: checksum }
-        ]).first[:signed_id]
+        ]).first
+        # Simulate the browser's direct-to-S3 PUT that would have already
+        # completed by the time a signed_id reaches this action, so this
+        # upload's scan status resolves (clean, locally) instead of staying
+        # "pending" and getting purged by purge_rejected_uploads!.
+        ActiveStorage::Blob.services.fetch(PresignedUploadService::SERVICE_NAME)
+          .upload(ActiveStorage::Blob.find_signed!(upload[:signed_id]).key, StringIO.new("%PDF-1.4"))
+        upload[:signed_id]
       end
 
       it "attaches the blob the policy endpoint already created" do
@@ -855,21 +919,21 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       )
     end
 
-    it "removes an uploaded job training document and redirects back to the upload page" do
-      job_training_activity = create(:job_training_activity, activity_flow: activity_flow)
-      job_training_activity.document_uploads.attach(
+    it "removes an uploaded work program document and redirects back to the upload page" do
+      work_program_activity = create(:work_program_activity, activity_flow: activity_flow)
+      work_program_activity.document_uploads.attach(
         io: StringIO.new("%PDF-1.4"),
         filename: "verification.pdf",
         content_type: "application/pdf"
       )
-      attachment_id = job_training_activity.document_uploads_attachments.first.id
+      attachment_id = work_program_activity.document_uploads_attachments.first.id
 
       expect do
-        delete :destroy, params: { job_training_id: job_training_activity.id, id: attachment_id }
-      end.to change { job_training_activity.reload.document_uploads.count }.by(-1)
+        delete :destroy, params: { work_program_id: work_program_activity.id, id: attachment_id }
+      end.to change { work_program_activity.reload.document_uploads.count }.by(-1)
 
       expect(response).to redirect_to(
-        new_activities_flow_job_training_document_upload_path(job_training_id: job_training_activity)
+        new_activities_flow_work_program_document_upload_path(work_program_id: work_program_activity)
       )
     end
 
@@ -974,6 +1038,36 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       expect(ActiveStorage::Blob.where(id: blob.id)).to be_empty
       expect(volunteering_activity.reload.document_uploads).to be_empty
+    end
+
+    context "when an attached document's scan is still pending at submission" do
+      let(:volunteering_activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:blob) do
+        ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("%PDF-1.4"),
+          filename: "still-scanning.pdf",
+          content_type: "application/pdf",
+          service_name: PresignedUploadService::SERVICE_NAME
+        )
+      end
+
+      before do
+        allow(DocumentScanStatusService).to receive(:call)
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::PENDING, nil))
+      end
+
+      it "purges the unresolved upload and re-renders with an error, same as a rejection" do
+        expect {
+          post :create, params: {
+            community_service_id: volunteering_activity.id,
+            activity: { document_uploads: [ blob.signed_id ] }
+          }
+        }.not_to change(ActiveStorage::Blob, :count)
+
+        expect(response).to render_template(:new)
+        expect(flash.now[:alert]).to include("still-scanning.pdf")
+        expect(volunteering_activity.reload.document_uploads).to be_empty
+      end
     end
   end
 end

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe NscSynchronizationJob do
   let(:activity_flow) do
     create(:activity_flow, with_identity: true, education_activities_count: 0,
-      volunteering_activities_count: 0, job_training_activities_count: 0)
+      volunteering_activities_count: 0, work_program_activities_count: 0)
   end
   let(:education_activity) { create(:education_activity, activity_flow: activity_flow, draft: true) }
   let(:job) { described_class.new(education_activity.id) }
