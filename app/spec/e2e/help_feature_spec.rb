@@ -84,7 +84,7 @@ RSpec.describe "Help Features", :js, type: :feature do
       # Wait for modal to be visible
       expect(page).to have_selector(".usa-modal__content", visible: true)
 
-      take_percy_snapshot("Emmy - help menu")
+      take_percy_snapshot("Activity Hub - help menu")
 
       find("button[aria-label='Close this window']").click
       expect(page).not_to have_selector(".usa-modal__content", visible: true)
