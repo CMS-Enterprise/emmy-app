@@ -4,6 +4,8 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
   include E2e::TestHelpers
   include_context "activity_hub"
 
+  let(:payroll_question_key) { "activities.employment.add_your_work.show.employment_focused.common_questions.connect_payroll_account" }
+
   around do |ex|
     override_supported_providers([ :argyle ]) do
       e2e = E2e::MockingService.new(server_url: URI(page.server_url))
@@ -26,6 +28,10 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     # --- Add a single self-attested, manually-entered paid job ---
     verify_page(page, title: I18n.t("activities.employment.add_your_work.show.employment_focused.header"))
     take_percy_snapshot("Employment reporting - add a job")
+
+    click_button I18n.t("#{payroll_question_key}.title")
+    expect(page).to have_selector("ol li", text: I18n.t("#{payroll_question_key}.access"))
+    expect(page).to have_selector("ol li", text: I18n.t("#{payroll_question_key}.login"))
 
     find("label[for='add_work_method_enter_paid_manually']").click
     click_button I18n.t("continue")
