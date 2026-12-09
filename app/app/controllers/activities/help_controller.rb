@@ -11,7 +11,7 @@ class Activities::HelpController < ApplicationController
 
     @title = t("activities.help.show.#{@help_topic}.title")
 
-    @flow = ActivityFlow.find_by(id: session[:flow_id]) if session[:flow_type].to_s == "activity"
+    @flow = @cbv_flow = ActivityFlow.find_by(id: session[:flow_id]) if session[:flow_type].to_s == "activity"
 
     event_logger.track(TrackEvent::ApplicantViewedHelpTopic, request, {
       time: Time.now.to_i,

@@ -576,7 +576,7 @@ en:
           - Going back to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> and clicking on your link again
           - Trying again later
           footer_html: If you're still experiencing issues with Emmy, you can submit your information through <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a>.
-          intro: 'If you''re running into issues with Emmy, we recommend:'
+          intro: "If you're running into issues with Emmy, we recommend:"
           title: I'm running into issues with Emmy
     hub:
       activity_added: Your %{activity_type} activity has been successfully added to your report.
