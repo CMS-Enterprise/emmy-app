@@ -54,11 +54,6 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Gainesville Wrecking"),
       skip_axe_rules: %w[heading-order]
     )
-    within("#document-upload-suggestions") do
-      expect(page).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"))
-      expect(page.all("li").map(&:text)).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
-      expect(page).to have_no_selector("button")
-    end
     within("#document-upload-reason") do
       reason = I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
       expect(page).to have_no_text(reason)

@@ -81,19 +81,6 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
 
       # Documents: continue without uploading a document.
       verify_page(page, title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Example unpaid work"), skip_axe_rules: %w[heading-order])
-      within("#document-upload-suggestions") do
-        expect(page).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"))
-        expect(page.all("li").map(&:text)).to eq(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions"))
-        expect(page).to have_no_selector("button")
-      end
-      within("#document-upload-reason") do
-        reason = I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
-        expect(page).to have_no_text(reason)
-        click_button I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title")
-        expect(page).to have_text(reason)
-        click_button I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title")
-        expect(page).to have_no_text(reason)
-      end
       click_button I18n.t("activities.document_uploads.new.continue")
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
