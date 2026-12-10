@@ -440,6 +440,13 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       context "when validated" do
         let(:data_source) { :validated }
+        let(:education_activity) { create(:education_activity, activity_flow: activity_flow, data_source: data_source, school_name: nil) }
+
+        it "uses the generic upload heading when the school name is stored on NSC terms" do
+          create(:nsc_enrollment_term, education_activity: education_activity, school_name: "Test University")
+
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title_generic"), exact_text: true)
+        end
 
         it "links back to the hub" do
           expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"), href: activities_flow_root_path)

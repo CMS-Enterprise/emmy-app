@@ -177,7 +177,7 @@ class EducationActivity < Activity
   end
 
   def document_upload_title_i18n_key
-    if partially_self_attested? && document_upload_school_names.length > 1
+    if validated? || (partially_self_attested? && document_upload_school_names.length > 1)
       "activities.document_uploads.new.title_generic"
     else
       "activities.document_uploads.new.title"
