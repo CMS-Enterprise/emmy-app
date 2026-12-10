@@ -229,7 +229,7 @@ en:
           unsupported: We could not process that file. It may be encrypted, password protected, or in a format we do not support. Remove any password protection, or try a different file, and upload it again.
           unsupported_type: Select a %{types} file.
           upload_failed: We could not upload that file. Check your connection and try again.
-        input_hint: Select %{types} files
+        input_hint: Select %{types} files under %{limit}.
         input_label: Add documents
         scanning_status: We're checking your documents for security issues. This may take a moment.
         suggestion_text_html: "<ul><li>Document Type Placeholder 1</li><li>Document Type Placeholder 2</li><li>Document Type Placeholder 3</li></ul>"
@@ -490,7 +490,6 @@ en:
         save: Add to my report
         title: Review your employment information for %{employer_name}
         unpaid_or_in_kind:
-          additional_comments_description: Share any comments or additional information about your unpaid or in-kind work that you’d like %{agency_name} to know.
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your Community Engagement Report.
           who_you_worked_for: Who you worked for
@@ -499,6 +498,7 @@ en:
           work_contact_phone: Work contact phone number
           work_hours: Work hours
           work_information: Work information
+        unpaid_title: Review your unpaid work information for %{employer_name}
       title: Employment
       title_singular: Employment
       unpaid_or_in_kind:
@@ -880,6 +880,8 @@ en:
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.
+      self_attested_employment_table:
+        unpaid_work_details: Unpaid work details
       submit: Submit to %{agency_name}
       title: Review and submit your community engagement report
       work_program:
