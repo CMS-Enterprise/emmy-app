@@ -51,9 +51,17 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
 
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking"),
+      title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Gainesville Wrecking"),
       skip_axe_rules: %w[heading-order]
     )
+    within("#document-upload-reason") do
+      reason = I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+      expect(page).to have_no_text(reason)
+      click_button I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title")
+      expect(page).to have_text(reason)
+      click_button I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title")
+      expect(page).to have_no_text(reason)
+    end
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
 

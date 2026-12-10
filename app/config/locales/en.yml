@@ -135,6 +135,8 @@ en:
         close: Close this window
         exit_link: Exit without saving
         heading: Are you sure you want to exit?
+    common_questions:
+      heading: Common questions
     community_service:
       city: City
       continue: Continue
@@ -197,6 +199,18 @@ en:
           suggestions_html: "<ul><li>Tuition receipt</li><li>Student portal screenshot</li><li>Official course enrollment for the current term from the Office of the Registrar</li><li>Copy of class schedule for the current term</li><li>Transcript from most recent enrollment period</li></ul>"
           term_end: Term end date
           term_start: Term start date
+        employment_focused:
+          suggestions:
+          - Pay stubs
+          - 1099 or W-2 tax document
+          - Schedule C (1040) tax document if you’re self-employed
+          - Bank statement showing income earned
+          - Official email or letter from your employer’s HR department with monthly income and hours detailed
+        employment_or_unpaid:
+          suggestions_heading: 'Documents you can upload:'
+          title: Upload documents for %{name}
+          upload_reason_body: Adding supporting documents helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
+          upload_reason_title: Why do I need to upload documents?
         empty_confirmation:
           close: Close this window
           continue: Continue without uploading
@@ -222,6 +236,11 @@ en:
         suggestion_title: Suggested documents
         title: Upload supporting documents for %{name}
         title_generic: Upload supporting documents
+        unpaid_work_only:
+          suggestions:
+          - Letter of employment or contract with role, responsibilities and key dates.
+          - Proof of employment forms from a work supervisor or employer.
+          - Invoices sent, if self-employed.
       remove_file: Remove file
     education:
       add_your_education:
@@ -520,6 +539,14 @@ en:
         work_information_title: Work information
       zip_code: Zip code
     entries:
+      employment_focused:
+        common_questions:
+          do_i_need_to_use_emmy:
+            body: Emmy is not required. You may report directly with %{agency_name}, but using Emmy is often faster and easier.
+            title: Do I need to use Emmy?
+          what_is_emmy:
+            body: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) that can pull data from your employer's payroll with your consent. Emmy can also help you report your jobs by entering information and optionally, uploading documents.
+            title: What is Emmy?
       show:
         card_heading: 'Enter information related to the following activities:'
         card_item_1: Work or earned income
