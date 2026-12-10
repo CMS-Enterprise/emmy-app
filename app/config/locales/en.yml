@@ -135,6 +135,8 @@ en:
         close: Close this window
         exit_link: Exit without saving
         heading: Are you sure you want to exit?
+    common_questions:
+      heading: Common questions
     community_service:
       city: City
       continue: Continue
@@ -537,6 +539,14 @@ en:
         work_information_title: Work information
       zip_code: Zip code
     entries:
+      employment_focused:
+        common_questions:
+          do_i_need_to_use_emmy:
+            body: Emmy is not required. You may report directly with %{agency_name}, but using Emmy is often faster and easier.
+            title: Do I need to use Emmy?
+          what_is_emmy:
+            body: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) that can pull data from your employer's payroll with your consent. Emmy can also help you report your jobs by entering information and optionally, uploading documents.
+            title: What is Emmy?
       show:
         card_heading: 'Enter information related to the following activities:'
         card_item_1: Work or earned income
