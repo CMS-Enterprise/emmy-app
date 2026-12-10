@@ -10,7 +10,7 @@ RSpec.describe Transmitters::ActivityJsonAndDocumentsTransmitter do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       completed_at: Time.zone.parse("2026-08-04 12:00:00"),

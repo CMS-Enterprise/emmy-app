@@ -1,4 +1,4 @@
-<% content_for :title, t("activities.work_programs.review.title", program_name: @job_training_activity.program_name) %>
+<% content_for :title, t("activities.work_programs.review.title", program_name: @work_program_activity.program_name) %>
 
 <% content_for :activity_flow_header do %>
   <%= render ActivityFlowHeaderComponent.new(
@@ -10,19 +10,19 @@
 <% end %>
 
 <h1>
-  <%= t("activities.work_programs.review.title", program_name: @job_training_activity.program_name) %>
+  <%= t("activities.work_programs.review.title", program_name: @work_program_activity.program_name) %>
 </h1>
 <p>
-  <%= t("activities.work_programs.review.description", program_name: @job_training_activity.program_name) %>
+  <%= t("activities.work_programs.review.description", program_name: @work_program_activity.program_name) %>
 </p>
 
 <div class="display-flex flex-justify activity-review-edit-header">
   <h2 class="margin-y-0"><%= t("activities.work_programs.review.organization_info") %></h2>
   <%= link_to t("activities.hub.edit"),
-        edit_activities_flow_job_training_path(id: @job_training_activity, from_review: 1, from_edit: params[:from_edit].presence),
+        edit_activities_flow_work_program_path(id: @work_program_activity, from_review: 1, from_edit: params[:from_edit].presence),
         class: "usa-link",
         aria: {
-          label: t("activities.employment.review.edit_employer", employer_name: @job_training_activity.organization_name)
+          label: t("activities.employment.review.edit_employer", employer_name: @work_program_activity.organization_name)
         } %>
 </div>
 <% work_program_information = t("shared.table_headers.work_program_information") %>
@@ -34,7 +34,7 @@
       <%= t("activities.work_programs.review.organization_name") %>
     <% end %>
     <%= row.with_data_cell(data_label: t("activities.work_programs.review.organization_name")) do %>
-      <%= @job_training_activity.organization_name.presence || t("shared.not_applicable") %>
+      <%= @work_program_activity.organization_name.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
@@ -43,7 +43,7 @@
       <%= t("activities.work_programs.review.program_name") %>
     <% end %>
     <%= row.with_data_cell(data_label: t("activities.work_programs.review.program_name")) do %>
-      <%= @job_training_activity.program_name.presence || t("shared.not_applicable") %>
+      <%= @work_program_activity.program_name.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
@@ -52,7 +52,7 @@
       <%= t("activities.work_programs.review.address") %>
     <% end %>
     <%= row.with_data_cell(data_label: t("activities.work_programs.review.address")) do %>
-      <%= @job_training_activity.formatted_address.presence || t("shared.not_applicable") %>
+      <%= @work_program_activity.formatted_address.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
@@ -61,7 +61,7 @@
       <%= t("activities.work_programs.review.contact_name") %>
     <% end %>
     <%= row.with_data_cell(data_label: t("activities.work_programs.review.contact_name")) do %>
-      <%= @job_training_activity.contact_name.presence || t("shared.not_applicable") %>
+      <%= @work_program_activity.contact_name.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
@@ -70,7 +70,7 @@
       <%= t("activities.work_programs.review.contact_email") %>
     <% end %>
     <%= row.with_data_cell(data_label: t("activities.work_programs.review.contact_email")) do %>
-      <%= @job_training_activity.contact_email.presence || t("shared.not_applicable") %>
+      <%= @work_program_activity.contact_email.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 
@@ -79,7 +79,7 @@
       <%= t("activities.work_programs.review.contact_phone") %>
     <% end %>
     <%= row.with_data_cell(data_label: t("activities.work_programs.review.contact_phone")) do %>
-      <%= @job_training_activity.contact_phone_number.presence || t("shared.not_applicable") %>
+      <%= @work_program_activity.contact_phone_number.presence || t("shared.not_applicable") %>
     <% end %>
   <% end %>
 <% end %>
@@ -91,16 +91,16 @@
   activity_hours_review: true
 )) do |table| %>
   <%= table.with_header_cell(class_names: "text-nowrap")
-           .with_content(t("activities.summary.job_training.month")) %>
+           .with_content(t("activities.summary.work_program.month")) %>
   <%= table.with_header_cell(class_names: "text-nowrap")
            .with_content(t("activities.work_programs.review.community_engagement_hours")) %>
   <%= table.with_header_cell(class_names: "text-nowrap")
            .with_content(tag.span(t("activities.work_programs.review.edit"), class: "usa-sr-only")) %>
 
-  <% @job_training_activity.job_training_activity_months.order(:month).each_with_index do |activity_month, index| %>
-    <% edit_path = edit_activities_flow_job_training_month_path(job_training_id: @job_training_activity, id: index, from_review: 1, from_edit: params[:from_edit].presence) %>
+  <% @work_program_activity.work_program_activity_months.order(:month).each_with_index do |activity_month, index| %>
+    <% edit_path = edit_activities_flow_work_program_month_path(work_program_id: @work_program_activity, id: index, from_review: 1, from_edit: params[:from_edit].presence) %>
     <%= table.with_row do |row| %>
-      <%= row.with_data_cell(data_label: t("activities.summary.job_training.month"), is_header: true) do %>
+      <%= row.with_data_cell(data_label: t("activities.summary.work_program.month"), is_header: true) do %>
         <%= I18n.l(activity_month.month, format: :month_year) %>
         <%= link_to t("activities.work_programs.review.edit"), edit_path, class: "usa-link mobile-edit-link",
           aria: { label: t("shared.edit_month", month: I18n.l(activity_month.month, format: :month_year)) } %>
@@ -115,11 +115,11 @@
   <% end %>
 <% end %>
 
-<% if @job_training_activity.document_uploads.any? %>
+<% if @work_program_activity.document_uploads.any? %>
   <%= render DocumentUploadsComponent.new(
-    documents: @job_training_activity.document_uploads.map { |a| { filename: a.filename.to_s } },
-    edit_path: new_activities_flow_job_training_document_upload_path(
-      job_training_id: @job_training_activity,
+    documents: @work_program_activity.document_uploads.map { |a| { filename: a.filename.to_s } },
+    edit_path: new_activities_flow_work_program_document_upload_path(
+      work_program_id: @work_program_activity,
       from_review: 1,
       from_edit: params[:from_edit].presence
     ),
@@ -127,8 +127,8 @@
   ) %>
 <% end %>
 
-<%= form_with model: @job_training_activity,
-      url: save_review_activities_flow_job_training_path(id: @job_training_activity, from_edit: params[:from_edit].presence),
+<%= form_with model: @work_program_activity,
+      url: save_review_activities_flow_work_program_path(id: @work_program_activity, from_edit: params[:from_edit].presence),
       method: :patch,
       class: "usa-form usa-form--large" do |form| %>
   <h2><%= t("activities.work_programs.review.additional_comments_title") %></h2>

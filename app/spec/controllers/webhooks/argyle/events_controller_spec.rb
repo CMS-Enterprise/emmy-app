@@ -60,7 +60,7 @@ RSpec.describe Webhooks::Argyle::EventsController, type: :controller do
           :payroll_account,
           :argyle,
           flow: cbv_flow,
-          aggregator_account_id: webhook_request.argyle_account_id,
+          aggregator_account_id: webhook_request.payload.dig("data", "resource", "accounts_connected", 0),
         )
       end
 
@@ -69,6 +69,90 @@ RSpec.describe Webhooks::Argyle::EventsController, type: :controller do
 
     context 'with paystubs.fully_synced webhook' do
       it_behaves_like "receiving a webhook", "paystubs.fully_synced"
+    end
+  end
+
+  describe "verifications.creation_failed" do
+    let(:flow) { create(:cbv_flow, argyle_user_id: "test-argyle-user") }
+    let(:event_logger) { instance_double(GenericEventTracker, track: true) }
+    let(:secret) { "test-webhook-secret" }
+    let(:context) do
+      {
+        attempted_at: "2026-12-01T12:00:00Z",
+        channel: "encompass",
+        data_source: "banking",
+        report_type: "voa",
+        loan: { officer_email: "synthetic@example.com" },
+        billing: { cost_center: "test-cost-center" }
+      }
+    end
+    let(:payload) do
+      { event: "verifications.creation_failed", data: { user: flow.argyle_user_id, context: context } }
+    end
+    let!(:payroll_account) { create(:payroll_account, :argyle, flow: flow, synchronization_status: :in_progress) }
+
+    before do
+      allow(controller).to receive(:authorize_webhook).and_call_original
+      allow(controller).to receive_messages(argyle_for: double(webhook_secret: secret), event_logger: event_logger)
+      request.headers["X-Argyle-Signature"] = Aggregators::Webhooks::Argyle.generate_signature_digest(payload.to_json, secret)
+    end
+
+    it "tracks a signed failure without forwarding loan or billing details" do
+      post :create, body: payload.to_json, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(event_logger).to have_received(:track).with(
+        TrackEvent::ApplicantEncounteredArgyleVerificationCreationFailure, anything,
+        { time: be_a(Integer), cbv_applicant_id: flow.cbv_applicant_id, cbv_flow_id: flow.id,
+          device_id: flow.device_id, invitation_id: flow.invitation_id,
+          client_agency_id: flow.cbv_applicant.client_agency_id, flow_type: "income",
+          argyle_attempted_at: context[:attempted_at], argyle_channel: "encompass",
+          argyle_data_source: "banking", argyle_report_type: "voa" }
+      )
+    end
+
+    it "does not create a payroll account or change an unrelated payroll sync" do
+      expect { post :create, body: payload.to_json, as: :json }
+        .not_to change(PayrollAccount, :count)
+
+      expect(payroll_account.reload.synchronization_status).to eq("in_progress")
+      expect(payroll_account.webhook_events).to be_empty
+    end
+
+    it "rejects an invalid signature without tracking" do
+      request.headers["X-Argyle-Signature"] = "invalid"
+      post :create, body: payload.to_json, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(event_logger).not_to have_received(:track)
+    end
+
+    context "with a partner order" do
+      let(:context) { super().merge(partner: { id: "test-partner", name: "Test partner" }) }
+
+      it "accepts the failure without an account ID" do
+        post :create, body: payload.to_json, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(event_logger).to have_received(:track).with(
+          TrackEvent::ApplicantEncounteredArgyleVerificationCreationFailure, anything,
+          hash_including(cbv_flow_id: flow.id)
+        )
+      end
+    end
+
+    context "with an activity flow" do
+      let(:flow) { create(:activity_flow, argyle_user_id: "test-argyle-user") }
+
+      it "tracks the failure against the activity flow" do
+        post :create, body: payload.to_json, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(event_logger).to have_received(:track).with(
+          TrackEvent::ApplicantEncounteredArgyleVerificationCreationFailure, anything,
+          hash_including(cbv_flow_id: flow.id, cbv_applicant_id: flow.cbv_applicant_id, flow_type: "ce")
+        )
+      end
     end
   end
 

@@ -9,7 +9,7 @@ RSpec.describe Activities::VolunteeringController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -70,7 +70,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end
@@ -88,6 +88,17 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
       get :edit, params: { community_service_id: volunteering_activity.id, id: 0 }
       expected = edit_activities_flow_community_service_path(id: volunteering_activity)
       expect(Capybara.string(response.body)).to have_link("Back", href: expected)
+    end
+
+    context "with a tokenized activity created before month selection" do
+      before { activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation)) }
+
+      it "links back to organization information from the first month" do
+        get :edit, params: { community_service_id: volunteering_activity.id, id: 0 }
+
+        expect(Capybara.string(response.body)).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: edit_activities_flow_community_service_path(id: volunteering_activity))
+      end
     end
 
     it "month 1 back goes to month 0" do
@@ -139,7 +150,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
   let(:activity_flow) do
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 2)
   end

@@ -10,7 +10,7 @@ RSpec.describe DataRetentionService do
       activity_flow_invitation: invitation,
       cbv_applicant: invitation&.cbv_applicant || create(:cbv_applicant),
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       with_identity: true,
       argyle_user_id: "example-user",
@@ -19,7 +19,7 @@ RSpec.describe DataRetentionService do
   end
   let!(:education) { create(:education_activity, activity_flow: flow, **contact_fields, school_name: "Example School", contact_title: "Advisor") }
   let!(:employment) { create(:employment_activity, activity_flow: flow, **contact_fields) }
-  let!(:training) { create(:job_training_activity, activity_flow: flow, **contact_fields, program_name: "Example Program", organization_address: "Example Address") }
+  let!(:work_program) { create(:work_program_activity, activity_flow: flow, **contact_fields, program_name: "Example Program", organization_address: "Example Address") }
   let!(:volunteering) do
     create(:volunteering_activity, activity_flow: flow, **address_fields,
       coordinator_name: "Example Coordinator", coordinator_email: "example@example.com",
@@ -76,7 +76,7 @@ RSpec.describe DataRetentionService do
       expect_redacted(flow.identity, first_name: start_with("REDACTED-"))
       expect_redacted(education, school_name: "REDACTED")
       expect_redacted(employment, employer_name: "REDACTED")
-      expect_redacted(training, organization_name: "REDACTED")
+      expect_redacted(work_program, organization_name: "REDACTED")
       expect_redacted(volunteering, organization_name: "REDACTED")
       expect_redacted(term, first_name: "REDACTED")
       expect_redacted(month, gross_income: 0)
@@ -87,7 +87,7 @@ RSpec.describe DataRetentionService do
 
       it "preserves the flow and its related records" do
         expect { service.redact_incomplete_activity_flows }
-          .not_to change { [ flow, flow.identity, education, employment, training, volunteering, term, month ].map { |record| record.reload.attributes } }
+          .not_to change { [ flow, flow.identity, education, employment, work_program, volunteering, term, month ].map { |record| record.reload.attributes } }
       end
     end
 
@@ -114,7 +114,7 @@ RSpec.describe DataRetentionService do
         expect_redacted(flow.cbv_applicant)
         expect_redacted(education)
         expect_redacted(employment)
-        expect_redacted(training)
+        expect_redacted(work_program)
         expect_redacted(volunteering)
         expect_redacted(term)
         expect_redacted(month)
@@ -128,7 +128,7 @@ RSpec.describe DataRetentionService do
 
         it "preserves the flow regardless of its inactivity" do
           expect { service.redact_all! }
-            .not_to change { [ flow, flow.identity, education, employment, training, volunteering, term, month, invitation, member, member.household ].map { |record| record.reload.attributes } }
+            .not_to change { [ flow, flow.identity, education, employment, work_program, volunteering, term, month, invitation, member, member.household ].map { |record| record.reload.attributes } }
         end
       end
 
@@ -179,7 +179,7 @@ RSpec.describe DataRetentionService do
         let!(:other_flow) do
           create(:activity_flow, activity_flow_invitation: invitation,
             cbv_applicant: flow.cbv_applicant, identity: flow.identity,
-            volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+            volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
         end
 
         it "redacts every flow before scrubbing the shared records" do
@@ -198,7 +198,7 @@ RSpec.describe DataRetentionService do
         let!(:submitted_flow) do
           create(:activity_flow, activity_flow_invitation: invitation,
             cbv_applicant: flow.cbv_applicant, identity: flow.identity, completed_at: 1.day.ago,
-            volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+            volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
         end
 
         it "preserves shared records until the submitted flow is eligible" do
@@ -230,7 +230,7 @@ RSpec.describe DataRetentionService do
         service.redact_all!
 
         expect { service.redact_all! }
-          .not_to change { [ flow, invitation, member, member.household, flow.identity, education, employment, training, volunteering, term, month ].map { |record| record.reload.attributes } }
+          .not_to change { [ flow, invitation, member, member.household, flow.identity, education, employment, work_program, volunteering, term, month ].map { |record| record.reload.attributes } }
       end
     end
 
@@ -246,7 +246,7 @@ RSpec.describe DataRetentionService do
       service.redact_incomplete_activity_flows
 
       expect { service.redact_incomplete_activity_flows }
-        .not_to change { [ flow, flow.identity, education, employment, training, volunteering, term, month ].map { |record| record.reload.attributes } }
+        .not_to change { [ flow, flow.identity, education, employment, work_program, volunteering, term, month ].map { |record| record.reload.attributes } }
     end
   end
 
@@ -279,10 +279,10 @@ RSpec.describe DataRetentionService do
       expect_redacted(employment, **redacted_contact, employer_name: "REDACTED")
     end
 
-    it "scrubs job training fields" do
+    it "scrubs work program fields" do
       service.redact_complete_activity_flows
 
-      expect_redacted(training, **redacted_contact, organization_name: "REDACTED", program_name: "REDACTED", organization_address: "REDACTED")
+      expect_redacted(work_program, **redacted_contact, organization_name: "REDACTED", program_name: "REDACTED", organization_address: "REDACTED")
     end
 
     it "scrubs volunteering fields" do
@@ -309,7 +309,7 @@ RSpec.describe DataRetentionService do
 
       it "preserves the flow and its related records" do
         expect { service.redact_complete_activity_flows }
-          .not_to change { [ flow, flow.identity, education, employment, training, volunteering, term, month ].map { |record| record.reload.attributes } }
+          .not_to change { [ flow, flow.identity, education, employment, work_program, volunteering, term, month ].map { |record| record.reload.attributes } }
       end
     end
 
@@ -357,7 +357,7 @@ RSpec.describe DataRetentionService do
     context "with another flow sharing the identity and applicant" do
       let!(:active_flow) do
         create(:activity_flow, identity: flow.identity, cbv_applicant: flow.cbv_applicant,
-          volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+          volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       end
 
       it "preserves shared data while the other flow is active" do
@@ -382,14 +382,14 @@ RSpec.describe DataRetentionService do
       service.redact_complete_activity_flows
 
       expect { service.redact_complete_activity_flows }
-        .not_to change { [ flow, flow.identity, education, employment, training, volunteering, term, month ].map { |record| record.reload.attributes } }
+        .not_to change { [ flow, flow.identity, education, employment, work_program, volunteering, term, month ].map { |record| record.reload.attributes } }
     end
 
     context "with draft activities" do
       before do
         education.update_columns(draft: true)
         employment.update_columns(draft: true)
-        training.update_columns(draft: true)
+        work_program.update_columns(draft: true)
         volunteering.update_columns(draft: true)
       end
 
@@ -398,7 +398,7 @@ RSpec.describe DataRetentionService do
 
         expect_redacted(education)
         expect_redacted(employment)
-        expect_redacted(training)
+        expect_redacted(work_program)
         expect_redacted(volunteering)
       end
     end
@@ -444,7 +444,7 @@ RSpec.describe DataRetentionService do
           expect_redacted(member.household)
           expect_redacted(education)
           expect_redacted(employment)
-          expect_redacted(training)
+          expect_redacted(work_program)
           expect_redacted(volunteering)
           expect_redacted(term)
           expect_redacted(month)
@@ -478,7 +478,7 @@ RSpec.describe DataRetentionService do
       expect_redacted(household, auth_token: start_with("REDACTED-"), reference_id: start_with("REDACTED-"))
       expect_redacted(education)
       expect_redacted(employment)
-      expect_redacted(training)
+      expect_redacted(work_program)
       expect_redacted(volunteering)
       expect_redacted(term)
       expect_redacted(month)
@@ -606,7 +606,7 @@ RSpec.describe DataRetentionService do
     context "with a submitted CE flow awaiting transmission" do
       let!(:submitted_flow) do
         create(:activity_flow, cbv_applicant: invitation_applicant, activity_flow_invitation: unused_invitation,
-          completed_at: 1.day.ago, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+          completed_at: 1.day.ago, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       end
 
       it "preserves the flow, applicant, and household records" do

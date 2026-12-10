@@ -1,0 +1,20 @@
+<% content_for :activity_flow_header do %>
+  <%= render ActivityFlowHeaderComponent.new(
+    title: title,
+    exit_url: activities_flow_root_path,
+    back_url: @back_url,
+    track_event_prefix: track_event_prefix
+  ) %>
+<% end %>
+
+<% hours_input_partial = activity.uses_selected_month_hours? ? "shared/selected_month_hours_input" : "shared/hours_input" %>
+<%= render hours_input_partial,
+    activity_month: @activity_month,
+    form_url: form_url,
+    activity_name: activity_name,
+    current_month: @current_month,
+    months: @months,
+    month_index: @month_index,
+    month_selection_url: (activity.requires_month_selection? ? month_selection_path : nil),
+    t_scope: t_scope,
+    submit_label: params[:from_review].present? ? t("activities.hub.save") : nil %>

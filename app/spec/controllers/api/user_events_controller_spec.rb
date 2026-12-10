@@ -28,14 +28,14 @@ RSpec.describe Api::UserEventsController, type: :controller do
         end
       end
 
-      context "for job training" do
-        let(:link_name) { "job_training" }
+      context "for work program" do
+        let(:link_name) { "work_program" }
 
         it "accepts the event and includes the tokenized flow context" do
           expect(response).to have_http_status(:ok)
           expect(EventTrackingJob).to have_received(:perform_later).with(
             TrackEvent::EducationOtherLinkClicked, anything,
-            hash_including(link: "job_training", cbv_flow_id: flow.id,
+            hash_including(link: "work_program", cbv_flow_id: flow.id,
               cbv_applicant_id: flow.cbv_applicant_id, invitation_id: flow.invitation_id,
               client_agency_id: flow.cbv_applicant.client_agency_id)).once
         end
@@ -152,6 +152,52 @@ RSpec.describe Api::UserEventsController, type: :controller do
         expect {
           post :user_action, params: invalid_params
         }.to raise_error('Unknown Event Type "InvalidEvent"')
+      end
+    end
+  end
+
+  describe "Argyle connection outcomes" do
+    let(:flow) { create(:cbv_flow) }
+
+    before do
+      session[:flow_id] = flow.id
+      allow(EventTrackingJob).to receive(:perform_later)
+      post :user_action, params: { events: {
+        event_name: event_name,
+        attributes: { name: "login - opened", properties: { errorCode: error_code } }
+      } }
+    end
+
+    context "when data sharing permission is missing" do
+      let(:event_name) { "ApplicantEncounteredArgylePersonalDataAccessNotGrantedError" }
+      let(:error_code) { "personal_data_access_not_granted" }
+
+      it "queues the specific event for Mixpanel" do
+        expect(response).to have_http_status(:ok)
+        expect(EventTrackingJob).to have_received(:perform_later).with(event_name, anything,
+          hash_including(cbv_flow_id: flow.id, properties: { "errorCode" => error_code }))
+      end
+    end
+
+    context "when the user cancels login" do
+      let(:event_name) { "ApplicantCancelledArgyleLogin" }
+      let(:error_code) { "login_cancelled_by_the_user" }
+
+      it "queues the cancellation for Mixpanel" do
+        expect(response).to have_http_status(:ok)
+        expect(EventTrackingJob).to have_received(:perform_later).with(event_name, anything,
+          hash_including(cbv_flow_id: flow.id, properties: { "errorCode" => error_code }))
+      end
+    end
+
+    context "when Argyle identifies the employer" do
+      let(:event_name) { "ApplicantRedirectedToArgyleEmployerLogin" }
+      let(:error_code) { "known_employer_redirect" }
+
+      it "queues the redirect separately from login failures" do
+        expect(response).to have_http_status(:ok)
+        expect(EventTrackingJob).to have_received(:perform_later).with(event_name, anything,
+          hash_including(cbv_flow_id: flow.id, properties: { "errorCode" => error_code }))
       end
     end
   end

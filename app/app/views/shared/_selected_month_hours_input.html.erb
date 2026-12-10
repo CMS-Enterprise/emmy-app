@@ -1,0 +1,29 @@
+<%# i18n-tasks-use t('activities.community_service.hours_input.selected_month_hours_label') %>
+<%# i18n-tasks-use t('activities.work_programs.hours_input.selected_month_hours_label') %>
+<% heading = t("activities.selected_month_hours.heading", organization: activity_name) %>
+<% content_for :title, heading %>
+
+<% if month_selection_url && activity_month.errors[:hours].any? %>
+  <% content_for :page_alerts do %>
+    <%= render Uswds::Alert.new(type: :info, form_id: "hours_input_form", class: "margin-bottom-4") do %>
+      <%= t("activities.selected_month_hours.error_body_html", month_selection_url: month_selection_url) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<p class="month-indicator">
+  <%= t("activities.selected_month_hours.month_indicator", current: month_index + 1, total: months.length) %>
+  <span class="text-normal"><%= l(current_month, format: :month) %></span>
+</p>
+
+<h1 class="margin-top-0 padding-top-2 padding-bottom-1">
+  <%= heading %>
+</h1>
+
+<%= uswds_form_with(model: activity_month, id: "hours_input_form", url: form_url, method: :patch) do |f| %>
+  <%= f.text_field :hours, type: :number, step: "any", required: true,
+        value: decimal_input_value(activity_month.hours),
+        label: t("#{t_scope}.selected_month_hours_label"), label_class: "text-bold" %>
+
+  <%= f.submit(submit_label || t("#{t_scope}.continue")) %>
+<% end %>

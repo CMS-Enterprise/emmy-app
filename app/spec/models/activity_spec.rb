@@ -5,7 +5,7 @@ RSpec.describe Activity do
   let(:flow) {
     create(:activity_flow,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0)
   }
 
@@ -49,8 +49,8 @@ RSpec.describe Activity do
       expect(VolunteeringActivity.activity_months_class).to eq(VolunteeringActivityMonth)
     end
 
-    it "links job training to its monthly record class" do
-      expect(JobTrainingActivity.activity_months_class).to eq(JobTrainingActivityMonth)
+    it "links work program to its monthly record class" do
+      expect(WorkProgramActivity.activity_months_class).to eq(WorkProgramActivityMonth)
     end
   end
 end

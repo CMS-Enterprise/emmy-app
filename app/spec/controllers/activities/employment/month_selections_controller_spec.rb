@@ -10,7 +10,7 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       :activity_flow,
       activity_flow_invitation: create(:activity_flow_invitation),
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 3
     )
@@ -94,6 +94,8 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       get :edit, params: { employment_id: employment_activity.id }
 
       rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title",
+        employer_name: employment_activity.employer_name))
       expect(rendered).to have_text(
         I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_description")
       )

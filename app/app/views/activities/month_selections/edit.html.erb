@@ -1,0 +1,33 @@
+<%# i18n-tasks-use t('activities.community_service.month_selection.title') %>
+<%# i18n-tasks-use t('activities.community_service.month_selection.description') %>
+<%# i18n-tasks-use t('activities.work_programs.month_selection.title') %>
+<%# i18n-tasks-use t('activities.work_programs.month_selection.description') %>
+<% activity_scope = "activities.#{@activity.class.activity_type}" %>
+<% title = t("#{activity_scope}.month_selection.title", organization: @activity.document_upload_object_title) %>
+<% content_for :title, title %>
+
+<% content_for :activity_flow_header do %>
+  <%= render ActivityFlowHeaderComponent.new(
+    title: t("#{activity_scope}.title_singular"),
+    exit_url: activities_flow_root_path,
+    back_url: activity_info_path,
+    track_event_prefix: track_event_prefix
+  ) %>
+<% end %>
+
+<h1><%= title %></h1>
+<p>
+  <strong><%= t("activities.hub.empty_state_reporting_period_label") %></strong>
+  <%= @flow.reporting_window_display %>
+</p>
+<p><%= t("#{activity_scope}.month_selection.description") %></p>
+
+<% if @error %>
+  <%= render "shared/input_error", form_id: "activity_month_selection_form", message: t(".error_body") %>
+<% end %>
+
+<%= uswds_form_with(model: @activity, id: "activity_month_selection_form", url: month_selection_path, method: :patch) do |f| %>
+  <%= render "shared/month_selection_fields", form: f, legend: t(".legend"), error: @error,
+        reporting_months: @reporting_months, selected_months: @selected_months %>
+  <%= f.submit t(".continue"), class: "margin-top-4" %>
+<% end %>
