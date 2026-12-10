@@ -94,7 +94,11 @@ module Aggregators::AggregatorReports
 
     def income_report
       {
-        has_other_jobs: flow.has_other_jobs,
+        # has_other_jobs is only set on the Other Jobs page (Cbv::OtherJobsController)
+        # and is nullable at the DB level, so a flow that never reached that page (e.g.
+        # by navigating straight to summary/submit) would otherwise serialize a null
+        # here -- which fails strict boolean JSON schema validation on transmission.
+        has_other_jobs: flow.has_other_jobs || false,
         employments: income_report_employments
       }
     end
