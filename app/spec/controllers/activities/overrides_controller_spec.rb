@@ -23,6 +23,12 @@ RSpec.describe Activities::OverridesController do
     expect(incoming.activity_flows).to be_empty
   end
 
+  it "redirects HEAD to the invitation start page when the session has no active report" do
+    session.delete(:flow_id)
+    head :show, params: { token: token }
+    expect(response).to redirect_to(activities_flow_start_path(token: token))
+  end
+
   context "when the same named member opens their link again" do
     let(:original) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant)) }
     let(:incoming) { original }

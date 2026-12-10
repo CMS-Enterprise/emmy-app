@@ -52,7 +52,7 @@ class Activities::OverridesController < Activities::BaseController
     @flow = @cbv_flow = active_session_report
     return if @flow
 
-    if request.get?
+    if action_name == "show"
       redirect_to activities_flow_start_path(token: @invitation.auth_token, **invitation_entry_options)
     else
       destination = session[:flow_type].to_s == "activity" && session[:flow_id] ? activities_flow_entry_path : root_path
