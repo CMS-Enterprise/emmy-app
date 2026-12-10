@@ -85,11 +85,28 @@ RSpec.describe Activities::OverridesController do
       expect(draft.reload).to be_persisted
     end
 
-    it "preserves progress if creating the replacement fails" do
-      allow(ActivityFlow).to receive(:create_from_invitation).and_raise(ActiveRecord::RecordInvalid)
-      expect { confirm }.to raise_error(ActiveRecord::RecordInvalid)
-      expect(draft.reload).to be_persisted
-      expect(session[:flow_id]).to eq(active.id)
+    context "with a connected Argyle account" do
+      let!(:account) { create(:payroll_account, :argyle, flow: active) }
+      let(:argyle) { instance_spy(Aggregators::Sdk::ArgyleService) }
+
+      before do
+        environment = Rails.application.config.client_agencies[active.cbv_applicant.client_agency_id].argyle_environment
+        allow(Aggregators::Sdk::ArgyleService).to receive(:new).with(environment).and_return(argyle)
+      end
+
+      it "deletes the remote account after replacing the report" do
+        confirm
+        expect(argyle).to have_received(:delete_account_api).with(account: account.aggregator_account_id).once
+      end
+
+      it "preserves progress and the remote account if creating the replacement fails" do
+        allow(ActivityFlow).to receive(:create_from_invitation).and_raise(ActiveRecord::RecordInvalid)
+        expect { confirm }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(argyle).not_to have_received(:delete_account_api)
+        expect(account.reload.flow).to eq(active)
+        expect(draft.reload).to be_persisted
+        expect(session[:flow_id]).to eq(active.id)
+      end
     end
 
     it "rejects a confirmation for a different destination" do

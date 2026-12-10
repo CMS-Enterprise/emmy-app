@@ -33,10 +33,10 @@ class Activities::BaseController < FlowController
 
   private
 
-  def active_session_report
+  def active_session_report(scope = ActivityFlow.incomplete)
     return unless session[:flow_type].to_s == "activity" && session[:flow_id].present?
 
-    flow = ActivityFlow.incomplete.find_by(id: session[:flow_id])
+    flow = scope.find_by(id: session[:flow_id])
     flow unless invitation_unusable?(flow&.activity_flow_invitation)
   end
 
