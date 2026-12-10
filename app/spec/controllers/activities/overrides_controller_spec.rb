@@ -29,6 +29,14 @@ RSpec.describe Activities::OverridesController do
     expect(response).to redirect_to(activities_flow_start_path(token: token))
   end
 
+  context "when the incoming invitation names a different member" do
+    let(:incoming) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, first_name: "Alex", last_name: "Rivera")) }
+
+    it "names the incoming member in the warning" do
+      expect(rendered).to have_selector("h2", text: I18n.t("activities.overrides.show.named_heading", name: "Alex Rivera"))
+    end
+  end
+
   context "when the same named member opens their link again" do
     let(:original) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant)) }
     let(:incoming) { original }

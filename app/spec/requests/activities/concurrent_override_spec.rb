@@ -35,11 +35,12 @@ RSpec.describe "Concurrent activity overrides", type: :request do
   end
 
   it "returns cookies that open the same replacement report in either response order" do
-    confirmation = Capybara.string(tabs.first.response.body).find("input[name='confirmation']", visible: :all).value
+    form = Capybara.string(tabs.first.response.body).find_button(I18n.t("activities.overrides.show.confirm")).ancestor("form")
+    confirmation = form.find("input[name='confirmation']", visible: :all).value
     tabs.each do |tab|
       workers << Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
-          tab.post override_path, params: { confirmation: confirmation }
+          tab.post form[:action], params: { confirmation: confirmation }
         end
       end
     end
