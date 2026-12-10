@@ -26,15 +26,14 @@ class Activities::DocumentUploadsController < Activities::BaseController
     end
 
     if @activity.update(document_upload_params)
-      @document_upload_scan_rejected_filenames = purge_rejected_uploads!
-
-      if @document_upload_scan_rejected_filenames.any?
-        flash.now[:alert] = t(
-          "activities.document_uploads.new.errors.scan_rejected_summary",
-          filenames: @document_upload_scan_rejected_filenames.map { |name| ERB::Util.html_escape(name) }.to_sentence
-        )
+      attachments = @activity.document_uploads_attachments.includes(:blob).to_a
+      rejected_reasons = purge_rejected_uploads!(attachments)
+      if rejected_reasons.any?
+        @rejected_count = rejected_reasons.size
+        reason = attachments.many? ? :multiple_files : rejected_reasons.first
+        @upload_error = helpers.document_upload_error_message(current_agency, reason)
         @activity.reload
-        return render :new
+        return render :new, status: :unprocessable_content
       end
 
       redirect_to after_activity_path
@@ -251,13 +250,15 @@ class Activities::DocumentUploadsController < Activities::BaseController
   # than silently letting it through (the client polls for a resolution
   # before this point, but can't guarantee one arrives in time -- see
   # #watchScanStatus in document_upload_controller.js).
-  def purge_rejected_uploads!
-    @activity.document_uploads_attachments.includes(:blob).reject { |attachment| DocumentScanStatusService.call(attachment.blob).clean? }.map do |attachment|
-      filename = attachment.blob.filename.to_s
+  def purge_rejected_uploads!(attachments)
+    attachments.filter_map do |attachment|
       blob = attachment.blob
+      scan = DocumentScanStatusService.call(blob)
+      next if scan.clean?
+
       attachment.delete
       blob.destroy unless blob.attachments.exists?
-      filename
+      scan.rejected? ? scan.rejection_reason.presence || :scan_rejected : :scan_timed_out
     end
   end
 
@@ -270,7 +271,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
         tracking_config.last => @activity.id,
         document_count: @activity.document_uploads.count
       )
-    elsif @document_upload_scan_rejected_filenames.present?
+    elsif @rejected_count
       # Fallback for rejections the client never saw (JS disabled, the user
       # submitted before a poll resolved, etc). The normal path fires this
       # same event from #watchScanStatus in document_upload_controller.js as
@@ -279,7 +280,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
       track_event(
         TrackEvent.const_get("#{track_event_prefix}DocumentUploadScanRejected"),
         tracking_config.last => @activity.id,
-        rejected_count: @document_upload_scan_rejected_filenames.size
+        rejected_count: @rejected_count
       )
     elsif params[:work_program_id].present? && @activity.errors.any?
       track_event(

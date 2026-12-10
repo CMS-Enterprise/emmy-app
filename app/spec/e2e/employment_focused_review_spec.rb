@@ -54,7 +54,12 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking"),
       skip_axe_rules: %w[heading-order]
     )
-    attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
+    Tempfile.create([ "unsupported", ".txt" ]) do |file|
+      file.write("Unsupported document format")
+      file.flush
+      attach_file I18n.t("activities.document_uploads.new.input_label"), [ upload_path, file.path ], make_visible: true
+    end
+    expect(page).to have_selector(".usa-hint + [role='alert']", text: I18n.t("activities.document_uploads.new.errors.multiple_files"))
     click_button I18n.t("activities.document_uploads.new.continue")
 
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Gainesville Wrecking"))

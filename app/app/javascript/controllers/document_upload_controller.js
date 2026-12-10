@@ -68,7 +68,7 @@ export default class extends Controller {
       .setAttribute("data-opener", this.submitTarget.id)
   }
 
-  async select() {
+  async select(event) {
     if (this.clearing) return
 
     const files = Array.from(this.inputTarget.files)
@@ -88,6 +88,8 @@ export default class extends Controller {
 
     const errorMessage =
       validationMessage && files.length > 1 ? this.errorMultipleFilesValue : validationMessage
+    // USWDS otherwise clears the entire selection and inserts a second error inside the drop zone.
+    if (validationMessage) event.stopImmediatePropagation()
     this.#showError(errorMessage)
 
     if (validFiles.length === 0) {
@@ -108,7 +110,7 @@ export default class extends Controller {
         if (result.status === "fulfilled") {
           this.#record(uploads[index])
           this.pendingScans.add(uploads[index].signed_id)
-          this.#watchScanStatus(uploads[index])
+          this.#watchScanStatus(uploads[index], files.length > 1)
         }
       })
 
@@ -138,9 +140,12 @@ export default class extends Controller {
   // leaving it there would only delay the same rejection until after the
   // user clicks Continue, with no explanation. Remove it now instead, with a
   // message asking them to retry.
-  async #watchScanStatus(upload) {
+  async #watchScanStatus(upload, multipleFiles) {
     const signedId = upload.signed_id
-    const url = this.scanStatusPathValue.replace("SIGNED_ID_PLACEHOLDER", encodeURIComponent(signedId))
+    const url = this.scanStatusPathValue.replace(
+      "SIGNED_ID_PLACEHOLDER",
+      encodeURIComponent(signedId)
+    )
     const deadline = Date.now() + this.scanTimeoutValue
 
     try {
@@ -153,7 +158,11 @@ export default class extends Controller {
 
             if (body?.status === "rejected") {
               this.#removeUpload(signedId)
-              this.#showError(body.error || this.errorUploadFailedValue)
+              this.#showError(
+                multipleFiles
+                  ? this.errorMultipleFilesValue
+                  : body.error || this.errorUploadFailedValue
+              )
               this.#trackScanRejected(signedId)
               return
             }
@@ -363,6 +372,7 @@ export default class extends Controller {
   #showError(message) {
     this.errorTarget.textContent = message || ""
     this.errorTarget.hidden = !message
+    this.inputTarget.setAttribute("aria-invalid", String(Boolean(message)))
   }
 
   #clearInput() {

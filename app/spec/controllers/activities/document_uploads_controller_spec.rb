@@ -134,11 +134,13 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       rendered = Capybara.string(response.body)
       upload_form = rendered.find("form[data-controller='document-upload']", visible: :all)
       ordered_elements = upload_form.all(
-        "[data-document-upload-target='listSection'], input[type='file']",
+        "[data-document-upload-target='listSection'], .usa-hint, [role='alert'], input[type='file']",
         visible: :all
       )
-      expect(ordered_elements.map { |element| element[:"data-document-upload-target"] })
-        .to eq([ "listSection", "input" ])
+      list, hint, error, input = ordered_elements
+      expect(list[:"data-document-upload-target"]).to eq("listSection")
+      expect(error[:"data-document-upload-target"]).to eq("error")
+      expect(input[:"aria-describedby"].split).to contain_exactly(hint[:id], error[:id])
       expect(upload_form[:"data-document-upload-error-empty-value"])
         .to eq(I18n.t("activities.document_uploads.new.errors.empty"))
       expect(upload_form[:"data-document-upload-error-multiple-files-value"])
@@ -757,7 +759,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       before do
         allow(DocumentScanStatusService).to receive(:call)
-          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::REJECTED, "encrypted"))
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::REJECTED, "UNSUPPORTED"))
       end
 
       it "purges the rejected upload and re-renders with an error" do
@@ -769,8 +771,26 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         }.not_to change(ActiveStorage::Blob, :count)
 
         expect(response).to render_template(:new)
-        expect(flash.now[:alert]).to include("encrypted.pdf")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.unsupported"))
         expect(volunteering_activity.reload.document_uploads).to be_empty
+      end
+
+      it "keeps the clean document and shows the multi-file error for a mixed submission" do
+        clean = ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("%PDF-1.4"), filename: "clean.pdf", content_type: "application/pdf",
+          service_name: PresignedUploadService::SERVICE_NAME
+        )
+        allow(DocumentScanStatusService).to receive(:call).with(clean)
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::CLEAN))
+
+        post :create, params: {
+          community_service_id: volunteering_activity.id,
+          activity: { document_uploads: [ blob.signed_id, clean.signed_id ] }
+        }
+
+        expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.multiple_files"))
+        expect(volunteering_activity.reload.document_uploads.blobs).to contain_exactly(clean)
       end
 
       context "scan rejection tracking" do
@@ -1065,7 +1085,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         }.not_to change(ActiveStorage::Blob, :count)
 
         expect(response).to render_template(:new)
-        expect(flash.now[:alert]).to include("still-scanning.pdf")
+        expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.scan_timed_out"))
         expect(volunteering_activity.reload.document_uploads).to be_empty
       end
     end

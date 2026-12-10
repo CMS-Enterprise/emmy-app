@@ -8,14 +8,13 @@ const CHECKSUM = "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg="
 vi.mock("@js/utilities/file_checksum", () => ({ default: vi.fn() }))
 
 const MAX_FILE_SIZE = 40 * 1024 * 1024
-const EMPTY = "That file is empty. Choose a different file."
-const TOO_LARGE = "Each file must be smaller than 40 MB."
-const UNSUPPORTED = "Select a PDF, PNG, JPEG, BMP, or TIFF file."
+const EMPTY = "File is empty. Please choose a different file."
+const TOO_LARGE = "File size too large. Each file must be smaller than 40 MB."
+const UNSUPPORTED = "File format not accepted. Please select a PDF, PNG, JPEG, BMP, or TIFF."
 const FAILED = "We could not upload that file."
-const MULTIPLE_FAILED = "We could not upload one or more files. Check the files and try again."
+const MULTIPLE_FAILED = "Some files are not valid or accepted. Please choose different files."
 const SCAN_TIMED_OUT = "We could not confirm that this file passed a security check in time."
-const REJECTED_MESSAGE =
-  "We could not process that file. It may be encrypted, password protected, or in a format we do not support."
+const REJECTED_MESSAGE = "File is corrupted or encrypted. Please choose a different file."
 const SCANNING_STATUS = "Scanning for security threats..."
 
 const setFiles = (input, files) =>
@@ -78,7 +77,7 @@ describe("DocumentUploadController", () => {
         </div>
         <input type="file" multiple
                data-document-upload-target="input"
-               data-action="change->document-upload#select">
+               data-action="change->document-upload#select:capture">
         <div class="usa-error-message" hidden data-document-upload-target="error"></div>
         <p hidden data-document-upload-target="scanningStatus">${SCANNING_STATUS}</p>
         <input type="submit" id="upload-continue" value="Continue" data-document-upload-target="submit">
@@ -108,7 +107,8 @@ describe("DocumentUploadController", () => {
     )
   const listItems = () => document.querySelectorAll("[data-document-upload-target=list] li")
   const submitButton = () => document.querySelector("input[type=submit]")
-  const scanningStatus = () => document.querySelector("[data-document-upload-target=scanningStatus]")
+  const scanningStatus = () =>
+    document.querySelector("[data-document-upload-target=scanningStatus]")
 
   describe("empty upload confirmation", () => {
     let controller
@@ -268,7 +268,8 @@ describe("DocumentUploadController", () => {
     expect(scanningStatus().hidden).toBe(true)
 
     const form = document.querySelector("form")
-    form.dataset.documentUploadScanStatusPathValue = "/api/document_scan_statuses/SIGNED_ID_PLACEHOLDER"
+    form.dataset.documentUploadScanStatusPathValue =
+      "/api/document_scan_statuses/SIGNED_ID_PLACEHOLDER"
     form.dataset.documentUploadScanPollIntervalValue = "10"
     form.dataset.documentUploadScanTimeoutValue = "5000"
 
@@ -579,7 +580,7 @@ describe("DocumentUploadController", () => {
     fetch
       .mockResolvedValueOnce(
         jsonResponse({ uploads: [presignedUploadFor("verification.pdf", "signed-id-1")] })
-    )
+      )
       .mockResolvedValueOnce({ ok: true, status: 204 })
       .mockResolvedValue(jsonResponse({ status: "pending", error: null }))
 
@@ -645,5 +646,32 @@ describe("DocumentUploadController", () => {
 
     expect(errorText()).toBe(REJECTED_MESSAGE)
     expect(trackUserAction).not.toHaveBeenCalled()
+  })
+
+  it("keeps a clean file and shows the multi-file error when another file fails its scan", async () => {
+    const form = document.querySelector("form")
+    form.dataset.documentUploadScanStatusPathValue = "/scan/SIGNED_ID_PLACEHOLDER"
+    form.dataset.documentUploadScanTimeoutValue = "20000"
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({
+          uploads: [
+            presignedUploadFor("clean.pdf", "clean-id"),
+            presignedUploadFor("encrypted.pdf", "encrypted-id"),
+          ],
+        })
+      )
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce(jsonResponse({ status: "clean" }))
+      .mockResolvedValueOnce(jsonResponse({ status: "rejected", error: REJECTED_MESSAGE }))
+
+    await selectFiles(
+      buildFile("clean.pdf", "application/pdf", 1024),
+      buildFile("encrypted.pdf", "application/pdf", 1024)
+    )
+    expect(signedIdValues()).toEqual(["clean-id"])
+    expect(errorText()).toBe(MULTIPLE_FAILED)
+    expect(input.getAttribute("aria-invalid")).toBe("true")
   })
 })

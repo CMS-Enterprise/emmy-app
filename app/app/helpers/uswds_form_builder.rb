@@ -27,7 +27,7 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
   # Example usage:
   #   <%= f.text_field :foobar, { label: "Custom label text", hint: "Some hint text" } %>
   standard_helpers.each do |field_type|
-    define_method(field_type) do |attribute, options = {}|
+    define_method(field_type) do |attribute, options = {}, &inline_error|
       classes = us_class_for_field_type(field_type, options[:width])
       classes += " usa-input--error" if has_error?(attribute)
       append_to_option(options, :class, " #{classes}")
@@ -49,7 +49,11 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
       )
 
       form_group(attribute, options[:group_options] || {}) do
-        us_text_field_label(attribute, label_text, label_options) + super(attribute, field_options)
+        @template.safe_join([
+          us_text_field_label(attribute, label_text, label_options, show_error_message: !inline_error),
+          (@template.capture(&inline_error) if inline_error),
+          super(attribute, field_options, &nil)
+        ])
       end
     end
   end
