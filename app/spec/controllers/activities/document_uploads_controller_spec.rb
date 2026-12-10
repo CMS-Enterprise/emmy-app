@@ -5,13 +5,17 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
   render_views
 
+  let(:employment_focused) { false }
+  let(:unpaid_work_only) { false }
   let(:activity_flow) do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
       work_program_activities_count: 0,
       education_activities_count: 0,
-      reporting_window_months: 1
+      reporting_window_months: 1,
+      employment_focused: employment_focused,
+      unpaid_work_only: unpaid_work_only
     )
   end
 
@@ -102,6 +106,130 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     end
   end
 
+  describe "flow-specific upload copy" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: compensation_type) }
+    let(:compensation_type) { :paid }
+    let(:rendered) { Capybara.string(response.body) }
+    let(:upload_params) { { employment_id: activity.id } }
+
+    before { get :new, params: upload_params }
+
+    it "keeps the original title for standard CE" do
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+    end
+
+    it "keeps the document suggestions in an accordion for standard CE" do
+      expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
+      expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+      expect(rendered).to have_no_selector("#document-upload-reason")
+    end
+
+    context "with unpaid work in standard CE" do
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "keeps the original title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "keeps the unpaid document suggestions in an accordion" do
+        expect(rendered).to have_button(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_title"))
+        expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+        expect(rendered).to have_no_selector("#document-upload-reason")
+      end
+    end
+
+    context "in an employment-focused flow" do
+      let(:employment_focused) { true }
+
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the original community service title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.document_upload_object_title), exact_text: true)
+        end
+      end
+
+      it "uses the new title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "shows the document suggestions as a list without an accordion" do
+        suggestions = rendered.find("#document-upload-suggestions")
+
+        expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
+        expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+        expect(suggestions).to have_no_selector("button")
+      end
+
+      it "explains why documents are needed between the list and continue button" do
+        reason = rendered.find("#document-upload-reason")
+
+        expect(reason).to have_button(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title"))
+        expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
+        expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
+          .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
+      end
+
+      context "with in-kind work" do
+        let(:compensation_type) { :unpaid_or_in_kind }
+
+        it "uses the new title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+        end
+
+        it "shows the same always-visible document list" do
+          suggestions = rendered.find("#document-upload-suggestions")
+
+          expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+          expect(suggestions).to have_no_selector("button")
+        end
+      end
+    end
+
+    context "in an unpaid-work-only flow" do
+      let(:unpaid_work_only) { true }
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "uses the new title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "shows the unpaid document suggestions as a list without an accordion" do
+        suggestions = rendered.find("#document-upload-suggestions")
+
+        expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
+        expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions"))
+        expect(suggestions).to have_no_selector("button")
+      end
+
+      it "shows the same explanation between the list and continue button" do
+        reason = rendered.find("#document-upload-reason")
+
+        expect(reason).to have_button(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title"))
+        expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
+        expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
+          .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
+      end
+
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the original community service title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.document_upload_object_title), exact_text: true)
+        end
+
+        it "keeps the community service document accordion" do
+          expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
+          expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+          expect(rendered).to have_no_selector("#document-upload-reason")
+          expect(rendered).to have_no_text(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions").first)
+        end
+      end
+    end
+  end
+
   describe "GET #new" do
     let(:partial_education_activity) do
       create(
@@ -113,6 +241,33 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     end
 
     it_behaves_like "an activity header controlled by employment focus", :activity_flow, -> { get :new, params: { employment_id: create(:employment_activity, activity_flow: activity_flow).id } }
+
+    context "with previously uploaded documents in a tokenized flow" do
+      let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
+      let(:rendered) { Capybara.string(response.body) }
+      let(:client_agency) { Rails.application.config.client_agencies[activity_flow.cbv_applicant.client_agency_id] }
+      let(:allowed_types) { controller.helpers.document_upload_allowed_types_sentence(client_agency) }
+      let(:file_size_limit) { controller.helpers.number_to_human_size(client_agency.max_document_upload_size_bytes) }
+
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
+        activity.document_uploads.attach(
+          io: StringIO.new("%PDF-1.4"), filename: "verification.pdf", content_type: "application/pdf"
+        )
+        get :new, params: { work_program_id: activity.id }
+      end
+
+      it "places the upload input before both document lists and the suggestions" do
+        expect(rendered).to have_selector("label.document-uploads__label", text: I18n.t("activities.document_uploads.new.input_label"))
+        expect(rendered).to have_text(I18n.t("activities.document_uploads.new.input_hint", types: allowed_types, limit: file_size_limit))
+        expect(rendered).to have_text("verification.pdf")
+
+        input = rendered.find("input[type='file']", visible: :all)
+        expect(input).to have_xpath("following::h2", text: I18n.t("activities.document_uploads.heading_previous", document_count: 1))
+        expect(input).to have_xpath("following::div[@data-document-upload-target='listSection']", visible: :all)
+        expect(input).to have_xpath("following::div[@id='document-upload-suggestions']", visible: :all)
+      end
+    end
 
     it "renders the upload form for a volunteering activity" do
       volunteering_activity = create(
@@ -137,10 +292,10 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         "[data-document-upload-target='listSection'], .usa-hint, [role='alert'], input[type='file']",
         visible: :all
       )
-      list, hint, error, input = ordered_elements
-      expect(list[:"data-document-upload-target"]).to eq("listSection")
+      hint, error, input, list = ordered_elements
       expect(error[:"data-document-upload-target"]).to eq("error")
       expect(input[:"aria-describedby"].split).to contain_exactly(hint[:id], error[:id])
+      expect(list[:"data-document-upload-target"]).to eq("listSection")
       expect(upload_form[:"data-document-upload-error-empty-value"])
         .to eq(I18n.t("activities.document_uploads.new.errors.empty"))
       expect(upload_form[:"data-document-upload-error-multiple-files-value"])
@@ -179,7 +334,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(upload_form[:"data-document-upload-allowed-types-value"]).to eq(allowed_content_types)
       expect(file_input[:accept]).to eq(allowed_content_types)
       expect(rendered).to have_text(
-        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types)
+        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types,
+          limit: controller.helpers.number_to_human_size(client_agency.max_document_upload_size_bytes))
       )
     end
 

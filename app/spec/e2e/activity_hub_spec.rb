@@ -41,10 +41,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
           count: required_month_count, required_month_count: required_month_count)
       )
     end
-    let(:income_body) do
-      I18n.t("activities.hub.common_questions.income_body",
-        reporting_purpose: I18n.t("activities.hub.common_questions.reporting_purposes.application"))
-    end
+    let(:income_body) { I18n.t("activities.hub.common_questions.income_body") }
 
     def open_hub
       visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
@@ -160,7 +157,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.hub.title"))
     expect(page).to have_content "Helping Hands"
     expect(page).to have_selector("p", text: "#{I18n.t("activities.hub.empty_state_reporting_period_label")} #{flow.reporting_window_display}", normalize_ws: true)
-    expect(page).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{flow.required_month_count}", normalize_ws: true)
+    expect(page).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: flow.required_month_count)}", normalize_ws: true)
 
     # Add a Work Program activity
     within("[data-activity-type='work_programs']") do
