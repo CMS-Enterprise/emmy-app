@@ -409,6 +409,17 @@ en:
         show:
           description: If you held multiple jobs during the reporting period, you'll need to add each job separately.
           employment_focused:
+            common_questions:
+              connect_payroll_account:
+                access: Access to your payroll account (if your job has recently ended, you usually still have access to your payroll account for 30-60 days).
+                intro: 'To automatically add your job by connecting to your payroll account, you will need:'
+                login: Login information (username and password) for your payroll account. Some payroll accounts ask for a Company ID and/or security-related questions, too.
+                title: What will I need to connect to my payroll account?
+              seasonal_job:
+                body: If you only worked during certain seasons or periods of the year, you must report your seasonal job directly to %{agency_name}. You can still add other types of jobs or income with Emmy.
+              unpaid_work:
+                body: Right now, %{agency_name} just needs to know about jobs where you earned income (paid or in-kind work). You will be asked about any unpaid work, like an unpaid internship, later.
+                title: What if I have unpaid work to report?
             description: If you need to report multiple jobs, add each job separately. Only include paid and in-kind work. You can report unpaid work later.
             header: Choose how you want to add your job
             options:
