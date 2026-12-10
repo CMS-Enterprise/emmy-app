@@ -68,12 +68,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       click_button I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title")
       expect(page).to have_no_text(reason)
     end
-    Tempfile.create([ "unsupported", ".txt" ]) do |file|
-      file.write("Unsupported document format")
-      file.flush
-      attach_file I18n.t("activities.document_uploads.new.input_label"), [ upload_path, file.path ], make_visible: true
-    end
-    expect(page).to have_selector(".usa-hint + [role='alert']", text: I18n.t("activities.document_uploads.new.errors.multiple_files"))
+    attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
 
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Gainesville Wrecking"))

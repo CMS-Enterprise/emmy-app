@@ -224,7 +224,7 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
     @template.render(MemorableDateComponent.new(form: self, attribute: attribute, legend: legend, hint: hint))
   end
 
-  def field_error(attribute, label_id: nil, message: nil)
+  def field_error(attribute, label_id: nil, message: nil, data: {}, **html_options)
     return unless message || has_error?(attribute)
     error_messages = message ? [ message ] : object.errors.messages_for(attribute)
 
@@ -233,7 +233,8 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
       @template.safe_join(error_messages, @template.tag.br),
       id: "#{field_id(attribute)}_error",
       class: "usa-error-message",
-      data: { error_label_id: label_id }
+      data: data.merge(error_label_id: label_id),
+      **html_options
     )
   end
 

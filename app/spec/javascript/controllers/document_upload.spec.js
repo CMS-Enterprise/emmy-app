@@ -1,4 +1,5 @@
 import { describe, beforeEach, afterEach, it, expect, vi } from "vitest"
+import fileInput from "@uswds/uswds/js/usa-file-input"
 import DocumentUploadController from "@js/controllers/document_upload_controller"
 import fileChecksum from "@js/utilities/file_checksum"
 import { trackUserAction } from "@js/utilities/api"
@@ -75,10 +76,10 @@ describe("DocumentUploadController", () => {
           <h2 data-document-upload-target="listHeading"></h2>
           <ul data-document-upload-target="list"></ul>
         </div>
-        <input type="file" multiple
+        <div class="usa-error-message" hidden data-document-upload-target="error"></div>
+        <input type="file" class="usa-file-input" accept="application/pdf,image/png,image/jpeg,image/bmp,image/tiff" multiple
                data-document-upload-target="input"
                data-action="change->document-upload#select:capture">
-        <div class="usa-error-message" hidden data-document-upload-target="error"></div>
         <p hidden data-document-upload-target="scanningStatus">${SCANNING_STATUS}</p>
         <input type="submit" id="upload-continue" value="Continue" data-document-upload-target="submit">
       </form>
@@ -371,17 +372,22 @@ describe("DocumentUploadController", () => {
   })
 
   it("uploads valid files from a mixed selection and reports a generic error", async () => {
+    fileInput.on(input)
+    // jsdom's mocked FileList needs to clear with the picker, as it does in a browser.
+    vi.spyOn(input, "value", "set").mockImplementation(() => setFiles(input, []))
     fetch
       .mockResolvedValueOnce(
         jsonResponse({ uploads: [presignedUploadFor("verification.pdf", "signed-id-1")] })
       )
       .mockResolvedValueOnce({ ok: true, status: 204 })
 
-    await selectFiles(
+    const upload = selectFiles(
       buildFile("verification.pdf", "application/pdf", 1024),
-      buildFile("huge.pdf", "application/pdf", MAX_FILE_SIZE + 1)
+      buildFile("unsupported.txt", "text/plain", 12)
     )
-
+    const dropZone = input.closest(".usa-file-input__target")
+    expect(dropZone.querySelector(".usa-file-input__accepted-files-message")).toBeNull()
+    await upload
     const payload = JSON.parse(fetch.mock.calls[0][1].body)
 
     expect(payload.files.map((file) => file.filename)).toEqual(["verification.pdf"])

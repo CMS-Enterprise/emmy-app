@@ -295,6 +295,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       hint, error, input, list = ordered_elements
       expect(error[:"data-document-upload-target"]).to eq("error")
       expect(input[:"aria-describedby"].split).to contain_exactly(hint[:id], error[:id])
+      expect(input[:"data-action"]).to include("change->document-upload#select:capture")
       expect(list[:"data-document-upload-target"]).to eq("listSection")
       expect(upload_form[:"data-document-upload-error-empty-value"])
         .to eq(I18n.t("activities.document_uploads.new.errors.empty"))

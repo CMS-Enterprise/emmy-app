@@ -83,19 +83,18 @@
   <div hidden data-document-upload-target="signedIds"></div>
 
   <% error_message = @upload_error || @activity.errors.messages_for(:document_uploads).to_sentence %>
-  <% error_id = f.field_id(:document_uploads, :error) %>
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),
       label_class: "document-uploads__label text-bold",
       hint: t(".input_hint", types: upload_allowed_types_sentence, limit: number_to_human_size(upload_max_file_size)),
       accept: upload_allowed_content_types,
-      aria: { describedby: error_id, invalid: error_message.present? },
+      aria: { describedby: f.field_id(:document_uploads, :error), invalid: error_message.present? },
       data: {
         document_upload_target: "input",
         action: "change->document-upload#select:capture"
       } do %>
-    <%= tag.div error_message, id: error_id, class: "usa-error-message", role: "alert",
+    <%= f.field_error :document_uploads, message: error_message, role: "alert",
         hidden: error_message.blank?, data: { document_upload_target: "error" } %>
   <% end %>
 
