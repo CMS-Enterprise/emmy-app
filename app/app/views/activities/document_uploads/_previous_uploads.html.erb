@@ -1,4 +1,4 @@
-<div id="previous-uploads">
+<div id="previous-uploads-<%= @activity.id %>">
   <% if @activity.document_uploads.any? %>
     <%= render DocumentUploadsComponent.new(
       documents: @activity.document_uploads.map do |attachment|

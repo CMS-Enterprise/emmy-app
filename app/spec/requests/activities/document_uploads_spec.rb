@@ -38,7 +38,7 @@ RSpec.describe "Activities document uploads", type: :request do
       delete destroy_path, headers: { "Accept" => turbo_stream_accept }
 
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
-      expect(response.body).to include('target="previous-uploads"')
+      expect(response.body).to include(%(target="previous-uploads-#{activity.id}"))
     end
 
     it "removes the attachment and does not redirect" do
@@ -96,6 +96,35 @@ RSpec.describe "Activities document uploads", type: :request do
 
       expect(activity.reload.document_uploads.count).to eq(1)
       expect(activity.document_uploads.first.filename.to_s).to eq("new.pdf")
+    end
+  end
+
+  describe "DELETE #destroy from the employment-focused review page" do
+    let(:invitation) { create(:activity_flow_invitation, client_agency_id: "sandbox", employment_focused: true) }
+    let(:employment_activity) { create(:employment_activity, activity_flow: flow) }
+    let(:attachment) { employment_activity.document_uploads_attachments.first }
+    let(:turbo_stream_accept) { "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
+
+    before do
+      employment_activity.document_uploads.attach(io: StringIO.new("%PDF-1.4"), filename: "paystub.pdf", content_type: "application/pdf")
+    end
+
+    # Regression test for a bug where the "Review and submit" page for
+    # employment-focused flows (activities/activities/employment_focused_review.html.erb)
+    # renders its own previously-uploaded documents list inline, separately
+    # from Activities::DocumentUploadsController's own `new` page/partial, and
+    # without the container id that #destroy's turbo stream response targets.
+    # The server-side deletion succeeded, but the turbo stream update/remove
+    # actions silently no-op when their target id doesn't exist on the
+    # current page, so the file visibly stayed on screen after being removed.
+    it "targets the exact container id the review page renders, not just the one new.html.erb uses" do
+      get activities_flow_root_path
+      expect(response.body).to include(%(id="previous-uploads-#{employment_activity.id}"))
+
+      delete activities_flow_income_employment_document_upload_path(employment_id: employment_activity, id: attachment.id),
+        headers: { "Accept" => turbo_stream_accept }
+
+      expect(response.body).to include(%(target="previous-uploads-#{employment_activity.id}"))
     end
   end
 end
