@@ -55,6 +55,7 @@ RSpec.describe Activities::Education::AddYourTermController, type: :controller d
         let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation, verification_range: "last_complete_month")) }
 
         it "hides the months required" do
+          expect(response).to have_http_status(:ok)
           expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.hub.months_required_label"))
         end
       end
