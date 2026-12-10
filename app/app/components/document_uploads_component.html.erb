@@ -8,30 +8,36 @@
     <%= content_tag :"h#{heading_level}", heading_text, class: "document-uploads__heading" %>
   <% end %>
 
-  <ul class="document-uploads__list">
-    <% documents.each do |document| %>
-      <li class="document-uploads__item">
-        <div class="document-uploads__file">
-          <% if pdf %>
-            <%= image_tag pdf_icon_path, class: "usa-icon document-uploads__icon text-middle", alt: "" %>
-          <% else %>
-            <svg class="usa-icon document-uploads__icon" aria-hidden="true" focusable="false" role="img">
-              <use href="<%= icon_path %>"></use>
-            </svg>
-          <% end %>
-          <span class="<%= class_names("document-uploads__filename", "text-middle": pdf) %>">
-            <%= filename_for(document) %>
-          </span>
-        </div>
+  <% if documents.empty? %>
+    <div class="bg-base-lightest padding-3 radius-md margin-top-2">
+      <p class="margin-0 text-base-dark"><%= t("activities.document_uploads.empty_state") %></p>
+    </div>
+  <% else %>
+    <ul class="document-uploads__list">
+      <% documents.each do |document| %>
+        <li class="document-uploads__item">
+          <div class="document-uploads__file">
+            <% if pdf %>
+              <%= image_tag pdf_icon_path, class: "usa-icon document-uploads__icon text-middle", alt: "" %>
+            <% else %>
+              <svg class="usa-icon document-uploads__icon" aria-hidden="true" focusable="false" role="img">
+                <use href="<%= icon_path %>"></use>
+              </svg>
+            <% end %>
+            <span class="<%= class_names("document-uploads__filename", "text-middle": pdf) %>">
+              <%= filename_for(document) %>
+            </span>
+          </div>
 
-        <% if show_remove_file? && remove_path_for(document).present? %>
-          <%= link_to t("activities.document_uploads.remove_file"),
-                remove_path_for(document),
-                class: "usa-link document-uploads__remove-link",
-                aria: { label: "#{t('activities.document_uploads.remove_file')} #{filename_for(document)}" },
-                data: { turbo_method: :delete } %>
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
+          <% if show_remove_file? && remove_path_for(document).present? %>
+            <%= link_to t("activities.document_uploads.remove_file"),
+                  remove_path_for(document),
+                  class: "usa-link document-uploads__remove-link",
+                  aria: { label: "#{t('activities.document_uploads.remove_file')} #{filename_for(document)}" },
+                  data: { turbo_method: :delete } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 </div>

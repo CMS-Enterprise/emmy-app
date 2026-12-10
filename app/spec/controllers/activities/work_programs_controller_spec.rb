@@ -229,7 +229,8 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
       get :review, params: { id: work_program_activity.id }
 
       rendered = Capybara.string(response.body)
-      edit_link = rendered.find(".activity-review-edit-header a.usa-link")
+      edit_link = rendered.find_link(I18n.t("activities.hub.edit"),
+        href: edit_activities_flow_work_program_path(id: work_program_activity, from_review: 1))
 
       expect(edit_link.text).to eq(I18n.t("activities.hub.edit"))
       expect(edit_link["aria-label"]).to eq(
@@ -260,10 +261,14 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
     end
 
     context "without uploaded documents" do
-      it "does not render the uploaded documents heading" do
-        get :review, params: { id: work_program_activity.id }
+      it "renders the empty documents section with an edit link" do
+        get :review, params: { id: work_program_activity.id, from_edit: 1 }
 
-        expect(response.body).not_to include(I18n.t("activities.document_uploads.heading", document_count: 0))
+        documents = Capybara.string(response.body).find(".document-uploads")
+        expect(documents).to have_selector("h2", text: I18n.t("activities.document_uploads.heading_empty"), exact_text: true)
+        expect(documents).to have_text(I18n.t("activities.document_uploads.empty_state"))
+        expect(documents).to have_link(I18n.t("activities.hub.edit"),
+          href: new_activities_flow_work_program_document_upload_path(work_program_id: work_program_activity, from_review: 1, from_edit: 1))
       end
     end
   end
