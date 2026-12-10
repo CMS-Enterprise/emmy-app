@@ -14,6 +14,8 @@ const TOO_LARGE = "File size too large. Each file must be smaller than 40 MB."
 const UNSUPPORTED = "File format not accepted. Please select a PDF, PNG, JPEG, BMP, or TIFF."
 const FAILED = "We could not upload that file."
 const MULTIPLE_FAILED = "Some files are not valid or accepted. Please choose different files."
+const MULTIPLE_UPLOAD_FAILED =
+  "We could not upload one or more files. Check your connection and try again."
 const SCAN_TIMED_OUT = "We could not confirm that this file passed a security check in time."
 const REJECTED_MESSAGE = "File is corrupted or encrypted. Please choose a different file."
 const SCANNING_STATUS = "Scanning for security threats..."
@@ -70,6 +72,7 @@ describe("DocumentUploadController", () => {
         data-document-upload-error-unsupported-type-value="${UNSUPPORTED}"
         data-document-upload-error-upload-failed-value="${FAILED}"
         data-document-upload-error-multiple-files-value="${MULTIPLE_FAILED}"
+        data-document-upload-error-multiple-upload-failed-value="${MULTIPLE_UPLOAD_FAILED}"
       >
         <div hidden data-document-upload-target="signedIds"></div>
         <div class="document-uploads" hidden data-document-upload-target="listSection">
@@ -440,7 +443,9 @@ describe("DocumentUploadController", () => {
   })
 
   it("surfaces the server's message when the policy request is refused", async () => {
-    fetch.mockResolvedValueOnce(jsonResponse({ error: UNSUPPORTED }, 422))
+    fetch.mockResolvedValueOnce(
+      jsonResponse({ reason: "unsupported_type", error: UNSUPPORTED }, 422)
+    )
 
     await selectFiles(buildFile("installer.pdf", "application/pdf", 1024))
 
@@ -466,7 +471,7 @@ describe("DocumentUploadController", () => {
       .mockResolvedValueOnce(
         jsonResponse({ uploads: [presignedUploadFor("verification.pdf", "signed-id-1")] })
       )
-      .mockResolvedValueOnce(jsonResponse({ error: TOO_LARGE }, 422))
+      .mockResolvedValueOnce(jsonResponse({ reason: "too_large", error: TOO_LARGE }, 422))
 
     await selectFiles(buildFile("verification.pdf", "application/pdf", 1024))
 
@@ -486,7 +491,17 @@ describe("DocumentUploadController", () => {
     expect(errorText()).toBe(FAILED)
   })
 
-  it("reports a generic error when a multi-file upload fails", async () => {
+  it("shows retry guidance when the network fails while presigning a batch", async () => {
+    fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"))
+    await selectFiles(
+      buildFile("first.pdf", "application/pdf", 1024),
+      buildFile("second.pdf", "application/pdf", 1024)
+    )
+    expect(errorText()).toBe(MULTIPLE_UPLOAD_FAILED)
+    expect(signedIdValues()).toEqual([])
+  })
+
+  it("shows retry guidance and retains successful files when an S3 upload fails", async () => {
     fetch
       .mockResolvedValueOnce(
         jsonResponse({
@@ -504,7 +519,7 @@ describe("DocumentUploadController", () => {
       buildFile("second.pdf", "application/pdf", 1024)
     )
 
-    expect(errorText()).toBe(MULTIPLE_FAILED)
+    expect(errorText()).toBe(MULTIPLE_UPLOAD_FAILED)
     expect(signedIdValues()).toEqual(["signed-id-2"])
   })
 

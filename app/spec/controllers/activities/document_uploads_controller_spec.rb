@@ -1219,6 +1219,12 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
     context "when an attached document's scan is still pending at submission" do
       let(:volunteering_activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:clean_blob) do
+        ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("%PDF-1.4"), filename: "clean.pdf", content_type: "application/pdf",
+          service_name: PresignedUploadService::SERVICE_NAME
+        )
+      end
       let(:blob) do
         ActiveStorage::Blob.create_and_upload!(
           io: StringIO.new("%PDF-1.4"),
@@ -1231,19 +1237,20 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       before do
         allow(DocumentScanStatusService).to receive(:call)
           .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::PENDING, nil))
+        allow(DocumentScanStatusService).to receive(:call).with(clean_blob)
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::CLEAN))
       end
 
-      it "purges the unresolved upload and re-renders with an error, same as a rejection" do
-        expect {
-          post :create, params: {
-            community_service_id: volunteering_activity.id,
-            activity: { document_uploads: [ blob.signed_id ] }
-          }
-        }.not_to change(ActiveStorage::Blob, :count)
+      it "keeps clean files and shows retry guidance for the pending scan" do
+        post :create, params: {
+          community_service_id: volunteering_activity.id,
+          activity: { document_uploads: [ blob.signed_id, clean_blob.signed_id ] }
+        }
 
         expect(response).to render_template(:new)
         expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.scan_timed_out"))
-        expect(volunteering_activity.reload.document_uploads).to be_empty
+        expect(volunteering_activity.reload.document_uploads.blobs).to contain_exactly(clean_blob)
+        expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
       end
     end
   end

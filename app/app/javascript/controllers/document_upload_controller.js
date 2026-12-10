@@ -3,6 +3,8 @@ import CSRF from "../utilities/csrf"
 import fileChecksum from "../utilities/file_checksum"
 import { trackUserAction } from "../utilities/api"
 
+class InvalidFileError extends Error {}
+
 export default class extends Controller {
   static targets = [
     "input",
@@ -28,6 +30,7 @@ export default class extends Controller {
     errorUnsupportedType: String,
     errorUploadFailed: String,
     errorMultipleFiles: String,
+    errorMultipleUploadFailed: String,
     errorScanTimedOut: String,
     scanStatusPath: String,
     scanPollInterval: Number,
@@ -119,8 +122,13 @@ export default class extends Controller {
       const failedUpload = results.find((result) => result.status === "rejected")
       if (failedUpload) throw failedUpload.reason
     } catch (error) {
-      const message = error.message || this.errorUploadFailedValue
-      this.#showError(files.length > 1 ? this.errorMultipleFilesValue : message)
+      if (error instanceof InvalidFileError) {
+        this.#showError(files.length > 1 ? this.errorMultipleFilesValue : error.message)
+      } else {
+        this.#showError(
+          files.length > 1 ? this.errorMultipleUploadFailedValue : this.errorUploadFailedValue
+        )
+      }
     } finally {
       this.#clearInput()
       this.uploading = false
@@ -272,7 +280,7 @@ export default class extends Controller {
     const body = await this.#json(response)
 
     if (!response.ok || !body?.uploads) {
-      throw new Error(body?.error || this.errorUploadFailedValue)
+      throw this.#uploadResponseError(body)
     }
 
     return body.uploads
@@ -288,15 +296,21 @@ export default class extends Controller {
     if (!response.ok) {
       if (response.headers.get("content-type")?.includes("application/json")) {
         const body = await this.#json(response)
-        throw new Error(body?.error || this.errorUploadFailedValue)
+        throw this.#uploadResponseError(body)
       }
 
       const code = await this.#s3ErrorCode(response)
 
-      throw new Error(
-        code === "EntityTooLarge" ? this.errorTooLargeValue : this.errorUploadFailedValue
-      )
+      if (code === "EntityTooLarge") throw new InvalidFileError(this.errorTooLargeValue)
+      throw new Error(this.errorUploadFailedValue)
     }
+  }
+
+  #uploadResponseError(body) {
+    if (["empty", "too_large", "unsupported_type"].includes(body?.reason)) {
+      return new InvalidFileError(body.error)
+    }
+    return new Error(this.errorUploadFailedValue)
   }
 
   async #s3ErrorCode(response) {

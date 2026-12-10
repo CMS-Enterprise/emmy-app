@@ -30,7 +30,11 @@ class Activities::DocumentUploadsController < Activities::BaseController
       rejected_reasons = purge_rejected_uploads!(attachments)
       if rejected_reasons.any?
         @rejected_count = rejected_reasons.size
-        reason = attachments.many? ? :multiple_files : rejected_reasons.first
+        reason = if attachments.one? || rejected_reasons.all?(:scan_timed_out)
+                   rejected_reasons.first
+                 else
+                   :multiple_files
+                 end
         @upload_error = helpers.document_upload_error_message(current_agency, reason)
         @activity.reload
         return render :new, status: :unprocessable_content

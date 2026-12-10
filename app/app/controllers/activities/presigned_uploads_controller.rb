@@ -8,6 +8,7 @@ module Activities
       render json: { uploads: uploads }
     rescue PresignedUploadService::UnacceptableUpload => e
       render json: {
+        reason: e.reason,
         error: helpers.document_upload_error_message(current_agency, e.reason)
       }, status: :unprocessable_content
     end
