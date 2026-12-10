@@ -80,7 +80,7 @@
   <% if @activity.document_uploads.any? %>
     <% @activity.document_uploads.each do |attachment| %>
       <%# Keep existing uploads attached when the form is re-submitted with new files. %>
-      <%= f.hidden_field :document_uploads, multiple: true, value: attachment.signed_id %>
+      <%= f.hidden_field :document_uploads, multiple: true, value: attachment.signed_id, id: "document-upload-field-#{attachment.id}" %>
     <% end %>
   <% end %>
 
