@@ -327,7 +327,7 @@ RSpec.describe Cbv::SubmitsController do
             end
 
             it "shows the doc_id once under the Doc ID label" do
-              expect(pdf_text.scan("Doc ID").size).to eq(1)
+              expect(pdf_text.scan(I18n.t("cbv.submits.show.pdf.caseworker.doc_id")).size).to eq(1)
             end
 
             it "shows the doc_id value" do
