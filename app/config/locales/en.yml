@@ -511,7 +511,7 @@ en:
         edit:
           common_questions:
             gross_income:
-              body: “Gross income” is the pay from your job before taxes, benefits, and deductions are taken out.
+              body: "“Gross income” is the pay from your job before taxes, benefits, and deductions are taken out."
               title: How do I calculate my gross income?
             in_kind_work:
               body: You will need to estimate your income based on the fair market value of goods or services you received. Reference the IRS’ guidance on this topic for more help.
