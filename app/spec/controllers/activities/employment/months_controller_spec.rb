@@ -60,6 +60,20 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           'input[name="employment_activity_month[hours]"]:not([required])'
         )
       end
+
+      it "shows the in-kind and gross-income answers for a tokenized flow" do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation, employment_focused: true))
+        employment_activity.update_selected_months!([ activity_flow.reporting_months.first ])
+        get :edit, params: { employment_id: employment_activity.id, id: 0 }
+
+        rendered = Capybara.string(response.body)
+        questions = "activities.employment.months.edit.common_questions"
+
+        expect(rendered).to have_button(I18n.t("#{questions}.in_kind_work.title"))
+        expect(rendered).to have_text(I18n.t("#{questions}.in_kind_work.body"))
+        expect(rendered).to have_button(I18n.t("#{questions}.gross_income.title"))
+        expect(rendered).to have_text(I18n.t("#{questions}.gross_income.body"))
+      end
     end
 
     context "for a standard CE activity" do

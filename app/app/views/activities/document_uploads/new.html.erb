@@ -1,11 +1,13 @@
-<% employment_or_unpaid_flow = @flow.employment_focused? || @flow.unpaid_work_only? %>
-<% employment_or_unpaid_upload = employment_or_unpaid_flow && @activity.is_a?(EmploymentActivity) %>
+<% employment_upload = @activity.is_a?(EmploymentActivity) %>
+<% employment_or_unpaid_upload = employment_upload && (@flow.employment_focused? || @flow.unpaid_work_only?) %>
 <% title_key = @activity.document_upload_title_i18n_key %>
 <% title_key = "activities.document_uploads.new.employment_or_unpaid.title" if employment_or_unpaid_upload && title_key == "activities.document_uploads.new.title" %>
 <% title = t(title_key, name: @activity.document_upload_object_title) %>
 <% upload_max_file_size = current_agency.max_document_upload_size_bytes %>
+<% upload_size_limit = number_to_human_size(upload_max_file_size) %>
 <% upload_allowed_content_types = current_agency.allowed_document_content_types.join(",") %>
 <% upload_allowed_types_sentence = document_upload_allowed_types_sentence(current_agency) %>
+<% show_common_questions = employment_upload && @flow.employment_focused? && @flow.tokenized? %>
 <% content_for :title, title %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title', name: 'name') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.employment_or_unpaid.title', name: 'name') %>
@@ -62,7 +64,7 @@
       document_upload_remove_label_value: t("activities.document_uploads.remove_file"),
       document_upload_icon_href_value: uswds_sprite_icon_href("file_present"),
       document_upload_error_empty_value: t(".errors.empty"),
-      document_upload_error_too_large_value: t(".errors.too_large", limit: number_to_human_size(upload_max_file_size)),
+      document_upload_error_too_large_value: t(".errors.too_large", limit: upload_size_limit),
       document_upload_error_unsupported_type_value: t(".errors.unsupported_type", types: upload_allowed_types_sentence),
       document_upload_error_upload_failed_value: t(".errors.upload_failed"),
       document_upload_error_multiple_files_value: t(".errors.multiple_files"),
@@ -113,14 +115,16 @@
         <% end %>
       </ul>
     </section>
-    <div class="usa-accordion--icon-end">
-      <%= render AccordionComponent.new(id: "document-upload-reason", heading_level: 2) do |accordion| %>
-        <% accordion.with_title { t(".employment_or_unpaid.upload_reason_title") } %>
-        <% accordion.with_accordion_item do %>
-          <%= t(".employment_or_unpaid.upload_reason_body", agency_name: agency_translation("shared.agency_full_name")) %>
+    <% unless show_common_questions %>
+      <div class="usa-accordion--icon-end">
+        <%= render AccordionComponent.new(id: "document-upload-reason", heading_level: 2) do |accordion| %>
+          <% accordion.with_title { t(".employment_or_unpaid.upload_reason_title") } %>
+          <% accordion.with_accordion_item do %>
+            <%= t(".employment_or_unpaid.upload_reason_body", agency_name: agency_translation("shared.agency_full_name")) %>
+          <% end %>
         <% end %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
   <% else %>
     <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
       <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
@@ -137,7 +141,8 @@
   </p>
 
   <% submit_label = params[:from_review].present? ? t("activities.hub.save") : t(".continue") %>
-  <%= f.submit submit_label, id: "document-upload-continue", data: { document_upload_target: "submit" } %>
+  <%= f.submit submit_label, id: "document-upload-continue", class: ("margin-bottom-0" if show_common_questions),
+        data: { document_upload_target: "submit" } %>
   <% if @flow.activity_flow_invitation_id.present? %>
     <button type="button"
             class="display-none"
@@ -147,6 +152,11 @@
       <%= t(".empty_confirmation.heading") %>
     </button>
   <% end %>
+<% end %>
+
+<% if show_common_questions %>
+  <%= render "employment_common_questions", upload_size_limit: upload_size_limit,
+        upload_allowed_types_sentence: upload_allowed_types_sentence %>
 <% end %>
 
 <% if @flow.activity_flow_invitation_id.present? %>

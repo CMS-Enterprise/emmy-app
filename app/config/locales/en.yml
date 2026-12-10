@@ -186,6 +186,27 @@ en:
       zip_code: Zip code
     document_uploads:
       edit: Edit uploaded documents
+      employment_common_questions:
+        missing_documents:
+          intro: 'If you don’t have your documents right now, you can:'
+          return_with_documents: 'Come back once you have your documents and submit everything together. Please note: you will lose any progress you’ve made with Emmy if you leave and come back.'
+          submit_later: Submit what you have through Emmy and submit your documents to %{agency_name} later.
+          title: What if I don’t have the right documents with me?
+        upload_troubleshooting:
+          file_encryption:
+            body: Sometimes, documents like pay stubs are encrypted by your employer. Ensure your documents aren’t encrypted, since these aren’t accepted.
+            label: 'File encryption:'
+          file_size:
+            body: Your documents need to be %{limit} or smaller.
+            label: 'File size:'
+          file_type:
+            body: Your documents need to be a %{types}. Formats like HEIC aren’t accepted.
+            label: 'File type:'
+          intro: 'Check for common reasons that may be causing issues:'
+          title: I’m having trouble uploading my documents.
+        why_upload_documents:
+          body: Adding supporting documents is optional, but helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
+          title: Why do I need to upload documents?
       heading: Uploaded documents (%{document_count})
       heading_previous: Previously uploaded documents (%{document_count})
       new:
@@ -445,6 +466,16 @@ en:
       additional_comments_heading: Have anything else to share?
       document_upload_month_detail: "%{gross_income}, %{hours}"
       document_upload_suggestion_text_html: "<ul><li>Paystubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you're self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer's HR department with monthly income and hours detailed</li></ul>"
+      employer_common_questions:
+        employer_contact_information:
+          body: Providing your employer’s contact information is optional, but recommended. This can help %{agency_name} gather more information, if they need to.
+          title: Why do you need my employer’s contact information?
+        missing_employer_information:
+          body: Add the information you know. %{agency_name} will be in touch with you if they need additional information.
+          title: What if I don’t know all my employer’s information?
+        self_employed:
+          body: If you’re self-employed and don’t have an employer or business name, you can enter “Self-employed” in the Employer or business name. You can also add your own personal address in the address fields.
+          title: What if I’m self-employed?
       hours_input:
         continue: Continue
         error_body_html: If you weren't paid this month, you can <a href="%{month_selection_url}">edit the months you selected</a>. You can report unpaid work later.
@@ -464,6 +495,11 @@ en:
         edit:
           continue: Continue
           employment_focused:
+            common_questions:
+              no_work_in_reporting_window:
+                body: "%{agency_name} needs you to report your income from %{reporting_period}. If you earned income outside this date range (e.g., your work was seasonal), you’ll need to report that directly to %{agency_name}."
+                other_jobs: You can still go back and add a different job with Emmy, if you’d like.
+                title: What if I didn’t work for my job in these months?
             description: For each month, you will need to report how much you made and how many hours you worked. Only include months you were paid, you can report unpaid work later.
           error_body: Select at least one month to continue
           legend: 'Please select all that apply:'
@@ -471,6 +507,15 @@ en:
           title: Select which months you worked for %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
+      months:
+        edit:
+          common_questions:
+            gross_income:
+              body: “Gross income” is the pay from your job before taxes, benefits, and deductions are taken out.
+              title: How do I calculate my gross income?
+            in_kind_work:
+              body: You will need to estimate your income based on the fair market value of goods or services you received. Reference the IRS’ guidance on this topic for more help.
+              title: What if my work was in-kind?
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
         additional_comments_title: Additional comments (optional)

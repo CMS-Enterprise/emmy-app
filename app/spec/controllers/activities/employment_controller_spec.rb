@@ -51,6 +51,24 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           expect(rendered).to have_selector("label[for='employment_activity_#{field}'] strong")
         end
       end
+
+      context "with a tokenized link" do
+        before { activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation, employment_focused: true)) }
+
+        it "moves self-employment guidance from the field hints into common questions" do
+          get :new, params: { compensation_type: "paid" }
+
+          rendered = Capybara.string(response.body)
+          questions = "activities.employment.employer_common_questions"
+          agency_name = I18n.t("shared.agency_full_name.sandbox")
+
+          expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+          expect(rendered).to have_no_selector("#employer_name_hint, #street_address_hint")
+          expect(rendered).to have_text(I18n.t("#{questions}.self_employed.body"))
+          expect(rendered).to have_text(I18n.t("#{questions}.employer_contact_information.body", agency_name: agency_name))
+          expect(rendered).to have_text(I18n.t("#{questions}.missing_employer_information.body", agency_name: agency_name))
+        end
+      end
     end
 
     context "for a standard CE activity" do

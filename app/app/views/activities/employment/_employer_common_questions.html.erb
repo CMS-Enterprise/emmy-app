@@ -1,0 +1,19 @@
+<% agency_name = agency_translation("shared.agency_full_name") %>
+<% tracking_page = "employment_information" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "employment-information-questions-heading") do %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "self_employed") do |accordion| %>
+    <% accordion.with_title { t(".self_employed.title") } %>
+    <% accordion.with_accordion_item { t(".self_employed.body") } %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "employer_contact_information") do |accordion| %>
+    <% accordion.with_title { t(".employer_contact_information.title") } %>
+    <% accordion.with_accordion_item { t(".employer_contact_information.body", agency_name: agency_name) } %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "missing_employer_information") do |accordion| %>
+    <% accordion.with_title { t(".missing_employer_information.title") } %>
+    <% accordion.with_accordion_item { t(".missing_employer_information.body", agency_name: agency_name) } %>
+  <% end %>
+<% end %>

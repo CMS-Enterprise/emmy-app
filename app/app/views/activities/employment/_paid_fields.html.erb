@@ -2,8 +2,8 @@
 <%= f.text_field :employer_name,
       required: true,
       label: field_label.call(t("activities.employment_info.employer_name")),
-      hint: t("activities.employment_info.employer_name_hint") %>
-<%= render "address_fields", f: f, field_label: field_label %>
+      hint: (t("activities.employment_info.employer_name_hint") if show_self_employed_hints) %>
+<%= render "address_fields", f: f, field_label: field_label, show_street_address_hint: show_self_employed_hints %>
 
 <hr class="margin-y-5 border-base border-top-0">
 
