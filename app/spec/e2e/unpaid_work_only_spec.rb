@@ -85,7 +85,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
       # Review: save the unpaid work activity.
-      verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Example unpaid work"))
+      verify_page(page, title: I18n.t("activities.employment.review.unpaid_title", employer_name: "Example unpaid work"))
       click_button I18n.t("activities.employment.review.save")
 
       # Hub: verify the saved activity and hours.
