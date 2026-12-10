@@ -384,7 +384,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
       expect(rendered).to have_selector("h1", text: I18n.t("activities.hub.title"))
       expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.empty_state_reporting_period_label")} #{current_flow.reporting_window_display}", exact_text: true, normalize_ws: true)
-      expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{current_flow.required_month_count}", exact_text: true, normalize_ws: true)
+      expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: current_flow.required_month_count)}", exact_text: true, normalize_ws: true)
     end
 
     context "with an invitation for the last twelve complete months" do
@@ -500,7 +500,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
       expect(rendered).to have_selector("h1", text: I18n.t("activities.hub.title"))
       expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.empty_state_reporting_period_label")} #{current_flow.reporting_window_display}", exact_text: true, normalize_ws: true)
-      expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{current_flow.required_month_count}", exact_text: true, normalize_ws: true)
+      expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: current_flow.required_month_count)}", exact_text: true, normalize_ws: true)
     end
 
     context "with a single-month reporting window" do
@@ -572,7 +572,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
 
       expect(rendered).to have_selector("h1", text: I18n.t("activities.hub.title"))
       expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.empty_state_reporting_period_label")} #{current_flow.reporting_window_display}", exact_text: true, normalize_ws: true)
-      expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{current_flow.required_month_count}", exact_text: true, normalize_ws: true)
+      expect(rendered).to have_selector("p", text: "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: current_flow.required_month_count)}", exact_text: true, normalize_ws: true)
     end
   end
 
