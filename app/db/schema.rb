@@ -184,7 +184,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120100) do
     t.datetime "created_at", null: false
     t.string "device_id"
     t.uuid "end_user_id", default: -> { "gen_random_uuid()" }, null: false
-    t.boolean "has_other_jobs", default: false
+    t.boolean "has_other_jobs"
     t.datetime "json_transmitted_at"
     t.date "payroll_data_available_from"
     t.string "pinwheel_token_id"
