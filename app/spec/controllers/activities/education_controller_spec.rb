@@ -1103,10 +1103,28 @@ RSpec.describe Activities::EducationController, type: :controller do
         expect(doc).to have_text(
           I18n.t("activities.education.review.enrollment_information_numbered", number: 2)
         )
-        expect(doc.all("a", text: I18n.t("activities.hub.edit")).map { |link| link[:href] }).to eq([
-          new_activities_flow_education_document_upload_path(education_id: education_activity, from_review: 1, from_edit: 1)
-        ])
+        expect(doc).to have_no_link(I18n.t("activities.hub.edit"))
         expect(doc).to have_button(I18n.t("activities.hub.save"))
+      end
+
+      it "omits the documents section when there are no uploads" do
+        get :review, params: { id: education_activity.id, from_edit: 1 }
+
+        expect(Capybara.string(response.body)).to have_no_selector(".document-uploads")
+      end
+
+      context "with an existing upload" do
+        before do
+          education_activity.document_uploads.attach(
+            io: StringIO.new("%PDF-1.4"), filename: "transcript.pdf", content_type: "application/pdf"
+          )
+          get :review, params: { id: education_activity.id, from_edit: 1 }
+        end
+
+        it "shows the uploaded file" do
+          documents = Capybara.string(response.body).find(".document-uploads")
+          expect(documents).to have_text("transcript.pdf")
+        end
       end
     end
   end

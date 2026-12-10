@@ -475,6 +475,12 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     verify_page(page, title: I18n.t("activities.hub.title"))
     expect(page).to have_content "Test University"
 
+    within("[data-activity-type='education']") { click_link I18n.t("activities.hub.edit") }
+    verify_page(page, title: I18n.t("activities.education.edit.header"))
+    expect(page).to have_no_text(I18n.t("activities.document_uploads.heading_empty"))
+    click_button I18n.t("activities.hub.save")
+    verify_page(page, title: I18n.t("activities.hub.title"))
+
     click_button I18n.t("activities.hub.review_and_submit")
     verify_page(page, title: I18n.t("activities.summary.title"))
     expect(page).to have_content "Test University"
