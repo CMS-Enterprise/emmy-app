@@ -138,10 +138,10 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     fill_in I18n.t("activities.community_service.hours_input.hours_label", month: I18n.l(flow.reporting_months.second, format: :month_year)), with: "10"
     click_button I18n.t("activities.community_service.hours_input.continue")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Helping Hands"), skip_axe_rules: %w[heading-order])
+    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Helping Hands"))
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
 
-    expect(page).to have_content(I18n.t("activities.document_uploads.heading", document_count: 1))
+    expect(page).to have_selector("h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
     expect(page).to have_content("document_upload.pdf")
     take_percy_snapshot("Document upload - file attached")
     click_button I18n.t("activities.document_uploads.new.continue")
@@ -190,8 +190,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
 
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: "Resume Workshop"),
-      skip_axe_rules: %w[heading-order]
+      title: I18n.t("activities.document_uploads.new.title", name: "Resume Workshop")
     )
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
@@ -309,8 +308,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
 
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: employer_name),
-      skip_axe_rules: %w[heading-order]
+      title: I18n.t("activities.document_uploads.new.title", name: employer_name)
     )
     click_button I18n.t("activities.document_uploads.new.continue")
 
@@ -574,8 +572,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     # Document upload
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: "Helping Hands"),
-      skip_axe_rules: %w[heading-order]
+      title: I18n.t("activities.document_uploads.new.title", name: "Helping Hands")
     )
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")

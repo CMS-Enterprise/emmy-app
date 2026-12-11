@@ -172,16 +172,10 @@ class EducationActivity < Activity
     "activities.document_uploads.new.education.suggestions_html"
   end
 
-  def document_upload_suggestion_title_i18n_key
-    "activities.document_uploads.new.education.suggestion_title"
-  end
-
   def document_upload_title_i18n_key
-    if validated? || (partially_self_attested? && document_upload_school_names.length > 1)
-      "activities.document_uploads.new.title_generic"
-    else
-      "activities.document_uploads.new.title"
-    end
+    return "activities.document_uploads.new.title_generic" if validated?
+
+    super
   end
 
   def document_upload_header_title_i18n_key
