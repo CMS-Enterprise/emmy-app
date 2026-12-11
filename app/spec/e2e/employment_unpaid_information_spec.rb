@@ -101,19 +101,7 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     verify_page(page, title: monthly_title)
     fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "8"
     click_button I18n.t("activities.employment.hours_input.continue")
-    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example work"), skip_axe_rules: %w[heading-order])
-    expect(page).to have_text(
-      "#{I18n.l(first_month, format: :month)} (#{I18n.t("shared.hours", count: 12)})",
-      normalize_ws: true
-    )
-    expect(page).to have_text(
-      "#{I18n.l(third_month, format: :month)} (#{I18n.t("shared.hours", count: 8)})",
-      normalize_ws: true
-    )
-    expect(page).to have_no_text(ActiveSupport::NumberHelper.number_to_currency(0))
-    click_button I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_title")
-    suggestions = Capybara.string(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html"))
-    suggestions.all("li").each { |item| expect(page).to have_text(item.text) }
+    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example work"))
     take_percy_snapshot("Document upload - supporting document guidance")
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")

@@ -35,10 +35,15 @@ RSpec.describe "Activities document uploads", type: :request do
     # sets request.format directly and bypasses routing/format negotiation
     # altogether -- this has to go through the real router.
     it "responds with a turbo stream instead of falling back to a redirect" do
+      get new_activities_flow_community_service_document_upload_path(community_service_id: activity)
+      row_id = ActionView::RecordIdentifier.dom_id(attachment)
+      field_id = "document-upload-field-#{attachment.id}"
+      expect(response.body).to include(%(id="#{row_id}"), %(id="#{field_id}"))
+
       delete destroy_path, headers: { "Accept" => turbo_stream_accept }
 
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
-      expect(response.body).to include(%(target="previous-uploads-#{activity.id}"))
+      expect(response.body).to include(%(target="#{row_id}"), %(target="#{field_id}"))
     end
 
     it "removes the attachment and does not redirect" do
