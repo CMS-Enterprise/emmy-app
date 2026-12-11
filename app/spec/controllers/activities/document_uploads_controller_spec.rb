@@ -7,6 +7,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
   let(:employment_focused) { false }
   let(:unpaid_work_only) { false }
+  let(:activity_flow_invitation) { nil }
   let(:activity_flow) do
     create(
       :activity_flow,
@@ -15,7 +16,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       education_activities_count: 0,
       reporting_window_months: 1,
       employment_focused: employment_focused,
-      unpaid_work_only: unpaid_work_only
+      unpaid_work_only: unpaid_work_only,
+      activity_flow_invitation: activity_flow_invitation
     )
   end
 
@@ -169,6 +171,30 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
         expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
           .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
+      end
+
+      context "with a tokenized link" do
+        let(:activity_flow_invitation) { create(:activity_flow_invitation, employment_focused: true) }
+        let(:questions_key) { "activities.document_uploads.employment_common_questions" }
+        let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
+        let(:questions) { rendered.find("section[aria-labelledby='employment-document-upload-questions-heading']") }
+
+        it "shows the upload reason once in common questions below Continue" do
+          expect(rendered).to have_button(I18n.t("#{questions_key}.why_upload_documents.title"), count: 1)
+          expect(questions).to have_text(I18n.t("#{questions_key}.why_upload_documents.body", agency_name: agency_name))
+          expect(rendered.all("#document-upload-suggestions, #document-upload-continue, #employment-document-upload-questions-heading").map { |element| element[:id] })
+            .to eq(%w[document-upload-suggestions document-upload-continue employment-document-upload-questions-heading])
+        end
+
+        it "shows the agency-specific guidance and configured file restrictions" do
+          agency = Rails.application.config.client_agencies["sandbox"]
+          limit = ActiveSupport::NumberHelper.number_to_human_size(agency.max_document_upload_size_bytes)
+          types = controller.helpers.document_upload_allowed_types_sentence(agency)
+
+          expect(questions).to have_selector("li", text: I18n.t("#{questions_key}.missing_documents.submit_later", agency_name: agency_name))
+          expect(questions).to have_selector("li", text: I18n.t("#{questions_key}.upload_troubleshooting.file_size.body", limit: limit))
+          expect(questions).to have_selector("li", text: I18n.t("#{questions_key}.upload_troubleshooting.file_type.body", types: types))
+        end
       end
 
       context "with in-kind work" do

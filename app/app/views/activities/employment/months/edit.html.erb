@@ -1,5 +1,6 @@
 <% other = @employment_activity.uses_unpaid_work_flow? %>
 <% unpaid = @flow.unpaid_work_only? %>
+<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
 <% unless @flow.employment_focused? %>
   <% content_for :activity_flow_header do %>
     <%= render ActivityFlowHeaderComponent.new(
@@ -71,5 +72,22 @@
         label_class: "text-bold",
         hint: @flow.unpaid_work_only? ? nil : other ? t("#{input_scope}.hours_hint") : nil %>
 
-  <%= f.submit(from_review ? t("activities.hub.save") : t("activities.employment.hours_input.continue")) %>
+  <%= f.submit(from_review ? t("activities.hub.save") : t("activities.employment.hours_input.continue"),
+        class: ("margin-bottom-0" if show_common_questions)) %>
+<% end %>
+
+<% if show_common_questions %>
+  <% tracking_page = "employment_month" %>
+
+  <%= render CommonQuestionsComponent.new(heading_id: "employment-month-questions-heading") do %>
+    <%= render AccordionComponent.for_common_question(page: tracking_page, section: "in_kind_work") do |accordion| %>
+      <% accordion.with_title { t(".common_questions.in_kind_work.title") } %>
+      <% accordion.with_accordion_item { t(".common_questions.in_kind_work.body") } %>
+    <% end %>
+
+    <%= render AccordionComponent.for_common_question(page: tracking_page, section: "gross_income") do |accordion| %>
+      <% accordion.with_title { t(".common_questions.gross_income.title") } %>
+      <% accordion.with_accordion_item { t(".common_questions.gross_income.body") } %>
+    <% end %>
+  <% end %>
 <% end %>
