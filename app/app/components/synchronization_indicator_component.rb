@@ -9,7 +9,7 @@
 #   <%= render SynchronizationIndicatorComponent.new(status: :in_progress, label: "Employment") %>
 #
 # @example Succeeded status
-#   <%= render SynchronizationIndicatorComponent.new(status: :succeeded, label: "Paystubs") %>
+#   <%= render SynchronizationIndicatorComponent.new(status: :succeeded, label: "Pay stubs") %>
 #
 # @example Failed status
 #   <%= render SynchronizationIndicatorComponent.new(status: :failed, label: "Hours") %>

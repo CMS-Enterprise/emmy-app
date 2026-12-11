@@ -479,7 +479,7 @@ en:
         contact_email: Employer contact email
         contact_name: Employer contact name
         contact_phone: Employer contact phone number
-        description: Review all the information you've added for %{employer_name} before adding it to your Community Engagement Report.
+        description: Review all the information you've added for %{employer_name} before adding it to your community engagement report.
         edit_employer: Edit %{employer_name} information
         employer_info: Employer information
         employment_focused:
@@ -491,7 +491,7 @@ en:
         title: Review your employment information for %{employer_name}
         unpaid_or_in_kind:
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
-          description: Review the information you’ve added for %{employer_name} before adding it to your Community Engagement Report.
+          description: Review the information you’ve added for %{employer_name} before adding it to your community engagement report.
           who_you_worked_for: Who you worked for
           work_contact_email: Work contact email
           work_contact_name: Work contact name
@@ -545,7 +545,7 @@ en:
         employer_name_error: Add who you worked for
         title: Tell us about the work you’ve done
         unpaid:
-          description: Unpaid work (eg. unpaid internship, on-the-job training, or hours of self-employed work you weren’t paid for) counts towards your community engagement requirements.
+          description: Unpaid work (eg. unpaid internship, on-the-job training, or hours of self-employed work you weren’t paid for) counts toward your community engagement requirements.
           title: Tell us about your unpaid work
         work_information_title: Work information
       zip_code: Zip code
@@ -628,7 +628,7 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute towards meeting community engagement requirements in addition to the activities you submit here.
+        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute toward meeting community engagement requirements in addition to the activities you submit here.
         income_title: Does income count toward meeting requirements?
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.
@@ -933,7 +933,7 @@ en:
         contact_email: Contact email
         contact_name: Contact name
         contact_phone: Contact phone number
-        description: Review all the information you've added for %{program_name} before adding it to your Community Engagement Report.
+        description: Review all the information you've added for %{program_name} before adding it to your community engagement report.
         edit: Edit
         organization_info: Work program information
         organization_name: Organization or provider name
