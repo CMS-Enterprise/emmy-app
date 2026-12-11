@@ -5,7 +5,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
 
   render_views
 
-  let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
+  let(:activity_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 1) }
 
   before do
     session[:flow_id] = activity_flow.id
@@ -319,7 +319,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 2
         )
@@ -341,7 +341,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_type: "application",
           reporting_window_months: 1
@@ -452,7 +452,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 2
         )
@@ -480,7 +480,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_type: "application",
           reporting_window_months: 1
@@ -549,7 +549,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 2
         )
@@ -598,6 +598,26 @@ RSpec.describe Activities::EmploymentController, type: :controller do
     before do
       activity_flow.reporting_months.each do |month|
         create(:employment_activity_month, employment_activity: employment_activity, month: month.beginning_of_month, hours: 25, gross_income: 500)
+      end
+    end
+
+    context "when the applicant selects unpaid work" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind, contact_email: nil) }
+      let(:review_title) { I18n.t("activities.employment.review.unpaid_title", employer_name: employment_activity.employer_name) }
+
+      before { get :review, params: { id: employment_activity.id } }
+
+      it "uses unpaid work in the browser title, review table and comments field" do
+        rendered = Capybara.string(response.body)
+        expect(rendered).to have_title(review_title)
+        expect(rendered).to have_selector("h1", exact_text: review_title, normalize_ws: true)
+        work_information = I18n.t("activities.employment.review.unpaid_or_in_kind.work_information")
+        table = rendered.find(:table, work_information)
+        expect(table).to have_selector("thead th:first-child", exact_text: work_information, normalize_ws: true)
+        email_row = table.find("tr", text: I18n.t("activities.employment.review.unpaid_or_in_kind.work_contact_email"))
+        expect(email_row).to have_selector("td", exact_text: I18n.t("shared.not_applicable"), normalize_ws: true)
+        expect(rendered).to have_field(I18n.t("activities.employment.review.unpaid_or_in_kind.additional_comments_description_unpaid",
+          agency_name: I18n.t("shared.agency_full_name.sandbox")))
       end
     end
 
@@ -694,7 +714,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           :activity_flow,
           activity_flow_invitation: create(:activity_flow_invitation),
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0,
           reporting_window_months: 3
         )
@@ -762,12 +782,6 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         expect(table).to have_no_text(I18n.l(second_month, format: :month_year))
         expect(table).to have_no_text(I18n.t("activities.employment.review.gross_income"))
         expect(table).to have_no_text(ActiveSupport::NumberHelper.number_to_currency(500))
-        expect(rendered).to have_text(
-          I18n.t(
-            "activities.employment.review.unpaid_or_in_kind.additional_comments_description",
-            agency_name: I18n.t("shared.agency_full_name.sandbox")
-          )
-        )
       end
 
       it "gives each month edit link a month-specific accessible name" do

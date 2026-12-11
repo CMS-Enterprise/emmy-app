@@ -220,8 +220,8 @@ RSpec.describe ActivityFlow, type: :model do
   describe "#months_required_display" do
     let(:flow) { build_stubbed(:activity_flow, reporting_window_months: 2) }
 
-    it "shows the required month count for an application" do
-      expect(flow.months_required_display).to eq(flow.required_month_count.to_s)
+    it "shows how many months can be chosen from the reporting period for an application" do
+      expect(flow.months_required_display).to eq("any 2 months in the reporting period")
     end
 
     context "with a renewal" do
@@ -497,7 +497,7 @@ RSpec.describe ActivityFlow, type: :model do
       create(
         :activity_flow,
         volunteering_activities_count: 0,
-        job_training_activities_count: 0,
+        work_program_activities_count: 0,
         education_activities_count: 0
       )
     end
@@ -514,7 +514,7 @@ RSpec.describe ActivityFlow, type: :model do
 
     [
       [ :volunteering_activity, :activity_flow ],
-      [ :job_training_activity, :activity_flow ],
+      [ :work_program_activity, :activity_flow ],
       [ :education_activity, :activity_flow ],
       [ :employment_activity, :activity_flow ],
       [ :payroll_account, :flow ]

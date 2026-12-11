@@ -39,6 +39,13 @@ class PayrollAccount < ApplicationRecord
     raise NotImplementedError
   end
 
+  # This signifies that the aggregator has finished sending data, but does not
+  # necessarily mean that our application has finished processing it (e.g.
+  # generating summaries).
+  def has_received_all_webhooks?
+    raise NotImplementedError
+  end
+
   # Returns whether the job was successful.
   def job_succeeded?(job)
     raise NotImplementedError

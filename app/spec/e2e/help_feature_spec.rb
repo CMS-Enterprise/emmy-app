@@ -58,6 +58,7 @@ RSpec.describe "Help Features", :js, type: :feature do
         expect(CGI.parse(feedback_uri.query)["referer"]).to eq([ current_url ])
         expect(feedback_link[:target]).to eq("_blank")
       end
+      take_percy_snapshot("Income Verification - help menu")
     end
 
     it "can navigate between help topics" do
@@ -69,6 +70,7 @@ RSpec.describe "Help Features", :js, type: :feature do
       within(".usa-modal__content") do
         click_link I18n.t("help.index.username")
         verify_page(page, title: I18n.t("help.show.username.title"))
+        take_percy_snapshot("Income Verification - help topic")
 
         click_link I18n.t("help.show.go_back")
         verify_page(page, title: I18n.t("help.index.title"))
@@ -82,19 +84,10 @@ RSpec.describe "Help Features", :js, type: :feature do
       # Wait for modal to be visible
       expect(page).to have_selector(".usa-modal__content", visible: true)
 
+      take_percy_snapshot("Activity Hub - help menu")
+
       find("button[aria-label='Close this window']").click
       expect(page).not_to have_selector(".usa-modal__content", visible: true)
-    end
-  end
-
-  context "When in the activity flow" do
-    before do
-      visit activities_flow_entry_path(client_agency_id: "sandbox")
-      verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
-    end
-
-    it "does not show the help link" do
-      expect(page).not_to have_link("Help")
     end
   end
 end

@@ -1,8 +1,10 @@
-<%= link_to text, "#help-modal", {
+<%= link_to text, "##{local_assigns[:modal_id] || "help-modal"}", {
   class: local_assigns[:class_name],
-  aria: { controls: "help-modal" },
+  aria: { controls: local_assigns[:modal_id] || "help-modal" },
   data: {
     open_modal: true,
-    source: source
+    source: source,
+    variant: local_assigns[:variant],
+    frame_id: local_assigns[:frame_id]
   }
 }.compact %>

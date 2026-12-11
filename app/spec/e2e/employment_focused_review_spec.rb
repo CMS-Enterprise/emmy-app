@@ -4,6 +4,8 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
   include E2e::TestHelpers
   include_context "activity_hub"
 
+  let(:payroll_question_key) { "activities.employment.add_your_work.show.employment_focused.common_questions.connect_payroll_account" }
+
   around do |ex|
     override_supported_providers([ :argyle ]) do
       e2e = E2e::MockingService.new(server_url: URI(page.server_url))
@@ -16,6 +18,8 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     invitation = create(:activity_flow_invitation, employment_focused: true)
 
     visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+    verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
+    take_percy_snapshot("Employment reporting - entry")
     click_link I18n.t("activities.entries.show.employment_focused.get_started")
 
     flow = ActivityFlow.last
@@ -23,11 +27,17 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
 
     # --- Add a single self-attested, manually-entered paid job ---
     verify_page(page, title: I18n.t("activities.employment.add_your_work.show.employment_focused.header"))
+    take_percy_snapshot("Employment reporting - add a job")
+
+    click_button I18n.t("#{payroll_question_key}.title")
+    expect(page).to have_selector("ol li", text: I18n.t("#{payroll_question_key}.access"))
+    expect(page).to have_selector("ol li", text: I18n.t("#{payroll_question_key}.login"))
 
     find("label[for='add_work_method_enter_paid_manually']").click
     click_button I18n.t("continue")
 
     verify_page(page, title: I18n.t("activities.employment_info.title"))
+    take_percy_snapshot("Employment - employer details")
     fill_in I18n.t("activities.employment_info.employer_name"), with: "Gainesville Wrecking"
     fill_in I18n.t("activities.employment_info.street_address"), with: "942 W Harlan Ave"
     fill_in I18n.t("activities.employment_info.city"), with: "Gainesville"
@@ -40,23 +50,34 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     click_button I18n.t("activities.employment_info.continue")
 
     verify_page(page, title: I18n.t("activities.employment.hours_input.heading", organization: "Gainesville Wrecking"))
+    take_percy_snapshot("Employment - monthly hours and income")
     fill_in I18n.t("activities.employment.hours_input.gross_income_label", month: month_label), with: "500"
     fill_in I18n.t("activities.employment.hours_input.hours_label", month: month_label), with: "40"
     click_button I18n.t("activities.employment.hours_input.continue")
 
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking"),
-      skip_axe_rules: %w[heading-order]
+      title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking")
     )
+    within("#document-upload-purpose") do
+      reason = I18n.t("activities.document_uploads.upload_guidance.why_upload_description", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+      expect(page).to have_no_text(reason)
+      click_button I18n.t("activities.document_uploads.upload_guidance.why_upload")
+      expect(page).to have_text(reason)
+      click_button I18n.t("activities.document_uploads.upload_guidance.why_upload")
+      expect(page).to have_no_text(reason)
+    end
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
 
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Gainesville Wrecking"))
+    expect(page).to have_text(I18n.t("activities.employment.review.gross_income"))
+    take_percy_snapshot("Employment - job review")
     click_button I18n.t("activities.employment.review.save")
 
     # --- Saving the review prompts for additional jobs before showing the summary ---
     verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
+    take_percy_snapshot("Employment reporting - add another job")
     find("label[for='additional_jobs_false']").click
     click_button I18n.t("activities.employment.add_your_work.add_jobs.submit")
 
@@ -80,6 +101,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     # --- The uploaded document is listed with a working remove link ---
     expect(page).to have_content("document_upload.pdf")
     expect(page).to have_link(nil, href: /document_uploads/)
+    take_percy_snapshot("Employment reporting - review and submit")
 
     # --- Submitting is blocked until the consent checkbox is checked ---
     click_button I18n.t("activities.activities.employment_focused_review.submit", agency_name: "Test Agency")
@@ -91,6 +113,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     expect(page).to have_content(
       I18n.t("activities.activities.employment_focused_review.employment_header", count: 1, employer_name: "Gainesville Wrecking")
     )
+    take_percy_snapshot("Employment reporting - missing consent")
 
     find("label[for='activity_flow_consent_to_submit']").click
     click_button I18n.t("activities.activities.employment_focused_review.submit", agency_name: "Test Agency")
@@ -98,7 +121,8 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     verify_page(page, title: I18n.t("activities.success.show.employment_focused.title", agency_name: "Test Agency"))
     expect(page.evaluate_script("window.scrollY")).to eq(0)
     expect(page).to have_text(I18n.t("activities.success.show.subheading"))
-    expect(page).to have_text(I18n.t("activities.success.show.employment_focused.whats_next.head_of_household.subheading"))
+    expect(page).to have_text(Capybara.string(I18n.t("activities.success.show.head_of_household_description_html", agency_website: Rails.application.config.client_agencies["sandbox"].agency_contact_website)).text)
     expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
+    take_percy_snapshot("Employment reporting - confirmation")
   end
 end

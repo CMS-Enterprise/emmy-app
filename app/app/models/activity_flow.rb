@@ -21,7 +21,7 @@ class ActivityFlow < Flow
   has_one :household_member, through: :activity_flow_invitation
 
   has_many :volunteering_activities, dependent: :destroy
-  has_many :job_training_activities, dependent: :destroy
+  has_many :work_program_activities, dependent: :destroy
   has_many :education_activities, dependent: :destroy
   has_many :employment_activities, dependent: :destroy
   has_many :payroll_accounts, as: :flow, dependent: :destroy
@@ -114,16 +114,12 @@ class ActivityFlow < Flow
     verification_range = activity_flow_invitation&.verification_range
     return if verification_range == "last_complete_month"
 
-    if verification_range == "last_12_complete_months" || renewal_reporting_window?
-      I18n.t("activities.hub.months_required_any", count: required_month_count)
-    else
-      required_month_count.to_s
-    end
+    I18n.t("activities.hub.months_required_any", count: required_month_count)
   end
 
   def any_activities_added?
     volunteering_activities.published.exists? ||
-      job_training_activities.published.exists? ||
+      work_program_activities.published.exists? ||
       education_activities.published.exists? ||
       employment_activities.published.exists? ||
       payroll_accounts.published.exists?

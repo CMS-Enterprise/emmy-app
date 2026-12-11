@@ -10,6 +10,39 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     I18n.t("activities.reporting_for.text_html", name: "#{applicant.first_name} #{applicant.last_name}")
   }
 
+  context "with common questions" do
+    let(:questions_key) { "activities.entries.employment_focused.common_questions" }
+    let(:what_is_emmy) { I18n.t("#{questions_key}.what_is_emmy.title") }
+    let(:do_i_need_to_use_emmy) { I18n.t("#{questions_key}.do_i_need_to_use_emmy.title") }
+    let(:what_is_emmy_body) { I18n.t("#{questions_key}.what_is_emmy.body") }
+    let(:do_i_need_to_use_emmy_body) do
+      I18n.t("#{questions_key}.do_i_need_to_use_emmy.body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+    end
+
+    before do
+      visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1, reporting_window_start: "2026-09-01")
+    end
+
+    it "lets applicants open and close each answer independently" do
+      verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
+
+      expect(page).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      expect(page).to have_no_text(what_is_emmy_body)
+      expect(page).to have_no_text(do_i_need_to_use_emmy_body)
+
+      click_button what_is_emmy
+      expect(page).to have_text(what_is_emmy_body)
+      click_button do_i_need_to_use_emmy
+      expect(page).to have_text(do_i_need_to_use_emmy_body)
+      expect(page).to have_text(what_is_emmy_body)
+      take_percy_snapshot("Employment reporting - common questions expanded")
+
+      click_button what_is_emmy
+      expect(page).to have_no_text(what_is_emmy_body)
+      expect(page).to have_text(do_i_need_to_use_emmy_body)
+    end
+  end
+
   it "routes employment-focused in-kind work through manual income and hours entry while preserving the in-kind compensation type" do
     visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
 
@@ -45,7 +78,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     fill_in "employment_activity_month_hours", with: "10"
     click_button I18n.t("activities.employment.hours_input.continue")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example Employer"), skip_axe_rules: %w[heading-order])
+    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example Employer"))
     expect(activity.employment_activity_months.sole).to have_attributes(gross_income: 125, hours: 10)
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
@@ -129,8 +162,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
 
       verify_page(
         page,
-        title: I18n.t("activities.document_uploads.new.title", name: employer_name),
-        skip_axe_rules: %w[heading-order]
+        title: I18n.t("activities.document_uploads.new.title", name: employer_name)
       )
       click_button I18n.t("activities.document_uploads.new.continue")
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
@@ -165,6 +197,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
       expect(page).to have_content(I18n.t("shared.next_path.notice_no_answer"))
       verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
       expect(page).to have_text(reporting_for_text, count: 1)
+      take_percy_snapshot("Employment reporting - missing add another job answer")
 
       # --- Answering "yes" returns to the add-your-work page to add another job ---
       find("label[for='additional_jobs_true']").click
@@ -173,7 +206,10 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
       expect(page).to have_text(reporting_for_text, count: 1)
 
       # --- Add a second job, landing back on the add_jobs page with both jobs listed ---
-      add_manual_job(employer_name: "Beta Staffing", gross_income: "300", hours: "20", flow: flow)
+      # The review lists newest jobs first. Give the two jobs different times in replay mode.
+      Timecop.freeze(1.second.from_now) do
+        add_manual_job(employer_name: "Beta Staffing", gross_income: "300", hours: "20", flow: flow)
+      end
 
       verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
       expect(page).to have_text(reporting_for_text, count: 1)
@@ -189,10 +225,10 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
       expect(flow.reload.identity).to be_nil
       expect(applicant.reload.date_of_birth).to be_nil
       expect(page).to have_content(
-        I18n.t("activities.activities.employment_focused_review.employment_header", count: 1, employer_name: "Acme Co")
+        I18n.t("activities.activities.employment_focused_review.employment_header", count: 1, employer_name: "Beta Staffing")
       )
       expect(page).to have_content(
-        I18n.t("activities.activities.employment_focused_review.employment_header", count: 2, employer_name: "Beta Staffing")
+        I18n.t("activities.activities.employment_focused_review.employment_header", count: 2, employer_name: "Acme Co")
       )
     end
   end

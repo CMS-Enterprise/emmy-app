@@ -53,6 +53,9 @@ type ArgyleUIEvent = {
       | "invalid_employer_identifier"
       | "duplicate_account"
       | "unrecognized_employer_email"
+      | "personal_data_access_not_granted"
+      | "login_cancelled_by_the_user"
+      | "known_employer_redirect"
     errorMessage?: string
     term?: string
     tab?: string

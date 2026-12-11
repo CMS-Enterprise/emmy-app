@@ -4,13 +4,20 @@ import { trackUserAction } from "../utilities/api"
 export default class extends Controller {
   static targets = ["content"]
 
-  handleClick(event) {
-    if (event.target.href?.includes("#help-modal")) {
+  handleClick = (event) => {
+    const modalHash = `#${this.element.id}`
+    if (event.target.href?.includes(modalHash)) {
       trackUserAction("ApplicantOpenedHelpModal", {
         source: event.target.dataset.source,
+        variant: event.target.dataset.variant || "income"
       })
-      // reset the help modal src on mousedown to ensure the help modal src is reset to "/help"
-      document.querySelector("#help_modal_content").src = event.target.dataset.helpUrl
+      // Income's modal swaps content via a turbo frame and needs its src
+      // reset to the index each time it's reopened. The CE modal is static
+      // and has no such frame, so skip this when there's nothing to reset.
+      if (this.element.dataset.helpUrl) {
+        const frameId = event.target.dataset.frameId || "help_modal_content"
+        document.querySelector(`#${frameId}`).src = this.element.dataset.helpUrl
+      }
     }
   }
 

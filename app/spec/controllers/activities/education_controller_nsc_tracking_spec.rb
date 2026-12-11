@@ -6,7 +6,7 @@ RSpec.describe Activities::EducationController, type: :controller do
 
   let(:activity_flow) do
     create(:activity_flow, with_identity: true, education_activities_count: 0,
-      volunteering_activities_count: 0, job_training_activities_count: 0)
+      volunteering_activities_count: 0, work_program_activities_count: 0)
   end
   let(:education_activity) do
     create(:education_activity, activity_flow: activity_flow, draft: true,

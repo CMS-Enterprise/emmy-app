@@ -6,6 +6,8 @@ class Webhooks::Argyle::EventsController < ApplicationController
 
   def create
     case params["event"]
+    when "verifications.creation_failed"
+      track_verification_creation_failure
     when "users.fully_synced"
       # Handle the users.fully_synced event with potentially multiple accounts.
       # If users add more than one account then this array will contain the IDs
@@ -35,6 +37,24 @@ class Webhooks::Argyle::EventsController < ApplicationController
   end
 
   private
+
+  def track_verification_creation_failure
+    context = params.dig("data", "context") || {}
+
+    event_logger.track(TrackEvent::ApplicantEncounteredArgyleVerificationCreationFailure, request, {
+      time: Time.now.to_i,
+      cbv_applicant_id: @flow.cbv_applicant_id,
+      cbv_flow_id: @flow.id,
+      device_id: @flow.device_id,
+      invitation_id: @flow.invitation_id,
+      client_agency_id: @flow.cbv_applicant.client_agency_id,
+      flow_type: @flow.is_a?(ActivityFlow) ? "ce" : "income",
+      argyle_attempted_at: context["attempted_at"],
+      argyle_channel: context["channel"],
+      argyle_data_source: context["data_source"],
+      argyle_report_type: context["report_type"]
+    })
+  end
 
   def handle_users_fully_synced
     accounts_connected = params.dig("data", "resource", "accounts_connected")
@@ -140,7 +160,7 @@ class Webhooks::Argyle::EventsController < ApplicationController
     end
 
     payroll_account = webhook_event.payroll_account
-    if payroll_account.has_fully_synced?
+    if payroll_account.has_received_all_webhooks?
       return if payroll_account.sync_succeeded? || payroll_account.sync_failed?
 
       report = Aggregators::AggregatorReports::ArgyleReport.new(

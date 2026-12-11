@@ -17,9 +17,24 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
       expect(payroll_account.has_fully_synced?).to be false
     end
 
-    it 'returns true when all supported jobs have corresponding webhook events' do
-      expect(synced_account.has_fully_synced?).to be true
-      expect(synced_account.webhook_events.count).to eq(Aggregators::Webhooks::Argyle.get_supported_jobs.count)
+    context 'when flow is an ActivityFlow' do
+      let(:activity_flow) { create(:activity_flow) }
+      let(:activity_payroll_account) { create(:payroll_account, :argyle, flow: activity_flow) }
+
+      it 'returns false even if jobs are completed but summaries do not exist' do
+        Aggregators::Webhooks::Argyle.get_supported_jobs.each do |job|
+          create(:webhook_event, payroll_account: activity_payroll_account, event_name: Aggregators::Webhooks::Argyle::EVENT_NAMES_BY_JOB[job].first, event_outcome: 'success')
+        end
+        expect(activity_payroll_account.has_fully_synced?).to be false
+      end
+
+      it 'returns true when jobs are completed and summaries exist' do
+        Aggregators::Webhooks::Argyle.get_supported_jobs.each do |job|
+          create(:webhook_event, payroll_account: activity_payroll_account, event_name: Aggregators::Webhooks::Argyle::EVENT_NAMES_BY_JOB[job].first, event_outcome: 'success')
+        end
+        create(:activity_flow_employment_summary, payroll_account: activity_payroll_account, activity_flow: activity_flow)
+        expect(activity_payroll_account.has_fully_synced?).to be true
+      end
     end
   end
 
@@ -92,21 +107,21 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
 
       allow(Aggregators::Sdk::ArgyleService)
         .to receive(:new)
-        .with(expected_environment)
-        .and_return(fake_argyle)
+              .with(expected_environment)
+              .and_return(fake_argyle)
     end
 
     it "calls the DELETE /accounts/:id API" do
       payroll_account.redact!
 
       expect(fake_argyle).to have_received(:delete_account_api)
-        .with(account: payroll_account.aggregator_account_id)
+                               .with(account: payroll_account.aggregator_account_id)
     end
 
     it "updates the redacted_at timestamp" do
       expect { payroll_account.redact! }
         .to change { payroll_account.reload.redacted_at }
-        .from(nil).to(within(1.second).of(Time.now))
+              .from(nil).to(within(1.second).of(Time.now))
     end
 
     it "removes the additional_information comment" do
@@ -114,7 +129,7 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
 
       expect { payroll_account.redact! }
         .to change { payroll_account.reload.additional_information }
-        .from("foo").to("REDACTED")
+              .from("foo").to("REDACTED")
     end
 
     context "when Argyle rejects deletion of an account linked before migration" do
@@ -122,15 +137,15 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
 
       before do
         allow(fake_argyle).to receive(:delete_account_api)
-          .with(account: payroll_account.aggregator_account_id)
-          .and_raise(forbidden_error)
+                                .with(account: payroll_account.aggregator_account_id)
+                                .and_raise(forbidden_error)
         allow(payroll_account).to receive(:created_at)
-          .and_return(PayrollAccount::Argyle::ARGYLE_MIGRATION_DATE - 1.day)
+                                    .and_return(PayrollAccount::Argyle::ARGYLE_MIGRATION_DATE - 1.day)
       end
 
       it "logs a warning and continues redaction" do
         expect(Rails.logger).to receive(:warn)
-          .with("Skipping Argyle account deletion for #{payroll_account.aggregator_account_id} - Forbidden")
+                                  .with("Skipping Argyle account deletion for #{payroll_account.aggregator_account_id} - Forbidden")
 
         expect { payroll_account.redact! }
           .to change { payroll_account.reload.redacted_at }.from(nil)
@@ -138,7 +153,7 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
 
       it "raises the error for accounts linked after the migration" do
         allow(payroll_account).to receive(:created_at)
-          .and_return(PayrollAccount::Argyle::ARGYLE_MIGRATION_DATE + 1.day)
+                                    .and_return(PayrollAccount::Argyle::ARGYLE_MIGRATION_DATE + 1.day)
 
         expect { payroll_account.redact! }.to raise_error(forbidden_error)
       end
@@ -147,8 +162,8 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
     context "when something goes wrong with the redaction process in production" do
       before do
         allow(fake_argyle).to receive(:delete_account_api)
-          .with(account: payroll_account.aggregator_account_id)
-          .and_raise(StandardError.new("Random error occurred!"))
+                                .with(account: payroll_account.aggregator_account_id)
+                                .and_raise(StandardError.new("Random error occurred!"))
 
         allow(Rails.env).to receive(:production?).and_return(true)
         allow(Rails.logger).to receive(:error)
@@ -160,9 +175,9 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
       it "logs to the Rails logger and to Mixpanel" do
         expect_any_instance_of(GenericEventTracker)
           .to receive(:track)
-          .with("DataRedactionFailure", nil, include(
-            account_id: payroll_account.aggregator_account_id
-          ))
+                .with("DataRedactionFailure", nil, include(
+                  account_id: payroll_account.aggregator_account_id
+                ))
         expect(Rails.logger).to receive(:error).with(/Unable to redact/)
 
         payroll_account.redact!

@@ -8,7 +8,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
   let(:activity_flow) {
     create(
       :activity_flow,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       volunteering_activities_count: 0,
       education_activities_count: 0
     )
@@ -88,20 +88,20 @@ RSpec.describe Activities::SummaryController, type: :controller do
     it "only shows activities belonging to the current activity flow" do
       visible_volunteering = create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Scoped", hours: 1)
       create(:volunteering_activity, activity_flow: other_flow, organization_name: "Ignored", hours: 2)
-      visible_job_training = create(:job_training_activity, activity_flow: activity_flow, program_name: "Resume Workshop", organization_address: "123 Main St", hours: 6)
-      create(:job_training_activity, activity_flow: other_flow, program_name: "Other Workshop", organization_address: "456 Elm St", hours: 8)
+      visible_work_program = create(:work_program_activity, activity_flow: activity_flow, program_name: "Resume Workshop", organization_address: "123 Main St", hours: 6)
+      create(:work_program_activity, activity_flow: other_flow, program_name: "Other Workshop", organization_address: "456 Elm St", hours: 8)
 
       get :show
 
       expect(assigns(:community_service_activities)).to contain_exactly(visible_volunteering)
-      expect(assigns(:work_programs_activities)).to contain_exactly(visible_job_training)
+      expect(assigns(:work_program_activities)).to contain_exactly(visible_work_program)
       expect(response.body).to include("Scoped")
       expect(response.body).to include("Resume Workshop")
     end
 
     it "builds all_activities list with all activity types" do
       create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Org A", hours: 1)
-      create(:job_training_activity, activity_flow: activity_flow, program_name: "Program B", organization_address: "123 Main St", hours: 6)
+      create(:work_program_activity, activity_flow: activity_flow, program_name: "Program B", organization_address: "123 Main St", hours: 6)
       education_activity = create(:education_activity, activity_flow: activity_flow, status: :succeeded)
       create(:nsc_enrollment_term, education_activity: education_activity, school_name: "Test University")
 
@@ -163,7 +163,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
       activity_flow.update!(reporting_window_months: 2)
 
       activity = create(
-        :job_training_activity,
+        :work_program_activity,
         activity_flow: activity_flow,
         organization_name: "Habitat for Humanity",
         program_name: "Resume and Skills Program",
@@ -175,8 +175,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
         contact_email: "donny@habitat.com",
         contact_phone_number: "555-0100"
       )
-      first_month = create(:job_training_activity_month, job_training_activity: activity, month: activity_flow.reporting_months.first, hours: 45)
-      second_month = create(:job_training_activity_month, job_training_activity: activity, month: activity_flow.reporting_months.second, hours: 12)
+      first_month = create(:work_program_activity_month, work_program_activity: activity, month: activity_flow.reporting_months.first, hours: 45)
+      second_month = create(:work_program_activity_month, work_program_activity: activity, month: activity_flow.reporting_months.second, hours: 12)
 
       get :show
 
@@ -186,11 +186,11 @@ RSpec.describe Activities::SummaryController, type: :controller do
       expect(response.body).to include(activity.contact_name)
       expect(response.body).to include(activity.contact_email)
       expect(response.body).to include(activity.contact_phone_number)
-      expect(response.body).to include(I18n.t("activities.summary.job_training.community_engagement_hours"))
+      expect(response.body).to include(I18n.t("activities.summary.work_program.community_engagement_hours"))
 
       doc = Capybara.string(response.body)
       expect(doc).to have_css(
-        "td[data-label='#{I18n.t("activities.summary.job_training.contact_phone")}']",
+        "td[data-label='#{I18n.t("activities.summary.work_program.contact_phone")}']",
         text: activity.contact_phone_number
       )
 
@@ -668,6 +668,36 @@ RSpec.describe Activities::SummaryController, type: :controller do
     end
 
     context "with self-attested employment activities" do
+      context "when the applicant selects unpaid work" do
+        let(:work) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+        let(:activity_heading) { I18n.t("activities.summary.activity_header_numbered", number: 1, type: I18n.t("activities.employment.unpaid_title")) }
+        let(:section_heading) { I18n.t("activities.summary.self_attested_employment_table.unpaid_work_details") }
+        let(:column_heading) { I18n.t("activities.employment.review.unpaid_or_in_kind.work_information") }
+        let(:contact_labels) do
+          I18n.t(%w[
+            unpaid_or_in_kind.who_you_worked_for
+            address
+            unpaid_or_in_kind.work_contact_name
+            unpaid_or_in_kind.work_contact_email
+            unpaid_or_in_kind.work_contact_phone
+          ], scope: "activities.employment.review")
+        end
+
+        before do
+          create(:volunteering_activity, activity_flow: activity_flow, created_at: work.created_at + 1.minute)
+          get :show
+        end
+
+        it "identifies the unpaid work activity and labels its contact details" do
+          review = Capybara.string(response.body)
+          expect(review).to have_selector("h2", exact_text: activity_heading, normalize_ws: true)
+          expect(review).to have_selector("h3", exact_text: section_heading, normalize_ws: true)
+          contacts = review.find(:table, column_heading)
+          expect(contacts).to have_selector("thead th:first-child", exact_text: column_heading, normalize_ws: true)
+          expect(contacts.all("tbody th").map { |cell| cell.text.squish }).to eq(contact_labels)
+        end
+      end
+
       it "includes self-attested employment in all_activities list" do
         employment_activity = create(
           :employment_activity, activity_flow: activity_flow)
@@ -815,10 +845,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
       it "renders Argyle employer details in the response" do
         payroll_account = create(:payroll_account, :argyle_fully_synced, flow: activity_flow, aggregator_account_id: "argyle-acct-123")
-        create(
-          :activity_flow_employment_summary,
-          activity_flow: activity_flow,
-          payroll_account: payroll_account,
+        payroll_account.activity_flow_employment_summaries.first.update!(
           employer_name: "Argyle Employer",
           employment_type: "w2",
           employer_address: "202 Westlake Ave N, Seattle, WA 98109",
@@ -939,8 +966,8 @@ RSpec.describe Activities::SummaryController, type: :controller do
           content_type: "application/pdf"
         )
 
-        job_training = create(:job_training_activity, activity_flow: activity_flow, program_name: "Workshop", hours: 6)
-        job_training.document_uploads.attach(
+        work_program = create(:work_program_activity, activity_flow: activity_flow, program_name: "Workshop", hours: 6)
+        work_program.document_uploads.attach(
           io: StringIO.new("%PDF-1.4"),
           filename: "training-cert.pdf",
           content_type: "application/pdf"
@@ -981,7 +1008,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
         expect(response.body).not_to include(I18n.t("activities.document_uploads.remove_file"))
         expect(response.body).not_to include(new_activities_flow_income_employment_document_upload_path(employment_id: employment))
         expect(response.body).not_to include(new_activities_flow_community_service_document_upload_path(community_service_id: volunteering))
-        expect(response.body).not_to include(new_activities_flow_job_training_document_upload_path(job_training_id: job_training))
+        expect(response.body).not_to include(new_activities_flow_work_program_document_upload_path(work_program_id: work_program))
         expect(response.body).not_to include(new_activities_flow_education_document_upload_path(education_id: education))
       end
     end
@@ -1020,7 +1047,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
 
     context "when no activities have been added" do
       let(:empty_flow) do
-        create(:activity_flow, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0)
+        create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
       end
 
       before do
@@ -1118,7 +1145,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
           :activity_flow,
           employment_focused: true,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end

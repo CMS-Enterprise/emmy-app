@@ -27,7 +27,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
       cbv_applicant: cbv_applicant,
       identity: identity,
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       reporting_window_months: 2
@@ -176,7 +176,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
         content_type: "application/pdf"
       )
       create(
-        :job_training_activity,
+        :work_program_activity,
         activity_flow: activity_flow,
         program_name: "Career Prep",
         organization_address: "123 Main St",
@@ -329,6 +329,26 @@ RSpec.describe Activities::SubmitController, type: :controller do
 
       pdf_text = extract_pdf_text(response)
       expect(pdf_text).to match(/Food Pantry.*October 2025\s+17.*November 2025\s+19/)
+    end
+
+    it "renders only selected work program and community service months in the PDF" do
+      activity_flow.update!(completed_at: frozen_time, confirmation_code: test_confirmation_code,
+        activity_flow_invitation: create(:activity_flow_invitation, cbv_applicant: cbv_applicant))
+      first_month, second_month = activity_flow.reporting_months
+      work_program = create(:work_program_activity, activity_flow: activity_flow, selected_months: [ first_month, second_month ])
+      create(:work_program_activity_month, work_program_activity: work_program, month: first_month, hours: 5)
+      create(:work_program_activity_month, work_program_activity: work_program, month: second_month, hours: 8)
+      work_program.update_selected_months!([ second_month ])
+      volunteering = create(:volunteering_activity, activity_flow: activity_flow, selected_months: [ second_month ])
+      create(:volunteering_activity_month, volunteering_activity: volunteering, month: second_month, hours: 19)
+
+      get :show, format: :pdf
+
+      pdf_text = extract_pdf_text(response)
+      selected_label = I18n.l(second_month, format: :month_year)
+      not_provided = I18n.t("activities.submit.pdf.not_provided")
+      expect(pdf_text).to include("#{selected_label} 8", "#{selected_label} 19")
+      expect(pdf_text).not_to include("#{I18n.l(first_month, format: :month_year)} #{not_provided}")
     end
 
     context "with supplemental enrollment details" do

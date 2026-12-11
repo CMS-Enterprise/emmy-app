@@ -11,7 +11,7 @@ class Activities::ActivitiesController < Activities::BaseController
     end
 
     @community_service_activities = @flow.volunteering_activities.published.includes(:volunteering_activity_months).order(created_at: :desc)
-    @work_programs_activities = @flow.job_training_activities.published.includes(:job_training_activity_months).order(created_at: :desc)
+    @work_program_activities = @flow.work_program_activities.published.includes(:work_program_activity_months).order(created_at: :desc)
     @education_activities = @flow.education_activities.published.includes(:nsc_enrollment_terms).order(created_at: :desc)
 
     load_employment_focused_review_data

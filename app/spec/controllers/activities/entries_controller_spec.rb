@@ -246,6 +246,16 @@ RSpec.describe Activities::EntriesController do
   end
 
   describe "employment focused entry page" do
+    context "with a generic link" do
+      it "renders the employment-focused entry without common questions" do
+        get :show, params: { client_agency_id: "sandbox", employment_focused: true }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_selector("h1", text: I18n.t("activities.entries.show.employment_focused.header"))
+        expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      end
+    end
+
     context "when the flow is employment_focused" do
       let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
 
@@ -260,6 +270,22 @@ RSpec.describe Activities::EntriesController do
         get :show, params: { token: invitation.auth_token }
 
         expect(response.body).to include(activities_flow_income_add_your_work_path)
+      end
+
+      it "wires both collapsed questions to help-text tracking" do
+        get :show, params: { token: invitation.auth_token }
+
+        page = Capybara.string(response.body)
+        tracking_button = 'button[aria-expanded="false"][data-controller="common-questions"][data-action="click->common-questions#view"][data-page="employment_entry"]'
+
+        expect(page).to have_selector(
+          "#{tracking_button}[data-section-identifier='what_is_emmy']",
+          text: I18n.t("activities.entries.employment_focused.common_questions.what_is_emmy.title"), exact_text: true, normalize_ws: true
+        )
+        expect(page).to have_selector(
+          "#{tracking_button}[data-section-identifier='do_i_need_to_use_emmy']",
+          text: I18n.t("activities.entries.employment_focused.common_questions.do_i_need_to_use_emmy.title"), exact_text: true, normalize_ws: true
+        )
       end
     end
 

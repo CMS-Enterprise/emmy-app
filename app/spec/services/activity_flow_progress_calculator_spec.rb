@@ -14,27 +14,27 @@ RSpec.describe ActivityFlowProgressCalculator do
       expect(result.total_hours).to eq(0)
     end
 
-    it "sums volunteering hours and job training hours" do
+    it "sums volunteering hours and work program hours" do
       activity = create(:volunteering_activity, activity_flow: flow, organization_name: "Food Pantry")
       create(:volunteering_activity_month, volunteering_activity: activity, month: first_month, hours: 3)
       activity2 = create(:volunteering_activity, activity_flow: flow, organization_name: "Library")
       create(:volunteering_activity_month, volunteering_activity: activity2, month: first_month, hours: 2)
-      create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 5)
+      create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 5)
 
       expect(result.total_hours).to eq(10)
     end
 
     context "meets_requirements" do
       it "does not meet requirements when below 80 hours threshold" do
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 79)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 79)
 
         expect(result.meets_requirements).to be(false)
       end
 
-      it "meets requirements when month has at least 80 hours from volunteering and job training" do
+      it "meets requirements when month has at least 80 hours from volunteering and work program" do
         activity = create(:volunteering_activity, activity_flow: flow, organization_name: "Food Pantry")
         create(:volunteering_activity_month, volunteering_activity: activity, month: first_month, hours: 40)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40)
 
         expect(result.meets_requirements).to be(true)
       end
@@ -42,7 +42,7 @@ RSpec.describe ActivityFlowProgressCalculator do
 
     context "meets_routing_requirements" do
       it "does not meet routing requirements when below 80 hours threshold" do
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 79)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 79)
 
         expect(result.meets_routing_requirements).to be(false)
       end
@@ -50,19 +50,19 @@ RSpec.describe ActivityFlowProgressCalculator do
       it "does not meet routing requirements when threshold met only via self-attested data" do
         education_activity = create(:education_activity, activity_flow: flow, status: "succeeded")
         create(:nsc_enrollment_term, education_activity: education_activity, enrollment_status: "less_than_half_time")
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80)
 
         expect(result.meets_routing_requirements).to be(false)
       end
 
       it "meets routing requirements when threshold is met via a validated work program" do
-        create(:job_training_activity, activity_flow: flow, data_source: :validated, hours: 80)
+        create(:work_program_activity, activity_flow: flow, data_source: :validated, hours: 80)
 
         expect(result.meets_routing_requirements).to be(true)
       end
 
       it "does not meet routing requirements from a validated draft work program" do
-        create(:job_training_activity, draft: true, data_source: :validated, activity_flow: flow, hours: 80)
+        create(:work_program_activity, draft: true, data_source: :validated, activity_flow: flow, hours: 80)
 
         expect(result.meets_routing_requirements).to be(false)
       end
@@ -84,7 +84,7 @@ RSpec.describe ActivityFlowProgressCalculator do
       end
 
       context "when threshold is met via validated data" do
-        let(:flow) { create(:activity_flow, reporting_window_months: 1, volunteering_activities_count: 0, job_training_activities_count: 0, education_activities_count: 0) }
+        let(:flow) { create(:activity_flow, reporting_window_months: 1, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0) }
 
         before do
           education_activity = create(:education_activity, activity_flow: flow, status: "succeeded")
@@ -104,26 +104,26 @@ RSpec.describe ActivityFlowProgressCalculator do
       let(:third_month) { first_month + 2.months }
 
       it "does not meet requirements when any month has less than 80 hours" do
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 240, date: first_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 240, date: first_month)
 
         expect(result.meets_requirements).to be(false)
       end
 
       it "meets requirements when each month has at least 80 hours" do
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80, date: first_month)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80, date: second_month)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80, date: third_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80, date: first_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80, date: second_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 80, date: third_month)
 
         expect(result.meets_requirements).to be(true)
       end
 
-      it "meets requirements when volunteering hours and job training combine to reach threshold each month" do
+      it "meets requirements when volunteering hours and work program combine to reach threshold each month" do
         activity = create(:volunteering_activity, activity_flow: flow, organization_name: "Food Pantry")
         create(:volunteering_activity_month, volunteering_activity: activity, month: first_month, hours: 40)
         create(:volunteering_activity_month, volunteering_activity: activity, month: second_month, hours: 80)
         create(:volunteering_activity_month, volunteering_activity: activity, month: third_month, hours: 40)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: third_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: third_month)
 
         expect(result.meets_requirements).to be(true)
       end
@@ -136,7 +136,7 @@ RSpec.describe ActivityFlowProgressCalculator do
           reporting_window_type: "renewal",
           reporting_window_months: 6,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -220,10 +220,10 @@ RSpec.describe ActivityFlowProgressCalculator do
           expect(progress.meets_requirements).to be(true)
         end
 
-        it "combines employment hours with job training hours" do
-          create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 10, date: first_month)
+        it "combines employment hours with work program hours" do
+          create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 10, date: first_month)
 
-          # 125 from fixture (80 W2 + 45 gig) + 10 from job training
+          # 125 from fixture (80 W2 + 45 gig) + 10 from work program
           expect(progress.total_hours).to eq(135)
         end
 
@@ -262,8 +262,8 @@ RSpec.describe ActivityFlowProgressCalculator do
           expect(progress.total_hours).to eq(50)
         end
 
-        it "combines employment hours with job training hours" do
-          create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 10, date: first_month)
+        it "combines employment hours with work program hours" do
+          create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 10, date: first_month)
           create_summary(month: first_month, total_w2_hours: 40.0)
 
           expect(progress.total_hours).to eq(50)
@@ -287,8 +287,8 @@ RSpec.describe ActivityFlowProgressCalculator do
           expect(progress.meets_routing_requirements).to be(true)
         end
 
-        it "meets requirements when combined job training and employment hours reach threshold" do
-          create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
+        it "meets requirements when combined work program and employment hours reach threshold" do
+          create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
           create_summary(month: first_month, total_w2_hours: 40.0)
 
           expect(progress.meets_requirements).to be(true)
@@ -349,8 +349,8 @@ RSpec.describe ActivityFlowProgressCalculator do
             expect(progress.meets_requirements).to be(false)
           end
 
-          it "combines job training and employment per month" do
-            create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: second_month)
+          it "combines work program and employment per month" do
+            create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: second_month)
             create_summary(month: first_month, total_w2_hours: 80.0)
             create_summary(month: second_month, total_w2_hours: 40.0)
             create_summary(month: third_month, total_w2_hours: 80.0)
@@ -445,11 +445,11 @@ RSpec.describe ActivityFlowProgressCalculator do
           expect(progress.meets_requirements).to be(true)
         end
 
-        it "combines self-attested employment with job training hours" do
+        it "combines self-attested employment with work program hours" do
           activity = create(:employment_activity, activity_flow: flow, employer_name: "Acme Corp")
           create(:employment_activity_month, employment_activity: activity, month: first_month, hours: 40, gross_income: 200)
 
-          create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
+          create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
 
           expect(progress.total_hours).to eq(80)
           expect(progress.meets_requirements).to be(true)
@@ -548,7 +548,7 @@ RSpec.describe ActivityFlowProgressCalculator do
           :activity_flow,
           reporting_window_months: 1,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -579,7 +579,7 @@ RSpec.describe ActivityFlowProgressCalculator do
           :activity_flow,
           reporting_window_months: 1,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -609,7 +609,7 @@ RSpec.describe ActivityFlowProgressCalculator do
           :activity_flow,
           reporting_window_months: 1,
           volunteering_activities_count: 0,
-          job_training_activities_count: 0,
+          work_program_activities_count: 0,
           education_activities_count: 0
         )
       end
@@ -667,11 +667,11 @@ RSpec.describe ActivityFlowProgressCalculator do
       end
     end
 
-    context "when there are job training activities within the reporting range" do
+    context "when there are work program activities within the reporting range" do
       before do
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: reporting_range_months.first + 1.day)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: reporting_range_months.first + 2.day)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: reporting_range_months.second + 1.day)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: reporting_range_months.first + 1.day)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: reporting_range_months.first + 2.day)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: reporting_range_months.second + 1.day)
       end
 
       it "returns monthly results for those months" do
@@ -737,10 +737,10 @@ RSpec.describe ActivityFlowProgressCalculator do
         expect(result.meets_requirements).to be(false)
       end
 
-      it "combines volunteering hours with job training hours" do
+      it "combines volunteering hours with work program hours" do
         activity = create(:volunteering_activity, activity_flow: flow, organization_name: "Food Pantry")
         create(:volunteering_activity_month, volunteering_activity: activity, month: first_month, hours: 40)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 40, date: first_month)
 
         expect(result.total_hours).to eq(80)
         expect(result.meets_requirements).to be(true)
@@ -1014,9 +1014,9 @@ RSpec.describe ActivityFlowProgressCalculator do
       end
     end
 
-    context "when combining education with job training" do
+    context "when combining education with work program" do
       before do
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 20)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 20)
         create(:nsc_enrollment_term, education_activity: education_activity, enrollment_status: "half_time")
       end
 
@@ -1047,17 +1047,17 @@ RSpec.describe ActivityFlowProgressCalculator do
       end
     end
 
-    context "when combining volunteering and job training when education should not count" do
+    context "when combining volunteering and work program when education should not count" do
       let(:first_month) { flow.reporting_window_range.begin }
 
       before do
         activity = create(:volunteering_activity, activity_flow: flow, organization_name: "Food Pantry")
         create(:volunteering_activity_month, volunteering_activity: activity, month: first_month, hours: 20)
-        create(:job_training_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 20)
+        create(:work_program_activity, activity_flow: flow, program_name: "Career Prep", organization_address: "123 Main St", hours: 20)
         create(:nsc_enrollment_term, education_activity: education_activity, enrollment_status: "less_than_half_time")
       end
 
-      it "sums volunteering hours and job training but education hours are not awarded" do
+      it "sums volunteering hours and work program but education hours are not awarded" do
         expect(progress.total_hours).to eq(40)
       end
 

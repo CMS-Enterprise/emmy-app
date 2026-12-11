@@ -79,7 +79,7 @@ class ActivityPdfReport
   end
 
   def work_program_activities
-    @work_program_activities ||= flow.job_training_activities.published.order(:created_at)
+    @work_program_activities ||= flow.work_program_activities.published.order(:created_at)
   end
 
   def included_activity_types
@@ -117,10 +117,10 @@ class ActivityPdfReport
     @payroll_details[payroll_account.id] = details
   end
 
-  def activity_month_records(records)
+  def activity_month_records(records, months: flow.reporting_months)
     records_by_month = records.index_by { |record| record.month.beginning_of_month }
 
-    flow.reporting_months.map do |month|
+    months.map do |month|
       month = month.beginning_of_month
       [ month, records_by_month[month] ]
     end

@@ -10,7 +10,7 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       :activity_flow,
       activity_flow_invitation: create(:activity_flow_invitation),
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       reporting_window_months: 3
     )
@@ -69,6 +69,27 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
         extra_attributes: -> { { employment_activity_id: employment_activity.id } }
     end
 
+    context "when showing months required" do
+      let(:months_required_text) do
+        "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: activity_flow.required_month_count)}"
+      end
+
+      before { get :edit, params: { employment_id: employment_activity.id } }
+
+      it "shows how many months can be chosen from the reporting period" do
+        expect(Capybara.string(response.body)).to have_selector("p", text: months_required_text, exact_text: true, normalize_ws: true)
+      end
+
+      context "with an invitation for the last complete month" do
+        let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation, verification_range: "last_complete_month")) }
+
+        it "hides the months required" do
+          expect(response).to have_http_status(:ok)
+          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.hub.months_required_label"))
+        end
+      end
+    end
+
     it "renders the page content and reporting-period months" do
       get :edit, params: { employment_id: employment_activity.id }
 
@@ -94,6 +115,8 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       get :edit, params: { employment_id: employment_activity.id }
 
       rendered = Capybara.string(response.body)
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title",
+        employer_name: employment_activity.employer_name))
       expect(rendered).to have_text(
         I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_description")
       )
