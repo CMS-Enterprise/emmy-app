@@ -41,6 +41,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
                                end
 
     if @payroll_account_reports.empty?
+      Rails.logger.error("No account reports found for payroll account #{@payroll_account.id} flow: #{@flow.id}")
       return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
     end
 
