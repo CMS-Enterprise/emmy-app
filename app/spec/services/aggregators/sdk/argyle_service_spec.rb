@@ -80,11 +80,11 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
       expect(response).to have_key("next")
     end
 
-    it 'raises Faraday::ServerError on 500 error' do
+    it 'raises ArgyleServerError on 500 error' do
       stub_request(:get, "https://api-sandbox.argyle.com/v2/identities?limit=10")
         .to_return(status: 500, body: "", headers: {})
 
-      expect { service.fetch_identities_api }.to raise_error(Faraday::ServerError)
+      expect { service.fetch_identities_api }.to raise_error(described_class::ArgyleServerError)
     end
   end
 
@@ -136,11 +136,11 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
       expect(response).to have_key("next")
     end
 
-    it 'raises Faraday::ServerError on 500 error' do
+    it 'raises ArgyleServerError on 500 error' do
       stub_request(:get, "https://api-sandbox.argyle.com/v2/accounts?limit=10")
       .to_return(status: 500, body: "", headers: {})
 
-      expect { service.fetch_accounts_api }.to raise_error(Faraday::ServerError)
+      expect { service.fetch_accounts_api }.to raise_error(described_class::ArgyleServerError)
     end
   end
 
@@ -167,11 +167,11 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
       expect { service.fetch_account_api }.to raise_error(ArgumentError, "account is required")
     end
 
-    it 'raises Faraday::ServerError on 500 error' do
+    it 'raises ArgyleServerError on 500 error' do
       stub_request(:get, "https://api-sandbox.argyle.com/v2/accounts/#{account_id}")
         .to_return(status: 500, body: "", headers: {})
 
-      expect { service.fetch_account_api(account: account_id) }.to raise_error(Faraday::ServerError)
+      expect { service.fetch_account_api(account: account_id) }.to raise_error(described_class::ArgyleServerError)
     end
   end
 
@@ -219,11 +219,11 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
       expect(response).to have_key("next")
     end
 
-    it 'raises Faraday::ServerError on 500 error' do
+    it 'raises ArgyleServerError on 500 error' do
       stub_request(:get, "https://api-sandbox.argyle.com/v2/paystubs?limit=200")
         .to_return(status: 500, body: "", headers: {})
 
-      expect { service.fetch_paystubs_api }.to raise_error(Faraday::ServerError)
+      expect { service.fetch_paystubs_api }.to raise_error(described_class::ArgyleServerError)
     end
 
     context "when the response is paginated" do
@@ -272,11 +272,11 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
       expect(response).not_to be_empty
     end
 
-    it 'raises Faraday::ServerError on 500 error' do
+    it 'raises ArgyleServerError on 500 error' do
       stub_request(:get, "https://api-sandbox.argyle.com/v2/employments?account=account123")
         .to_return(status: 500, body: "", headers: {})
 
-      expect { service.fetch_employments_api(account: account_id) }.to raise_error(Faraday::ServerError)
+      expect { service.fetch_employments_api(account: account_id) }.to raise_error(described_class::ArgyleServerError)
     end
   end
 
@@ -365,6 +365,121 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
       stub = stub_request(:delete, "https://api-sandbox.argyle.com/v2/webhooks/#{webhook_id}")
       service.delete_webhook_subscription(webhook_id)
       expect(stub).to have_been_requested
+    end
+  end
+
+  describe "Argyle server errors" do
+    let(:employer_search_url) { %r{/v2/employer-search} }
+
+    before do
+      allow(NewRelic::Agent).to receive(:notice_error)
+    end
+
+    context "when Argyle responds with a 503" do
+      before do
+        stub_request(:get, employer_search_url).to_return(status: 503, body: "")
+      end
+
+      it "raises ArgyleServerError" do
+        expect { service.employer_search("walgreens") }.to raise_error(described_class::ArgyleServerError)
+      end
+
+      it "keeps ArgyleServerError a Faraday::ServerError" do
+        expect { service.employer_search("walgreens") }.to raise_error(Faraday::ServerError)
+      end
+
+      it "reports the error to New Relic with the provider, environment, status, and method" do
+        service.employer_search("walgreens") rescue nil
+        expect(NewRelic::Agent).to have_received(:notice_error).with(
+          an_instance_of(described_class::ArgyleServerError),
+          custom_params: {
+            provider: "argyle",
+            argyle_environment: "sandbox",
+            http_status: 503,
+            http_method: :get
+          }
+        ).once
+      end
+    end
+
+    context "when the second page of a paginated request responds with a 500" do
+      before do
+        argyle_stub_request_paystubs_response("busy_joe")
+        stub_request(:get, %r{/paystubs\?cursor=}).to_return(status: 500, body: "")
+      end
+
+      it "raises ArgyleServerError" do
+        expect { service.fetch_paystubs_api }.to raise_error(described_class::ArgyleServerError)
+      end
+    end
+
+    context "when a request that skips build_url responds with a 500" do
+      before do
+        stub_request(:get, %r{/v2/gigs}).to_return(status: 500, body: "")
+      end
+
+      it "raises ArgyleServerError" do
+        expect { service.fetch_gigs_api }.to raise_error(described_class::ArgyleServerError)
+      end
+    end
+
+    context "when a webhook request responds with a 500" do
+      before do
+        stub_request(:get, "https://api-sandbox.argyle.com/v2/webhooks").to_return(status: 500, body: "")
+      end
+
+      it "raises ArgyleServerError" do
+        expect { service.get_webhook_subscriptions }.to raise_error(described_class::ArgyleServerError)
+      end
+    end
+
+    context "when the production service responds with a 500" do
+      let(:service) { described_class.new("production", "FAKE_API_KEY", api_key_secret, webhook_secret) }
+
+      before do
+        stub_request(:get, "https://api.argyle.com/v2/webhooks").to_return(status: 500, body: "")
+      end
+
+      it "reports the production environment to New Relic" do
+        service.get_webhook_subscriptions rescue nil
+        expect(NewRelic::Agent).to have_received(:notice_error)
+          .with(anything, custom_params: hash_including(argyle_environment: "production"))
+      end
+    end
+
+    context "when the request times out" do
+      before do
+        stub_request(:get, employer_search_url).to_raise(Net::ReadTimeout)
+      end
+
+      it "raises Faraday::TimeoutError" do
+        expect { service.employer_search("walgreens") }.to raise_error(Faraday::TimeoutError)
+      end
+
+      it "does not raise ArgyleServerError" do
+        expect { service.employer_search("walgreens") }
+          .to raise_error { |error| expect(error).not_to be_a(described_class::ArgyleServerError) }
+      end
+
+      it "does not report an Argyle server error to New Relic" do
+        service.employer_search("walgreens") rescue nil
+        expect(NewRelic::Agent).not_to have_received(:notice_error)
+      end
+    end
+
+    context "when Argyle responds with a 404" do
+      before do
+        stub_request(:get, employer_search_url).to_return(status: 404, body: "")
+      end
+
+      it "raises Faraday::ResourceNotFound" do
+        expect { service.employer_search("walgreens") }.to raise_error(Faraday::ResourceNotFound)
+      end
+
+      it "does not report an Argyle server error to New Relic" do
+        service.employer_search("walgreens") rescue nil
+        expect(NewRelic::Agent).not_to have_received(:notice_error)
+      end
     end
   end
 end
