@@ -71,7 +71,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         it "omits the Employment-focused comments hint" do
           get :show, params: { user: { account_id: account_id } }
 
-          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
         end
       end
 
@@ -85,7 +85,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(rendered).to have_selector("h2", text: "Have anything else to share?", exact_text: true)
           expect(rendered).to have_field("Additional comments (optional)")
           expect(rendered).to have_selector('p#employment-additional-information-hint',
-            text: I18n.t("activities.employment.additional_comments_description", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+            text: I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
           expect(rendered).to have_selector('p#employment-additional-information-hint + label.text-bold + textarea[aria-describedby="employment-additional-information-hint"]')
         end
 

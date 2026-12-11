@@ -101,8 +101,7 @@
     <%= f.check_box :consent_to_submit, {
       error_message: @consent_error,
       label: t("activities.summary.consent_label_html",
-      agency_name: agency_translation("shared.agency_full_name"),
-      agency_initials: agency_translation("shared.agency_acronym"))
+      agency_name: agency_translation("shared.agency_full_name"))
     } %>
     <%= f.submit t(".submit", agency_name: agency_translation("shared.agency_full_name")), class: "usa-button" %>
 <% end %>

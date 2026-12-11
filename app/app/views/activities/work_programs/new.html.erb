@@ -10,6 +10,6 @@
 
 <h1><%= t(".title") %></h1>
 <p>
-  <%= t(".description", agency_acronym: agency_translation("shared.agency_acronym")) %>
+  <%= t(".description", agency_name: agency_translation("shared.agency_full_name")) %>
 </p>
 <%= render "form", work_program_activity: @work_program_activity %>

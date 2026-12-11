@@ -631,7 +631,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         expect(rendered).to have_selector("h2", text: "Have anything else to share?", exact_text: true)
         expect(rendered).to have_field("Additional comments (optional)")
         expect(rendered).to have_selector('h2 + p#employment-additional-comments-hint',
-          text: I18n.t("activities.employment.additional_comments_description", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+          text: I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
         expect(rendered).to have_selector('p#employment-additional-comments-hint + label.text-bold + textarea[aria-describedby="employment-additional-comments-hint"]')
       end
 
@@ -641,7 +641,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         rendered = Capybara.string(response.body)
         expect(rendered).to have_selector("h1 + p", text: "Review the information you've added for #{employment_activity.employer_name}.")
         expect(rendered).to have_selector("h1 + p br", count: 2)
-        expect(rendered).to have_text("If you'd like to provide additional context, add a comment for #{I18n.t('shared.agency_acronym.sandbox')}.")
+        expect(rendered).to have_text("If you'd like to provide additional context, add a comment for #{I18n.t('shared.agency_full_name.sandbox')}.")
       end
     end
 
@@ -660,7 +660,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
     it "omits the Employment-focused comments hint for Community Engagement" do
       get :review, params: { id: employment_activity.id }
 
-      expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+      expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
     end
 
     it "displays employment activity months" do
