@@ -60,7 +60,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       end
 
       # Work information: confirm the unpaid form is shown.
-      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
       click_link I18n.t("activities.activity_header_component.back")
 
       # Hub: return and start adding unpaid work again.
@@ -68,25 +68,24 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       within("[data-activity-type='unpaid_work']") { click_button I18n.t("activities.hub.add") }
 
       # Work information: confirm the unpaid form is shown.
-      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
       fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example unpaid work"
       click_button I18n.t("activities.employment_info.continue")
 
       # Monthly hours: report time worked without an income field.
       verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: "Example unpaid work"))
       activity = EmploymentActivity.last
-      month = activity.activity_flow.reporting_months.first
       expect(page).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
-      fill_in I18n.t("activities.employment.hours_input.hours_label", month: I18n.l(month, format: :month)), with: "12"
+      fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "12"
       click_button I18n.t("activities.employment.hours_input.continue")
 
       # Documents: continue without uploading a document.
-      verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example unpaid work"), skip_axe_rules: %w[heading-order])
+      verify_page(page, title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Example unpaid work"), skip_axe_rules: %w[heading-order])
       click_button I18n.t("activities.document_uploads.new.continue")
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
       # Review: save the unpaid work activity.
-      verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Example unpaid work"))
+      verify_page(page, title: I18n.t("activities.employment.review.unpaid_title", employer_name: "Example unpaid work"))
       click_button I18n.t("activities.employment.review.save")
 
       # Hub: verify the saved activity and hours.
@@ -104,7 +103,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
 
       # Edit: the unpaid work information is preserved.
       visit edit_activities_flow_income_employment_path(id: activity, from_edit: 1)
-      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.title"))
+      verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
       expect(page).to have_field(I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example unpaid work")
 
       # Submit: complete the tokenized community engagement flow.

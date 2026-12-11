@@ -13,6 +13,43 @@ RSpec.describe Activities::Education::OtherController, type: :controller do
   end
 
   describe "#show" do
+    context "with unpaid work only" do
+      let(:activity_flow) { create(:activity_flow, unpaid_work_only: true) }
+
+      before { get :show }
+
+      it "labels the internship as unpaid" do
+        expect(Capybara.string(response.body)).to have_button(
+          I18n.t("activities.education.other.show.accordion.internship.unpaid.title"))
+      end
+
+      it "describes unpaid hours and links to unpaid work entry" do
+        document = Capybara.string(response.body)
+
+        expect(document).to have_text(I18n.t("activities.education.other.show.accordion.internship.unpaid.body"))
+        expect(document).to have_link(I18n.t("activities.education.other.show.accordion.internship.unpaid.link"), href: new_activities_flow_income_employment_path(
+          compensation_type: "unpaid_or_in_kind", back_url: "education_other"))
+        expect(document).to have_no_link(I18n.t("activities.education.other.show.accordion.internship.link"))
+      end
+    end
+
+    context "with standard community engagement" do
+      before { get :show }
+
+      it "keeps the existing internship wording" do
+        expect(Capybara.string(response.body)).to have_button(
+          I18n.t("activities.education.other.show.accordion.internship.title"))
+      end
+
+      it "keeps the existing body and employment link" do
+        document = Capybara.string(response.body)
+
+        expect(document).to have_text(I18n.t("activities.education.other.show.accordion.internship.body"))
+        expect(document).to have_link(I18n.t("activities.education.other.show.accordion.internship.link"))
+        expect(document).to have_no_link(I18n.t("activities.education.other.show.accordion.internship.unpaid.link"))
+      end
+    end
+
     context "with page view analytics" do
       let(:activity_flow) { create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation)) }
 
@@ -70,16 +107,16 @@ RSpec.describe Activities::Education::OtherController, type: :controller do
         end
       end
 
-      context "for job training" do
+      context "for work program" do
         let(:link) do
-          rendered.find_link(I18n.t("activities.education.other.show.accordion.job_training.link"))
+          rendered.find_link(I18n.t("activities.education.other.show.accordion.work_program.link"))
         end
 
-        it "tracks the job-training link and preserves work program entry" do
-          expect(link[:href]).to eq(new_activities_flow_job_training_path)
+        it "tracks the work-program link and preserves work program entry" do
+          expect(link[:href]).to eq(new_activities_flow_work_program_path)
           expect(link["data-controller"]).to eq("education-other")
           expect(link["data-action"]).to eq("click->education-other#trackLink")
-          expect(link["data-education-other-link-param"]).to eq("job_training")
+          expect(link["data-education-other-link-param"]).to eq("work_program")
         end
       end
 
@@ -138,12 +175,12 @@ RSpec.describe Activities::Education::OtherController, type: :controller do
         href: new_activities_flow_education_path(education_type: "other")
       )
 
-      # Section 2: job training
-      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.job_training.title"))
-      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.job_training.body"))
+      # Section 2: work program
+      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.work_program.title"))
+      expect(response.body).to include(I18n.t("activities.education.other.show.accordion.work_program.body"))
       expect(page).to have_link(
-        I18n.t("activities.education.other.show.accordion.job_training.link"),
-        href: new_activities_flow_job_training_path
+        I18n.t("activities.education.other.show.accordion.work_program.link"),
+        href: new_activities_flow_work_program_path
       )
 
       # Section 3: internship / apprenticeship

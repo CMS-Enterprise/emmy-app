@@ -1,7 +1,8 @@
 class Activities::Volunteering::MonthsController < Activities::BaseController
   before_action :set_volunteering_activity
+  before_action :ensure_months_selected, only: %i[edit update]
 
-  include MonthlyHoursInput
+  include SelectedMonthlyHoursInput
   include NavigationTracking
 
   before_action :set_back_url, only: %i[edit update]
@@ -42,6 +43,8 @@ class Activities::Volunteering::MonthsController < Activities::BaseController
                   )
                 elsif @month_index > 0
                   hours_input_path(@month_index - 1, from_edit: params[:from_edit].presence)
+                elsif @volunteering_activity.requires_month_selection?
+                  month_selection_path
                 else
                   edit_activities_flow_community_service_path(id: @volunteering_activity)
                 end
@@ -61,6 +64,10 @@ class Activities::Volunteering::MonthsController < Activities::BaseController
 
   def hours_input_path(month_index, from_edit: nil)
     edit_activities_flow_community_service_month_path(community_service_id: @volunteering_activity, id: month_index, from_edit: from_edit.presence)
+  end
+
+  def month_selection_path
+    edit_activities_flow_community_service_month_selection_path(community_service_id: @volunteering_activity, from_edit: params[:from_edit].presence)
   end
 
   def activity_display_name

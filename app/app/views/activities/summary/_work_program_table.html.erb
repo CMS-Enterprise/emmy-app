@@ -1,0 +1,86 @@
+<% work_program_information = t("shared.table_headers.work_program_information") %>
+<%= render(TableComponent.new(caption: work_program_information)) do |table| %>
+  <%= table.with_header_cell(scope: "col") { work_program_information } %>
+  <%= table.with_header_cell(scope: "col") { t("shared.table_headers.your_details") } %>
+  <%= table.with_row do |row| %>
+    <%= row.with_data_cell(is_header: true) do %>
+      <%= t("activities.summary.work_program.organization_provider_name") %>
+    <% end %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.organization_provider_name")) do %>
+      <%= activity.organization_name.presence || t("shared.not_applicable") %>
+    <% end %>
+  <% end %>
+
+  <%= table.with_row do |row| %>
+    <%= row.with_data_cell(is_header: true) do %>
+      <%= t("activities.summary.work_program.program_name") %>
+    <% end %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.program_name")) do %>
+      <%= activity.program_name.presence || t("shared.not_applicable") %>
+    <% end %>
+  <% end %>
+
+  <%= table.with_row do |row| %>
+    <%= row.with_data_cell(is_header: true) do %>
+      <%= t("activities.summary.work_program.address") %>
+    <% end %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.address")) do %>
+      <%= activity.formatted_address.presence || t("shared.not_applicable") %>
+    <% end %>
+  <% end %>
+
+  <%= table.with_row do |row| %>
+    <%= row.with_data_cell(is_header: true) do %>
+      <%= t("activities.summary.work_program.contact_name") %>
+    <% end %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.contact_name")) do %>
+      <%= activity.contact_name.presence || t("shared.not_applicable") %>
+    <% end %>
+  <% end %>
+
+  <%= table.with_row do |row| %>
+    <%= row.with_data_cell(is_header: true) do %>
+      <%= t("activities.summary.work_program.contact_email") %>
+    <% end %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.contact_email")) do %>
+      <%= activity.contact_email.presence || t("shared.not_applicable") %>
+    <% end %>
+  <% end %>
+
+  <%= table.with_row do |row| %>
+    <%= row.with_data_cell(is_header: true) do %>
+      <%= t("activities.summary.work_program.contact_phone") %>
+    <% end %>
+    <%= row.with_data_cell(data_label: t("activities.summary.work_program.contact_phone")) do %>
+      <%= activity.contact_phone_number.presence || t("shared.not_applicable") %>
+    <% end %>
+  <% end %>
+
+<% end %>
+
+<% monthly_details = t("activities.summary.monthly_details") %>
+<h3><%= monthly_details %></h3>
+<%= render(TableComponent.new(
+  caption: monthly_details,
+  activity_hours_review: true
+)) do |table| %>
+  <%= table.with_header_cell(is_header: true, scope: "col") { t("activities.summary.work_program.month") } %>
+  <%= table.with_header_cell(is_header: true, scope: "col") { t("activities.summary.work_program.community_engagement_hours") } %>
+
+  <% activity.work_program_activity_months.order(:month).each do |month_hours| %>
+    <%= table.with_row do |row| %>
+      <%= row.with_data_cell(data_label: t("activities.summary.work_program.month"), is_header: true)
+             .with_content(I18n.l(month_hours.month, format: :month_year)) %>
+      <%= row.with_data_cell(data_label: t("activities.summary.work_program.community_engagement_hours"))
+             .with_content(format_decimal_amount(month_hours.hours)) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% if activity.document_uploads.any? %>
+  <%= render DocumentUploadsComponent.new(
+    documents: activity.document_uploads.map { |a| { filename: a.filename.to_s } },
+    heading_level: 3,
+    full_width: true
+  ) %>
+<% end %>

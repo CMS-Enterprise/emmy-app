@@ -147,9 +147,10 @@ ignore_missing:
     # Activity Hub flow pages/models
     - "shared.credit_hours*"
     - "activities.*"
+    - "activities.help.show.go_back"
     - "pages.activity_flow_timeout.*"
     - "cbv.*.activity_flow.*" # ActivityFlow copy overrides in controllers/views from CBV flow
-    - "activerecord.errors.models.job_training_activity.*"
+    - "activerecord.errors.models.work_program_activity.*"
     - "activerecord.errors.models.education_activity.*"
     - "activerecord.errors.models.nsc_enrollment_term.*"
     - "activerecord.errors.models.volunteering_activity.*"
@@ -160,7 +161,7 @@ ignore_missing:
     - "shared.table_headers.*"
     - "activity_flow_progress_indicator.*"
     - "activerecord.errors.models.volunteering_activity_month.*" # Self attestation hours entry error messages
-    - "activerecord.errors.models.job_training_activity_month.*" # Self attestation hours entry error messages
+    - "activerecord.errors.models.work_program_activity_month.*" # Self attestation hours entry error messages
     - "shared.header.logo_alt_text.nh_dhhs"
     - "shared.footer.cms_logo_alt"
     - "shared.footer.partners_label"
@@ -169,6 +170,7 @@ ignore_missing:
     - "households.*"
     - "shared.edit_month"
     - "time.formats.default"
+    - "help.close_modal"
 
     # Currently awaiting translation:
     # - "example.strings.*"   # Tag with ticket number that created or modified the string
@@ -198,6 +200,7 @@ ignore_unused:
     - "activities.education.add_your_term.edit.enrollment_status_options.*"
     - "activities.education.types.*"
     - "activities.submit.pdf.activity_types.*"
+    - "activities.help.*"
     - "cbv.applicant_informations.*"
     - "help.*"
     - "components.enrollment_term_table_component.*"

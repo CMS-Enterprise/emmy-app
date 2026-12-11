@@ -4,7 +4,7 @@ TODO list
 -[ ] Add filesize validation
 -[ ] Add data-errorMessage (for file format errors)
 -[ ] Going "Forward" makes a copy of the input field
--[x] Routing for Job Training activity
+-[x] Routing for Work Program activity
 -[x] Route user to doc upload after self-attested activities
 -[x] Add filetype validation
 -[x] Let it take an activity ID rather than using the last EducationActivity

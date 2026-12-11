@@ -10,7 +10,7 @@ RSpec.describe ActivityFlowTransmitterJob, type: :job do
     create(:activity_flow,
       cbv_applicant: create(:cbv_applicant, :la_ldh),
       volunteering_activities_count: 0,
-      job_training_activities_count: 0,
+      work_program_activities_count: 0,
       education_activities_count: 0,
       employment_activities_count: 0,
       completed_at: Time.current)

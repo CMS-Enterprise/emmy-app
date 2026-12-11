@@ -6,7 +6,7 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
 
   let(:invitation) { create(:activity_flow_invitation) }
   let(:flow) { invitation.activity_flows.order(:created_at).last }
-  let(:education) { create(:education_activity, activity_flow: flow, status: :succeeded) }
+  let(:education) { create(:education_activity, activity_flow: flow, status: :succeeded, additional_comments: nil) }
 
   before do
     visit activities_flow_start_path(token: invitation.auth_token)
@@ -35,6 +35,8 @@ RSpec.describe "Student enrollment history", :js, type: :feature do
       JS
       expect(borders).to eq([ "0px", "0px", "2px" ])
     end
+    take_percy_snapshot("Education - enrollment details with history")
+
     history_button.click
     expect(page).to have_selector(:id, history_id, visible: :hidden)
   ensure

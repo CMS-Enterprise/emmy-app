@@ -15,6 +15,7 @@
 <% from_edit = params[:from_edit].present? %>
 <% month_label = l(@current_month, format: :month) %>
 <% input_scope = other ? "activities.employment.hours_input.unpaid_or_in_kind" : "activities.employment.hours_input" %>
+<% hours_label_scope = @flow.tokenized? ? input_scope : "activities.employment.hours_input" %>
 <% heading = t("#{input_scope}.heading",
   organization: @employment_activity.employer_name) %>
 <% content_for :title, heading %>
@@ -66,7 +67,7 @@
         required: other,
         step: "any",
         value: decimal_input_value(@activity_month.hours),
-        label: t("activities.employment.hours_input.hours_label", month: month_label),
+        label: t("#{hours_label_scope}.hours_label", month: month_label),
         label_class: "text-bold",
         hint: @flow.unpaid_work_only? ? nil : other ? t("#{input_scope}.hours_hint") : nil %>
 

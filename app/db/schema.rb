@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_222041) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -311,6 +311,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_222041) do
     t.datetime "updated_at", null: false
     t.string "zip_code"
     t.datetime "redacted_at"
+    t.date "selected_months", array: true
     t.index ["activity_flow_id"], name: "index_job_training_activities_on_activity_flow_id"
   end
 
@@ -519,6 +520,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_222041) do
     t.datetime "updated_at", null: false
     t.string "zip_code"
     t.datetime "redacted_at"
+    t.date "selected_months", array: true
     t.index ["activity_flow_id"], name: "index_volunteering_activities_on_activity_flow_id"
   end
 
