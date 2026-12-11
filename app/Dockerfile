@@ -38,6 +38,9 @@ COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 # hadolint ignore=DL3008
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends \
+      imagemagick \
+      imagemagick-7-common \
+      imagemagick-7.q16 \
       krb5-multidev \
       libc-bin \
       libc-dev-bin \
@@ -56,6 +59,16 @@ RUN apt-get update -qq && \
       libkrb5-3 \
       libkrb5-dev \
       libkrb5support0 \
+      libmagickcore-7-arch-config \
+      libmagickcore-7-headers \
+      libmagickcore-7.q16-10 \
+      libmagickcore-7.q16-10-extra \
+      libmagickcore-7.q16-dev \
+      libmagickcore-dev \
+      libmagickwand-7-headers \
+      libmagickwand-7.q16-10 \
+      libmagickwand-7.q16-dev \
+      libmagickwand-dev \
       libmariadb-dev \
       libmariadb-dev-compat \
       libmariadb3 \
