@@ -55,7 +55,11 @@
     <% when :employment %>
       <% if activity_data[:payroll_account].present? %>
         <%= render partial: "activities/summary/employment_table",
-                   locals: { payroll_account: activity_data[:payroll_account], persisted_report: @persisted_report } %>
+                   locals: {
+                     payroll_account: activity_data[:payroll_account],
+                     persisted_report: @persisted_report,
+                     account_report: activity_data[:account_report]
+                   } %>
       <% else %>
         <%= render partial: "activities/summary/self_attested_employment_table",
                    locals: { activity: activity_data[:employment_activity], unpaid_work: unpaid_work } %>

@@ -702,6 +702,7 @@ en:
             subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}.</p>"
           header: Review your information from %{employer_name}
           header_no_employer_name: Your information from your employer
+          job_count: Job %{current} of %{total}
           none_found: We didn't find any payments from this employer
           none_found_description: This typically happens when you haven't received income from this job between %{start_month} and %{end_month}. If you believe this is an error, add a comment below.
           subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}. This will be included in your community engagement report.</p>"
@@ -1091,6 +1092,10 @@ en:
             help_text: 'For example: January 19 2000'
             prompt: Your date of birth
             super_one_html: Date of birth<sup>1</sup>
+          first_name:
+            super_one_html: First name<sup>1</sup>
+          last_name:
+            super_one_html: Last name<sup>1</sup>
       nh_dhhs:
         fields:
           case_number:
@@ -1141,6 +1146,8 @@ en:
             blank: Enter your first name.
             prompt: First name
             super_one_html: First name<sup>1</sup>
+          individual_id:
+            super_one_html: Individual ID<sup>1</sup>
           last_name:
             blank: Enter your last name.
             prompt: Last name
