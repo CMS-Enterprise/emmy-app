@@ -174,7 +174,7 @@ RSpec.describe PagesController do
           text: I18n.t("pages.activity_flow_timeout.header")
         )
         expect(response.body).to have_text(
-          I18n.t("pages.activity_flow_timeout.description", agency_acronym: I18n.t("shared.agency_acronym.sandbox"))
+          I18n.t("pages.activity_flow_timeout.description", agency_name: I18n.t("shared.agency_full_name.sandbox"))
         )
         expect(response.body).to have_selector(
           ".usa-summary-box",
@@ -196,7 +196,7 @@ RSpec.describe PagesController do
 
       it "refers to the state's website" do
         expect(response.body).to have_text(
-          I18n.t("pages.activity_flow_timeout.description", agency_acronym: I18n.t("pages.activity_flow_timeout.agency_fallback"))
+          I18n.t("pages.activity_flow_timeout.description", agency_name: I18n.t("pages.activity_flow_timeout.agency_fallback"))
         )
       end
     end

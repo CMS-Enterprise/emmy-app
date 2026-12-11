@@ -145,7 +145,7 @@ en:
       coordinator_name_hint: The person you worked most closely with or reported to
       coordinator_phone_number: Coordinator's phone number
       coordinator_section_title: Coordinator information
-      description: Enter as much information as you can. This will help %{agency_acronym} get in touch with your community service organization, if needed.
+      description: Enter as much information as you can. This will help %{agency_name} get in touch with your community service organization, if needed.
       document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead from coordinator verifying hours</li><li>Signed monthly log of hours</li></ul>"
       edit_title: Edit Community Service Activity
       hours_input:
@@ -703,7 +703,7 @@ en:
       payment_details:
         show:
           additional_information_header: Additional comments (optional)
-          additional_information_label: Share any comments or additional information about the details above that you'd like %{agency_acronym} to know. For example, you can share if the information is inaccurate or if you’re no longer working at that job.
+          additional_information_label: Share any comments or additional information about the details above that you'd like %{agency_name} to know. For example, you can share if the information is inaccurate or if you’re no longer working at that job.
           continue: Continue
           employment_focused:
             compensation_amount: Compensation amount
@@ -713,14 +713,14 @@ en:
             month: Month
             monthly_details: Monthly details
             number_of_paychecks: Number of paychecks
-            subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}.</p>"
-            subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}.</p>"
+            subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_name}.</p>"
+            subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_name}.</p>"
           header: Review your information from %{employer_name}
           header_no_employer_name: Your information from your employer
           none_found: We didn't find any payments from this employer
           none_found_description: This typically happens when you haven't received income from this job between %{start_month} and %{end_month}. If you believe this is an error, add a comment below.
-          subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}. This will be included in your community engagement report.</p>"
-          subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}. This will be included in your community engagement report.</p>"
+          subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_name}. This will be included in your community engagement report.</p>"
+          subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_name}. This will be included in your community engagement report.</p>"
           unknown: Unknown
       synchronization_failures:
         show:
@@ -729,7 +729,7 @@ en:
           description: 'We were unable to connect to your employer''s system due to an error. To continue, you can:'
           option_1: Go back to employer search to retry adding this employer.
           option_2: Go back to employer search to add another job.
-          option_3: Submit your income information for this employer directly to %{agency_acronym}.
+          option_3: Submit your income information for this employer directly to %{agency_name}.
           title: We couldn't access your employer information
       synchronizations:
         show:
@@ -845,7 +845,7 @@ en:
         coordinator_phone: Coordinator's phone
         month: Month
         organization: Organization name
-      consent_label_html: 'Check this box to confirm: <ul class="margin-y-2"><li>The information provided by you is true and complete to the best of your knowledge.</li><li>You agree to inform %{agency_name} of any activities not reflected in this report or any discrepancies found in the information gathered with this tool.</li><li>You understand that providing accurate and complete information is your responsibility, and any false or omitted information may have legal consequences.</li></ul> By sending this report, you authorize its use for community engagement verification by authorized %{agency_initials} personnel.'
+      consent_label_html: 'Check this box to confirm: <ul class="margin-y-2"><li>The information provided by you is true and complete to the best of your knowledge.</li><li>You agree to inform %{agency_name} of any activities not reflected in this report or any discrepancies found in the information gathered with this tool.</li><li>You understand that providing accurate and complete information is your responsibility, and any false or omitted information may have legal consequences.</li></ul> By sending this report, you authorize its use for community engagement verification by authorized %{agency_name} personnel.'
       description: "%{agency_name} will determine your final eligibility based on the activities you've added to your report."
       education:
         address: School address
@@ -923,7 +923,7 @@ en:
         description: For each month selected within the reporting period, you will need to report how many hours you attended your work program.
         title: Select the months you attended %{organization}
       new:
-        description: Enter as much information as you can. This will help %{agency_acronym} get in touch with your work program, if needed.
+        description: Enter as much information as you can. This will help %{agency_name} get in touch with your work program, if needed.
         title: Tell us about your work or training program
       review:
         additional_comments_description: Share any comments or additional information that you'd like %{agency_name} to know.
@@ -1272,7 +1272,7 @@ en:
         radio_yes: Yes, I will report other income directly to %{agency_acronym}
     payment_details:
       show:
-        additional_information_header: Additional comments (Optional)
+        additional_information_header: Additional comments (optional)
         additional_information_label: Share any comments or additional information about the income details above that you’d like %{agency_acronym} to know. For example, you can share if the information is inaccurate or if you’re no longer working at that job.
         continue: Continue
         deductions: 'Deduction: %{category} (%{tax})'

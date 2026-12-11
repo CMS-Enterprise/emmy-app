@@ -12,6 +12,6 @@
   <%= t("activities.community_service.new_title") %>
 </h1>
 <p>
-  <%= t("activities.community_service.description", agency_acronym: agency_translation("shared.agency_acronym")) %>
+  <%= t("activities.community_service.description", agency_name: agency_translation("shared.agency_full_name")) %>
 </p>
 <%= render "form", volunteering_activity: @volunteering_activity %>

@@ -25,8 +25,7 @@ RSpec.describe Activities::SummaryController, type: :controller do
     context "legal agreement" do
       let(:consent_text) do
         Capybara.string(I18n.t("activities.summary.consent_label_html",
-          agency_name: I18n.t("shared.agency_full_name.sandbox"),
-          agency_initials: I18n.t("shared.agency_acronym.sandbox"))).text
+          agency_name: I18n.t("shared.agency_full_name.sandbox"))).text
       end
 
       before { get :show }
