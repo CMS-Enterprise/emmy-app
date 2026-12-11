@@ -560,6 +560,29 @@ describe("DocumentUploadController", () => {
     expect(signedIdValues()).toEqual(["signed-id-1", "signed-id-2"])
   })
 
+  it("keeps saved files in the total when a new upload is removed", async () => {
+    document.querySelector("[data-document-upload-target=list]").innerHTML =
+      '<li data-document-upload-target="savedItem">saved.pdf</li>'
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ uploads: [presignedUploadFor("new.pdf", "signed-id-new")] })
+      )
+      .mockResolvedValueOnce({ ok: true, status: 204 })
+
+    await selectFiles(buildFile("new.pdf", "application/pdf", 1024))
+
+    const heading = document.querySelector("[data-document-upload-target=listHeading]")
+    expect(heading.textContent).toBe("Uploaded documents (2)")
+
+    listItems()[1].querySelector("button").click()
+
+    expect(heading.textContent).toBe("Uploaded documents (1)")
+    expect(listItems()).toHaveLength(1)
+    expect(listItems()[0].textContent).toBe("saved.pdf")
+    expect(signedIdValues()).toEqual([])
+    expect(document.querySelector("[data-document-upload-target=listSection]").hidden).toBe(false)
+  })
+
   it("drops the signed ID when an uploaded file is removed", async () => {
     fetch
       .mockResolvedValueOnce(

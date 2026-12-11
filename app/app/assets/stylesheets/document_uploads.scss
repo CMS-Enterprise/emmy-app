@@ -62,7 +62,6 @@
   word-break: break-word;
 }
 .document-uploads__remove-link {
-  color: color("secondary-dark");
   flex-shrink: 0;
   @include u-font("sans", 5);
   line-height: line-height("sans", 1);
