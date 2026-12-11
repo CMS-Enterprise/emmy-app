@@ -38,6 +38,69 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     allow_any_instance_of(LinkWithIconComponent).to receive(:asset_path).and_return("/assets/sprite.svg")
   end
 
+  describe "back navigation when editing documents from review" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow) }
+    let(:upload_params) { { employment_id: activity.id } }
+    let(:navigation_params) { { from_review: 1, from_edit: 1 } }
+    let(:rendered) { Capybara.string(response.body) }
+
+    before { get :new, params: upload_params.merge(navigation_params) }
+
+    it "returns to the employment review with the hub edit context" do
+      expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+        href: review_activities_flow_income_employment_path(id: activity, from_edit: 1))
+    end
+
+    context "without a hub edit context" do
+      let(:navigation_params) { { from_review: 1 } }
+
+      it "returns to review without adding a hub edit context" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_income_employment_path(id: activity))
+      end
+    end
+
+    context "with unpaid work" do
+      let(:unpaid_work_only) { true }
+      let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+
+      it "returns to the unpaid work review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_income_employment_path(id: activity, from_edit: 1))
+      end
+    end
+
+    context "with community service" do
+      let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { community_service_id: activity.id } }
+
+      it "returns to the community service review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_community_service_path(id: activity, from_edit: 1))
+      end
+    end
+
+    context "with a work program" do
+      let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { work_program_id: activity.id } }
+
+      it "returns to the work program review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_work_program_path(id: activity, from_edit: 1))
+      end
+    end
+
+    context "with validated education" do
+      let(:activity) { create(:education_activity, activity_flow: activity_flow, data_source: :validated) }
+      let(:upload_params) { { education_id: activity.id } }
+
+      it "returns to the education review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_education_path(id: activity, from_edit: 1))
+      end
+    end
+  end
+
   describe "empty upload confirmation" do
     let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
     let(:rendered) { Capybara.string(response.body) }
@@ -446,9 +509,9 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       context "when editing from review" do
         let(:navigation_params) { { from_review: 1, from_edit: 1 } }
 
-        it "preserves review and hub navigation in the back link" do
+        it "links back to review and preserves the hub edit context" do
           expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
-            href: edit_activities_flow_education_add_your_term_path(education_id: education_activity, from_review: 1, from_edit: 1))
+            href: review_activities_flow_education_path(id: education_activity, from_edit: 1))
         end
 
         it "preserves review and hub navigation when saving uploads" do
@@ -537,10 +600,9 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         context "when editing from review" do
           let(:navigation_params) { { from_review: 1, from_edit: 1 } }
 
-          it "preserves the review and edit context" do
+          it "links back to review and preserves the hub edit context" do
             expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
-              href: edit_activities_flow_education_term_credit_hour_path(
-                education_id: education_activity, id: 0, from_review: 1, from_edit: 1))
+              href: review_activities_flow_education_path(id: education_activity, from_edit: 1))
           end
         end
       end

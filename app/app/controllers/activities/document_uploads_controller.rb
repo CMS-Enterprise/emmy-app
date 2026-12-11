@@ -59,7 +59,9 @@ class Activities::DocumentUploadsController < Activities::BaseController
   end
 
   def set_back_url
-    if params[:community_service_id]
+    if params[:from_review].present?
+      @back_url = after_activity_path
+    elsif params[:community_service_id]
       @back_url = edit_activities_flow_community_service_month_path(
         community_service_id: @activity,
         id: @activity.months_to_report.length - 1,
