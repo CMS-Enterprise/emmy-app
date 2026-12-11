@@ -5,7 +5,12 @@
       data: { document_upload_target: "listHeading", heading_template: t(".uploaded_count", document_count: "%{count}") } %>
   <ul class="document-uploads__list" data-document-upload-target="list">
     <% attachments.each do |attachment| %>
-      <%= render DocumentUploadItemComponent.new(filename: attachment.filename.to_s, remove_path: remove_document_upload_path(attachment)) %>
+      <%= render DocumentUploadItemComponent.new(
+        filename: attachment.filename.to_s,
+        remove_path: remove_document_upload_path(attachment),
+        id: dom_id(attachment),
+        data: { document_upload_target: "savedItem" }
+      ) %>
     <% end %>
   </ul>
   <template data-document-upload-target="itemTemplate">

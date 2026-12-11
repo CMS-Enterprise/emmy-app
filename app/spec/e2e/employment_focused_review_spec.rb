@@ -4,6 +4,8 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
   include E2e::TestHelpers
   include_context "activity_hub"
 
+  let(:payroll_question_key) { "activities.employment.add_your_work.show.employment_focused.common_questions.connect_payroll_account" }
+
   around do |ex|
     override_supported_providers([ :argyle ]) do
       e2e = E2e::MockingService.new(server_url: URI(page.server_url))
@@ -26,6 +28,10 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     # --- Add a single self-attested, manually-entered paid job ---
     verify_page(page, title: I18n.t("activities.employment.add_your_work.show.employment_focused.header"))
     take_percy_snapshot("Employment reporting - add a job")
+
+    click_button I18n.t("#{payroll_question_key}.title")
+    expect(page).to have_selector("ol li", text: I18n.t("#{payroll_question_key}.access"))
+    expect(page).to have_selector("ol li", text: I18n.t("#{payroll_question_key}.login"))
 
     find("label[for='add_work_method_enter_paid_manually']").click
     click_button I18n.t("continue")
@@ -53,6 +59,14 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       page,
       title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking")
     )
+    within("#document-upload-purpose") do
+      reason = I18n.t("activities.document_uploads.upload_guidance.why_upload_description", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+      expect(page).to have_no_text(reason)
+      click_button I18n.t("activities.document_uploads.upload_guidance.why_upload")
+      expect(page).to have_text(reason)
+      click_button I18n.t("activities.document_uploads.upload_guidance.why_upload")
+      expect(page).to have_no_text(reason)
+    end
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
 
@@ -107,7 +121,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     verify_page(page, title: I18n.t("activities.success.show.employment_focused.title", agency_name: "Test Agency"))
     expect(page.evaluate_script("window.scrollY")).to eq(0)
     expect(page).to have_text(I18n.t("activities.success.show.subheading"))
-    expect(page).to have_text(I18n.t("activities.success.show.employment_focused.whats_next.head_of_household.subheading"))
+    expect(page).to have_text(Capybara.string(I18n.t("activities.success.show.head_of_household_description_html", agency_website: Rails.application.config.client_agencies["sandbox"].agency_contact_website)).text)
     expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
     take_percy_snapshot("Employment reporting - confirmation")
   end

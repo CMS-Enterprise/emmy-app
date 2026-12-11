@@ -5,13 +5,17 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
   render_views
 
+  let(:employment_focused) { false }
+  let(:unpaid_work_only) { false }
   let(:activity_flow) do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
       work_program_activities_count: 0,
       education_activities_count: 0,
-      reporting_window_months: 1
+      reporting_window_months: 1,
+      employment_focused: employment_focused,
+      unpaid_work_only: unpaid_work_only
     )
   end
 
@@ -110,6 +114,41 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     end
   end
 
+  describe "flow-specific upload copy" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: compensation_type) }
+    let(:compensation_type) { :paid }
+    let(:rendered) { Capybara.string(response.body) }
+    let(:upload_params) { { employment_id: activity.id } }
+
+    before { get :new, params: upload_params }
+
+    context "in an employment-focused flow" do
+      let(:employment_focused) { true }
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "suggests income documents even for in-kind work" do
+        expect(rendered).to have_text(Capybara.string(I18n.t("activities.employment.document_upload_suggestion_text_html")).text)
+      end
+    end
+
+    context "in an unpaid-work-only flow" do
+      let(:unpaid_work_only) { true }
+
+      it "suggests proof of unpaid work regardless of the recorded compensation type" do
+        expect(rendered).to have_text(Capybara.string(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html")).text)
+      end
+
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "suggests community service documents" do
+          expect(rendered).to have_text(Capybara.string(I18n.t("activities.community_service.document_upload_suggestion_text_html")).text)
+        end
+      end
+    end
+  end
+
   describe "GET #new" do
     let(:partial_education_activity) do
       create(
@@ -121,6 +160,33 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     end
 
     it_behaves_like "an activity header controlled by employment focus", :activity_flow, -> { get :new, params: { employment_id: create(:employment_activity, activity_flow: activity_flow).id } }
+
+    context "with previously uploaded documents in a tokenized flow" do
+      let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
+      let(:rendered) { Capybara.string(response.body) }
+      let(:client_agency) { Rails.application.config.client_agencies[activity_flow.cbv_applicant.client_agency_id] }
+      let(:allowed_types) { controller.helpers.document_upload_allowed_types_sentence(client_agency) }
+      let(:file_size_limit) { controller.helpers.number_to_human_size(client_agency.max_document_upload_size_bytes) }
+
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
+        activity.document_uploads.attach(
+          io: StringIO.new("%PDF-1.4"), filename: "verification.pdf", content_type: "application/pdf"
+        )
+        get :new, params: { work_program_id: activity.id }
+      end
+
+      it "places the upload input before the combined list and the upload guidance" do
+        expect(rendered).to have_selector("h2.document-uploads__label", text: I18n.t("activities.document_uploads.new.input_label"))
+        expect(rendered).to have_text(I18n.t("activities.document_uploads.new.input_hint", types: allowed_types, limit: file_size_limit))
+        expect(rendered).to have_text("verification.pdf")
+
+        input = rendered.find("input[type='file']", visible: :all)
+        expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
+        expect(input).to have_xpath("following::div[@data-document-upload-target='listSection']", visible: :all)
+        expect(input).to have_xpath("following::div[@id='document-upload-purpose']", visible: :all)
+      end
+    end
 
     it "renders the upload form for a volunteering activity" do
       volunteering_activity = create(
@@ -185,7 +251,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(upload_form[:"data-document-upload-allowed-types-value"]).to eq(allowed_content_types)
       expect(file_input[:accept]).to eq(allowed_content_types)
       expect(rendered).to have_text(
-        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types, limit: "40 MB")
+        I18n.t("activities.document_uploads.new.input_hint", types: allowed_types,
+          limit: controller.helpers.number_to_human_size(client_agency.max_document_upload_size_bytes))
       )
     end
 

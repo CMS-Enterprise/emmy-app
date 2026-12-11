@@ -10,6 +10,7 @@ export default class extends Controller {
     "itemTemplate",
     "list",
     "listHeading",
+    "savedItem",
     "error",
     "signedIds",
     "emptyUploadTrigger",
@@ -39,6 +40,10 @@ export default class extends Controller {
     this.uploading = false
     this.pendingScans = new Set()
     this.trackedRejectedSignedIds = new Set()
+  }
+
+  savedItemTargetDisconnected() {
+    if (this.hasListTarget) this.#refreshList()
   }
 
   confirmEmptyUpload(event) {

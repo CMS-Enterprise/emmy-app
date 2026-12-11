@@ -528,8 +528,9 @@ describe("DocumentUploadController", () => {
     expect(input.value).toBe("")
   })
 
-  it("counts saved and newly selected files together", async () => {
-    document.querySelector("[data-document-upload-target=list]").innerHTML = "<li>saved.pdf</li>"
+  it("updates the combined count when a saved file is removed and keeps new uploads", async () => {
+    document.querySelector("[data-document-upload-target=list]").innerHTML =
+      '<li data-document-upload-target="savedItem">saved.pdf</li>'
     fetch
       .mockResolvedValueOnce(
         jsonResponse({
@@ -551,6 +552,12 @@ describe("DocumentUploadController", () => {
 
     expect(section.hidden).toBe(false)
     expect(heading.textContent).toBe("Uploaded documents (3)")
+
+    listItems()[0].remove()
+    await flush()
+
+    expect(heading.textContent).toBe("Uploaded documents (2)")
+    expect(signedIdValues()).toEqual(["signed-id-1", "signed-id-2"])
   })
 
   it("drops the signed ID when an uploaded file is removed", async () => {

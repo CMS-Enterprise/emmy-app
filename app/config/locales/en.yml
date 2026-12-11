@@ -135,6 +135,8 @@ en:
         close: Close this window
         exit_link: Exit without saving
         heading: Are you sure you want to exit?
+    common_questions:
+      heading: Common questions
     community_service:
       city: City
       continue: Continue
@@ -393,6 +395,17 @@ en:
         show:
           description: If you held multiple jobs during the reporting period, you'll need to add each job separately.
           employment_focused:
+            common_questions:
+              connect_payroll_account:
+                access: Access to your payroll account (if your job has recently ended, you usually still have access to your payroll account for 30-60 days).
+                intro: 'To automatically add your job by connecting to your payroll account, you will need:'
+                login: Login information (username and password) for your payroll account. Some payroll accounts ask for a Company ID and/or security-related questions, too.
+                title: What will I need to connect to my payroll account?
+              seasonal_job:
+                body: If you only worked during certain seasons or periods of the year, you must report your seasonal job directly to %{agency_name}. You can still add other types of jobs or income with Emmy.
+              unpaid_work:
+                body: Right now, %{agency_name} just needs to know about jobs where you earned income (paid or in-kind work). You will be asked about any unpaid work, like an unpaid internship, later.
+                title: What if I have unpaid work to report?
             description: If you need to report multiple jobs, add each job separately. Only include paid and in-kind work. You can report unpaid work later.
             header: Choose how you want to add your job
             options:
@@ -463,7 +476,6 @@ en:
         save: Add to my report
         title: Review your employment information for %{employer_name}
         unpaid_or_in_kind:
-          additional_comments_description: Share any comments or additional information about your unpaid or in-kind work that you’d like %{agency_name} to know.
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your Community Engagement Report.
           who_you_worked_for: Who you worked for
@@ -472,6 +484,7 @@ en:
           work_contact_phone: Work contact phone number
           work_hours: Work hours
           work_information: Work information
+        unpaid_title: Review your unpaid work information for %{employer_name}
       title: Employment
       title_singular: Employment
       unpaid_or_in_kind:
@@ -522,6 +535,14 @@ en:
         work_information_title: Work information
       zip_code: Zip code
     entries:
+      employment_focused:
+        common_questions:
+          do_i_need_to_use_emmy:
+            body: Emmy is not required. You may report directly with %{agency_name}, but using Emmy is often faster and easier.
+            title: Do I need to use Emmy?
+          what_is_emmy:
+            body: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) that can pull data from your employer's payroll with your consent. Emmy can also help you report your jobs by entering information and optionally, uploading documents.
+            title: What is Emmy?
       show:
         card_heading: 'Enter information related to the following activities:'
         card_item_1: Work or earned income
@@ -554,12 +575,32 @@ en:
         visit_agency: Visit %{agency_acronym} website
     help:
       index:
-        option_four: I'm running into issues with Emmy
-        option_one: How will Emmy use my information?
-        option_three: What if I don't have any information to report?
-        option_two: What if I don't have all my information?
+        dont_have_all_information: What if I don't have all my information?
+        dont_have_any_information: What if I don't have any information to report?
+        information_use: How will Emmy use my information?
+        running_into_issues: I'm running into issues with Emmy
         select_prompt: 'Select an option below:'
         title: Need help?
+      show:
+        dont_have_all_information:
+          heading: 'Please note: you can only use Emmy once to submit your information.'
+          intro: If you don't have all your information, you can submit what you have. %{agency_name} will reach out to you if they need additional information.
+          title: What if I don't have all my information?
+        dont_have_any_information:
+          intro_html: If you don't have any jobs or community engagement to report, you may not need to use Emmy. Return to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> or contact %{agency_name} for support.
+          title: What if I don't have any information to report?
+        go_back: Go back
+        how_emmy_uses_information:
+          heading: Emmy will not save or store your information, and doesn't make any eligibility determinations.
+          intro: Emmy will securely send your information to %{agency_name} so they can determine your Medicaid eligibility.
+          title: How will Emmy use my information?
+        running_into_issues:
+          bullets_html:
+          - Going back to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> and clicking on your link again
+          - Trying again later
+          footer_html: If you're still experiencing issues with Emmy, you can submit your information through <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a>.
+          intro: 'If you''re running into issues with Emmy, we recommend:'
+          title: I'm running into issues with Emmy
     hub:
       activity_added: Your %{activity_type} activity has been successfully added to your report.
       add: Add
@@ -572,11 +613,8 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income you reported earlier in your %{reporting_purpose} will contribute towards meeting community engagement requirements in addition to the activities you submit here.
+        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute towards meeting community engagement requirements in addition to the activities you submit here.
         income_title: Does income count toward meeting requirements?
-        reporting_purposes:
-          application: application
-          renewal: renewal
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.
           other: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} months</strong> in the reporting period to meet community engagement requirements.
@@ -763,12 +801,11 @@ en:
               heading: Download your report
             head_of_household:
               heading: If you’re the head of household
-              subheading: Continue your renewal in the Self-Service Portal (SSP) or use the forms mailed to you. You may close this tab.
             household_member:
               heading: If you’re a household member
               subheading: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
             subheading: "%{agency_name} will review your information and contact you if needed."
-        head_of_household_description_html: Continue your renewal in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
+        head_of_household_description_html: Continue in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
         head_of_household_title: If you’re the head of household
         household_member_description: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
         household_member_title: If you’re a household member
@@ -824,6 +861,8 @@ en:
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.
+      self_attested_employment_table:
+        unpaid_work_details: Unpaid work details
       submit: Submit to %{agency_name}
       title: Review and submit your community engagement report
       work_program:
@@ -1589,7 +1628,8 @@ en:
       header: We're currently experiencing technical difficulties
   pages:
     activity_flow_timeout:
-      description: Sessions end after 30 minutes of inactivity. This helps keep your information safe. Any information not submitted was not saved.
+      agency_fallback: your state
+      description: Sessions end after 30 mins of inactivity to keep your information safe. Nothing you have entered here has been saved or transmitted to the state. Anything you have previously entered on %{agency_acronym}'s website has not been affected.
       header: Your session has timed out
       issues: If you encounter any issues, contact your benefits agency for assistance.
       summary_box:

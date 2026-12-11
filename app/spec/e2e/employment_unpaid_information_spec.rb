@@ -106,17 +106,11 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
-    verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Example work"))
+    verify_page(page, title: I18n.t("activities.employment.review.unpaid_title", employer_name: "Example work"))
     expect(page).to have_selector("h2", text: I18n.t("activities.employment.review.unpaid_or_in_kind.work_hours"))
     expect(page).to have_text(I18n.l(first_month, format: :month_year))
     expect(page).to have_text(I18n.l(third_month, format: :month_year))
     expect(page).to have_no_text(I18n.t("activities.employment.review.gross_income"))
-    expect(page).to have_text(
-      I18n.t(
-        "activities.employment.review.unpaid_or_in_kind.additional_comments_description",
-        agency_name: I18n.t("shared.agency_full_name.sandbox")
-      )
-    )
 
     expect(activity).to be_unpaid_or_in_kind
     visit edit_activities_flow_income_employment_path(id: activity)

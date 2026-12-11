@@ -117,7 +117,7 @@ class EmploymentActivity < Activity
   end
 
   def document_upload_suggestion_text
-    return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html" if uses_unpaid_work_flow?
+    return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html" if activity_flow.unpaid_work_only? || uses_unpaid_work_flow?
 
     "activities.employment.document_upload_suggestion_text_html"
   end

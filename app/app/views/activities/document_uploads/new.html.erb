@@ -65,13 +65,13 @@
   <% if @activity.document_uploads.any? %>
     <% @activity.document_uploads.each do |attachment| %>
       <%# Keep existing uploads attached when the form is re-submitted with new files. %>
-      <%= f.hidden_field :document_uploads, multiple: true, value: attachment.signed_id %>
+      <%= f.hidden_field :document_uploads, multiple: true, value: attachment.signed_id, id: "document-upload-field-#{attachment.id}" %>
     <% end %>
   <% end %>
 
   <div hidden data-document-upload-target="signedIds"></div>
 
-  <h2 class="font-heading-lg text-bold"><%= t(".input_label") %></h2>
+  <h2 class="document-uploads__label text-bold"><%= t(".input_label") %></h2>
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),

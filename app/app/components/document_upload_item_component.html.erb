@@ -1,4 +1,4 @@
-<li class="document-uploads__item">
+<%= tag.li(class: "document-uploads__item", **@html_attributes) do %>
   <div class="document-uploads__file">
     <% if @pdf %>
       <%= image_tag helpers.pdf_asset_data_uri("@uswds/uswds/dist/img/usa-icons/file_present.svg"), class: "usa-icon document-uploads__icon text-middle", alt: "" %>
@@ -21,4 +21,4 @@
   <% else %>
     <%= content %>
   <% end %>
-</li>
+<% end %>
