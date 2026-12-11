@@ -1644,7 +1644,7 @@ en:
   pages:
     activity_flow_timeout:
       agency_fallback: your state
-      description: Sessions end after 30 mins of inactivity to keep your information safe. Nothing you have entered here has been saved or transmitted to the state. Anything you have previously entered on %{agency_acronym}'s website has not been affected.
+      description: Sessions end after 30 mins of inactivity to keep your information safe. Nothing you have entered here has been saved or transmitted to the state. Anything you have previously entered on %{agency_name}'s website has not been affected.
       header: Your session has timed out
       issues: If you encounter any issues, contact your benefits agency for assistance.
       summary_box:
