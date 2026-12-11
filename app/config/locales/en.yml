@@ -1080,6 +1080,10 @@ en:
             help_text: 'For example: January 19 2000'
             prompt: Your date of birth
             super_one_html: Date of birth<sup>1</sup>
+          first_name:
+            super_one_html: First name<sup>1</sup>
+          last_name:
+            super_one_html: Last name<sup>1</sup>
       nh_dhhs:
         fields:
           case_number:
@@ -1130,6 +1134,8 @@ en:
             blank: Enter your first name.
             prompt: First name
             super_one_html: First name<sup>1</sup>
+          individual_id:
+            super_one_html: Individual ID<sup>1</sup>
           last_name:
             blank: Enter your last name.
             prompt: Last name
