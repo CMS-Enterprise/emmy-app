@@ -193,6 +193,7 @@ GEM
       responders
       warden (~> 1.2.3)
     diff-lcs (1.6.2)
+    dogstatsd-ruby (5.7.1)
     dotenv (3.2.0)
     dotenv-rails (3.2.0)
       dotenv (= 3.2.0)
@@ -679,6 +680,7 @@ DEPENDENCIES
   debug
   device_detector
   devise (~> 5.0)
+  dogstatsd-ruby (~> 5.7)
   dotenv-rails (~> 3.2)
   ed25519
   erb_lint

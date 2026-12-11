@@ -168,6 +168,11 @@ module Aggregators
       end
 
       def record_telemetry(result)
+        if result.days_remaining.present?
+          DatadogMetrics.gauge("nsc.cert_days_until_expiration", result.days_remaining,
+            tags: { status: result.status })
+        end
+
         return unless defined?(NewRelic::Agent)
 
         if result.days_remaining.present?
