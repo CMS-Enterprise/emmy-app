@@ -759,6 +759,16 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind)
       end
 
+      it "shows the empty documents section and upload edit link" do
+        employment_activity.update!(selected_months: [ activity_flow.reporting_months.first ])
+        get :review, params: { id: employment_activity.id }
+
+        documents = Capybara.string(response.body).find(".document-uploads")
+        expect(documents).to have_text(I18n.t("activities.document_uploads.empty_state"))
+        expect(documents).to have_link(I18n.t("activities.hub.edit"),
+          href: new_activities_flow_income_employment_document_upload_path(employment_id: employment_activity, from_review: 1))
+      end
+
       it "displays selected months and CE hours without income" do
         first_month, second_month, third_month = activity_flow.reporting_months
         employment_activity.update!(selected_months: [ third_month, first_month ])
@@ -825,10 +835,14 @@ RSpec.describe Activities::EmploymentController, type: :controller do
     end
 
     context "without uploaded documents" do
-      it "does not render the uploaded documents heading" do
-        get :review, params: { id: employment_activity.id }
+      it "renders the empty documents section with an edit link" do
+        get :review, params: { id: employment_activity.id, from_edit: 1 }
 
-        expect(response.body).not_to include(I18n.t("activities.document_uploads.heading", document_count: 0))
+        documents = Capybara.string(response.body).find(".document-uploads")
+        expect(documents).to have_selector("h2", text: I18n.t("activities.document_uploads.heading_empty"), exact_text: true)
+        expect(documents).to have_text(I18n.t("activities.document_uploads.empty_state"))
+        expect(documents).to have_link(I18n.t("activities.hub.edit"),
+          href: new_activities_flow_income_employment_document_upload_path(employment_id: employment_activity, from_review: 1, from_edit: 1))
       end
     end
   end

@@ -41,7 +41,7 @@
   <%= render "review_validated" %>
 <% end %>
 
-<% if @education_activity.document_uploads.any? %>
+<% if !@education_activity.validated? || @education_activity.document_uploads.any? %>
   <%= render DocumentUploadsComponent.new(
     documents: @education_activity.document_uploads.map { |a| { filename: a.filename.to_s } },
     edit_path: new_activities_flow_education_document_upload_path(

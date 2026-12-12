@@ -8,13 +8,19 @@
     <%= content_tag :"h#{heading_level}", heading_text, class: "document-uploads__heading" %>
   <% end %>
 
-  <ul class="document-uploads__list">
-    <% documents.each do |document| %>
-      <%= render DocumentUploadItemComponent.new(
-        filename: document.fetch(:filename),
-        remove_path: (@show_remove_file ? document[:remove_path] : nil),
-        pdf: pdf
-      ) %>
-    <% end %>
-  </ul>
+  <% if documents.empty? %>
+    <div class="bg-base-lightest padding-3 radius-md margin-top-2">
+      <p class="margin-0 text-base-dark"><%= t("activities.document_uploads.empty_state") %></p>
+    </div>
+  <% else %>
+    <ul class="document-uploads__list">
+      <% documents.each do |document| %>
+        <%= render DocumentUploadItemComponent.new(
+          filename: document.fetch(:filename),
+          remove_path: (@show_remove_file ? document[:remove_path] : nil),
+          pdf: pdf
+        ) %>
+      <% end %>
+    </ul>
+  <% end %>
 </div>
