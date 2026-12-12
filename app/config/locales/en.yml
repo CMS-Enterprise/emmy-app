@@ -727,6 +727,17 @@ en:
         continue: Continue
         error_body: Select at least one month to continue
         legend: 'Please select all that apply:'
+    overrides:
+      show:
+        community_engagement: community engagement
+        confirm: Delete and start new report
+        continue_in_other_tab: You can only work on one Emmy link at a time. Close this tab and go back to the one you’re working on to continue.
+        description: Starting a new report will delete what you've entered in your other report. You can start again, but from the beginning.
+        employment: employment
+        heading: Need to start a new Emmy report?
+        named_description: Starting %{name}’s report will delete what you've entered in your other report. You can start again, but from the beginning.
+        named_heading: Need to start reporting for %{name} instead?
+        title: You’re reporting %{invitation_type} with Emmy in another tab
     reporting_for:
       text_html: Reporting for %{name}
     selected_month_hours:
