@@ -38,6 +38,74 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     allow_any_instance_of(LinkWithIconComponent).to receive(:asset_path).and_return("/assets/sprite.svg")
   end
 
+  describe "consolidated uploads in tokenized flows" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow) }
+    let(:upload_params) { { employment_id: activity.id } }
+    let(:rendered) { Capybara.string(response.body) }
+    let(:heading) { I18n.t("activities.document_uploads.heading", document_count: 2) }
+
+    before do
+      activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation))
+      activity.document_uploads.attach([
+        { io: StringIO.new("%PDF-1.4"), filename: "first.pdf", content_type: "application/pdf" },
+        { io: StringIO.new("%PDF-1.4"), filename: "second.pdf", content_type: "application/pdf" }
+      ])
+      get :new, params: upload_params
+    end
+
+    it "shows saved employment files once in a single counted list" do
+      expect(rendered).to have_selector("h3", text: heading, exact_text: true, count: 1)
+      expect(rendered).to have_selector("[data-document-upload-target='list']", count: 1)
+      expect(rendered).to have_selector(".document-uploads__filename", text: "first.pdf", exact_text: true, normalize_ws: true, count: 1)
+      expect(rendered).to have_selector(".document-uploads__filename", text: "second.pdf", exact_text: true, normalize_ws: true, count: 1)
+      expect(rendered).to have_no_text(I18n.t("activities.document_uploads.heading_previous", document_count: 2))
+    end
+
+    context "in an employment-focused flow" do
+      let(:employment_focused) { true }
+
+      it "uses the same consolidated heading for saved files" do
+        expect(rendered).to have_selector("h3", text: heading, exact_text: true, count: 1)
+      end
+    end
+
+    context "in an unpaid-work-only flow" do
+      let(:unpaid_work_only) { true }
+      let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+
+      it "uses the same consolidated heading for saved files" do
+        expect(rendered).to have_selector("h3", text: heading, exact_text: true, count: 1)
+      end
+    end
+
+    context "with education" do
+      let(:activity) { create(:education_activity, activity_flow: activity_flow, data_source: :fully_self_attested, school_name: "Test College") }
+      let(:upload_params) { { education_id: activity.id } }
+
+      it "uses the same consolidated heading for saved files" do
+        expect(rendered).to have_selector("h3", text: heading, exact_text: true, count: 1)
+      end
+    end
+
+    context "with community service" do
+      let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { community_service_id: activity.id } }
+
+      it "uses the same consolidated heading for saved files" do
+        expect(rendered).to have_selector("h3", text: heading, exact_text: true, count: 1)
+      end
+    end
+
+    context "with a work program" do
+      let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { work_program_id: activity.id } }
+
+      it "uses the same consolidated heading for saved files" do
+        expect(rendered).to have_selector("h3", text: heading, exact_text: true, count: 1)
+      end
+    end
+  end
+
   describe "empty upload confirmation" do
     let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
     let(:rendered) { Capybara.string(response.body) }
