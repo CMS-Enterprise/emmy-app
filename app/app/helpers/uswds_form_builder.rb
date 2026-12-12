@@ -27,7 +27,7 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
   # Example usage:
   #   <%= f.text_field :foobar, { label: "Custom label text", hint: "Some hint text" } %>
   standard_helpers.each do |field_type|
-    define_method(field_type) do |attribute, options = {}|
+    define_method(field_type) do |attribute, options = {}, &inline_error|
       classes = us_class_for_field_type(field_type, options[:width])
       classes += " usa-input--error" if has_error?(attribute)
       append_to_option(options, :class, " #{classes}")
@@ -49,7 +49,11 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
       )
 
       form_group(attribute, options[:group_options] || {}) do
-        us_text_field_label(attribute, label_text, label_options) + super(attribute, field_options)
+        @template.safe_join([
+          us_text_field_label(attribute, label_text, label_options, show_error_message: !inline_error),
+          (@template.capture(&inline_error) if inline_error),
+          super(attribute, field_options, &nil)
+        ])
       end
     end
   end
@@ -220,7 +224,7 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
     @template.render(MemorableDateComponent.new(form: self, attribute: attribute, legend: legend, hint: hint))
   end
 
-  def field_error(attribute, label_id: nil, message: nil)
+  def field_error(attribute, label_id: nil, message: nil, data: {}, **html_options)
     return unless message || has_error?(attribute)
     error_messages = message ? [ message ] : object.errors.messages_for(attribute)
 
@@ -229,7 +233,8 @@ class UswdsFormBuilder < ActionView::Helpers::FormBuilder
       @template.safe_join(error_messages, @template.tag.br),
       id: "#{field_id(attribute)}_error",
       class: "usa-error-message",
-      data: { error_label_id: label_id }
+      data: data.merge(error_label_id: label_id),
+      **html_options
     )
   end
 

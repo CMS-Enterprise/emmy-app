@@ -55,6 +55,7 @@
       document_upload_error_unsupported_type_value: t(".errors.unsupported_type", types: upload_allowed_types_sentence),
       document_upload_error_upload_failed_value: t(".errors.upload_failed"),
       document_upload_error_multiple_files_value: t(".errors.multiple_files"),
+      document_upload_error_multiple_upload_failed_value: t(".errors.multiple_upload_failed"),
       document_upload_error_scan_timed_out_value: t(".errors.scan_timed_out"),
       document_upload_track_event_prefix_value: track_event_prefix,
       document_upload_track_attributes_value: document_upload_track_attributes,
@@ -72,19 +73,21 @@
   <div hidden data-document-upload-target="signedIds"></div>
 
   <h2 class="document-uploads__label text-bold"><%= t(".input_label") %></h2>
+  <% error_message = @upload_error || @activity.errors.messages_for(:document_uploads).to_sentence %>
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),
       label_class: "usa-sr-only",
       hint: t(".input_hint", types: upload_allowed_types_sentence, limit: number_to_human_size(upload_max_file_size)),
       accept: upload_allowed_content_types,
+      aria: { describedby: f.field_id(:document_uploads, :error), invalid: error_message.present? },
       data: {
         document_upload_target: "input",
-        action: "change->document-upload#select",
-        errormessage: t(".errors.unsupported_type", types: upload_allowed_types_sentence)
-      } %>
-
-  <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
+        action: "change->document-upload#select:capture"
+      } do %>
+    <%= f.field_error :document_uploads, message: error_message, role: "alert",
+        hidden: error_message.blank?, data: { document_upload_target: "error" } %>
+  <% end %>
 
   <%= render "selected_uploads", attachments: @activity.document_uploads %>
   <%= render "upload_guidance", activity: @activity %>

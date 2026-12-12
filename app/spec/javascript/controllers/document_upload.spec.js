@@ -1,4 +1,5 @@
 import { describe, beforeEach, afterEach, it, expect, vi } from "vitest"
+import fileInput from "@uswds/uswds/js/usa-file-input"
 import DocumentUploadController from "@js/controllers/document_upload_controller"
 import fileChecksum from "@js/utilities/file_checksum"
 import { trackUserAction } from "@js/utilities/api"
@@ -8,14 +9,15 @@ const CHECKSUM = "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg="
 vi.mock("@js/utilities/file_checksum", () => ({ default: vi.fn() }))
 
 const MAX_FILE_SIZE = 40 * 1024 * 1024
-const EMPTY = "That file is empty. Choose a different file."
-const TOO_LARGE = "Each file must be smaller than 40 MB."
-const UNSUPPORTED = "Select a PDF, PNG, JPEG, BMP, or TIFF file."
+const EMPTY = "File is empty. Please choose a different file."
+const TOO_LARGE = "File size too large. Each file must be smaller than 40 MB."
+const UNSUPPORTED = "File format not accepted. Please select a PDF, PNG, JPEG, BMP, or TIFF."
 const FAILED = "We could not upload that file."
-const MULTIPLE_FAILED = "We could not upload one or more files. Check the files and try again."
+const MULTIPLE_FAILED = "Some files are not valid or accepted. Please choose different files."
+const MULTIPLE_UPLOAD_FAILED =
+  "We could not upload one or more files. Check your connection and try again."
 const SCAN_TIMED_OUT = "We could not confirm that this file passed a security check in time."
-const REJECTED_MESSAGE =
-  "We could not process that file. It may be encrypted, password protected, or in a format we do not support."
+const REJECTED_MESSAGE = "File is corrupted or encrypted. Please choose a different file."
 const SCANNING_STATUS = "Scanning for security threats..."
 
 const setFiles = (input, files) =>
@@ -67,6 +69,7 @@ describe("DocumentUploadController", () => {
         data-document-upload-error-unsupported-type-value="${UNSUPPORTED}"
         data-document-upload-error-upload-failed-value="${FAILED}"
         data-document-upload-error-multiple-files-value="${MULTIPLE_FAILED}"
+        data-document-upload-error-multiple-upload-failed-value="${MULTIPLE_UPLOAD_FAILED}"
       >
         <div hidden data-document-upload-target="signedIds"></div>
         <div class="document-uploads" hidden data-document-upload-target="listSection">
@@ -76,10 +79,10 @@ describe("DocumentUploadController", () => {
             <li><span class="document-uploads__filename"></span><button type="button" data-action="document-upload#remove">Remove file</button></li>
           </template>
         </div>
-        <input type="file" multiple
-               data-document-upload-target="input"
-               data-action="change->document-upload#select">
         <div class="usa-error-message" hidden data-document-upload-target="error"></div>
+        <input type="file" class="usa-file-input" accept="application/pdf,image/png,image/jpeg,image/bmp,image/tiff" multiple
+               data-document-upload-target="input"
+               data-action="change->document-upload#select:capture">
         <p hidden data-document-upload-target="scanningStatus">${SCANNING_STATUS}</p>
         <input type="submit" id="upload-continue" value="Continue" data-document-upload-target="submit">
       </form>
@@ -372,17 +375,22 @@ describe("DocumentUploadController", () => {
   })
 
   it("uploads valid files from a mixed selection and reports a generic error", async () => {
+    fileInput.on(input)
+    // jsdom's mocked FileList needs to clear with the picker, as it does in a browser.
+    vi.spyOn(input, "value", "set").mockImplementation(() => setFiles(input, []))
     fetch
       .mockResolvedValueOnce(
         jsonResponse({ uploads: [presignedUploadFor("verification.pdf", "signed-id-1")] })
       )
       .mockResolvedValueOnce({ ok: true, status: 204 })
 
-    await selectFiles(
+    const upload = selectFiles(
       buildFile("verification.pdf", "application/pdf", 1024),
-      buildFile("huge.pdf", "application/pdf", MAX_FILE_SIZE + 1)
+      buildFile("unsupported.txt", "text/plain", 12)
     )
-
+    const dropZone = input.closest(".usa-file-input__target")
+    expect(dropZone.querySelector(".usa-file-input__accepted-files-message")).toBeNull()
+    await upload
     const payload = JSON.parse(fetch.mock.calls[0][1].body)
 
     expect(payload.files.map((file) => file.filename)).toEqual(["verification.pdf"])
@@ -435,7 +443,9 @@ describe("DocumentUploadController", () => {
   })
 
   it("surfaces the server's message when the policy request is refused", async () => {
-    fetch.mockResolvedValueOnce(jsonResponse({ error: UNSUPPORTED }, 422))
+    fetch.mockResolvedValueOnce(
+      jsonResponse({ reason: "unsupported_type", error: UNSUPPORTED }, 422)
+    )
 
     await selectFiles(buildFile("installer.pdf", "application/pdf", 1024))
 
@@ -461,7 +471,7 @@ describe("DocumentUploadController", () => {
       .mockResolvedValueOnce(
         jsonResponse({ uploads: [presignedUploadFor("verification.pdf", "signed-id-1")] })
       )
-      .mockResolvedValueOnce(jsonResponse({ error: TOO_LARGE }, 422))
+      .mockResolvedValueOnce(jsonResponse({ reason: "too_large", error: TOO_LARGE }, 422))
 
     await selectFiles(buildFile("verification.pdf", "application/pdf", 1024))
 
@@ -481,7 +491,17 @@ describe("DocumentUploadController", () => {
     expect(errorText()).toBe(FAILED)
   })
 
-  it("reports a generic error when a multi-file upload fails", async () => {
+  it("shows retry guidance when the network fails while presigning a batch", async () => {
+    fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"))
+    await selectFiles(
+      buildFile("first.pdf", "application/pdf", 1024),
+      buildFile("second.pdf", "application/pdf", 1024)
+    )
+    expect(errorText()).toBe(MULTIPLE_UPLOAD_FAILED)
+    expect(signedIdValues()).toEqual([])
+  })
+
+  it("shows retry guidance and retains successful files when an S3 upload fails", async () => {
     fetch
       .mockResolvedValueOnce(
         jsonResponse({
@@ -499,7 +519,7 @@ describe("DocumentUploadController", () => {
       buildFile("second.pdf", "application/pdf", 1024)
     )
 
-    expect(errorText()).toBe(MULTIPLE_FAILED)
+    expect(errorText()).toBe(MULTIPLE_UPLOAD_FAILED)
     expect(signedIdValues()).toEqual(["signed-id-2"])
   })
 
@@ -655,5 +675,32 @@ describe("DocumentUploadController", () => {
 
     expect(errorText()).toBe(REJECTED_MESSAGE)
     expect(trackUserAction).not.toHaveBeenCalled()
+  })
+
+  it("keeps a clean file and shows the multi-file error when another file fails its scan", async () => {
+    const form = document.querySelector("form")
+    form.dataset.documentUploadScanStatusPathValue = "/scan/SIGNED_ID_PLACEHOLDER"
+    form.dataset.documentUploadScanTimeoutValue = "20000"
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({
+          uploads: [
+            presignedUploadFor("clean.pdf", "clean-id"),
+            presignedUploadFor("encrypted.pdf", "encrypted-id"),
+          ],
+        })
+      )
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce(jsonResponse({ status: "clean" }))
+      .mockResolvedValueOnce(jsonResponse({ status: "rejected", error: REJECTED_MESSAGE }))
+
+    await selectFiles(
+      buildFile("clean.pdf", "application/pdf", 1024),
+      buildFile("encrypted.pdf", "application/pdf", 1024)
+    )
+    expect(signedIdValues()).toEqual(["clean-id"])
+    expect(errorText()).toBe(MULTIPLE_FAILED)
+    expect(input.getAttribute("aria-invalid")).toBe("true")
   })
 })

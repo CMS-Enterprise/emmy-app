@@ -47,6 +47,7 @@ RSpec.describe Activities::PresignedUploadsController, type: :controller do
       }, format: :json
 
       expect(response).to have_http_status(:unprocessable_content)
+      expect(json["reason"]).to eq("unsupported_type")
       expect(json["error"]).to eq(
         I18n.t("activities.document_uploads.new.errors.unsupported_type", types: allowed_types)
       )

@@ -28,6 +28,7 @@ module Activities
 
     def render_upload_error(reason)
       render json: {
+        reason: reason,
         error: helpers.document_upload_error_message(current_agency, reason)
       }, status: :unprocessable_content
     end
