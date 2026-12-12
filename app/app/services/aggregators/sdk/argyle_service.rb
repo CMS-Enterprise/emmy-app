@@ -6,6 +6,25 @@ require "json"
 
 module Aggregators::Sdk
   class ArgyleService
+    class ArgyleServerError < Faraday::ServerError; end
+
+    class RaiseErrorMiddleware < Faraday::Response::RaiseError
+      def on_complete(env)
+        if ServerErrorStatuses.cover?(env[:status])
+          error = ArgyleServerError.new(response_values(env))
+          NewRelic::Agent.notice_error(error, custom_params: {
+            provider: "argyle",
+            argyle_environment: options[:argyle_environment],
+            http_status: env[:status],
+            http_method: env[:method]
+          })
+          raise error
+        end
+
+        super
+      end
+    end
+
     ENVIRONMENTS = {
       sandbox: {
         base_url: "https://api-sandbox.argyle.com/v2",
@@ -57,7 +76,7 @@ module Aggregators::Sdk
       }
       @http = Faraday.new(client_options) do |conn|
         conn.set_basic_auth @api_key_id, @api_key_secret
-        conn.response :raise_error
+        conn.use RaiseErrorMiddleware, argyle_environment: environment.to_s
         conn.response :json, content_type: "application/json"
         conn.response :logger,
           Rails.logger,
