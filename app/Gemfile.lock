@@ -127,6 +127,7 @@ GEM
     base64 (0.3.0)
     bcrypt (3.1.22)
     bcrypt_pbkdf (1.1.2)
+    benchmark (0.5.0)
     better_html (2.1.1)
       actionview (>= 6.0)
       activesupport (>= 6.0)
@@ -193,6 +194,7 @@ GEM
       responders
       warden (~> 1.2.3)
     diff-lcs (1.6.2)
+    domain_name (0.7.20261117)
     dotenv (3.2.0)
     dotenv-rails (3.2.0)
       dotenv (= 3.2.0)
@@ -241,6 +243,11 @@ GEM
       reline
     htmlbeautifier (1.4.3)
     htmlentities (4.4.2)
+    http (6.0.5)
+      http-cookie (~> 1.0)
+      llhttp (~> 0.6.1)
+    http-cookie (1.1.6)
+      domain_name (~> 0.5)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     i18n-tasks (1.2.1)
@@ -282,6 +289,20 @@ GEM
       regexp_parser (~> 2.0)
       simpleidn (~> 0.2)
     language_server-protocol (3.17.0.6)
+    launchdarkly-server-sdk (8.20.1)
+      benchmark (~> 0.1, >= 0.1.1)
+      concurrent-ruby (~> 1.1)
+      http (>= 4.4.0, < 7.0.0)
+      json (>= 2.3, < 4)
+      ld-eventsource (= 3.0.1)
+      observer (~> 0.1.2)
+      openssl (>= 3.1.2, < 5.0)
+      semantic (~> 1.6)
+      zlib (~> 3.1)
+    ld-eventsource (3.0.1)
+      concurrent-ruby (~> 1.0)
+      http (>= 4.4.1, < 7.0.0)
+      logger (~> 1.5)
     libdatadog (48.0.0.1.1)
     libdatadog (48.0.0.1.1-aarch64-linux)
     libdatadog (48.0.0.1.1-arm64-darwin)
@@ -295,6 +316,7 @@ GEM
     libddwaf (1.30.0.1.0-x86_64-linux)
       ffi (~> 1.0)
     lint_roller (1.1.0)
+    llhttp (0.6.3)
     logger (1.7.0)
     loofah (2.25.3)
       crass (~> 1.0.2)
@@ -370,6 +392,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
       racc (~> 1.4)
+    observer (0.1.2)
     openssl (4.0.2)
     orm_adapter (0.5.0)
     parallel (2.3.0)
@@ -568,6 +591,7 @@ GEM
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
+    semantic (1.6.1)
     semantic_logger (5.1.0)
       concurrent-ruby (~> 1.0)
     simpleidn (0.2.3)
@@ -644,6 +668,7 @@ GEM
       nokogiri (~> 1.8)
     yard (0.9.46)
     zeitwerk (2.8.3)
+    zlib (3.3.0)
 
 PLATFORMS
   aarch64-linux
@@ -691,6 +716,7 @@ DEPENDENCIES
   jbuilder
   jsbundling-rails
   json_schemer (~> 2.5)
+  launchdarkly-server-sdk (~> 8.0)
   lookbook
   mission_control-jobs
   mixpanel-ruby
