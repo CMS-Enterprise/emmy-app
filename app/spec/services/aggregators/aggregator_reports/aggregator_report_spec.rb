@@ -395,6 +395,16 @@ RSpec.describe Aggregators::AggregatorReports::AggregatorReport, type: :service 
         expect(report.income_report[:employments].first[:paystubs].first[:pay_gross]).to eq(0)
       end
     end
+
+    context "when has_other_jobs is null (e.g. a flow that skipped the Other Jobs page)" do
+      before do
+        cbv_flow.update_column(:has_other_jobs, nil)
+      end
+
+      it "coerces to false instead of emitting null (LA's schema only accepts a boolean)" do
+        expect(report.income_report[:has_other_jobs]).to be(false)
+      end
+    end
   end
 
   describe '#income_report with deductions' do

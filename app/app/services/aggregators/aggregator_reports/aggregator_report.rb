@@ -92,7 +92,7 @@ module Aggregators::AggregatorReports
 
     def income_report
       {
-        has_other_jobs: flow.has_other_jobs,
+        has_other_jobs: flow.has_other_jobs || false,
         employments: income_report_employments
       }
     end
