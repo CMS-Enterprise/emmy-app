@@ -225,6 +225,13 @@ GEM
     ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
+    flipper (1.5.1)
+      concurrent-ruby (< 2)
+      logger (< 2)
+      pstore (< 1)
+    flipper-active_record (1.5.1)
+      activerecord (>= 4.2, < 9)
+      flipper (~> 1.5.1)
     fugit (1.14.0)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
@@ -414,6 +421,7 @@ GEM
     pry-doc (1.7.0)
       pry (~> 0.11)
       yard (~> 0.9.21)
+    pstore (0.3.0)
     public_suffix (7.1.0)
     puma (8.0.4)
       nio4r (~> 2.0)
@@ -685,6 +693,8 @@ DEPENDENCIES
   factory_bot (~> 6.6)
   faker (~> 3.8)
   faraday (~> 2.15.0)
+  flipper
+  flipper-active_record
   gpgme (~> 2.0)
   grover
   i18n-tasks (~> 1.2)
