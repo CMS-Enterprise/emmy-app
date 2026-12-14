@@ -79,7 +79,7 @@ gem "aws-actionmailer-ses"
 
 # https://www.ruby-lang.org/en/news/2024/08/01/dos-rexml-cve-2024-41123/
 gem "rexml", "~> 3.4.2"
-gem "gpgme", "~> 2.0"
+gem "gpgme", "~> 2.1"
 gem "pdf-reader", "~> 2.16.0"
 gem "net-imap", "0.6.8" # Fixing GHSA-j3g3-5qv5-52m
 gem "cgi", ">= 0.4.2"     # Fixing GHSA-mhwm-jh88-3gjf
