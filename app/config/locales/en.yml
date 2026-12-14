@@ -186,7 +186,9 @@ en:
       zip_code: Zip code
     document_uploads:
       edit: Edit uploaded documents
+      empty_state: No documents uploaded
       heading: Uploaded documents (%{document_count})
+      heading_empty: Uploaded documents
       heading_previous: Previously uploaded documents (%{document_count})
       new:
         continue: Continue to review

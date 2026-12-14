@@ -172,6 +172,12 @@ class EducationActivity < Activity
     "activities.document_uploads.new.education.suggestions_html"
   end
 
+  def document_upload_title_i18n_key
+    return "activities.document_uploads.new.title_generic" if validated?
+
+    super
+  end
+
   def document_upload_header_title_i18n_key
     "activities.education.title_singular"
   end
