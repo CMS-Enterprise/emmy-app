@@ -53,6 +53,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
       @activity.reload
       render turbo_stream: [
         turbo_stream.replace("previous-uploads-#{@activity.id}", partial: "previous_uploads"),
+        turbo_stream.remove(attachment),
         turbo_stream.remove("document-upload-field-#{params[:id]}")
       ]
     else
