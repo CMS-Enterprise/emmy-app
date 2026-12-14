@@ -78,6 +78,7 @@ RUN apt-get update -qq && \
       libopenexr-dev \
       libssl-dev \
       libssl3t64 \
+      libunbound8 \
       libzstd-dev \
       libzstd1 \
       linux-libc-dev \
