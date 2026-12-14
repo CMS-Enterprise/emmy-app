@@ -250,7 +250,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         expect(rendered).to have_text("verification.pdf")
 
         input = rendered.find("input[type='file']", visible: :all)
-        expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
+        expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.heading", document_count: 1))
         expect(input).to have_xpath("following::div[@data-document-upload-target='listSection']", visible: :all)
         expect(input).to have_xpath("following::div[@id='document-upload-purpose']", visible: :all)
       end
@@ -401,7 +401,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
         it "places existing and newly selected documents after the upload input" do
           input = rendered.find("input[type='file']", visible: :all)
-          expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
+          expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.heading", document_count: 1))
         end
       end
 
@@ -796,7 +796,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       expect(response).to have_http_status(:ok)
       rendered = Capybara.string(response.body)
       file_input = rendered.find_field(I18n.t("activities.document_uploads.new.input_label"), type: "file")
-      expect(file_input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.selected_uploads.uploaded_count", document_count: 1))
+      expect(file_input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.heading", document_count: 1))
       expect(response.body).to include("verification.pdf")
       expect(response.body).to include(I18n.t("activities.document_uploads.remove_file"))
       expect(response.body).to include("file_present")

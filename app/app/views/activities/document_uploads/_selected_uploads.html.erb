@@ -1,8 +1,8 @@
 <%# locals: (attachments:) %>
 <%= tag.div(class: "document-uploads", hidden: attachments.empty?, data: { document_upload_target: "listSection" }) do %>
-  <%= tag.h3 t(".uploaded_count", document_count: attachments.size),
+  <%= tag.h3 t("activities.document_uploads.heading", document_count: attachments.size),
       class: "document-uploads__heading",
-      data: { document_upload_target: "listHeading", heading_template: t(".uploaded_count", document_count: "%{count}") } %>
+      data: { document_upload_target: "listHeading", heading_template: t("activities.document_uploads.heading", document_count: "%{count}") } %>
   <ul class="document-uploads__list" data-document-upload-target="list">
     <% attachments.each do |attachment| %>
       <%= render DocumentUploadItemComponent.new(
