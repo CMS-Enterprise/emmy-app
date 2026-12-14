@@ -388,6 +388,10 @@ RSpec.describe Aggregators::Sdk::ArgyleService, type: :service do
         expect { service.employer_search("walgreens") }.to raise_error(Faraday::ServerError)
       end
 
+      it "uses a message without the request URL or query params" do
+        expect { service.employer_search("walgreens") }.to raise_error(described_class::ArgyleServerError, "Argyle responded with status 503")
+      end
+
       it "reports the error to New Relic with the provider, environment, status, and method" do
         service.employer_search("walgreens") rescue nil
         expect(NewRelic::Agent).to have_received(:notice_error).with(

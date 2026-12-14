@@ -11,7 +11,7 @@ module Aggregators::Sdk
     class RaiseErrorMiddleware < Faraday::Response::RaiseError
       def on_complete(env)
         if ServerErrorStatuses.cover?(env[:status])
-          error = ArgyleServerError.new(response_values(env))
+          error = ArgyleServerError.new("Argyle responded with status #{env[:status]}", response_values(env))
           NewRelic::Agent.notice_error(error, custom_params: {
             provider: "argyle",
             argyle_environment: options[:argyle_environment],
