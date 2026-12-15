@@ -1,7 +1,9 @@
 <% title = t(@activity.document_upload_title_i18n_key, name: @activity.document_upload_object_title) %>
 <% upload_max_file_size = current_agency.max_document_upload_size_bytes %>
+<% upload_size_limit = number_to_human_size(upload_max_file_size) %>
 <% upload_allowed_content_types = current_agency.allowed_document_content_types.join(",") %>
 <% upload_allowed_types_sentence = document_upload_allowed_types_sentence(current_agency) %>
+<% show_common_questions = @activity.is_a?(EmploymentActivity) && @flow.employment_focused? && @flow.tokenized? %>
 <% content_for :title, title %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title', name: 'name') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title_generic') %>
@@ -51,10 +53,11 @@
       document_upload_max_file_size_value: upload_max_file_size,
       document_upload_allowed_types_value: upload_allowed_content_types,
       document_upload_error_empty_value: t(".errors.empty"),
-      document_upload_error_too_large_value: t(".errors.too_large", limit: number_to_human_size(upload_max_file_size)),
+      document_upload_error_too_large_value: t(".errors.too_large", limit: upload_size_limit),
       document_upload_error_unsupported_type_value: t(".errors.unsupported_type", types: upload_allowed_types_sentence),
       document_upload_error_upload_failed_value: t(".errors.upload_failed"),
       document_upload_error_multiple_files_value: t(".errors.multiple_files"),
+      document_upload_error_multiple_upload_failed_value: t(".errors.multiple_upload_failed"),
       document_upload_error_scan_timed_out_value: t(".errors.scan_timed_out"),
       document_upload_track_event_prefix_value: track_event_prefix,
       document_upload_track_attributes_value: document_upload_track_attributes,
@@ -72,22 +75,24 @@
   <div hidden data-document-upload-target="signedIds"></div>
 
   <h2 class="document-uploads__label text-bold"><%= t(".input_label") %></h2>
+  <% error_message = @upload_error || @activity.errors.messages_for(:document_uploads).to_sentence %>
   <%= f.file_field :document_uploads,
       multiple: true,
       label: t(".input_label"),
       label_class: "usa-sr-only",
-      hint: t(".input_hint", types: upload_allowed_types_sentence, limit: number_to_human_size(upload_max_file_size)),
+      hint: t(".input_hint", types: upload_allowed_types_sentence, limit: upload_size_limit),
       accept: upload_allowed_content_types,
+      aria: { describedby: f.field_id(:document_uploads, :error), invalid: error_message.present? },
       data: {
         document_upload_target: "input",
-        action: "change->document-upload#select",
-        errormessage: t(".errors.unsupported_type", types: upload_allowed_types_sentence)
-      } %>
-
-  <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
+        action: "change->document-upload#select:capture"
+      } do %>
+    <%= f.field_error :document_uploads, message: error_message, role: "alert",
+        hidden: error_message.blank?, data: { document_upload_target: "error" } %>
+  <% end %>
 
   <%= render "selected_uploads", attachments: @activity.document_uploads %>
-  <%= render "upload_guidance", activity: @activity %>
+  <%= render "upload_guidance", activity: @activity, show_upload_reason: !show_common_questions %>
 
   <p class="document_uploads__scanning-status" hidden data-document-upload-target="scanningStatus" aria-live="polite">
     <svg class="usa-icon usa-icon--size-3 document-uploads__scanning-icon rotate" aria-hidden="true" focusable="false" role="img">
@@ -97,7 +102,8 @@
   </p>
 
   <% submit_label = params[:from_review].present? ? t("activities.hub.save") : t(".continue") %>
-  <%= f.submit submit_label, id: "document-upload-continue", data: { document_upload_target: "submit" } %>
+  <%= f.submit submit_label, id: "document-upload-continue", class: ("margin-bottom-0" if show_common_questions),
+        data: { document_upload_target: "submit" } %>
   <% if @flow.tokenized? %>
     <button type="button"
             class="display-none"
@@ -107,6 +113,11 @@
       <%= t(".empty_confirmation.heading") %>
     </button>
   <% end %>
+<% end %>
+
+<% if show_common_questions %>
+  <%= render "employment_common_questions", upload_size_limit: upload_size_limit,
+        upload_allowed_types_sentence: upload_allowed_types_sentence %>
 <% end %>
 
 <% if @flow.tokenized? %>
