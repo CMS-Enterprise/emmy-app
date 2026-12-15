@@ -7,6 +7,35 @@ All notable changes to Emmy App are documented here. Each entry is classified
 MAJOR entries mean states should expect to update training materials or
 integrations, and are accompanied by a notification.
 
+## 0.23.0
+
+### Emmy Income only user facing changes
+- Fix income report showing duplicating/mislabeling doc_id [(#206)](https://github.com/CMS-Enterprise/emmy-app/pull/206) - Ben Calegari [[FFS-5322]](https://jiraent.cms.gov/browse/FFS-5322)
+
+### Emmy CE only user facing changes
+- Add common questions section to self-attested employment flow (Employment-focused) [(#213)](https://github.com/CMS-Enterprise/emmy-app/pull/213) - Daphne Gold [[FFS-5314]](https://jiraent.cms.gov/browse/FFS-5314)
+- Update error text and location for doc uploads [(#212)](https://github.com/CMS-Enterprise/emmy-app/pull/212) - krista-skylight [[FFS-5167]](https://jiraent.cms.gov/browse/FFS-5167)
+- "Uploaded documents" section added to review pages [(#207)](https://github.com/CMS-Enterprise/emmy-app/pull/207) - Jake Wheeler [[FFS-5168]](https://jiraent.cms.gov/browse/FFS-5168)
+- Support selecting multiple employments per payroll account [(#164)](https://github.com/CMS-Enterprise/emmy-app/pull/164) - iannorriswork [[FFS-5041]](https://jiraent.cms.gov/browse/FFS-5041)
+- Content edits on Education, CS, and WP doc upload pages [(#199)](https://github.com/CMS-Enterprise/emmy-app/pull/199) - krista-skylight
+- Removing a saved document also removes a newly uploaded document from the form [(#208)](https://github.com/CMS-Enterprise/emmy-app/pull/208) - Chris [[FFS-5319]](https://jiraent.cms.gov/browse/FFS-5319)
+- Remove renewal references in success and hub pages [(#173)](https://github.com/CMS-Enterprise/emmy-app/pull/173) - Ben Calegari [[FFS-5150]](https://jiraent.cms.gov/browse/FFS-5150)
+- Add months required helper text [(#197)](https://github.com/CMS-Enterprise/emmy-app/pull/197) - Ben Calegari [[FFS-5151]](https://jiraent.cms.gov/browse/FFS-5151)
+- Replace "employment" references with "unpaid work" on unpaid work review and submit screens [(#178)](https://github.com/CMS-Enterprise/emmy-app/pull/178) - krista-skylight [[FFS-5153]](https://jiraent.cms.gov/browse/FFS-5153)
+- Standardize the Add documents section [(#198)](https://github.com/CMS-Enterprise/emmy-app/pull/198) - Tom Dooner [[FFS-5161]](https://jiraent.cms.gov/browse/FFS-5161)
+- Add common questions section to job screener page (Employment-focused) [(#204)](https://github.com/CMS-Enterprise/emmy-app/pull/204) - Daphne Gold [[FFS-5261]](https://jiraent.cms.gov/browse/FFS-5261)
+- Add Emmy CE "Help" modal content [(#194)](https://github.com/CMS-Enterprise/emmy-app/pull/194) - Chris [[FFS-5166]](https://jiraent.cms.gov/browse/FFS-5166)
+- Content edits for CE Employment and Unpaid work doc upload page  [(#196)](https://github.com/CMS-Enterprise/emmy-app/pull/196) - Jake Wheeler [[FFS-5160]](https://jiraent.cms.gov/browse/FFS-5160)
+- Create reusable common questions component, add to landing page (Employment-focused) [(#201)](https://github.com/CMS-Enterprise/emmy-app/pull/201) - Daphne Gold [[FFS-5260]](https://jiraent.cms.gov/browse/FFS-5260)
+
+### Other/Maintenance (Not user facing)
+- Bump github.com/klauspost/compress, net-imap, net-ssh, redis, gpgme, mixpanel-ruby
+- Send custom app metrics to Datadog alongside New Relic [(#177)](https://github.com/CMS-Enterprise/emmy-app/pull/177) - sean-navapbc [[FFS-4047]](https://jiraent.cms.gov/browse/FFS-4047)
+- fix: patch Dockerfile for OS-level CVEs flagged by Trivy/Anchore [(#214)](https://github.com/CMS-Enterprise/emmy-app/pull/214) - github-actions[bot]
+- No Ticket: Remove Krista from reviewer lottery temporarily [(#217)](https://github.com/CMS-Enterprise/emmy-app/pull/217) - krista-skylight
+- Add ruby-upgrade skill [(#127)](https://github.com/CMS-Enterprise/emmy-app/pull/127) - sean-navapbc
+- Cleanup Rspec output / deprecation warnings [(#200)](https://github.com/CMS-Enterprise/emmy-app/pull/200) - Ben Calegari
+
 ## 0.22.0
 
 ### Emmy Income only user facing changes
