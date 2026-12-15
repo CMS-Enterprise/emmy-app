@@ -609,6 +609,17 @@ en:
           step3: Share with %{agency_name}
           step3_description: We'll send information about your jobs to %{agency_name}. This can help you get a benefits decision faster.
         title: Report your %{benefit} eligibility
+        common_questions:
+          what_is_emmy:
+            title: What is Emmy?
+            body: |-
+              Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) in partnership with %{agency_name}. Emmy can help you report your community engagement or work requirements by entering information and optionally, uploading documents. You can use Emmy to report unpaid work, school enrollment, community service, and work programs you were enrolled in.
+
+              You may have also seen or used Emmy when you were reporting your jobs.
+          what_is_work_requirements: |-
+            Work requirements or community engagement activities include work, work programs, education and volunteering/community service.
+
+            You can learn more on %{agency_name}'s <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">website</a>.
     error_no_identity: Please provide your name and date of birth
     errors:
       invalid_token: The link you used is invalid.
