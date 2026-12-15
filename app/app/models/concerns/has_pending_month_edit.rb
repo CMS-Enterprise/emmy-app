@@ -16,6 +16,11 @@ module HasPendingMonthEdit
   end
 
   def editable_month_record(month)
+    if pending_month_edit.blank?
+      record = activity_months.find { |activity_month| activity_month.month == month }
+      return record if record
+    end
+
     # Build missing rows outside the association target so saving the activity cannot autosave them.
     records = activity_months.where(month: month)
     record = records.first || records.klass.new(records.scope_for_create)
@@ -26,7 +31,7 @@ module HasPendingMonthEdit
   end
 
   def editable_month_records
-    return activity_months.order(:month) unless pending_month_edit.present?
+    return activity_months.sort_by(&:month) unless pending_month_edit.present?
 
     editable_months.map { |month| editable_month_record(month) }
   end
