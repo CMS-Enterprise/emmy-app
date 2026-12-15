@@ -15,7 +15,7 @@
   </ul>
   <template data-document-upload-target="itemTemplate">
     <%= render DocumentUploadItemComponent.new(filename: "") do %>
-      <button type="button" class="usa-button usa-button--unstyled margin-0 document-uploads__remove-link" data-action="document-upload#remove">
+      <button type="button" class="usa-button usa-button--unstyled document-uploads__remove-link" data-action="document-upload#remove">
         <%= t("activities.document_uploads.remove_file") %>
       </button>
     <% end %>

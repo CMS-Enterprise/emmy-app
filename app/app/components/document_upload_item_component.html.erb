@@ -15,7 +15,7 @@
   <% if @remove_path.present? %>
     <%= link_to t("activities.document_uploads.remove_file"),
           @remove_path,
-          class: "usa-link document-uploads__remove-link",
+          class: "usa-button usa-button--unstyled document-uploads__remove-link",
           aria: { label: "#{t('activities.document_uploads.remove_file')} #{@filename}" },
           data: { turbo_method: :delete } %>
   <% else %>
