@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module ReleaseNotes
-  NO_CHANGES_PLACEHOLDER = "- No changes, nothing to review!"
+  NO_CHANGES_PLACEHOLDER = "No changes, nothing to review!"
   REPOSITORY_URL = "https://github.com/CMS-Enterprise/emmy-app"
   SEMANTIC_VERSION = /\A(\d+)\.(\d+)\.(\d+)\z/
   RELEASE_LABELS = {
@@ -11,6 +11,12 @@ module ReleaseNotes
     "release: other" => :other,
     "release: skip" => :skip
   }.freeze
+  SECTIONS = [
+    { category: :both, title: "User facing changes to Emmy Income + Emmy CE", emoji: "👥", placeholder: false },
+    { category: :income, title: "Emmy Income only user facing changes", emoji: "📝", placeholder: true },
+    { category: :ce, title: "Emmy CE only user facing changes", emoji: "🏆", placeholder: true },
+    { category: :other, title: "Other/Maintenance (Not user facing)", emoji: "⚙️", placeholder: false }
+  ].freeze
 
   class Changes
     attr_reader :both, :income, :ce
@@ -71,23 +77,18 @@ module ReleaseNotes
     match.captures.map(&:to_i)
   end
 
-  def next_version(current_version, bump)
+  def next_version(current_version, tier)
     major, minor, patch = parse_version(current_version)
 
-    case bump
-    when "major" then "#{major + 1}.0.0"
-    when "minor" then "#{major}.#{minor + 1}.0"
-    when "patch" then "#{major}.#{minor}.#{patch + 1}"
-    else raise ArgumentError, "Invalid version bump: #{bump}"
+    case tier
+    when "major" then "#{major}.#{minor + 1}.0"
+    when "minor", "patch" then "#{major}.#{minor}.#{patch + 1}"
+    else raise ArgumentError, "Invalid release tier: #{tier}"
     end
   end
 
-  def default_version_bump(current_version, user_facing_changes)
-    if user_facing_changes.any? && !current_version.start_with?("0.")
-      "major"
-    else
-      "minor"
-    end
+  def default_tier(user_facing_changes)
+    user_facing_changes.any? ? "major" : "minor"
   end
 
   def release_label_error(labels)
@@ -110,38 +111,41 @@ module ReleaseNotes
   end
 
   def pull_request_number(commit)
-    commit[/\(#(\d+)\)/, 1]
+    commit.scan(/\(#(\d+)\)/).last&.first
   end
 
-  def append_changes(output, heading, changes, empty_message: nil)
-    return output if changes.empty? && empty_message.nil?
+  def append_changes(output, heading, changes, bullet:, placeholder: false)
+    return output if changes.empty? && !placeholder
 
     output << "#{heading}\n"
-    if changes.empty?
-      output << "#{empty_message}\n"
-    else
-      changes.each { |change| output << "- #{linkify_jira(change)}\n" }
+    lines = changes.empty? ? [ NO_CHANGES_PLACEHOLDER ] : changes.map { |change| linkify_jira(change) }
+    lines.each { |line| output << "#{bullet} #{line}\n" }
+    output
+  end
+
+  def append_section(output, heading, changes, bullet:, placeholder: false)
+    original_length = output.length
+    append_changes(output, heading, changes, bullet: bullet, placeholder: placeholder)
+    output << "\n" if output.length > original_length
+  end
+
+  def emoji_heading(section)
+    "#{section[:emoji]} *#{section[:title]}*"
+  end
+
+  def append_sections(output, changes, bullet:)
+    SECTIONS.each do |section|
+      heading = yield(section)
+      append_section(
+        output, heading, changes.public_send(section[:category]), bullet: bullet, placeholder: section[:placeholder]
+      )
     end
     output
   end
 
-  def append_changelog_section(output, heading, changes, empty_message: nil)
-    original_length = output.length
-    append_changes(output, "### #{heading}", changes, empty_message: empty_message)
-    output << "\n" if output.length > original_length
-  end
-
-  def changelog_entry(version, bump, changes)
-    entry = +"## #{version}\n\nVersion bump: #{bump.upcase}\n\n"
-    append_changelog_section(entry, "User facing changes to Emmy Income + Emmy CE", changes.both)
-    append_changelog_section(
-      entry, "Emmy Income only user facing changes", changes.income, empty_message: NO_CHANGES_PLACEHOLDER
-    )
-    append_changelog_section(
-      entry, "Emmy CE only user facing changes", changes.ce, empty_message: NO_CHANGES_PLACEHOLDER
-    )
-    append_changelog_section(entry, "Other/Maintenance (Not user facing)", changes.other)
-    entry
+  def changelog_entry(version, tier, changes)
+    entry = +"## #{version}\n\nRelease tier: #{tier.upcase}\n\n"
+    append_sections(entry, changes, bullet: "-") { |section| "### #{section[:title]}" }
   end
 
   def tags_for_changes(changes)
@@ -160,15 +164,7 @@ module ReleaseNotes
   def slack_message(release_version:, changes:, production_version:, current_sha:)
     output = +"🚀 Will deploy `#{release_version}` to production: 🚀 (cc #{tags_for_changes(changes)})\n"
     output << "🧪 *Open the launcher →* https://test.emmy.cms.gov/launcher\n\n"
-    append_changes(output, "👥 *User facing changes to Emmy Income + Emmy CE*", changes.both)
-    append_changes(
-      output, "📝 *Emmy Income only user facing changes*", changes.income, empty_message: NO_CHANGES_PLACEHOLDER
-    )
-    append_changes(
-      output, "🏆 *Emmy CE only user facing changes*", changes.ce, empty_message: NO_CHANGES_PLACEHOLDER
-    )
-    append_changes(output, "⚙️ *Other/Maintenance (Not user facing)*", changes.other)
-    output << "\n"
+    append_sections(output, changes, bullet: "•") { |section| emoji_heading(section) }
     output << "See the full diff: #{REPOSITORY_URL}/compare/v#{production_version}..#{current_sha[0, 7]}\n"
   end
 
@@ -197,6 +193,19 @@ module ReleaseNotes
     File.write(changelog_path, changelog.insert(first_release_heading, entry))
     File.write(code_json_path, updated_code_json)
     File.write(version_path(root), "#{version}\n")
+  end
+
+  def release_body(changelog_section, previous_tag:, sha:)
+    headings = SECTIONS.to_h { |section| [ "### #{section[:title]}", emoji_heading(section) ] }
+    body = changelog_section.lines.map do |line|
+      stripped = line.chomp
+      if (tier = stripped[/\ARelease tier: (\w+)\z/, 1])
+        "**#{tier}**\n"
+      else
+        headings.key?(stripped) ? "#{headings[stripped]}\n" : line
+      end
+    end
+    "#{body.join.rstrip}\n\nSee the full diff: #{REPOSITORY_URL}/compare/#{previous_tag}..#{sha}\n"
   end
 
   def extract_changelog_section(changelog, version)

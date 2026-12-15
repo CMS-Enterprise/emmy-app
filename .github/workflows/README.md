@@ -62,7 +62,7 @@ graph TD
 See [release-process.md](/docs/release-process.md).
 
 - [`release-label`](./release-label.yml): fails a pull request unless it has exactly one `release:` label
-- [`prepare-release`](./prepare-release.yml): run manually from `main` with a version bump; opens a release PR that updates `app/version.txt`, `code.json`, and `CHANGELOG.md` from the release labels of the PRs merged since the production version, and writes the Slack deploy message to the run summary
+- [`prepare-release`](./prepare-release.yml): run manually from `main` with a release tier; opens a release PR that updates `app/version.txt`, `code.json`, and `CHANGELOG.md` from the release labels of the PRs merged since the production version, and writes the Slack deploy message to the run summary
 - [`publish-release`](./publish-release.yml): on a push to `main` that changes `app/version.txt`, creates the `v<version>` tag and GitHub release from the matching `CHANGELOG.md` entry
 
 ## ⛑️ Helper workflows

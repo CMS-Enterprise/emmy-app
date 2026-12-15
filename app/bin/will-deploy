@@ -26,13 +26,13 @@ end
 def parse_options
   options = { interactive: true }
   OptionParser.new do |parser|
-    parser.banner = "Usage: bin/will-deploy [--non-interactive --bump major|minor|patch] [--output FILE]"
+    parser.banner = "Usage: bin/will-deploy [--non-interactive --tier major|minor|patch] [--output FILE]"
     parser.on("--non-interactive", "Categorize commits by their PR's release label") { options[:interactive] = false }
-    parser.on("--bump BUMP", %w[major minor patch], "Version bump (major, minor, patch)") { |bump| options[:bump] = bump }
+    parser.on("--tier TIER", %w[major minor patch], "Release tier (major, minor, patch)") { |tier| options[:tier] = tier }
     parser.on("--output FILE", "Also write the deploy message to FILE") { |file| options[:output] = file }
   end.parse!
 
-  abort "--bump is required with --non-interactive" if !options[:interactive] && options[:bump].nil?
+  abort "--tier is required with --non-interactive" if !options[:interactive] && options[:tier].nil?
   options
 end
 
@@ -59,15 +59,15 @@ def prompt_for_category
   end
 end
 
-def prompt_for_version_bump(current_version, user_facing_changes)
-  default_bump = ReleaseNotes.default_version_bump(current_version, user_facing_changes)
+def prompt_for_tier(user_facing_changes)
+  default_tier = ReleaseNotes.default_tier(user_facing_changes)
 
   loop do
-    warn "Which version bump? (Major, Minor, Patch) [#{default_bump.capitalize}]: "
-    bump = $stdin.gets&.strip&.downcase
+    warn "Which release tier? (Major, Minor, Patch) [#{default_tier.capitalize}]: "
+    tier = $stdin.gets&.strip&.downcase
 
-    return default_bump if bump.nil? || bump.empty?
-    return bump if %w[major minor patch].include?(bump)
+    return default_tier if tier.nil? || tier.empty?
+    return tier if %w[major minor patch].include?(tier)
 
     warn "Invalid option. Please enter Major, Minor, or Patch."
   end
@@ -143,13 +143,13 @@ current_version = ReleaseNotes.current_version(repository_root)
 
 if options[:interactive]
   changes = categorize_interactively(commits)
-  bump = prompt_for_version_bump(current_version, changes.user_facing)
+  tier = prompt_for_tier(changes.user_facing)
 else
   changes = categorize_by_labels(commits)
-  bump = options[:bump]
+  tier = options[:tier]
 end
 
-release_version = ReleaseNotes.next_version(current_version, bump)
+release_version = ReleaseNotes.next_version(current_version, tier)
 message = ReleaseNotes.slack_message(
   release_version: release_version,
   changes: changes,
@@ -159,7 +159,7 @@ message = ReleaseNotes.slack_message(
 ReleaseNotes.update_release_files(
   repository_root,
   release_version,
-  ReleaseNotes.changelog_entry(release_version, bump, changes)
+  ReleaseNotes.changelog_entry(release_version, tier, changes)
 )
 
 puts message

@@ -32,13 +32,14 @@ Classify the release **MAJOR**, **MINOR**, or **PATCH** using the rubric in
 training material now mislead someone?* If yes, it's MAJOR.
 
 While Emmy App is pre-1.0, a MAJOR-tier release bumps the middle digit
-(`0.1.0` → `0.2.0`, the `minor` bump) and a MINOR- or PATCH-tier release bumps
-the last digit (`0.1.0` → `0.1.1`, the `patch` bump).
+(`0.1.0` → `0.2.0`) and a MINOR- or PATCH-tier release bumps the last digit
+(`0.1.0` → `0.1.1`). Prepare release and `bin/will-deploy` take the tier and
+pick the digit.
 
 ## 3. Run Prepare release
 
 1. In the repository's **Actions** tab, select **Prepare release**.
-2. Click **Run workflow**, leave the branch as `main`, choose the version bump,
+2. Click **Run workflow**, leave the branch as `main`, choose the release tier,
    and click **Run workflow**.
 
 The workflow:
@@ -81,8 +82,10 @@ merges the release PR. The reviewer lottery skips release PRs.
 
 When the PR merges, Publish release creates the `v<version>` tag on the merge
 commit and publishes the GitHub release, using the `CHANGELOG.md` entry as the
-body. Its first line is the version bump. If it fails, fix the cause and re-run
-**Publish release** from the **Actions** tab with the merge commit as the ref.
+body. Its first line is the release tier. If it fails, fix the cause and re-run
+**Publish release** from the **Actions** tab with the release PR's merge commit
+SHA as the ref. It refuses any other commit and any tag that already points
+elsewhere.
 Re-running updates the existing release rather than creating a second one.
 
 The `deploy/prod/<timestamp>` tags created by the deploy pipeline are deploy
@@ -92,7 +95,7 @@ markers, not releases.
 
 If the workflows are unavailable, run `bin/will-deploy` from the `app/`
 directory on an up-to-date `main` in a new branch. It prompts for each commit's
-category and the version bump, updates the same files, and copies the deploy
+category and the release tier, updates the same files, and copies the deploy
 message to your clipboard. Open the release PR yourself. After it merges, create
 the release at <https://github.com/CMS-Enterprise/emmy-app/releases/new> with a
 `v<version>` tag on the merge commit and the `CHANGELOG.md` entry as the body,

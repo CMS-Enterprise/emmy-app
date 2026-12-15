@@ -13,7 +13,7 @@ RSpec.describe "bin/will-deploy" do # rubocop:disable RSpec/DescribeClass
   let(:pull_request_labels) do
     { "20" => [ "release: ce" ], "21" => [ "dependencies", "release: other" ], "22" => [ "release: skip" ] }
   end
-  let(:arguments) { [ "--non-interactive", "--bump", "minor", "--output", File.join(directory, "message.md") ] }
+  let(:arguments) { [ "--non-interactive", "--tier", "major", "--output", File.join(directory, "message.md") ] }
   let(:stdin) { "" }
   let(:result) do
     stdout, stderr, status = Open3.capture3(
@@ -91,7 +91,7 @@ RSpec.describe "bin/will-deploy" do # rubocop:disable RSpec/DescribeClass
 
         ## 0.23.0
 
-        Version bump: MINOR
+        Release tier: MAJOR
 
         ### Emmy Income only user facing changes
         - No changes, nothing to review!
@@ -147,11 +147,11 @@ RSpec.describe "bin/will-deploy" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  context "with --non-interactive and no --bump" do
+  context "with --non-interactive and no --tier" do
     let(:arguments) { [ "--non-interactive" ] }
 
     it "fails with a usage message" do
-      expect(result[:stderr]).to include("--bump is required with --non-interactive")
+      expect(result[:stderr]).to include("--tier is required with --non-interactive")
     end
   end
 
@@ -159,7 +159,7 @@ RSpec.describe "bin/will-deploy" do # rubocop:disable RSpec/DescribeClass
     let(:arguments) { [] }
     let(:stdin) { "s\ne\npatch\n" }
 
-    it "uses the prompted bump" do
+    it "bumps the last digit for the prompted patch tier" do
       result
       expect(read_checkout("app/version.txt")).to eq("0.22.1\n")
     end

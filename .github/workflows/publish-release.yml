@@ -7,9 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Commit on main to publish the release from"
+        description: "SHA of the release PR's merge commit"
         required: true
-        default: main
 
 concurrency:
   group: publish-release
@@ -37,12 +36,25 @@ jobs:
             exit 1
           }
           version=$(tr -d '[:space:]' < app/version.txt)
-          ruby -r ./app/lib/release_notes \
-            -e 'print ReleaseNotes.extract_changelog_section(File.read("CHANGELOG.md"), ARGV.fetch(0))' \
-            "$version" > "$RUNNER_TEMP/release-notes.md"
+          sha=$(git rev-parse HEAD)
+          if git diff --quiet HEAD^ HEAD -- app/version.txt; then
+            echo "::error::$sha did not change app/version.txt. Use the release PR's merge commit."
+            exit 1
+          fi
+          existing=$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}" || true)
+          if [ -n "$existing" ] && [ "$existing" != "$sha" ]; then
+            echo "::error::v$version already points at $existing."
+            exit 1
+          fi
+          previous_tag=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
+          ruby -r ./app/lib/release_notes -e '
+            version, previous_tag, sha = ARGV
+            section = ReleaseNotes.extract_changelog_section(File.read("CHANGELOG.md"), version)
+            print ReleaseNotes.release_body(section, previous_tag: previous_tag, sha: sha)
+          ' "$version" "$previous_tag" "$sha" > "$RUNNER_TEMP/release-notes.md"
           {
             echo "version=$version"
-            echo "sha=$(git rev-parse HEAD)"
+            echo "sha=$sha"
           } >> "$GITHUB_OUTPUT"
 
       - name: Create the tag and GitHub release
@@ -52,4 +64,4 @@ jobs:
           target_commitish: ${{ steps.release.outputs.sha }}
           name: v${{ steps.release.outputs.version }}
           body_path: ${{ runner.temp }}/release-notes.md
-          make_latest: "true"
+          make_latest: legacy

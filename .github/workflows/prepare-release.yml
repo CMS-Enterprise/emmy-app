@@ -3,8 +3,8 @@ name: Prepare release
 on:
   workflow_dispatch:
     inputs:
-      bump:
-        description: "Version bump (see docs/versioning.md)"
+      tier:
+        description: "Release tier (see docs/versioning.md)"
         required: true
         default: minor
         type: choice
@@ -37,7 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json number,headRefName \
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number,headRefName \
             --jq '[.[] | select(.headRefName | startswith("release/v")) | .number] | first // empty')
           if [ -n "$existing" ]; then
             echo "::error::Release PR #${existing} is already open. Merge or close it first."
@@ -46,6 +46,7 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Generate release notes and bump the version
@@ -53,9 +54,9 @@ jobs:
         working-directory: app
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BUMP: ${{ inputs.bump }}
+          TIER: ${{ inputs.tier }}
         run: |
-          if ! bin/will-deploy --non-interactive --bump "$BUMP" \
+          if ! bin/will-deploy --non-interactive --tier "$TIER" \
               --output "$RUNNER_TEMP/deploy-message.md" > /dev/null 2> "$RUNNER_TEMP/errors.txt"; then
             cat "$RUNNER_TEMP/errors.txt" >&2
             {
@@ -70,7 +71,7 @@ jobs:
       - name: Write the deploy message and PR body
         env:
           VERSION: ${{ steps.release.outputs.version }}
-          BUMP: ${{ inputs.bump }}
+          TIER: ${{ inputs.tier }}
           ACTOR: ${{ github.actor }}
         run: |
           fence='```'
@@ -82,7 +83,7 @@ jobs:
             echo "$fence"
           } >> "$GITHUB_STEP_SUMMARY"
           {
-            echo "Release v${VERSION} (${BUMP^^}), prepared by ${ACTOR} with the Prepare release workflow."
+            echo "Release v${VERSION} (${TIER^^}), prepared by ${ACTOR} with the Prepare release workflow."
             echo
             echo "> [!WARNING]"
             echo "> Merging creates the public v${VERSION} GitHub release from this PR's CHANGELOG.md entry."

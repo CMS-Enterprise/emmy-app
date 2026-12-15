@@ -63,19 +63,19 @@ RSpec.describe ReleaseNotes do
   end
 
   describe ".next_version" do
-    context "with a major bump" do
-      it { expect(described_class.next_version("0.22.3", "major")).to eq("1.0.0") }
+    context "with a major tier" do
+      it { expect(described_class.next_version("0.22.3", "major")).to eq("0.23.0") }
     end
 
-    context "with a minor bump" do
-      it { expect(described_class.next_version("0.22.3", "minor")).to eq("0.23.0") }
+    context "with a minor tier" do
+      it { expect(described_class.next_version("0.22.3", "minor")).to eq("0.22.4") }
     end
 
-    context "with a patch bump" do
+    context "with a patch tier" do
       it { expect(described_class.next_version("0.22.3", "patch")).to eq("0.22.4") }
     end
 
-    context "with an unknown bump" do
+    context "with an unknown tier" do
       it { expect { described_class.next_version("0.22.3", "huge") }.to raise_error(ArgumentError) }
     end
 
@@ -84,17 +84,13 @@ RSpec.describe ReleaseNotes do
     end
   end
 
-  describe ".default_version_bump" do
-    context "when pre-1.0 with user facing changes" do
-      it { expect(described_class.default_version_bump("0.22.0", [ "change" ])).to eq("minor") }
+  describe ".default_tier" do
+    context "with user facing changes" do
+      it { expect(described_class.default_tier([ "change" ])).to eq("major") }
     end
 
-    context "when post-1.0 with user facing changes" do
-      it { expect(described_class.default_version_bump("1.2.0", [ "change" ])).to eq("major") }
-    end
-
-    context "when post-1.0 without user facing changes" do
-      it { expect(described_class.default_version_bump("1.2.0", [])).to eq("minor") }
+    context "without user facing changes" do
+      it { expect(described_class.default_tier([])).to eq("minor") }
     end
   end
 
@@ -166,6 +162,10 @@ RSpec.describe ReleaseNotes do
     context "without a PR reference" do
       it { expect(described_class.pull_request_number("Fix thing - Jane")).to be_nil }
     end
+
+    context "with a revert of a squashed PR" do
+      it { expect(described_class.pull_request_number(%(Revert "Fix thing (#42)" (#99) - Jane))).to eq("99") }
+    end
   end
 
   describe ReleaseNotes::Changes do
@@ -216,11 +216,11 @@ RSpec.describe ReleaseNotes do
       changes.add("Fix CI cache (#21) - Jane", :other)
     end
 
-    it "starts with the version bump and fills empty user facing sections with a placeholder" do
-      expect(described_class.changelog_entry("0.23.0", "minor", changes)).to eq(<<~MARKDOWN)
+    it "starts with the release tier and fills empty user facing sections with a placeholder" do
+      expect(described_class.changelog_entry("0.23.0", "major", changes)).to eq(<<~MARKDOWN)
         ## 0.23.0
 
-        Version bump: MINOR
+        Release tier: MAJOR
 
         ### Emmy Income only user facing changes
         - No changes, nothing to review!
@@ -257,6 +257,31 @@ RSpec.describe ReleaseNotes do
       end
     end
 
+    context "with Emmy CE and maintenance changes" do
+      before do
+        changes.add("Add help modal (#20) - Jane", :ce)
+        changes.add("Fix CI cache (#21) - Jane", :other)
+      end
+
+      it "uses plain bullet characters and a blank line after each section so Slack pastes it without list spacing" do
+        expect(message).to eq(<<~MESSAGE)
+          🚀 Will deploy `0.23.0` to production: 🚀 (cc @emmy-platform @Jacob)
+          🧪 *Open the launcher →* https://test.emmy.cms.gov/launcher
+
+          📝 *Emmy Income only user facing changes*
+          • No changes, nothing to review!
+
+          🏆 *Emmy CE only user facing changes*
+          • Add help modal [(#20)](https://github.com/CMS-Enterprise/emmy-app/pull/20) - Jane
+
+          ⚙️ *Other/Maintenance (Not user facing)*
+          • Fix CI cache [(#21)](https://github.com/CMS-Enterprise/emmy-app/pull/21) - Jane
+
+          See the full diff: https://github.com/CMS-Enterprise/emmy-app/compare/v0.22.0..abcdef1
+        MESSAGE
+      end
+    end
+
     context "with only Emmy Income changes" do
       before { changes.add("Fix paystub (#22) - Jane", :income) }
 
@@ -266,7 +291,7 @@ RSpec.describe ReleaseNotes do
     context "with changes to both products" do
       before { changes.add("Update header (#23) - Jane", :both) }
 
-      it { expect(message).to include("👥 *User facing changes to Emmy Income + Emmy CE*\n- Update header") }
+      it { expect(message).to include("👥 *User facing changes to Emmy Income + Emmy CE*\n• Update header") }
     end
   end
 
@@ -298,12 +323,50 @@ RSpec.describe ReleaseNotes do
     end
   end
 
+  describe ".release_body" do
+    let(:changelog_section) do
+      described_class.extract_changelog_section(described_class.changelog_entry("0.23.0", "minor", changes), "0.23.0")
+    end
+    let(:changes) { ReleaseNotes::Changes.new }
+    let(:body) { described_class.release_body(changelog_section, previous_tag: "v0.22.0", sha: "abcdef1234567890") }
+
+    before do
+      changes.add("Add help modal (#20) - Jane", :ce)
+      changes.add("Fix CI cache (#21) - Jane", :other)
+    end
+
+    it "renders the changelog entry in the GitHub release format with a bold tier, emoji headings, and the full diff" do
+      expect(body).to eq(<<~MARKDOWN)
+        **MINOR**
+
+        📝 *Emmy Income only user facing changes*
+        - No changes, nothing to review!
+
+        🏆 *Emmy CE only user facing changes*
+        - Add help modal [(#20)](https://github.com/CMS-Enterprise/emmy-app/pull/20) - Jane
+
+        ⚙️ *Other/Maintenance (Not user facing)*
+        - Fix CI cache [(#21)](https://github.com/CMS-Enterprise/emmy-app/pull/21) - Jane
+
+        See the full diff: https://github.com/CMS-Enterprise/emmy-app/compare/v0.22.0..abcdef1234567890
+      MARKDOWN
+    end
+
+    context "with a heading added by hand in the release PR" do
+      let(:changelog_section) { "Release tier: MAJOR\n\n### Breaking changes\n- Renamed a button\n" }
+
+      it "keeps the heading as written" do
+        expect(body).to start_with("**MAJOR**\n\n### Breaking changes\n- Renamed a button\n\nSee the full diff:")
+      end
+    end
+  end
+
   describe ".extract_changelog_section" do
-    let(:changelog) { "# Changelog\n\n## 0.23.0\n\nVersion bump: MINOR\n\n- New\n\n## 0.22.0\n\n- Old\n" }
+    let(:changelog) { "# Changelog\n\n## 0.23.0\n\nRelease tier: MINOR\n\n- New\n\n## 0.22.0\n\n- Old\n" }
 
     context "with a section followed by another release" do
       it "returns the body up to the next release" do
-        expect(described_class.extract_changelog_section(changelog, "0.23.0")).to eq("Version bump: MINOR\n\n- New\n")
+        expect(described_class.extract_changelog_section(changelog, "0.23.0")).to eq("Release tier: MINOR\n\n- New\n")
       end
     end
 
