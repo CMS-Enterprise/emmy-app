@@ -7,6 +7,15 @@ class AccordionComponent < ViewComponent::Base
   renders_one :body
   renders_many :accordion_items
 
+  def self.for_common_question(page:, section:)
+    new(
+      id: "#{page.dasherize}-#{section.dasherize}",
+      data_action: "click->common-questions#view",
+      data_section_identifier: section,
+      data_page: page
+    )
+  end
+
   def initialize(
     id:,
     heading_level: 3,

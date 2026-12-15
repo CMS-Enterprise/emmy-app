@@ -4,7 +4,7 @@
       required: true,
       label: field_label.call(t("activities.employment_info.unpaid_or_in_kind.employer_name")),
       hint: t("activities.employment_info.employer_name_hint") %>
-<%= render "address_fields", f: f, field_label: field_label %>
+<%= render "address_fields", f: f, field_label: field_label, show_street_address_hint: true %>
 <hr class="margin-y-5 border-base border-top-0">
 <h2><%= t("activities.employment_info.unpaid_or_in_kind.contact_information_title") %></h2>
 <p><%= unpaid ? t("activities.employment_info.unpaid_or_in_kind.contact_information_description_unpaid") : t("activities.employment_info.unpaid_or_in_kind.contact_information_description") %></p>
