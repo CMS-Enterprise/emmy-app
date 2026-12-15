@@ -12,6 +12,7 @@ export default class extends Controller {
     this.channel = new BroadcastChannel(CHANNEL_NAME)
     this.channel.addEventListener("message", this.handleBroadcast)
     document.addEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
+    document.addEventListener("turbo:before-cache", this.invalidateBeforeCache)
 
     this.claimActive()
   }
@@ -19,6 +20,7 @@ export default class extends Controller {
   disconnect() {
     this.channel?.close()
     document.removeEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
+    document.removeEventListener("turbo:before-cache", this.invalidateBeforeCache)
   }
 
   // Fires in *other* tabs the instant any tab announces a new active flow.
@@ -43,5 +45,8 @@ export default class extends Controller {
   // catch it in time.
   attachExpectedFlowHeader = (event) => {
     event.detail.formSubmission.fetchRequest.headers["X-Expected-Flow-Id"] = this.flowIdValue
+  }
+  invalidateBeforeCache = () => {
+    this.element.removeAttribute("data-stale-tab-flow-id-value")
   }
 }

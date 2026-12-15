@@ -64,4 +64,21 @@ describe("StaleTabController", () => {
     expect(Turbo.visit).not.toHaveBeenCalled()
     otherTabChannel.close()
   })
+
+  it("does not reclaim ownership when Turbo restores this page from its cache (e.g. pressing Back)", async () => {
+    await renderBody("123")
+    expect(localStorage.getItem("emmyActiveFlowId")).toBe("123")
+
+    document.dispatchEvent(new Event("turbo:before-cache"))
+    expect(document.body.hasAttribute("data-stale-tab-flow-id-value")).toBe(false)
+
+    localStorage.setItem("emmyActiveFlowId", "456")
+    document.body.removeAttribute("data-controller")
+    await tick()
+    document.body.setAttribute("data-controller", "stale-tab")
+    await tick()
+
+    expect(Turbo.visit).not.toHaveBeenCalled()
+    expect(localStorage.getItem("emmyActiveFlowId")).toBe("456")
+  })
 })
