@@ -5,7 +5,7 @@ class Activities::BaseController < FlowController
   before_action :ensure_activity_flow_not_yet_complete
   before_action :redirect_if_activity_invitation_used
 
-  helper_method :current_identity, :progress_calculator
+  helper_method :current_identity, :progress_calculator, :discard_month_edit_path
 
   # Infer the `Identity` that is associated with the current request
   #
@@ -32,6 +32,39 @@ class Activities::BaseController < FlowController
   end
 
   private
+
+  def discard_month_edit_path(activity)
+    return unless activity.respond_to?(:month_edit_revision) && activity.month_edit_revision
+
+    activities_flow_month_edit_path(activity_type: activity.class.activity_type, activity_id: activity.id)
+  end
+
+  def with_current_month_edit(activity)
+    return yield unless activity.stage_month_edits?
+
+    activity.with_lock do
+      if activity.month_edit_revision == params[:month_edit_revision].presence
+        yield
+      else
+        redirect_back_or_to activities_flow_root_path, allow_other_host: false, status: :see_other
+        false
+      end
+    end
+  end
+
+  def save_activity_review(activity, activity_type:)
+    with_current_month_edit(activity) do
+      ensure_review_ready
+      next false if performed?
+
+      activity.transaction do
+        activity.apply_month_edit!
+        activity.update!(yield)
+        publish_activity(activity, activity_type: activity_type)
+      end
+      true
+    end
+  end
 
   def publish_activity(activity, activity_type:)
     newly_added = activity.draft?

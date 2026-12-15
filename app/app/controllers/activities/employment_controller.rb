@@ -11,7 +11,7 @@ class Activities::EmploymentController < Activities::BaseController
   include NavigationTracking
 
   before_action :set_employment_activity, only: %i[edit update review save_review]
-  before_action :ensure_review_ready, only: %i[review save_review]
+  before_action :ensure_review_ready, only: :review
   before_action :set_back_url, only: %i[new create edit review]
   after_action :track_info_viewed_event, only: %i[new edit]
   after_action :track_review_viewed_event, only: :review
@@ -62,8 +62,8 @@ class Activities::EmploymentController < Activities::BaseController
   end
 
   def save_review
-    @employment_activity.update(review_params)
-    publish_activity(@employment_activity, activity_type: :employment)
+    return unless save_activity_review(@employment_activity, activity_type: :employment) { review_params }
+
     track_event(TrackEvent::EmploymentReviewSubmitted, employment_activity_id: @employment_activity.id)
     redirect_to next_path
   end
@@ -76,7 +76,7 @@ class Activities::EmploymentController < Activities::BaseController
       return
     end
 
-    months_to_report = @employment_activity.months_to_report
+    months_to_report = @employment_activity.editable_months
     if months_to_report.empty?
       redirect_to edit_activities_flow_income_employment_month_selection_path(
         employment_id: @employment_activity,
@@ -85,16 +85,19 @@ class Activities::EmploymentController < Activities::BaseController
       return
     end
 
-    months_to_report.each_with_index do |month, index|
-      unless @employment_activity.employment_activity_months.exists?(month: month.beginning_of_month)
-        redirect_to edit_activities_flow_income_employment_month_path(
-          employment_id: @employment_activity,
-          id: index,
-          from_edit: params[:from_edit].presence
-        )
-        return
-      end
-    end
+    month_index = if @employment_activity.month_edit_revision
+                    @employment_activity.incomplete_month_edit_index
+                  else
+                    reported_months = @employment_activity.activity_months.pluck(:month)
+                    months_to_report.index { |month| reported_months.exclude?(month) }
+                  end
+    return unless month_index
+
+    redirect_to edit_activities_flow_income_employment_month_path(
+      employment_id: @employment_activity,
+      id: month_index,
+      from_edit: params[:from_edit].presence
+    )
   end
 
   def set_employment_activity

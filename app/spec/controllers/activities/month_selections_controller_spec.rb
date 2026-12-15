@@ -61,15 +61,16 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
     end
   end
 
-  it "keeps hours only for months that are still selected" do
+  it "stages the new selection and preserves the saved months and hours" do
     patch :update, params: {
       community_service_id: volunteering_activity.id,
       from_edit: 1,
       volunteering_activity: { selected_months: [ "", last_month.iso8601 ] }
     }
 
-    expect(volunteering_activity.reload.selected_months).to eq([ last_month ])
-    expect(volunteering_activity.activity_months.sole).to have_attributes(month: last_month, hours: 20)
+    expect(volunteering_activity.reload.selected_months).to eq([ first_month, last_month ])
+    expect(volunteering_activity.editable_months).to eq([ last_month ])
+    expect(volunteering_activity.activity_months.order(:month).pluck(:hours)).to eq([ 15, 20 ])
     expect(response).to redirect_to(edit_activities_flow_community_service_month_path(
       community_service_id: volunteering_activity, id: 0, from_edit: 1))
   end

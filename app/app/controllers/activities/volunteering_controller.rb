@@ -11,7 +11,7 @@ class Activities::VolunteeringController < Activities::BaseController
   include NavigationTracking
 
   before_action :set_volunteering_activity, only: %i[edit update destroy review save_review]
-  before_action :ensure_review_ready, only: %i[review save_review]
+  before_action :ensure_review_ready, only: :review
   before_action :set_back_url, only: %i[edit review]
   after_action :track_info_viewed_event, only: %i[new edit]
   after_action :track_review_viewed_event, only: :review
@@ -61,8 +61,8 @@ class Activities::VolunteeringController < Activities::BaseController
 
   def save_review
     was_draft = @volunteering_activity.draft?
-    @volunteering_activity.update(review_params)
-    publish_activity(@volunteering_activity, activity_type: :community_service)
+    return unless save_activity_review(@volunteering_activity, activity_type: :community_service) { review_params }
+
     track_event(TrackEvent::CommunityServiceReviewSubmitted, volunteering_activity_id: @volunteering_activity.id)
     track_event(TrackEvent::CommunityServiceFlowCompleted, volunteering_activity_id: @volunteering_activity.id) if was_draft
     redirect_to after_activity_path
@@ -78,9 +78,13 @@ class Activities::VolunteeringController < Activities::BaseController
 
   def ensure_review_ready
     return unless @volunteering_activity.uses_selected_month_hours?
-    return redirect_to month_entry_path if @volunteering_activity.months_to_report.empty?
+    return redirect_to month_entry_path if @volunteering_activity.editable_months.empty?
 
-    month_index = @volunteering_activity.first_unreported_month_index
+    month_index = if @volunteering_activity.month_edit_revision
+                    @volunteering_activity.incomplete_month_edit_index
+                  else
+                    @volunteering_activity.first_unreported_month_index
+                  end
     redirect_to month_hours_path(month_index) if month_index
   end
 

@@ -190,6 +190,7 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
   end
 
   describe "PATCH #update" do
+    let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, draft: true) }
     let(:submitted_months) do
       [ "", reporting_months.third.iso8601, reporting_months.first.iso8601,
         reporting_months.third.iso8601, Date.current.beginning_of_month.iso8601 ]
@@ -248,7 +249,7 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       )
     end
 
-    it "removes data for months that are no longer selected" do
+    it "removes deselected rows immediately when the activity is still a draft" do
       first_record = create(
         :employment_activity_month,
         employment_activity: employment_activity,

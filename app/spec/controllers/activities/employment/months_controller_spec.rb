@@ -559,7 +559,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
         end
       end
 
-      it "saves the month represented by the selected-month index" do
+      it "stages the month represented by the selected-month index" do
         third_month = activity_flow.reporting_months.third
 
         patch :update, params: {
@@ -568,7 +568,8 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           employment_activity_month: { gross_income: 100, hours: 10 }
         }
 
-        expect(employment_activity.employment_activity_months.last.month).to eq(third_month)
+        expect(employment_activity.reload.editable_month_record(third_month)).to have_attributes(hours: 10, gross_income: 100)
+        expect(employment_activity.employment_activity_months).not_to exist
       end
 
       context "when work is unpaid or in-kind" do
@@ -650,7 +651,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
             }
         end
 
-        it "saves hours without income and advances to the next selected month" do
+        it "stages hours without income and advances to the next selected month" do
           patch :update, params: {
             employment_id: employment_activity.id,
             id: 0,
@@ -660,7 +661,7 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           expect(response).to redirect_to(
             edit_activities_flow_income_employment_month_path(employment_id: employment_activity, id: 1)
           )
-          month = employment_activity.employment_activity_months.last
+          month = employment_activity.reload.editable_month_record(activity_flow.reporting_months.first)
           expect(month.hours).to eq(BigDecimal("2.5"))
           expect(month.gross_income).to be_zero
         end

@@ -10,11 +10,12 @@
                   end %>
 <% content_for :title, review_title %>
 
-<% unless @flow.employment_focused? %>
+<% if !@flow.employment_focused? || discard_month_edit_path(@employment_activity) %>
   <% content_for :activity_flow_header do %>
     <%= render ActivityFlowHeaderComponent.new(
       title: unpaid ? t("activities.employment.unpaid_title") : t("activities.employment.title_singular"),
       exit_url: activities_flow_root_path,
+      discard_url: discard_month_edit_path(@employment_activity),
       back_url: @back_url,
       track_event_prefix: "Employment"
     ) %>
@@ -52,6 +53,7 @@
       url: save_review_activities_flow_income_employment_path(id: @employment_activity, from_edit: params[:from_edit].presence),
       method: :patch,
       class: "usa-form usa-form--large" do |form| %>
+  <%= hidden_field_tag :month_edit_revision, @employment_activity.month_edit_revision %>
   <% if @flow.employment_focused? %>
     <h2><%= t("activities.employment.additional_comments_heading") %></h2>
     <p id="employment-additional-comments-hint">

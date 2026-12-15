@@ -24,7 +24,7 @@ RSpec.describe "Work program forms opened before the rename", type: :request do
   end
 
   context "with an open month picker" do
-    let(:program) { create(:work_program_activity, activity_flow: flow, selected_months: []) }
+    let(:program) { create(:work_program_activity, activity_flow: flow, draft: true, selected_months: []) }
     let(:month) { flow.reporting_months.last }
 
     it "saves an open month picker and continues on the work program hours URL" do
