@@ -1,91 +1,116 @@
-# Manual GitHub Release Process
+# Release Process
 
-Releases are published manually in GitHub using the output of the
-[`app/bin/will-deploy`](../app/bin/will-deploy) script as the release body.
+Releases are cut from the GitHub UI. No local checkout or tooling is needed.
+Two workflows do the work:
 
-## 1. Decide the version number
+- [Prepare release](../.github/workflows/prepare-release.yml) opens a release PR
+  that bumps the version and adds the `CHANGELOG.md` entry.
+- [Publish release](../.github/workflows/publish-release.yml) runs when that PR
+  merges and creates the `v<version>` tag and GitHub release.
+
+## 1. Label every PR
+
+Every PR needs exactly one release label before it merges. The `release-label`
+check fails until it has one.
+
+| Label | Meaning |
+| --- | --- |
+| `release: both` | User-facing change to **both** Emmy Income and Emmy CE |
+| `release: income` | User-facing change to **Emmy Income** only |
+| `release: ce` | User-facing change to **Emmy CE** only |
+| `release: other` | Other / Maintenance (not user-facing) |
+| `release: skip` | Omit from the release notes |
+
+Dependabot, auto-fix, and repolinter PRs are labeled `release: other`
+automatically. PRs opened by the Update Code.json workflow are not, so label
+them by hand.
+
+## 2. Decide the version number
 
 Classify the release **MAJOR**, **MINOR**, or **PATCH** using the rubric in
 [versioning.md](./versioning.md). The tiebreaker: *could a state's existing
 training material now mislead someone?* If yes, it's MAJOR.
 
 While Emmy App is pre-1.0, a MAJOR-tier release bumps the middle digit
-(`0.1.0` → `0.2.0`) and a MINOR- or PATCH-tier release bumps the last digit
-(`0.1.0` → `0.1.1`).
+(`0.1.0` → `0.2.0`, the `minor` bump) and a MINOR- or PATCH-tier release bumps
+the last digit (`0.1.0` → `0.1.1`, the `patch` bump).
 
-Then, in a PR merged to `main` before the deploy:
+## 3. Run Prepare release
 
-1. Update [`app/version.txt`](../app/version.txt) to the new version.
-2. Update the `"version"` field in [`code.json`](../code.json) to match.
-3. Annotate in [`CHANGELOG.md`](../CHANGELOG.md) breaking changes, if any,
-   which necessitated the major version bump.
+1. In the repository's **Actions** tab, select **Prepare release**.
+2. Click **Run workflow**, leave the branch as `main`, choose the version bump,
+   and click **Run workflow**.
 
-## 2. Generate the release notes
+The workflow:
 
-From the `app/` directory on an up-to-date `main`, run:
+1. Reads the version running in production from `https://emmy.cms.gov/health`.
+2. Collects every commit on `main` since that version's tag and sorts it by its
+   PR's release label. Dependabot bumps are collapsed into one line.
+3. Updates [`app/version.txt`](../app/version.txt), the `"version"` field in
+   [`code.json`](../code.json), and [`CHANGELOG.md`](../CHANGELOG.md).
+4. Opens a `Release v<version>` PR labeled `release: skip`, with you as the
+   reviewer.
+5. Writes the deploy message for Slack to the run summary.
 
-```bash
-bin/will-deploy
-```
+If a commit has no PR or its PR doesn't have exactly one release label, the
+workflow fails and lists those commits in the run summary. Label the PRs in the
+GitHub UI (merged PRs can still be labeled) and run the workflow again.
 
-The script will:
+The workflow also fails if a release PR is already open. Merge or close it
+first.
 
-1. `git fetch` and compare `origin/main` against the SHA currently running in
-   production (read from `https://snap-income-pilot.com/health`).
-2. Walk every commit between production and `main`, printing the commit
-   subject and a link to the PR or commit on GitHub.
-3. Prompt you to categorize each non-bot commit:
-   - `b` — user-facing change to **both** Emmy Income and Emmy CE
-   - `i` — user-facing change to **Emmy Income** only
-   - `e` — user-facing change to **Emmy CE** only
-   - `o` — Other / Maintenance (not user-facing)
-   - `s` — Skip (omit from the notes)
+## 4. Post the deploy message
 
-   Commits authored by `[bot]` accounts (e.g. Dependabot) are auto-categorized
-   as Other/Maintenance.
-4. Assemble a formatted message with the deploy SHA, demo link, per-area
-   change lists, and a link to the full diff on GitHub.
-5. Copy the message to your clipboard and print it to the terminal.
+Copy the deploy message from the run summary and post it in the Slack channel
+`#ohtp-shared-emmy-platform` to start the deployment thread.
 
-## 3. Review the PR titles before publishing
+## 5. Review and merge the release PR
 
-> ⚠️ **Check the language in PR titles for anything not appropriate for public
-> viewing.** The will-deploy output is built directly from commit subjects
-> (which include the merged PR titles), and the GitHub release page is public.
-> Look for internal-only jargon, customer or partner names that shouldn't be
-> disclosed, joke titles, or anything that reveals non-public
-> security details. Edit the text before pasting it into the release body.
+> ⚠️ **Check the language in the `CHANGELOG.md` entry for anything not
+> appropriate for public viewing.** The entry is built from commit subjects
+> (which include the merged PR titles), and it becomes the body of the public
+> GitHub release. Look for internal-only jargon, customer or partner names that
+> shouldn't be disclosed, joke titles, or anything that reveals non-public
+> security details. Edit `CHANGELOG.md` in the PR from the GitHub UI if needed.
 
-## 4. Create the GitHub release
+If the release is MAJOR, annotate the breaking changes in the `CHANGELOG.md`
+entry.
 
-1. Go to <https://github.com/CMS-Enterprise/emmy-app/releases/new>.
-2. **Tag**: create a new `v<version>` tag (e.g. `v0.1.0`) on `main`, pointing at
-   the deploy SHA — the short SHA from the first line of the will-deploy output
-   is the commit being released. The version must match `app/version.txt` on
-   that commit.
+The engineer who ran Prepare release and will run the deploy approves and
+merges the release PR. The reviewer lottery skips release PRs.
 
-   The `deploy/prod/<timestamp>` tags created by the deploy pipeline are deploy
-   markers, not releases. Don't use them as the release tag.
-3. **Title**: `v<version>`, optionally with a short summary of the deploy.
-4. **Description**: paste the will-deploy output (with any edits from step 3),
-   with the release tier (MAJOR / MINOR / PATCH) on the first line. GitHub's
-   Markdown renderer handles the Jira and PR links the script emits.
-5. Leave "Set as the latest release" checked.
-6. Click **Publish release**.
+When the PR merges, Publish release creates the `v<version>` tag on the merge
+commit and publishes the GitHub release, using the `CHANGELOG.md` entry as the
+body. Its first line is the version bump. If it fails, fix the cause and re-run
+**Publish release** from the **Actions** tab with the merge commit as the ref.
+Re-running updates the existing release rather than creating a second one.
 
-## 5. Notify teams
+The `deploy/prod/<timestamp>` tags created by the deploy pipeline are deploy
+markers, not releases.
+
+## Manual fallback
+
+If the workflows are unavailable, run `bin/will-deploy` from the `app/`
+directory on an up-to-date `main` in a new branch. It prompts for each commit's
+category and the version bump, updates the same files, and copies the deploy
+message to your clipboard. Open the release PR yourself. After it merges, create
+the release at <https://github.com/CMS-Enterprise/emmy-app/releases/new> with a
+`v<version>` tag on the merge commit and the `CHANGELOG.md` entry as the body,
+or run Publish release.
+
+## 6. Notify teams
 Send a message to the appropriate channels with a link to this week's release PR, and request a freeze on all merges to main.
 
-## 6. Smoke test
+## 7. Smoke test
 Merge the release PR before smoke testing, triggering the automatic `dev` deployment. Then, wait for `verify-demo` to show the release SHA, so that you can smoke test that SHA.
 
-## 7. Deploy!
+## 8. Deploy!
 With smoke tests complete, you can deploy to demo, prod, and CMS deploys, all using the same SHA
 
-## 8. Notify of a succesful deployment
+## 9. Notify of a succesful deployment
 Let the team know that deployments are complete and the code freeze can end.
 
-## 9. Notify states on a MAJOR release
+## 10. Notify states on a MAJOR release
 
 MAJOR means a state's training materials or integration may no longer match the
 application. Send the notification with before/after screenshots and enough lead

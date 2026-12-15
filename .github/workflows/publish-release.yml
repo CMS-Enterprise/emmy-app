@@ -1,0 +1,55 @@
+name: Publish release
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ app/version.txt ]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit on main to publish the release from"
+        required: true
+        default: main
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    name: Publish GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read the version and release notes
+        id: release
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "::error::$(git rev-parse HEAD) is not on main."
+            exit 1
+          }
+          version=$(tr -d '[:space:]' < app/version.txt)
+          ruby -r ./app/lib/release_notes \
+            -e 'print ReleaseNotes.extract_changelog_section(File.read("CHANGELOG.md"), ARGV.fetch(0))' \
+            "$version" > "$RUNNER_TEMP/release-notes.md"
+          {
+            echo "version=$version"
+            echo "sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag and GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.release.outputs.version }}
+          target_commitish: ${{ steps.release.outputs.sha }}
+          name: v${{ steps.release.outputs.version }}
+          body_path: ${{ runner.temp }}/release-notes.md
+          make_latest: "true"

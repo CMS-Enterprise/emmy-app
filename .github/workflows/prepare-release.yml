@@ -1,0 +1,137 @@
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump (see docs/versioning.md)"
+        required: true
+        default: minor
+        type: choice
+        options:
+          - major
+          - minor
+          - patch
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  prepare-release:
+    name: Prepare release PR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run Prepare release from main, not ${GITHUB_REF_NAME}."
+          exit 1
+
+      - name: Require no open release PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json number,headRefName \
+            --jq '[.[] | select(.headRefName | startswith("release/v")) | .number] | first // empty')
+          if [ -n "$existing" ]; then
+            echo "::error::Release PR #${existing} is already open. Merge or close it first."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate release notes and bump the version
+        id: release
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          if ! bin/will-deploy --non-interactive --bump "$BUMP" \
+              --output "$RUNNER_TEMP/deploy-message.md" > /dev/null 2> "$RUNNER_TEMP/errors.txt"; then
+            cat "$RUNNER_TEMP/errors.txt" >&2
+            {
+              echo "## Release not prepared"
+              echo
+              cat "$RUNNER_TEMP/errors.txt"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "version=$(tr -d '[:space:]' < version.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Write the deploy message and PR body
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          BUMP: ${{ inputs.bump }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          fence='```'
+          {
+            echo "## Deploy message for Slack"
+            echo
+            echo "$fence"
+            cat "$RUNNER_TEMP/deploy-message.md"
+            echo "$fence"
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "Release v${VERSION} (${BUMP^^}), prepared by ${ACTOR} with the Prepare release workflow."
+            echo
+            echo "> [!WARNING]"
+            echo "> Merging creates the public v${VERSION} GitHub release from this PR's CHANGELOG.md entry."
+            echo "> Check that entry for internal-only jargon, customer or partner names that shouldn't be"
+            echo "> disclosed, joke titles, or non-public security details, and edit CHANGELOG.md here if needed."
+            echo
+            echo "## Deploy message"
+            echo
+            echo "$fence"
+            cat "$RUNNER_TEMP/deploy-message.md"
+            echo "$fence"
+            echo
+            echo "## AI Usage"
+            echo "- [ ] USED_AI: I attest that I have read, understood, and take ownership of all AI-generated code in this PR."
+            echo "- [x] NO_AI: I did not use AI."
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      - name: Open the release PR
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          add-paths: |
+            app/version.txt
+            code.json
+            CHANGELOG.md
+          branch: release/v${{ steps.release.outputs.version }}
+          base: main
+          title: Release v${{ steps.release.outputs.version }}
+          commit-message: Release v${{ steps.release.outputs.version }}
+          labels: "release: skip"
+          reviewers: ${{ github.actor }}
+          body-path: ${{ runner.temp }}/pr-body.md
+
+      - name: Mark the release label check as passed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state=success \
+            -f context=release-label \
+            -f description="Release PRs are labeled release: skip"
+
+      - name: Link the release PR
+        env:
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          {
+            echo
+            echo "Release PR: ${PR_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"
