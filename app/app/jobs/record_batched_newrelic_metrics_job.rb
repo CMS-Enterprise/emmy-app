@@ -2,8 +2,15 @@ class RecordBatchedNewrelicMetricsJob < ApplicationJob
   queue_as :default
 
   def perform
-    NewRelic::Agent.record_metric("Custom/SolidQueue/PendingJobs", SolidQueue::ReadyExecution.count)
-    NewRelic::Agent.record_metric("Custom/SolidQueue/FailedJobs", SolidQueue::FailedExecution.count)
-    NewRelic::Agent.record_metric("Custom/SolidQueue/ClaimedJobs", SolidQueue::ClaimedExecution.count)
+    counts = {
+      "PendingJobs" => SolidQueue::ReadyExecution.count,
+      "FailedJobs" => SolidQueue::FailedExecution.count,
+      "ClaimedJobs" => SolidQueue::ClaimedExecution.count
+    }
+
+    counts.each do |name, count|
+      NewRelic::Agent.record_metric("Custom/SolidQueue/#{name}", count)
+      DatadogMetrics.gauge("solid_queue.#{name.underscore}", count)
+    end
   end
 end

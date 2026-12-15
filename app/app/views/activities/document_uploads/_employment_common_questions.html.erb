@@ -1,0 +1,41 @@
+<% agency_name = agency_translation("shared.agency_full_name") %>
+<% tracking_page = "employment_document_upload" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "employment-document-upload-questions-heading") do %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "why_upload_documents") do |accordion| %>
+    <% accordion.with_title { t(".why_upload_documents.title") } %>
+    <% accordion.with_accordion_item { t(".why_upload_documents.body", agency_name: agency_name) } %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "missing_documents") do |accordion| %>
+    <% accordion.with_title { t(".missing_documents.title") } %>
+    <% accordion.with_body do %>
+      <p><%= t(".missing_documents.intro") %></p>
+      <ul class="usa-list">
+        <li><%= t(".missing_documents.submit_later", agency_name: agency_name) %></li>
+        <li><%= t(".missing_documents.return_with_documents") %></li>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "upload_troubleshooting") do |accordion| %>
+    <% accordion.with_title { t(".upload_troubleshooting.title") } %>
+    <% accordion.with_body do %>
+      <p><%= t(".upload_troubleshooting.intro") %></p>
+      <ul class="usa-list">
+        <li>
+          <strong><%= t(".upload_troubleshooting.file_size.label") %></strong>
+          <%= t(".upload_troubleshooting.file_size.body", limit: upload_size_limit) %>
+        </li>
+        <li>
+          <strong><%= t(".upload_troubleshooting.file_type.label") %></strong>
+          <%= t(".upload_troubleshooting.file_type.body", types: upload_allowed_types_sentence) %>
+        </li>
+        <li>
+          <strong><%= t(".upload_troubleshooting.file_encryption.label") %></strong>
+          <%= t(".upload_troubleshooting.file_encryption.body") %>
+        </li>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>

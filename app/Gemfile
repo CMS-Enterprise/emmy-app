@@ -60,6 +60,7 @@ gem "faker", "~> 3.8"
 # gem "sassc-rails"
 
 gem "datadog", "~> 2.49", require: false
+gem "dogstatsd-ruby", "~> 5.7", require: false
 gem "mixpanel-ruby"
 gem "newrelic_rpm"
 gem "rails_semantic_logger", require: false

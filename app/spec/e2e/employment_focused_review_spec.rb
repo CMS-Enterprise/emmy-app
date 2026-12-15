@@ -59,12 +59,14 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       page,
       title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking")
     )
-    within("#document-upload-purpose") do
-      reason = I18n.t("activities.document_uploads.upload_guidance.why_upload_description", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+    within("#employment-document-upload-why-upload-documents") do
+      question_key = "activities.document_uploads.employment_common_questions.why_upload_documents"
+      title = I18n.t("#{question_key}.title")
+      reason = I18n.t("#{question_key}.body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
       expect(page).to have_no_text(reason)
-      click_button I18n.t("activities.document_uploads.upload_guidance.why_upload")
+      click_button title
       expect(page).to have_text(reason)
-      click_button I18n.t("activities.document_uploads.upload_guidance.why_upload")
+      click_button title
       expect(page).to have_no_text(reason)
     end
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
