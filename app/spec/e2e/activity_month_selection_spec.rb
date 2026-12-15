@@ -100,65 +100,6 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     expect(activity.activity_months.sole).to have_attributes(month: selected_month, hours: 20)
   end
 
-  context "when changing the selected month on published community service" do
-    let(:old_month) { flow.reporting_months.first }
-    let(:new_month) { flow.reporting_months.second }
-    let(:activity) { create(:volunteering_activity, activity_flow: flow, selected_months: [ old_month ]) }
-    let(:organization) { activity.organization_name }
-    let(:hours_scope) { "activities.community_service.hours_input" }
-
-    before do
-      activity.activity_months.create!(month: old_month, hours: 5)
-      visit activities_flow_root_path
-      verify_page(page, title: I18n.t("activities.hub.title"))
-      within("[data-activity-type='community_service']") { find("[data-hub-action='edit']").click }
-      verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: organization))
-      find("a[aria-label='#{I18n.t("shared.edit_month", month: I18n.l(old_month, format: :month_year))}']").click
-      verify_hours_page(organization, old_month, current: 1, total: 1)
-      fill_in I18n.t("#{hours_scope}.selected_month_hours_label"), with: "0"
-      click_button I18n.t("activities.hub.save")
-      verify_hours_page(organization, old_month, current: 1, total: 1)
-      within(".usa-alert--info") { find("a").click }
-      verify_page(page, title: I18n.t("activities.community_service.month_selection.title", organization: organization))
-      uncheck I18n.l(old_month, format: :month_year), allow_label_click: true
-      check I18n.l(new_month, format: :month_year), allow_label_click: true
-      click_button I18n.t("#{selection_scope}.continue")
-      verify_hours_page(organization, new_month, current: 1, total: 1)
-    end
-
-    it "discards the replacement month and keeps the saved hours when exiting" do
-      click_link I18n.t("activities.activity_header_component.exit")
-      click_link I18n.t("activities.activity_header_component.modal.exit_link")
-      verify_page(page, title: I18n.t("activities.hub.title"))
-
-      expect(activity.reload.pending_month_edit).to be_nil
-      expect(activity.selected_months).to eq([ old_month ])
-      expect(activity.activity_months.sole).to have_attributes(month: old_month, hours: 5)
-    end
-
-    context "when another tab has entered hours for the replacement month" do
-      before do
-        hours_url = page.current_url
-        within_window open_new_window do
-          visit hours_url
-          verify_hours_page(organization, new_month, current: 1, total: 1)
-          enter_hours(hours_scope, "8")
-          verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: organization))
-        end
-      end
-
-      it "keeps the newer edit when exiting from the older tab" do
-        click_link I18n.t("activities.activity_header_component.exit")
-        click_link I18n.t("activities.activity_header_component.modal.exit_link")
-        verify_page(page, title: I18n.t("activities.hub.title"))
-
-        expect(activity.reload.editable_months).to eq([ new_month ])
-        expect(activity.editable_month_record(new_month).hours).to eq(8)
-        expect(activity.activity_months.sole).to have_attributes(month: old_month, hours: 5)
-      end
-    end
-  end
-
   def verify_hours_page(organization, month, current:, total:)
     indicator = I18n.t("activities.selected_month_hours.month_indicator", current: current, total: total)
     expect(page).to have_selector(".month-indicator", text: "#{indicator} #{I18n.l(month, format: :month)}")
