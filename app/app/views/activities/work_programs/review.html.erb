@@ -115,17 +115,15 @@
   <% end %>
 <% end %>
 
-<% if @work_program_activity.document_uploads.any? %>
-  <%= render DocumentUploadsComponent.new(
-    documents: @work_program_activity.document_uploads.map { |a| { filename: a.filename.to_s } },
-    edit_path: new_activities_flow_work_program_document_upload_path(
-      work_program_id: @work_program_activity,
-      from_review: 1,
-      from_edit: params[:from_edit].presence
-    ),
-    full_width: true
-  ) %>
-<% end %>
+<%= render DocumentUploadsComponent.new(
+  documents: @work_program_activity.document_uploads.map { |a| { filename: a.filename.to_s } },
+  edit_path: new_activities_flow_work_program_document_upload_path(
+    work_program_id: @work_program_activity,
+    from_review: 1,
+    from_edit: params[:from_edit].presence
+  ),
+  full_width: true
+) %>
 
 <%= form_with model: @work_program_activity,
       url: save_review_activities_flow_work_program_path(id: @work_program_activity, from_edit: params[:from_edit].presence),

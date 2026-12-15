@@ -243,10 +243,14 @@ RSpec.describe Activities::VolunteeringController, type: :controller do
     end
 
     context "without uploaded documents" do
-      it "does not render the uploaded documents heading" do
-        get :review, params: { id: volunteering_activity.id }
+      it "renders the empty documents section with an edit link" do
+        get :review, params: { id: volunteering_activity.id, from_edit: 1 }
 
-        expect(response.body).not_to include(I18n.t("activities.document_uploads.heading", document_count: 0))
+        documents = Capybara.string(response.body).find(".document-uploads")
+        expect(documents).to have_selector("h2", text: I18n.t("activities.document_uploads.heading_empty"), exact_text: true)
+        expect(documents).to have_text(I18n.t("activities.document_uploads.empty_state"))
+        expect(documents).to have_link(I18n.t("activities.hub.edit"),
+          href: new_activities_flow_community_service_document_upload_path(community_service_id: volunteering_activity, from_review: 1, from_edit: 1))
       end
     end
   end
