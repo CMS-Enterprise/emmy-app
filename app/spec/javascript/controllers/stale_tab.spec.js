@@ -43,9 +43,9 @@ describe("StaleTabController", () => {
     expect(Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab")
   })
 
-  it("does not redirect itself when forceSync is set, even if an older flow id was already in localStorage", async () => {
+  it("claims ownership on load regardless of what was already in localStorage, covering any server-authorized flow transition", async () => {
     localStorage.setItem("emmyActiveFlowId", "456")
-    await renderBody("123", { forceSync: true })
+    await renderBody("123")
 
     expect(Turbo.visit).not.toHaveBeenCalled()
     expect(localStorage.getItem("emmyActiveFlowId")).toBe("123")
@@ -58,6 +58,17 @@ describe("StaleTabController", () => {
     otherTabChannel.postMessage("456")
 
     await vi.waitFor(() => expect(Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab"))
+    otherTabChannel.close()
+  })
+
+  it("does not redirect itself when it receives its own broadcast echo", async () => {
+    await renderBody("123")
+
+    const otherTabChannel = new BroadcastChannel("emmy-stale-tab")
+    otherTabChannel.postMessage("123")
+
+    await tick()
+    expect(Turbo.visit).not.toHaveBeenCalled()
     otherTabChannel.close()
   })
 })
