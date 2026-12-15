@@ -24,14 +24,12 @@ class DocumentUploadsComponent < ViewComponent::Base
   end
 
   def heading_text
+    return I18n.t("activities.document_uploads.heading_empty") if documents.empty?
+
     # i18n-tasks-use t('activities.document_uploads.heading')
     # i18n-tasks-use t('activities.document_uploads.heading_previous')
     key = @previously_uploaded ? "activities.document_uploads.heading_previous" : "activities.document_uploads.heading"
     I18n.t(key, document_count: documents.count)
-  end
-
-  def show_remove_file?
-    @show_remove_file
   end
 
   def edit_label
@@ -40,21 +38,5 @@ class DocumentUploadsComponent < ViewComponent::Base
 
   def aria_edit_label
     @edit_label || I18n.t("activities.document_uploads.edit")
-  end
-
-  def filename_for(document)
-    document.fetch(:filename)
-  end
-
-  def remove_path_for(document)
-    document[:remove_path]
-  end
-
-  def icon_path
-    helpers.uswds_sprite_icon_href("file_present")
-  end
-
-  def pdf_icon_path
-    helpers.pdf_asset_data_uri("@uswds/uswds/dist/img/usa-icons/file_present.svg")
   end
 end

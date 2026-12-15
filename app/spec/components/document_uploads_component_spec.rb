@@ -7,6 +7,21 @@ RSpec.describe DocumentUploadsComponent, type: :component do
     allow_any_instance_of(described_class).to receive(:asset_path).and_return("/assets/sprite.svg")
   end
 
+  context "without uploaded documents" do
+    let(:rendered) { render_inline(described_class.new(documents: [], edit_path: "/documents/new")) }
+
+    it "renders the heading and empty state without a file list" do
+      expect(rendered).to have_selector("h2", text: I18n.t("activities.document_uploads.heading_empty"), exact_text: true)
+      expect(rendered).to have_text(I18n.t("activities.document_uploads.empty_state"))
+      expect(rendered).to have_no_selector("ul")
+    end
+
+    it "provides an accessible edit link to upload documents" do
+      expect(rendered).to have_link(I18n.t("activities.hub.edit"), href: "/documents/new")
+      expect(rendered).to have_selector("a[aria-label='#{I18n.t('activities.document_uploads.edit')}']")
+    end
+  end
+
   it "renders the uploaded documents heading, icon, and filenames" do
     result = render_inline(
       described_class.new(documents: [
@@ -18,6 +33,7 @@ RSpec.describe DocumentUploadsComponent, type: :component do
     expect(result).to have_text("Uploaded documents (2)")
     expect(result).to have_text("verification.pdf")
     expect(result).to have_text("paystub.jpg")
+    expect(result).to have_no_text(I18n.t("activities.document_uploads.empty_state"))
     expect(result).to have_element(:use, href: /.svg#file_present/)
     expect(result).not_to have_text("Remove file")
   end

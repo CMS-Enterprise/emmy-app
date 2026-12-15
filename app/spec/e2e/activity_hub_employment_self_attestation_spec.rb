@@ -156,8 +156,7 @@ RSpec.describe "e2e Employment self-attestation review flow", :js, type: :featur
     # Document upload page
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Gainesville Wrecking"),
-      skip_axe_rules: %w[heading-order]
+      title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking")
     )
     take_percy_snapshot("Document upload - self-attested employment")
     click_button I18n.t("activities.document_uploads.new.continue")

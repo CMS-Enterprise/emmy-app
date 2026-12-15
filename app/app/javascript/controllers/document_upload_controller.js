@@ -3,12 +3,16 @@ import CSRF from "../utilities/csrf"
 import fileChecksum from "../utilities/file_checksum"
 import { trackUserAction } from "../utilities/api"
 
+class InvalidFileError extends Error {}
+
 export default class extends Controller {
   static targets = [
     "input",
     "listSection",
+    "itemTemplate",
     "list",
     "listHeading",
+    "savedItem",
     "error",
     "signedIds",
     "emptyUploadTrigger",
@@ -20,14 +24,12 @@ export default class extends Controller {
     presignUrl: String,
     maxFileSize: Number,
     allowedTypes: String,
-    headingTemplate: String,
-    removeLabel: String,
-    iconHref: String,
     errorEmpty: String,
     errorTooLarge: String,
     errorUnsupportedType: String,
     errorUploadFailed: String,
     errorMultipleFiles: String,
+    errorMultipleUploadFailed: String,
     errorScanTimedOut: String,
     scanStatusPath: String,
     scanPollInterval: Number,
@@ -41,6 +43,10 @@ export default class extends Controller {
     this.uploading = false
     this.pendingScans = new Set()
     this.trackedRejectedSignedIds = new Set()
+  }
+
+  savedItemTargetDisconnected() {
+    if (this.hasListTarget) this.#refreshList()
   }
 
   confirmEmptyUpload(event) {
@@ -68,7 +74,7 @@ export default class extends Controller {
       .setAttribute("data-opener", this.submitTarget.id)
   }
 
-  async select() {
+  async select(event) {
     if (this.clearing) return
 
     const files = Array.from(this.inputTarget.files)
@@ -88,6 +94,8 @@ export default class extends Controller {
 
     const errorMessage =
       validationMessage && files.length > 1 ? this.errorMultipleFilesValue : validationMessage
+    // USWDS otherwise clears the entire selection and inserts a second error inside the drop zone.
+    if (validationMessage) event.stopImmediatePropagation()
     this.#showError(errorMessage)
 
     if (validFiles.length === 0) {
@@ -108,7 +116,7 @@ export default class extends Controller {
         if (result.status === "fulfilled") {
           this.#record(uploads[index])
           this.pendingScans.add(uploads[index].signed_id)
-          this.#watchScanStatus(uploads[index])
+          this.#watchScanStatus(uploads[index], files.length > 1)
         }
       })
 
@@ -117,8 +125,13 @@ export default class extends Controller {
       const failedUpload = results.find((result) => result.status === "rejected")
       if (failedUpload) throw failedUpload.reason
     } catch (error) {
-      const message = error.message || this.errorUploadFailedValue
-      this.#showError(files.length > 1 ? this.errorMultipleFilesValue : message)
+      if (error instanceof InvalidFileError) {
+        this.#showError(files.length > 1 ? this.errorMultipleFilesValue : error.message)
+      } else {
+        this.#showError(
+          files.length > 1 ? this.errorMultipleUploadFailedValue : this.errorUploadFailedValue
+        )
+      }
     } finally {
       this.#clearInput()
       this.uploading = false
@@ -138,9 +151,12 @@ export default class extends Controller {
   // leaving it there would only delay the same rejection until after the
   // user clicks Continue, with no explanation. Remove it now instead, with a
   // message asking them to retry.
-  async #watchScanStatus(upload) {
+  async #watchScanStatus(upload, multipleFiles) {
     const signedId = upload.signed_id
-    const url = this.scanStatusPathValue.replace("SIGNED_ID_PLACEHOLDER", encodeURIComponent(signedId))
+    const url = this.scanStatusPathValue.replace(
+      "SIGNED_ID_PLACEHOLDER",
+      encodeURIComponent(signedId)
+    )
     const deadline = Date.now() + this.scanTimeoutValue
 
     try {
@@ -153,7 +169,11 @@ export default class extends Controller {
 
             if (body?.status === "rejected") {
               this.#removeUpload(signedId)
-              this.#showError(body.error || this.errorUploadFailedValue)
+              this.#showError(
+                multipleFiles
+                  ? this.errorMultipleFilesValue
+                  : body.error || this.errorUploadFailedValue
+              )
               this.#trackScanRejected(signedId)
               return
             }
@@ -263,7 +283,7 @@ export default class extends Controller {
     const body = await this.#json(response)
 
     if (!response.ok || !body?.uploads) {
-      throw new Error(body?.error || this.errorUploadFailedValue)
+      throw this.#uploadResponseError(body)
     }
 
     return body.uploads
@@ -279,15 +299,21 @@ export default class extends Controller {
     if (!response.ok) {
       if (response.headers.get("content-type")?.includes("application/json")) {
         const body = await this.#json(response)
-        throw new Error(body?.error || this.errorUploadFailedValue)
+        throw this.#uploadResponseError(body)
       }
 
       const code = await this.#s3ErrorCode(response)
 
-      throw new Error(
-        code === "EntityTooLarge" ? this.errorTooLargeValue : this.errorUploadFailedValue
-      )
+      if (code === "EntityTooLarge") throw new InvalidFileError(this.errorTooLargeValue)
+      throw new Error(this.errorUploadFailedValue)
     }
+  }
+
+  #uploadResponseError(body) {
+    if (["empty", "too_large", "unsupported_type"].includes(body?.reason)) {
+      return new InvalidFileError(body.error)
+    }
+    return new Error(this.errorUploadFailedValue)
   }
 
   async #s3ErrorCode(response) {
@@ -310,37 +336,11 @@ export default class extends Controller {
   }
 
   #buildItem(upload) {
-    const item = document.createElement("li")
-    item.className = "document-uploads__item"
+    const item = this.itemTemplateTarget.content.firstElementChild.cloneNode(true)
     item.dataset.signedId = upload.signed_id
-
-    const file = document.createElement("div")
-    file.className = "document-uploads__file"
-
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-    icon.setAttribute("class", "usa-icon document-uploads__icon")
-    icon.setAttribute("aria-hidden", "true")
-    icon.setAttribute("focusable", "false")
-    icon.setAttribute("role", "img")
-
-    const use = document.createElementNS("http://www.w3.org/2000/svg", "use")
-    use.setAttribute("href", this.iconHrefValue)
-    icon.appendChild(use)
-
-    const filename = document.createElement("span")
-    filename.className = "document-uploads__filename"
-    filename.textContent = upload.filename
-
-    file.append(icon, filename)
-
-    const remove = document.createElement("button")
-    remove.type = "button"
-    remove.className = "usa-button usa-button--unstyled margin-0 document-uploads__remove-link"
-    remove.dataset.action = "document-upload#remove"
-    remove.textContent = this.removeLabelValue
-    remove.setAttribute("aria-label", `${this.removeLabelValue} ${upload.filename}`)
-
-    item.append(file, remove)
+    item.querySelector(".document-uploads__filename").textContent = upload.filename
+    const remove = item.querySelector("button")
+    remove.setAttribute("aria-label", `${remove.textContent.trim()} ${upload.filename}`)
 
     return item
   }
@@ -349,7 +349,10 @@ export default class extends Controller {
     const count = this.listTarget.children.length
 
     this.listSectionTarget.hidden = count === 0
-    this.listHeadingTarget.textContent = this.headingTemplateValue.replace("%{count}", count)
+    this.listHeadingTarget.textContent = this.listHeadingTarget.dataset.headingTemplate.replace(
+      "%{count}",
+      count
+    )
   }
 
   async #json(response) {
@@ -363,6 +366,7 @@ export default class extends Controller {
   #showError(message) {
     this.errorTarget.textContent = message || ""
     this.errorTarget.hidden = !message
+    this.inputTarget.setAttribute("aria-invalid", String(Boolean(message)))
   }
 
   #clearInput() {
