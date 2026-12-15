@@ -94,12 +94,19 @@ RSpec.describe "Editing saved activity months", type: :request do
 
     it "discards staged employment hours and income and preserves the saved row" do
       expect(activity.reload.editable_month_record(new_month)).to have_attributes(hours: 7.5, gross_income: 200.25)
-      delete discard_path
+      delete discard_path, params: { month_edit_revision: activity.month_edit_revision }
 
       expect(response).to redirect_to(activities_flow_root_path)
       expect(activity.reload.pending_month_edit).to be_nil
       expect(activity.selected_months).to eq([ old_month ])
       expect(activity.activity_months.sole).to have_attributes(month: old_month, hours: 5, gross_income: 124.56)
+    end
+
+    it "keeps staged employment values when the discard request has no revision" do
+      delete discard_path
+
+      expect(response).to redirect_to(activities_flow_root_path)
+      expect(activity.reload.editable_month_record(new_month)).to have_attributes(hours: 7.5, gross_income: 200.25)
     end
 
     it "saves the replacement employment hours and income together" do

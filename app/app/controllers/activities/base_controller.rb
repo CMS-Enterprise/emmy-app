@@ -36,7 +36,11 @@ class Activities::BaseController < FlowController
   def discard_month_edit_path(activity)
     return unless activity.respond_to?(:month_edit_revision) && activity.month_edit_revision
 
-    activities_flow_month_edit_path(activity_type: activity.class.activity_type, activity_id: activity.id)
+    activities_flow_month_edit_path(
+      activity_type: activity.class.activity_type,
+      activity_id: activity.id,
+      month_edit_revision: activity.month_edit_revision
+    )
   end
 
   def with_current_month_edit(activity)

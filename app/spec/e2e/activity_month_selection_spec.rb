@@ -135,6 +135,28 @@ RSpec.describe "Activity month selection", :js, type: :feature do
       expect(activity.selected_months).to eq([ old_month ])
       expect(activity.activity_months.sole).to have_attributes(month: old_month, hours: 5)
     end
+
+    context "when another tab has entered hours for the replacement month" do
+      before do
+        hours_url = page.current_url
+        within_window open_new_window do
+          visit hours_url
+          verify_hours_page(organization, new_month, current: 1, total: 1)
+          enter_hours(hours_scope, "8")
+          verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: organization))
+        end
+      end
+
+      it "keeps the newer edit when exiting from the older tab" do
+        click_link I18n.t("activities.activity_header_component.exit")
+        click_link I18n.t("activities.activity_header_component.modal.exit_link")
+        verify_page(page, title: I18n.t("activities.hub.title"))
+
+        expect(activity.reload.editable_months).to eq([ new_month ])
+        expect(activity.editable_month_record(new_month).hours).to eq(8)
+        expect(activity.activity_months.sole).to have_attributes(month: old_month, hours: 5)
+      end
+    end
   end
 
   def verify_hours_page(organization, month, current:, total:)

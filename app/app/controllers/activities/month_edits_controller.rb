@@ -10,7 +10,10 @@ class Activities::MonthEditsController < Activities::BaseController
     raise ActiveRecord::RecordNotFound unless association
 
     activity = @flow.public_send(association).find(params[:activity_id])
-    activity.with_lock { activity.discard_month_edit! }
+    revision = params[:month_edit_revision].presence
+    activity.with_lock do
+      activity.discard_month_edit! if revision && activity.month_edit_revision == revision
+    end
     redirect_to activities_flow_root_path, status: :see_other
   end
 end
