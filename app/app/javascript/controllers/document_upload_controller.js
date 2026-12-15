@@ -3,6 +3,8 @@ import CSRF from "../utilities/csrf"
 import fileChecksum from "../utilities/file_checksum"
 import { trackUserAction } from "../utilities/api"
 
+class InvalidFileError extends Error {}
+
 export default class extends Controller {
   static targets = [
     "input",
@@ -27,6 +29,7 @@ export default class extends Controller {
     errorUnsupportedType: String,
     errorUploadFailed: String,
     errorMultipleFiles: String,
+    errorMultipleUploadFailed: String,
     errorScanTimedOut: String,
     scanStatusPath: String,
     scanPollInterval: Number,
@@ -71,7 +74,7 @@ export default class extends Controller {
       .setAttribute("data-opener", this.submitTarget.id)
   }
 
-  async select() {
+  async select(event) {
     if (this.clearing) return
 
     const files = Array.from(this.inputTarget.files)
@@ -91,6 +94,8 @@ export default class extends Controller {
 
     const errorMessage =
       validationMessage && files.length > 1 ? this.errorMultipleFilesValue : validationMessage
+    // USWDS otherwise clears the entire selection and inserts a second error inside the drop zone.
+    if (validationMessage) event.stopImmediatePropagation()
     this.#showError(errorMessage)
 
     if (validFiles.length === 0) {
@@ -111,7 +116,7 @@ export default class extends Controller {
         if (result.status === "fulfilled") {
           this.#record(uploads[index])
           this.pendingScans.add(uploads[index].signed_id)
-          this.#watchScanStatus(uploads[index])
+          this.#watchScanStatus(uploads[index], files.length > 1)
         }
       })
 
@@ -120,8 +125,13 @@ export default class extends Controller {
       const failedUpload = results.find((result) => result.status === "rejected")
       if (failedUpload) throw failedUpload.reason
     } catch (error) {
-      const message = error.message || this.errorUploadFailedValue
-      this.#showError(files.length > 1 ? this.errorMultipleFilesValue : message)
+      if (error instanceof InvalidFileError) {
+        this.#showError(files.length > 1 ? this.errorMultipleFilesValue : error.message)
+      } else {
+        this.#showError(
+          files.length > 1 ? this.errorMultipleUploadFailedValue : this.errorUploadFailedValue
+        )
+      }
     } finally {
       this.#clearInput()
       this.uploading = false
@@ -141,7 +151,7 @@ export default class extends Controller {
   // leaving it there would only delay the same rejection until after the
   // user clicks Continue, with no explanation. Remove it now instead, with a
   // message asking them to retry.
-  async #watchScanStatus(upload) {
+  async #watchScanStatus(upload, multipleFiles) {
     const signedId = upload.signed_id
     const url = this.scanStatusPathValue.replace(
       "SIGNED_ID_PLACEHOLDER",
@@ -159,7 +169,11 @@ export default class extends Controller {
 
             if (body?.status === "rejected") {
               this.#removeUpload(signedId)
-              this.#showError(body.error || this.errorUploadFailedValue)
+              this.#showError(
+                multipleFiles
+                  ? this.errorMultipleFilesValue
+                  : body.error || this.errorUploadFailedValue
+              )
               this.#trackScanRejected(signedId)
               return
             }
@@ -269,7 +283,7 @@ export default class extends Controller {
     const body = await this.#json(response)
 
     if (!response.ok || !body?.uploads) {
-      throw new Error(body?.error || this.errorUploadFailedValue)
+      throw this.#uploadResponseError(body)
     }
 
     return body.uploads
@@ -285,15 +299,21 @@ export default class extends Controller {
     if (!response.ok) {
       if (response.headers.get("content-type")?.includes("application/json")) {
         const body = await this.#json(response)
-        throw new Error(body?.error || this.errorUploadFailedValue)
+        throw this.#uploadResponseError(body)
       }
 
       const code = await this.#s3ErrorCode(response)
 
-      throw new Error(
-        code === "EntityTooLarge" ? this.errorTooLargeValue : this.errorUploadFailedValue
-      )
+      if (code === "EntityTooLarge") throw new InvalidFileError(this.errorTooLargeValue)
+      throw new Error(this.errorUploadFailedValue)
     }
+  }
+
+  #uploadResponseError(body) {
+    if (["empty", "too_large", "unsupported_type"].includes(body?.reason)) {
+      return new InvalidFileError(body.error)
+    }
+    return new Error(this.errorUploadFailedValue)
   }
 
   async #s3ErrorCode(response) {
@@ -346,6 +366,7 @@ export default class extends Controller {
   #showError(message) {
     this.errorTarget.textContent = message || ""
     this.errorTarget.hidden = !message
+    this.inputTarget.setAttribute("aria-invalid", String(Boolean(message)))
   }
 
   #clearInput() {

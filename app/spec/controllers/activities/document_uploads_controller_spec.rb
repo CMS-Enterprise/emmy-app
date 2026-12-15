@@ -38,6 +38,69 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     allow_any_instance_of(LinkWithIconComponent).to receive(:asset_path).and_return("/assets/sprite.svg")
   end
 
+  describe "back navigation when editing documents from review" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow) }
+    let(:upload_params) { { employment_id: activity.id } }
+    let(:navigation_params) { { from_review: 1, from_edit: 1 } }
+    let(:rendered) { Capybara.string(response.body) }
+
+    before { get :new, params: upload_params.merge(navigation_params) }
+
+    it "returns to the employment review with the hub edit context" do
+      expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+        href: review_activities_flow_income_employment_path(id: activity, from_edit: 1))
+    end
+
+    context "without a hub edit context" do
+      let(:navigation_params) { { from_review: 1 } }
+
+      it "returns to review without adding a hub edit context" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_income_employment_path(id: activity))
+      end
+    end
+
+    context "with unpaid work" do
+      let(:unpaid_work_only) { true }
+      let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+
+      it "returns to the unpaid work review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_income_employment_path(id: activity, from_edit: 1))
+      end
+    end
+
+    context "with community service" do
+      let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { community_service_id: activity.id } }
+
+      it "returns to the community service review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_community_service_path(id: activity, from_edit: 1))
+      end
+    end
+
+    context "with a work program" do
+      let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { work_program_id: activity.id } }
+
+      it "returns to the work program review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_work_program_path(id: activity, from_edit: 1))
+      end
+    end
+
+    context "with validated education" do
+      let(:activity) { create(:education_activity, activity_flow: activity_flow, data_source: :validated) }
+      let(:upload_params) { { education_id: activity.id } }
+
+      it "returns to the education review" do
+        expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
+          href: review_activities_flow_education_path(id: activity, from_edit: 1))
+      end
+    end
+  end
+
   describe "empty upload confirmation" do
     let(:activity) { create(:work_program_activity, activity_flow: activity_flow) }
     let(:rendered) { Capybara.string(response.body) }
@@ -207,11 +270,14 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       upload_form = rendered.find("form[data-controller='document-upload']", visible: :all)
       expect(upload_form).to have_selector("h2:not(.usa-sr-only)", text: I18n.t("activities.document_uploads.new.input_label"))
       ordered_elements = upload_form.all(
-        "[data-document-upload-target='listSection'], input[type='file']",
+        "[data-document-upload-target='listSection'], .usa-hint, [role='alert'], input[type='file']",
         visible: :all
       )
-      expect(ordered_elements.map { |element| element[:"data-document-upload-target"] })
-        .to eq([ "input", "listSection" ])
+      hint, error, input, list = ordered_elements
+      expect(error[:"data-document-upload-target"]).to eq("error")
+      expect(input[:"aria-describedby"].split).to contain_exactly(hint[:id], error[:id])
+      expect(input[:"data-action"]).to include("change->document-upload#select:capture")
+      expect(list[:"data-document-upload-target"]).to eq("listSection")
       expect(upload_form[:"data-document-upload-error-empty-value"])
         .to eq(I18n.t("activities.document_uploads.new.errors.empty"))
       expect(upload_form[:"data-document-upload-error-multiple-files-value"])
@@ -363,9 +429,9 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       context "when editing from review" do
         let(:navigation_params) { { from_review: 1, from_edit: 1 } }
 
-        it "preserves review and hub navigation in the back link" do
+        it "links back to review and preserves the hub edit context" do
           expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
-            href: edit_activities_flow_education_add_your_term_path(education_id: education_activity, from_review: 1, from_edit: 1))
+            href: review_activities_flow_education_path(id: education_activity, from_edit: 1))
         end
 
         it "preserves review and hub navigation when saving uploads" do
@@ -385,6 +451,13 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       context "when validated" do
         let(:data_source) { :validated }
+        let(:education_activity) { create(:education_activity, activity_flow: activity_flow, data_source: data_source, school_name: nil) }
+
+        it "uses the generic upload heading when the school name is stored on NSC terms" do
+          create(:nsc_enrollment_term, education_activity: education_activity, school_name: "Test University")
+
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title_generic"), exact_text: true)
+        end
 
         it "links back to the hub" do
           expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"), href: activities_flow_root_path)
@@ -447,10 +520,9 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         context "when editing from review" do
           let(:navigation_params) { { from_review: 1, from_edit: 1 } }
 
-          it "preserves the review and edit context" do
+          it "links back to review and preserves the hub edit context" do
             expect(rendered).to have_link(I18n.t("activities.activity_header_component.back"),
-              href: edit_activities_flow_education_term_credit_hour_path(
-                education_id: education_activity, id: 0, from_review: 1, from_edit: 1))
+              href: review_activities_flow_education_path(id: education_activity, from_edit: 1))
           end
         end
       end
@@ -828,7 +900,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       before do
         allow(DocumentScanStatusService).to receive(:call)
-          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::REJECTED, "encrypted"))
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::REJECTED, "UNSUPPORTED"))
       end
 
       it "purges the rejected upload and re-renders with an error" do
@@ -840,8 +912,26 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         }.not_to change(ActiveStorage::Blob, :count)
 
         expect(response).to render_template(:new)
-        expect(flash.now[:alert]).to include("encrypted.pdf")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.unsupported"))
         expect(volunteering_activity.reload.document_uploads).to be_empty
+      end
+
+      it "keeps the clean document and shows the multi-file error for a mixed submission" do
+        clean = ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("%PDF-1.4"), filename: "clean.pdf", content_type: "application/pdf",
+          service_name: PresignedUploadService::SERVICE_NAME
+        )
+        allow(DocumentScanStatusService).to receive(:call).with(clean)
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::CLEAN))
+
+        post :create, params: {
+          community_service_id: volunteering_activity.id,
+          activity: { document_uploads: [ blob.signed_id, clean.signed_id ] }
+        }
+
+        expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.multiple_files"))
+        expect(volunteering_activity.reload.document_uploads.blobs).to contain_exactly(clean)
       end
 
       context "scan rejection tracking" do
@@ -1113,6 +1203,12 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
     context "when an attached document's scan is still pending at submission" do
       let(:volunteering_activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:clean_blob) do
+        ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("%PDF-1.4"), filename: "clean.pdf", content_type: "application/pdf",
+          service_name: PresignedUploadService::SERVICE_NAME
+        )
+      end
       let(:blob) do
         ActiveStorage::Blob.create_and_upload!(
           io: StringIO.new("%PDF-1.4"),
@@ -1125,19 +1221,20 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       before do
         allow(DocumentScanStatusService).to receive(:call)
           .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::PENDING, nil))
+        allow(DocumentScanStatusService).to receive(:call).with(clean_blob)
+          .and_return(DocumentScanStatusService::Result.new(DocumentScanStatusService::CLEAN))
       end
 
-      it "purges the unresolved upload and re-renders with an error, same as a rejection" do
-        expect {
-          post :create, params: {
-            community_service_id: volunteering_activity.id,
-            activity: { document_uploads: [ blob.signed_id ] }
-          }
-        }.not_to change(ActiveStorage::Blob, :count)
+      it "keeps clean files and shows retry guidance for the pending scan" do
+        post :create, params: {
+          community_service_id: volunteering_activity.id,
+          activity: { document_uploads: [ blob.signed_id, clean_blob.signed_id ] }
+        }
 
         expect(response).to render_template(:new)
-        expect(flash.now[:alert]).to include("still-scanning.pdf")
-        expect(volunteering_activity.reload.document_uploads).to be_empty
+        expect(Capybara.string(response.body)).to have_selector("[role='alert']", text: I18n.t("activities.document_uploads.new.errors.scan_timed_out"))
+        expect(volunteering_activity.reload.document_uploads.blobs).to contain_exactly(clean_blob)
+        expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
       end
     end
   end
