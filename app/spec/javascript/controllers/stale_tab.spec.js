@@ -36,13 +36,6 @@ describe("StaleTabController", () => {
     expect(Turbo.visit).not.toHaveBeenCalled()
   })
 
-  it("redirects when an older flow id was already in localStorage and forceSync is not set", async () => {
-    localStorage.setItem("emmyActiveFlowId", "456")
-    await renderBody("123")
-
-    expect(Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab")
-  })
-
   it("claims ownership on load regardless of what was already in localStorage, covering any server-authorized flow transition", async () => {
     localStorage.setItem("emmyActiveFlowId", "456")
     await renderBody("123")
