@@ -229,6 +229,14 @@ RSpec.describe EducationActivity do
   describe "#document_upload_title_i18n_key" do
     let(:flow) { create(:activity_flow, reporting_window_months: 1, education_activities_count: 0) }
 
+    context "when validated" do
+      let(:activity) { build(:education_activity, data_source: :validated, school_name: nil) }
+
+      it "returns the generic title key" do
+        expect(activity.document_upload_title_i18n_key).to eq("activities.document_uploads.new.title_generic")
+      end
+    end
+
     it "returns generic title key when partially self-attested with more than one school" do
       activity = create(:education_activity, activity_flow: flow, data_source: :partially_self_attested, status: :succeeded)
       create(:nsc_enrollment_term, :enrolled, education_activity: activity, school_name: "School A", supplemental_enrollment_status: "half_time")

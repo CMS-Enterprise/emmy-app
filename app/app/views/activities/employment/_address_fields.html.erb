@@ -1,6 +1,6 @@
 <%= f.text_field :street_address,
       label: field_label.call(t("activities.employment_info.street_address")),
-      hint: t("activities.employment_info.street_address_hint") %>
+      hint: (t("activities.employment_info.street_address_hint") if show_street_address_hint) %>
 <%= f.text_field :street_address_line_2,
       label: field_label.call(t("activities.employment_info.street_address_line_2")),
       optional: true %>

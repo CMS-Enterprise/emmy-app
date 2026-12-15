@@ -1,5 +1,7 @@
 <% field_label = ->(text) { tag.strong(text) } %>
-<% if employment_activity.uses_unpaid_work_flow? %>
+<% unpaid_work_flow = employment_activity.uses_unpaid_work_flow? %>
+<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
+<% if unpaid_work_flow %>
   <div class="maxw-mobile-lg">
     <%= render AccordionComponent.new(
           id: "unpaid-or-in-kind-work",
@@ -19,7 +21,15 @@
 <% end %>
 
 <%= uswds_form_with(model: employment_activity, url: employment_activity.persisted? ? activities_flow_income_employment_path(id: employment_activity.id, from_review: params[:from_review].presence, from_edit: params[:from_edit].presence) : activities_flow_income_employment_index_path(compensation_type: employment_activity.compensation_type)) do |f| %>
-  <%= render employment_activity.uses_unpaid_work_flow? ? "unpaid_fields" : "paid_fields", f: f, field_label: field_label %>
+  <% if unpaid_work_flow %>
+    <%= render "unpaid_fields", f: f, field_label: field_label %>
+  <% else %>
+    <%= render "paid_fields", f: f, field_label: field_label, show_self_employed_hints: !show_common_questions %>
+  <% end %>
   <% submit_label = params[:from_review].present? ? t("activities.hub.save") : t("activities.employment_info.continue") %>
-  <%= f.submit submit_label %>
+  <%= f.submit submit_label, class: ("margin-bottom-0" if show_common_questions) %>
+<% end %>
+
+<% if show_common_questions %>
+  <%= render "employer_common_questions" %>
 <% end %>

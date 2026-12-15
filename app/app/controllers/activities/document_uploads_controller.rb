@@ -26,15 +26,18 @@ class Activities::DocumentUploadsController < Activities::BaseController
     end
 
     if @activity.update(document_upload_params)
-      @document_upload_scan_rejected_filenames = purge_rejected_uploads!
-
-      if @document_upload_scan_rejected_filenames.any?
-        flash.now[:alert] = t(
-          "activities.document_uploads.new.errors.scan_rejected_summary",
-          filenames: @document_upload_scan_rejected_filenames.map { |name| ERB::Util.html_escape(name) }.to_sentence
-        )
+      attachments = @activity.document_uploads_attachments.includes(:blob).to_a
+      rejected_reasons = purge_rejected_uploads!(attachments)
+      if rejected_reasons.any?
+        @rejected_count = rejected_reasons.size
+        reason = if attachments.one? || rejected_reasons.all?(:scan_timed_out)
+                   rejected_reasons.first
+                 else
+                   :multiple_files
+                 end
+        @upload_error = helpers.document_upload_error_message(current_agency, reason)
         @activity.reload
-        return render :new
+        return render :new, status: :unprocessable_content
       end
 
       redirect_to after_activity_path
@@ -49,17 +52,44 @@ class Activities::DocumentUploadsController < Activities::BaseController
     attachment.delete
     blob.destroy unless blob.attachments.exists?
 
-    redirect_to upload_page_path
+    if turbo_stream_request?
+      @activity.reload
+      render turbo_stream: [
+        turbo_stream.replace("previous-uploads-#{@activity.id}", partial: "previous_uploads"),
+        turbo_stream.remove(attachment),
+        turbo_stream.remove("document-upload-field-#{params[:id]}")
+      ]
+    else
+      redirect_to upload_page_path
+    end
   end
 
   private
 
+  # request.format can't be trusted here: every route in this app is wrapped
+  # in `scope "(:locale)", format: "html"` (config/routes.rb), which forces
+  # params[:format] to "html" on every request. Since Rails' format
+  # negotiation (and therefore respond_to/format.turbo_stream) prefers
+  # params[:format] over the Accept header whenever it's present, that
+  # forced default makes `format.turbo_stream` blocks never fire -- even for
+  # Turbo's own data-turbo-method requests. Inspect the raw Accept header
+  # instead, which request.accepts parses independently of params[:format].
+  def turbo_stream_request?
+    request.accepts.include?(Mime[:turbo_stream])
+  end
+
   def document_upload_params
-    params.expect(activity: [ { document_uploads: [] } ])
+    attributes = params.expect(activity: [ { document_uploads: [] } ])
+    attributes[:document_uploads] = Array(attributes[:document_uploads]).select do |value|
+      !value.is_a?(String) || ActiveStorage::Blob.find_signed(value).present?
+    end
+    attributes
   end
 
   def set_back_url
-    if params[:community_service_id]
+    if params[:from_review].present?
+      @back_url = after_activity_path
+    elsif params[:community_service_id]
       @back_url = edit_activities_flow_community_service_month_path(
         community_service_id: @activity,
         id: @activity.months_to_report.length - 1,
@@ -251,13 +281,15 @@ class Activities::DocumentUploadsController < Activities::BaseController
   # than silently letting it through (the client polls for a resolution
   # before this point, but can't guarantee one arrives in time -- see
   # #watchScanStatus in document_upload_controller.js).
-  def purge_rejected_uploads!
-    @activity.document_uploads_attachments.includes(:blob).reject { |attachment| DocumentScanStatusService.call(attachment.blob).clean? }.map do |attachment|
-      filename = attachment.blob.filename.to_s
+  def purge_rejected_uploads!(attachments)
+    attachments.filter_map do |attachment|
       blob = attachment.blob
+      scan = DocumentScanStatusService.call(blob)
+      next if scan.clean?
+
       attachment.delete
       blob.destroy unless blob.attachments.exists?
-      filename
+      scan.rejected? ? scan.rejection_reason.presence || :scan_rejected : :scan_timed_out
     end
   end
 
@@ -270,7 +302,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
         tracking_config.last => @activity.id,
         document_count: @activity.document_uploads.count
       )
-    elsif @document_upload_scan_rejected_filenames.present?
+    elsif @rejected_count
       # Fallback for rejections the client never saw (JS disabled, the user
       # submitted before a poll resolved, etc). The normal path fires this
       # same event from #watchScanStatus in document_upload_controller.js as
@@ -279,7 +311,7 @@ class Activities::DocumentUploadsController < Activities::BaseController
       track_event(
         TrackEvent.const_get("#{track_event_prefix}DocumentUploadScanRejected"),
         tracking_config.last => @activity.id,
-        rejected_count: @document_upload_scan_rejected_filenames.size
+        rejected_count: @rejected_count
       )
     elsif params[:work_program_id].present? && @activity.errors.any?
       track_event(

@@ -37,6 +37,21 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
           I18n.t("activities.employment.month_selections.edit.employment_focused.description")
         )
       end
+
+      it "shows and tracks the question about work outside the reporting period" do
+        get :edit, params: { employment_id: employment_activity.id }
+
+        rendered = Capybara.string(response.body)
+        question = "activities.employment.month_selections.edit.employment_focused.common_questions.no_work_in_reporting_window"
+
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="employment_month_selection"][data-section-identifier="no_work_in_reporting_window"]',
+          text: I18n.t("#{question}.title")
+        )
+        expect(rendered).to have_text(I18n.t("#{question}.body",
+          agency_name: I18n.t("shared.agency_full_name.sandbox"), reporting_period: activity_flow.reporting_window_display))
+        expect(rendered).to have_text(I18n.t("#{question}.other_jobs"))
+      end
     end
 
     it_behaves_like "tracks an event", TrackEvent::EmploymentMonthSelectionViewed,

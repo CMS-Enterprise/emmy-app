@@ -51,6 +51,24 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           expect(rendered).to have_selector("label[for='employment_activity_#{field}'] strong")
         end
       end
+
+      context "with a tokenized link" do
+        before { activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation, employment_focused: true)) }
+
+        it "moves self-employment guidance from the field hints into common questions" do
+          get :new, params: { compensation_type: "paid" }
+
+          rendered = Capybara.string(response.body)
+          questions = "activities.employment.employer_common_questions"
+          agency_name = I18n.t("shared.agency_full_name.sandbox")
+
+          expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+          expect(rendered).to have_no_selector("#employer_name_hint, #street_address_hint")
+          expect(rendered).to have_text(I18n.t("#{questions}.self_employed.body"))
+          expect(rendered).to have_text(I18n.t("#{questions}.employer_contact_information.body", agency_name: agency_name))
+          expect(rendered).to have_text(I18n.t("#{questions}.missing_employer_information.body", agency_name: agency_name))
+        end
+      end
     end
 
     context "for a standard CE activity" do
@@ -759,6 +777,16 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind)
       end
 
+      it "shows the empty documents section and upload edit link" do
+        employment_activity.update!(selected_months: [ activity_flow.reporting_months.first ])
+        get :review, params: { id: employment_activity.id }
+
+        documents = Capybara.string(response.body).find(".document-uploads")
+        expect(documents).to have_text(I18n.t("activities.document_uploads.empty_state"))
+        expect(documents).to have_link(I18n.t("activities.hub.edit"),
+          href: new_activities_flow_income_employment_document_upload_path(employment_id: employment_activity, from_review: 1))
+      end
+
       it "displays selected months and CE hours without income" do
         first_month, second_month, third_month = activity_flow.reporting_months
         employment_activity.update!(selected_months: [ third_month, first_month ])
@@ -825,10 +853,14 @@ RSpec.describe Activities::EmploymentController, type: :controller do
     end
 
     context "without uploaded documents" do
-      it "does not render the uploaded documents heading" do
-        get :review, params: { id: employment_activity.id }
+      it "renders the empty documents section with an edit link" do
+        get :review, params: { id: employment_activity.id, from_edit: 1 }
 
-        expect(response.body).not_to include(I18n.t("activities.document_uploads.heading", document_count: 0))
+        documents = Capybara.string(response.body).find(".document-uploads")
+        expect(documents).to have_selector("h2", text: I18n.t("activities.document_uploads.heading_empty"), exact_text: true)
+        expect(documents).to have_text(I18n.t("activities.document_uploads.empty_state"))
+        expect(documents).to have_link(I18n.t("activities.hub.edit"),
+          href: new_activities_flow_income_employment_document_upload_path(employment_id: employment_activity, from_review: 1, from_edit: 1))
       end
     end
   end
