@@ -11,6 +11,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
 
     let(:account_id) { "03e29160-f7e7-4a28-b2d8-813640e030d3" }
     let(:flow) { create(:activity_flow) }
+    let(:questions_key) { "activities.income.payment_details.common_questions" }
 
     before do
       session[:flow_id] = flow.id
@@ -63,6 +64,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(page).to have_text("Hours worked")
         expect(page).to have_field("payroll_account_additional_information")
         expect(page).to have_no_text("Community engagement hours")
+        expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
       end
 
       context "for a non-employment-focused CE flow" do
@@ -105,6 +107,23 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           page = Capybara.string(response.body)
           expect(page).to have_text("Please review your information.")
           expect(page).to have_no_text("This will be included in your community engagement report.")
+        end
+
+        context "with a tokenized link" do
+          before do
+            flow.update!(activity_flow_invitation: create(:activity_flow_invitation, employment_focused: true))
+            get :show, params: { user: { account_id: account_id } }
+          end
+
+          it "shows the W-2 definitions and agency guidance" do
+            rendered = Capybara.string(response.body)
+            expect(rendered).to have_selector('button[data-page="employment_payment_details"][data-section-identifier="monthly_details"][aria-expanded="false"]',
+              text: I18n.t("#{questions_key}.monthly_details.title"))
+            expect(rendered).to have_selector("ul li", text: I18n.t("#{questions_key}.monthly_details.gross_income"))
+            expect(rendered).to have_selector("ul li", text: I18n.t("#{questions_key}.monthly_details.number_of_paychecks"))
+            expect(rendered).to have_text(I18n.t("#{questions_key}.incorrect_payroll_information.body",
+              agency_name: I18n.t("shared.agency_full_name.sandbox")))
+          end
         end
       end
 
@@ -196,6 +215,21 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.gross_income"))
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.mileage_expenses"))
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.community_engagement_hours"))
+      end
+
+      context "with a tokenized employment-focused flow" do
+        let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
+        let(:flow) { create(:activity_flow, activity_flow_invitation: invitation, employment_focused: true) }
+
+        it "shows the gig definitions in the monthly details answer" do
+          answer = Capybara.string(response.body).find("#employment-payment-details-monthly-details-content")
+          definitions = "#{questions_key}.monthly_details.gig"
+
+          expect(answer).to have_selector("li", text: I18n.t("#{definitions}.accrued_gross_earnings"))
+          expect(answer).to have_selector("li", text: I18n.t("#{definitions}.mileage_expenses"))
+          expect(answer).to have_selector("em", text: I18n.t("#{definitions}.mileage_rate_note"))
+          expect(answer).to have_selector("li", text: I18n.t("#{definitions}.total_hours_worked"))
+        end
       end
     end
 

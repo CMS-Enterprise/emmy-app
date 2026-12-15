@@ -1,3 +1,5 @@
+<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
+
 <% unless @flow.employment_focused? %>
   <% content_for :activity_flow_header do %>
     <%= render ActivityFlowHeaderComponent.new(
@@ -91,6 +93,11 @@
     <% end %>
     <%= form.text_area :additional_information, class: "usa-textarea", rows: 5,
         aria: { describedby: @flow.employment_focused? ? "employment-additional-information-hint" : nil } %>
-    <%= form.submit t(".continue"), class: "usa-button usa-button--primary" %>
+    <%= form.submit t(".continue"),
+          class: class_names("usa-button usa-button--primary", "margin-bottom-0" => show_common_questions) %>
   <% end %>
 </div>
+
+<% if show_common_questions %>
+  <%= render "common_questions", is_w2_worker: @is_w2_worker %>
+<% end %>

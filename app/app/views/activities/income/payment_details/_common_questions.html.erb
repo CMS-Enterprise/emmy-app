@@ -1,0 +1,39 @@
+<% tracking_page = "employment_payment_details" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "employment-payment-details-questions-heading") do %>
+  <%= render AccordionComponent.new(
+        id: "employment-payment-details-monthly-details",
+        data_action: "click->common-questions#view",
+        data_section_identifier: "monthly_details",
+        data_page: tracking_page
+      ) do |accordion| %>
+    <% accordion.with_title { t(".monthly_details.title") } %>
+    <% accordion.with_body do %>
+      <ul class="usa-list">
+        <% if is_w2_worker %>
+          <li><%= t(".monthly_details.gross_income") %></li>
+          <li><%= t(".monthly_details.number_of_paychecks") %></li>
+        <% else %>
+          <li><%= t(".monthly_details.gig.accrued_gross_earnings") %></li>
+          <li>
+            <%= t(".monthly_details.gig.mileage_expenses") %>
+            <em><%= t(".monthly_details.gig.mileage_rate_note") %></em>
+          </li>
+          <li><%= t(".monthly_details.gig.total_hours_worked") %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render AccordionComponent.new(
+        id: "employment-payment-details-incorrect-payroll-information",
+        data_action: "click->common-questions#view",
+        data_section_identifier: "incorrect_payroll_information",
+        data_page: tracking_page
+      ) do |accordion| %>
+    <% accordion.with_title { t(".incorrect_payroll_information.title") } %>
+    <% accordion.with_accordion_item do %>
+      <%= t(".incorrect_payroll_information.body", agency_name: agency_translation("shared.agency_full_name")) %>
+    <% end %>
+  <% end %>
+<% end %>
