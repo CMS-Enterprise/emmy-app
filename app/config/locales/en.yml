@@ -245,8 +245,6 @@ en:
         title: Upload documents for %{name}
         title_generic: Upload documents
       remove_file: Remove file
-      selected_uploads:
-        uploaded_count: Documents uploaded (%{document_count})
       upload_guidance:
         suggested_documents: 'Documents you can upload:'
         why_upload: Why do I need to upload documents?
