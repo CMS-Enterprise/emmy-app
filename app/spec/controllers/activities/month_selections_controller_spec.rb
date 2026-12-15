@@ -74,4 +74,37 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
     expect(response).to redirect_to(edit_activities_flow_community_service_month_path(
       community_service_id: volunteering_activity, id: 0, from_edit: 1))
   end
+
+  context "when a community service month selection is submitted empty" do
+    let(:first_revision) do
+      volunteering_activity.select_months_for_edit!([ first_month ])
+      volunteering_activity.month_edit_revision
+    end
+    let(:submission_params) do
+      {
+        community_service_id: volunteering_activity.id,
+        from_edit: 1,
+        month_edit_revision: first_revision,
+        volunteering_activity: { selected_months: [ "" ] }
+      }
+    end
+
+    it "renders the selection error for the current revision" do
+      patch :update, params: submission_params
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(Capybara.string(response.body)).to have_text(I18n.t("activities.month_selections.edit.error_body"))
+      expect(volunteering_activity.reload.month_edit_revision).to eq(first_revision)
+    end
+
+    it "redirects a stale submission and preserves the newer selection" do
+      params_from_old_tab = submission_params
+      volunteering_activity.select_months_for_edit!([ last_month ])
+      patch :update, params: params_from_old_tab
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(activities_flow_root_path)
+      expect(volunteering_activity.reload.editable_months).to eq([ last_month ])
+    end
+  end
 end

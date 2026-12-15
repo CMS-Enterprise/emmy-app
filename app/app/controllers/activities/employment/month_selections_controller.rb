@@ -13,13 +13,16 @@ class Activities::Employment::MonthSelectionsController < Activities::BaseContro
   def update
     @selected_months = selected_months_from_params
 
-    if @selected_months.empty?
-      @error = true
-      render :edit, status: :unprocessable_content
-      return
+    with_current_month_edit(@employment_activity) do
+      if @selected_months.empty?
+        @error = true
+        render :edit, status: :unprocessable_content
+      else
+        @employment_activity.select_months_for_edit!(@selected_months)
+      end
     end
+    return if performed?
 
-    return unless with_current_month_edit(@employment_activity) { @employment_activity.select_months_for_edit!(@selected_months) }
     track_event(
       TrackEvent::EmploymentMonthSelectionSubmitted,
       employment_activity_id: @employment_activity.id,

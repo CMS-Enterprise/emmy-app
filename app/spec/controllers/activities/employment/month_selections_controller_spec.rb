@@ -325,6 +325,30 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       expect(employment_activity.reload.selected_months).to be_empty
     end
 
+    context "when a saved activity has a newer pending selection" do
+      let(:employment_activity) do
+        create(:employment_activity, activity_flow: activity_flow, selected_months: [ reporting_months.first ])
+      end
+
+      before do
+        employment_activity.select_months_for_edit!([ reporting_months.second ])
+        previous_revision = employment_activity.month_edit_revision
+        employment_activity.select_months_for_edit!([ reporting_months.third ])
+        patch :update, params: {
+          employment_id: employment_activity.id,
+          from_edit: 1,
+          month_edit_revision: previous_revision,
+          employment_activity: { selected_months: [ "" ] }
+        }
+      end
+
+      it "redirects a stale empty submission and preserves the newer selection" do
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(activities_flow_root_path)
+        expect(employment_activity.reload.editable_months).to eq([ reporting_months.third ])
+      end
+    end
+
     it "preserves from_edit in the monthly-page redirect" do
       patch :update, params: {
         employment_id: employment_activity.id,
