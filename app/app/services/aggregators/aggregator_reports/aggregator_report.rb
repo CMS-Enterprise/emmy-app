@@ -91,8 +91,14 @@ module Aggregators::AggregatorReports
     end
 
     def income_report
+      if flow.has_other_jobs == nil
+        has_other_jobs = false
+        Rails.logger.warn("Flow has_other_jobs is nil, defaulting to false")
+      else
+        has_other_jobs = flow.has_other_jobs
+      end
       {
-        has_other_jobs: flow.has_other_jobs,
+        has_other_jobs: has_other_jobs,
         employments: income_report_employments
       }
     end
