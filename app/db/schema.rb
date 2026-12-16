@@ -124,9 +124,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.datetime "redacted_at"
     t.datetime "json_transmitted_at"
     t.datetime "payroll_consented_at"
+    t.bigint "replaced_flow_id"
     t.index ["activity_flow_invitation_id"], name: "index_activity_flows_on_activity_flow_invitation_id"
     t.index ["cbv_applicant_id"], name: "index_activity_flows_on_cbv_applicant_id"
     t.index ["identity_id"], name: "index_activity_flows_on_identity_id"
+    t.index ["replaced_flow_id"], name: "index_activity_flows_on_replaced_flow_id", unique: true, where: "(replaced_flow_id IS NOT NULL)"
   end
 
   create_table "api_access_tokens", force: :cascade do |t|
