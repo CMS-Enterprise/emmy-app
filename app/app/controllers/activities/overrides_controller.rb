@@ -20,7 +20,7 @@ class Activities::OverridesController < Activities::BaseController
   def create
     return redirect_to root_path, status: :see_other unless session[:flow_type].to_s == "activity" && session[:flow_id]
 
-    replacement = @invitation.with_lock do
+    replacement = with_consistently_locked_invitations do
       if invitation_unusable?(@invitation)
         track_expired_event(@invitation)
         return redirect_to expired_invitation_path(@invitation), status: :see_other
@@ -50,6 +50,23 @@ class Activities::OverridesController < Activities::BaseController
   end
 
   private
+
+  def with_consistently_locked_invitations
+    active_invitation = active_session_report&.activity_flow_invitation
+
+    if active_invitation && active_invitation.id != @invitation.id
+      first, second = [ @invitation, active_invitation ].sort_by(&:id)
+      result = nil
+      ActivityFlowInvitation.transaction do
+        first.lock!
+        second.lock!
+        result = yield
+      end
+      result
+    else
+      @invitation.with_lock { yield }
+    end
+  end
 
   def track_override_viewed_event
     return unless request.get? && response.successful?
