@@ -3,6 +3,14 @@ import StaleTabController from "@js/controllers/stale_tab_controller"
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
 
+function dispatchFormSubmit() {
+  const fetchRequest = { headers: {} }
+  document.dispatchEvent(
+    new CustomEvent("turbo:submit-start", { detail: { formSubmission: { fetchRequest } } })
+  )
+  return fetchRequest.headers["X-Expected-Flow-Id"]
+}
+
 describe("StaleTabController", () => {
   beforeEach(() => {
     localStorage.clear()
@@ -15,17 +23,23 @@ describe("StaleTabController", () => {
     document.body.removeAttribute("data-controller")
     document.body.removeAttribute("data-stale-tab-flow-id-value")
     document.body.removeAttribute("data-stale-tab-stale-tab-path-value")
-    document.body.removeAttribute("data-stale-tab-force-sync-value")
+    document.body.removeAttribute("data-stale-tab-cached")
   })
 
   // Setting attributes directly on the real <body> (rather than assigning
   // innerHTML containing a nested <body> tag, which jsdom silently drops)
   // mirrors how application.html.erb actually renders this controller.
-  async function renderBody(flowId, { forceSync = false } = {}) {
+  async function renderBody(flowId) {
     document.body.setAttribute("data-controller", "stale-tab")
     document.body.setAttribute("data-stale-tab-flow-id-value", flowId)
     document.body.setAttribute("data-stale-tab-stale-tab-path-value", "/activities/stale_tab")
-    document.body.setAttribute("data-stale-tab-force-sync-value", forceSync)
+    await tick()
+  }
+
+  async function reconnect() {
+    document.body.removeAttribute("data-controller")
+    await tick()
+    document.body.setAttribute("data-controller", "stale-tab")
     await tick()
   }
 
@@ -65,20 +79,54 @@ describe("StaleTabController", () => {
     otherTabChannel.close()
   })
 
-  it("does not reclaim ownership when Turbo restores this page from its cache (e.g. pressing Back)", async () => {
+  it("attaches the expected-flow header to form submissions", async () => {
     await renderBody("123")
-    expect(localStorage.getItem("emmyActiveFlowId")).toBe("123")
 
-    document.dispatchEvent(new Event("turbo:before-cache"))
-    expect(document.body.hasAttribute("data-stale-tab-flow-id-value")).toBe(false)
+    expect(dispatchFormSubmit()).toBe("123")
+  })
 
-    localStorage.setItem("emmyActiveFlowId", "456")
-    document.body.removeAttribute("data-controller")
-    await tick()
-    document.body.setAttribute("data-controller", "stale-tab")
-    await tick()
+  describe("when Turbo caches this page (e.g. before navigating away)", () => {
+    it("preserves the flow id attribute, so a later restore can still tag form submissions", async () => {
+      await renderBody("123")
 
-    expect(Turbo.visit).not.toHaveBeenCalled()
-    expect(localStorage.getItem("emmyActiveFlowId")).toBe("456")
+      document.dispatchEvent(new Event("turbo:before-cache"))
+
+      expect(document.body.getAttribute("data-stale-tab-flow-id-value")).toBe("123")
+      expect(document.body.hasAttribute("data-stale-tab-cached")).toBe(true)
+    })
+  })
+
+  describe("when Turbo restores this page from its cache (e.g. pressing Back)", () => {
+    it("still attaches the expected-flow header to a submission from the restored page", async () => {
+      await renderBody("123")
+      document.dispatchEvent(new Event("turbo:before-cache"))
+
+      await reconnect()
+
+      expect(dispatchFormSubmit()).toBe("123")
+    })
+
+    it("does not reclaim (or re-broadcast) ownership if another flow has since been claimed", async () => {
+      await renderBody("123")
+      document.dispatchEvent(new Event("turbo:before-cache"))
+
+      // Another tab claimed a different flow while this page sat cached.
+      localStorage.setItem("emmyActiveFlowId", "456")
+
+      await reconnect()
+
+      expect(Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab")
+      expect(localStorage.getItem("emmyActiveFlowId")).toBe("456")
+    })
+
+    it("still claims ownership normally if nothing else has changed", async () => {
+      await renderBody("123")
+      document.dispatchEvent(new Event("turbo:before-cache"))
+
+      await reconnect()
+
+      expect(Turbo.visit).not.toHaveBeenCalled()
+      expect(localStorage.getItem("emmyActiveFlowId")).toBe("123")
+    })
   })
 })
