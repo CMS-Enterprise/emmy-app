@@ -695,7 +695,7 @@ en:
             title: I don’t know my payroll login information
           payroll_login_issues:
             manual_entry:
-              body_html: If you’re still running into issues, you can %{manual_entry_link} with Emmy, or you report your information directly with %{agency_name}.
+              body_html: If you’re still running into issues, you can %{manual_entry_link} with Emmy, or you can report your information directly with %{agency_name}.
               label: 'Enter information manually:'
               link: enter your information manually
             steps:
@@ -707,7 +707,7 @@ en:
           payroll_provider:
             intro: 'Try these steps to find your payroll provider:'
             steps:
-            - body: Trying searching for your employer and we will try to help you find your payroll provider.
+            - body: Try searching for your employer and we will try to help you find your payroll provider.
               label: 'Search for your employer in Emmy:'
             - body: Look for names like ADP, Paylocity, or Workday on your pay stub.
               label: 'Check your pay stubs:'
