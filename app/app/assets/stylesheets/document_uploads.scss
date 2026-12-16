@@ -61,12 +61,25 @@
   overflow: hidden;
   word-break: break-word;
 }
-.document-uploads__remove-link {
-  color: color("secondary-dark");
+.document-uploads__remove-link.usa-button {
   flex-shrink: 0;
   @include u-font("sans", 5);
   line-height: line-height("sans", 1);
+  margin: 0;
   padding: units(0.5) units(1);
+
+  &,
+  &:visited {
+    color: color("secondary-dark");
+  }
+
+  &:active {
+    color: color($theme-link-active-color);
+  }
+
+  &:hover {
+    color: color($theme-link-hover-color);
+  }
 }
 .document-uploads__scanning-status {
   align-items: center;

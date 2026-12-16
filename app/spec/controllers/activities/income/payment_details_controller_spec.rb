@@ -157,6 +157,30 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include("back-nav")
       end
 
+      it "shows job count when multiple employments are selected" do
+        argyle_account_id = ArgyleApiHelper::BOB_ACCOUNT_ID
+        argyle_payroll_account = create(
+          :payroll_account,
+          :argyle_fully_synced,
+          flow: flow,
+          aggregator_account_id: argyle_account_id
+        )
+
+        # Create multiple employments for the same account
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: argyle_payroll_account, employment_id: "emp_1", selected: true)
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: argyle_payroll_account, employment_id: "emp_2", selected: true)
+
+        argyle_stub_request_identities_response("multi_employment")
+        argyle_stub_request_paystubs_response("bob")
+        argyle_stub_request_gigs_response("bob")
+        argyle_stub_request_account_response("bob")
+
+        get :show, params: { user: { account_id: argyle_account_id } }
+
+        expect(response.body).to include("Job 1 of 2")
+        expect(response.body).to include("Job 2 of 2")
+      end
+
       it "describes a multi-month reporting window with month labels" do
         get :show, params: { user: { account_id: account_id } }
 
@@ -182,7 +206,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           activity_flow_id: flow.id,
           invitation_id: flow.activity_flow_invitation_id,
           aggregator_account_id: payroll_account.id,
-          payments_length: 1,
+          employment_count: 1,
           has_employment_data: true,
           has_paystubs_data: true,
           has_income_data: true
@@ -230,6 +254,33 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(answer).to have_selector("em", text: I18n.t("#{definitions}.mileage_rate_note"))
           expect(answer).to have_selector("li", text: I18n.t("#{definitions}.total_hours_worked"))
         end
+      end
+    end
+
+    context "with W-2 and gig jobs selected in a tokenized employment-focused flow" do
+      let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
+      let(:flow) { create(:activity_flow, activity_flow_invitation: invitation, employment_focused: true) }
+      let(:payroll_account) { create(:payroll_account, :argyle_bob, flow: flow, with_employment_id: "emp_1") }
+
+      before do
+        create(:activity_flow_employment_summary, activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_2")
+
+        identities = argyle_user_property_for("multi_employment", "identity")
+        identities.fetch("results").first["employment_type"] = "full-time"
+        stub_request(:get, %r{#{Aggregators::Sdk::ArgyleService::IDENTITIES_ENDPOINT}})
+          .to_return(status: 200, body: identities.to_json, headers: { "Content-Type" => "application/json" })
+        argyle_stub_request_paystubs_response("bob")
+        argyle_stub_request_gigs_response("bob")
+        argyle_stub_request_account_response("bob")
+
+        get :show, params: { user: { account_id: payroll_account.aggregator_account_id } }
+      end
+
+      it "shows definitions for both job types in the monthly details answer" do
+        answer = Capybara.string(response.body).find("#employment-payment-details-monthly-details-content")
+
+        expect(answer).to have_selector("li", text: I18n.t("#{questions_key}.monthly_details.gross_income"))
+        expect(answer).to have_selector("li", text: I18n.t("#{questions_key}.monthly_details.gig.mileage_expenses"))
       end
     end
 

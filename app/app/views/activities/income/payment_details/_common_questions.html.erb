@@ -10,10 +10,11 @@
     <% accordion.with_title { t(".monthly_details.title") } %>
     <% accordion.with_body do %>
       <ul class="usa-list">
-        <% if is_w2_worker %>
+        <% if employment_types.include?(:w2) %>
           <li><%= t(".monthly_details.gross_income") %></li>
           <li><%= t(".monthly_details.number_of_paychecks") %></li>
-        <% else %>
+        <% end %>
+        <% if employment_types.include?(:gig) %>
           <li><%= t(".monthly_details.gig.accrued_gross_earnings") %></li>
           <li>
             <%= t(".monthly_details.gig.mileage_expenses") %>

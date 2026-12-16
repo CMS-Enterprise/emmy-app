@@ -24,6 +24,8 @@ class DocumentUploadsComponent < ViewComponent::Base
   end
 
   def heading_text
+    return I18n.t("activities.document_uploads.heading_empty") if documents.empty?
+
     # i18n-tasks-use t('activities.document_uploads.heading')
     # i18n-tasks-use t('activities.document_uploads.heading_previous')
     key = @previously_uploaded ? "activities.document_uploads.heading_previous" : "activities.document_uploads.heading"

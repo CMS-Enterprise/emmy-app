@@ -81,6 +81,7 @@ module Aggregators
         normalize_response(get_education_enrollment_v1(payload))
       rescue ApiError => e
         NewRelic::Agent.increment_metric("Custom/NSC/Failure")
+        DatadogMetrics.increment("nsc.failure", tags: { error_class: e.class.name })
         NewRelic::Agent.notice_error(e)
         raise
       end
