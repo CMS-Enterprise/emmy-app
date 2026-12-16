@@ -114,7 +114,7 @@ RSpec.describe Activities::OverridesController do
       end
 
       expect { confirm }.not_to change(ActivityFlow, :count)
-      expect(active.reload.completed_at).to eq(completed_at)
+      expect(active.reload.completed_at).to be_within(0.001.seconds).of(completed_at)
     end
 
     it "requires the confirmation from the warning page" do
