@@ -106,6 +106,17 @@ RSpec.describe Activities::OverridesController do
       expect(newer.reload).to be_persisted
     end
 
+    it "does not destroy the report if it completes while waiting for the invitation lock" do
+      completed_at = Time.current
+      allow(ActivityFlow).to receive(:lock).and_wrap_original do |original_method |
+        active.update!(completed_at: completed_at, confirmation_code: "SANDBOX123")
+        original_method.call
+      end
+
+      expect { confirm }.not_to change(ActivityFlow, :count)
+      expect(active.reload.completed_at).to eq(completed_at)
+    end
+
     it "requires the confirmation from the warning page" do
       post :create, params: { token: token }
       expect(response).to redirect_to(activities_flow_override_path(token: token))

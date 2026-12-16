@@ -62,7 +62,7 @@ class Activities::OverridesController < Activities::BaseController
   end
 
   def replace_confirmed_report
-    active = active_session_report(ActivityFlow.incomplete.lock)
+    active = active_session_report
     confirmed_id = confirmation_verifier.verified(params[:confirmation], purpose: @invitation.id.to_s)
     unless confirmed_id == session[:flow_id]
       redirect_to override_path, status: :see_other if active
@@ -71,6 +71,24 @@ class Activities::OverridesController < Activities::BaseController
 
     # The previous report may already be gone when a second request acquires the lock.
     return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) unless active
+
+    # Activites::SummaryController#update serializes a submission by locking
+    # the report's own invitation before completing it. Lock that same
+    # invitation here too, not just @invitation but the *incoming* one also,
+    # so an in-flight submission for this exact report can't interleave with this
+    # override: whichever request gets here first finishes before the other
+    # proceeds, instead of this one deleting a row the submission is mid-updated on.
+    # (Skip when it's the same invitation as @invitation, the outer with_lock
+    # already holds it.)
+    active_invitation = active.activity_flow_invitation
+    active_invitation.lock! if active_invitation && active_invitation != @invitation
+
+    # Refetch and lock the flow itself under that invitation lock: a
+    # submission that was already in flight may have completed it while we
+    # waited, and a competing override confirmation may be racing to replace it.
+    active = ActivityFlow.lock.find_by(id: active.id)
+    return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) if active.nil?
+    return if active.complete?
 
     active.destroy!
 

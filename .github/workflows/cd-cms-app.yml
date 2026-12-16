@@ -2,14 +2,13 @@ name: Deploy CMS App
 run-name: Deploy ${{ github.ref_name }} to CMS dev and test
 
 on:
-  workflow_dispatch:
-  # push:
-  #   branches:
-  #     - "main"
-  #   paths:
-  #     - "app/**"
-  #     - "bin/**"
-  #     - "infra/**"
+  push:
+    branches:
+      - "main"
+    paths:
+      - "app/**"
+      - "bin/**"
+      - "infra/**"
 
 permissions:
   contents: read
