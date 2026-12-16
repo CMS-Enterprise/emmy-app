@@ -81,7 +81,7 @@ class FlowController < ApplicationController
           # and clobber the override's own cookie once both responses land. Leave
           # the session alone entirely and send this request to the stale tab page.
           request.session_options[:skip] = true
-          redirect_to activities_flow_stale_tab_path(client_agency_id: replacement.cbv_applicant.client_agency_id)
+          return redirect_to activities_flow_stale_tab_path(client_agency_id: replacement.cbv_applicant.client_agency_id)
         end
         reset_cbv_session!
         redirect_to root_url(cbv_flow_timeout: true)

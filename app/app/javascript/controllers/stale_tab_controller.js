@@ -12,15 +12,20 @@ export default class extends Controller {
     this.channel = new BroadcastChannel(CHANNEL_NAME)
     this.channel.addEventListener("message", this.handleBroadcast)
     document.addEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
-    document.addEventListener("turbo:before-cache", this.invalidateBeforeCache)
+    document.addEventListener("turbo:before-cache", this.markCached)
 
-    this.claimActive()
+    if (this.element.hasAttribute("data-stale-tab-cached")) {
+      this.element.removeAttribute("data-stale-tab-cached")
+      this.verifyRestoredOwnership()
+    } else {
+      this.claimActive()
+    }
   }
 
   disconnect() {
     this.channel?.close()
     document.removeEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
-    document.removeEventListener("turbo:before-cache", this.invalidateBeforeCache)
+    document.removeEventListener("turbo:before-cache", this.markCached)
   }
 
   // Fires in *other* tabs the instant any tab announces a new active flow.
@@ -32,21 +37,34 @@ export default class extends Controller {
     if (event.data !== this.flowIdValue) Turbo.visit(this.staleTabPathValue)
   }
 
+  verifyRestoredOwnership() {
+    const activeFlowId = localStorage.getItem(STORAGE_KEY)
+
+    if (activeFlowId && activeFlowId !== this.flowIdValue) {
+      Turbo.visit(this.staleTabPathValue)
+      return
+    }
+
+    this.claimActive()
+  }
+
   claimActive() {
     localStorage.setItem(STORAGE_KEY, this.flowIdValue)
     this.channel.postMessage(this.flowIdValue)
   }
 
-  // Defense in depth for a submission that races a broadcast triggered
-  // redirect (or happens before this controller's connect() runs): stamp
-  // every Turbo form submission with the flow id this page was rendered
-  // for, so the server can refuse to act on a request from an
-  // already superseded tab even if the client-side check above didn't
-  // catch it in time.
+  // Defense in depth, the flow id itself is never removed from the DOM
+  // (see markCached below), so this stays attached even on a page restored
+  // from cache.
   attachExpectedFlowHeader = (event) => {
     event.detail.formSubmission.fetchRequest.headers["X-Expected-Flow-Id"] = this.flowIdValue
   }
-  invalidateBeforeCache = () => {
-    this.element.removeAttribute("data-stale-tab-flow-id-value")
+
+  // Mark this page, without touching the flow id, which
+  // attachExpectedFlowHeader still needs. A later restore
+  // of this exact cached snapshot knows to run the stricter,
+  // comparison based check above instead of claiming blindly.
+  markCached = () => {
+    this.element.setAttribute("data-stale-tab-cached", "")
   }
 }
