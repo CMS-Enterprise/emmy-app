@@ -75,8 +75,8 @@ three-slot rubric then.
 
 ## Where the version lives
 
-- [`app/version.txt`](../app/version.txt) is the single source of truth. Bump it
-  in the release PR.
+- [`app/version.txt`](../app/version.txt) is the single source of truth. The
+  Prepare release workflow bumps it in the release PR.
 - [`code.json`](../code.json) mirrors it for federal source-code inventory.
 - `EmmyVersion.current` reads `version.txt` at runtime.
 - `GET /health` reports it as `version`, so states can check which version an
@@ -85,7 +85,7 @@ three-slot rubric then.
 
 ## Scope of this version line
 
-`0.1.0` describes **Emmy App** — the Rails application in this repository. 
+`0.1.0` describes **Emmy App** — the Rails application in this repository.
 
 - The HTTP endpoints under `/api` in this repository, which are partly versioned
   by path today: `config/routes.rb` scopes `/invitations` under `v1`, while the
