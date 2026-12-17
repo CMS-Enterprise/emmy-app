@@ -21,7 +21,7 @@
   "devDependencies": {
     "@percy/cli": "1.33.1",
     "@csstools/postcss-sass": "^5.1.1",
-    "@scalar/api-reference": "^1.85.0",
+    "@scalar/api-reference": "^1.88.0",
     "autoprefixer": "^10.7.1",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
