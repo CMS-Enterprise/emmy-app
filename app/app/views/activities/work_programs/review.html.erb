@@ -5,6 +5,7 @@
     title: t("activities.work_programs.title_singular"),
     track_event_prefix: "WorkProgram",
     exit_url: activities_flow_root_path,
+    discard_url: discard_month_edit_path(@work_program_activity),
     back_url: @back_url
   ) %>
 <% end %>
@@ -97,7 +98,7 @@
   <%= table.with_header_cell(class_names: "text-nowrap")
            .with_content(tag.span(t("activities.work_programs.review.edit"), class: "usa-sr-only")) %>
 
-  <% @work_program_activity.work_program_activity_months.order(:month).each_with_index do |activity_month, index| %>
+  <% @work_program_activity.editable_month_records.each_with_index do |activity_month, index| %>
     <% edit_path = edit_activities_flow_work_program_month_path(work_program_id: @work_program_activity, id: index, from_review: 1, from_edit: params[:from_edit].presence) %>
     <%= table.with_row do |row| %>
       <%= row.with_data_cell(data_label: t("activities.summary.work_program.month"), is_header: true) do %>
@@ -129,6 +130,7 @@
       url: save_review_activities_flow_work_program_path(id: @work_program_activity, from_edit: params[:from_edit].presence),
       method: :patch,
       class: "usa-form usa-form--large" do |form| %>
+  <%= hidden_field_tag :month_edit_revision, @work_program_activity.month_edit_revision %>
   <h2><%= t("activities.work_programs.review.additional_comments_title") %></h2>
   <%= form.label :additional_comments,
         t("activities.work_programs.review.additional_comments_description",
