@@ -23,4 +23,15 @@
       <%= t("activities.hub.common_questions.income_body", agency_name: agency_translation("shared.agency_full_name")) %>
     <% end %>
   <% end %>
+
+  <% if @flow.any_activities_added?%>
+    <%= render AccordionComponent.new(id: "activity-hub-added-activities", heading_level: 3) do |accordion| %>
+      <% accordion.with_title do %>
+        <%= t("activities.hub.common_questions.hours_calculated_title") %>
+      <% end %>
+      <% accordion.with_accordion_item do %>
+        <%= t("activities.hub.common_questions.hours_calculated_body_html") %>
+      <% end %>
+    <% end %>
+  <% end %>
 </section>

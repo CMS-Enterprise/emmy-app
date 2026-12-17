@@ -4,7 +4,7 @@
 <%= render CommonQuestionsComponent.new(heading_id: "activity-landing-questions-heading") do %>
   <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_is_emmy") do |accordion| %>
     <% accordion.with_title { t(".what_is_emmy.title") } %>
-    <% accordion.with_accordion_item { t(".what_is_emmy.body", agency_name: agency_name) } %>
+    <% accordion.with_accordion_item { t(".what_is_emmy.body_html", agency_name: agency_name) } %>
   <% end %>
   <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_is_work_requirements") do |accordion| %>
     <% accordion.with_title { t(".what_is_work_requirements.title") } %>
