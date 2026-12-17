@@ -24,7 +24,7 @@
     <% end %>
   <% end %>
 
-  <% if @flow.any_activities_added?%>
+  <% if @flow.any_activities_added? %>
     <%= render AccordionComponent.new(id: "activity-hub-added-activities", heading_level: 3) do |accordion| %>
       <% accordion.with_title do %>
         <%= t("activities.hub.common_questions.hours_calculated_title") %>

@@ -671,10 +671,10 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. In addition to activities you report here, %{agency_name} will also use your household income to calculate your total community engagement.
-        income_title: Does income count toward meeting requirements?
         hours_calculated_body_html: For unpaid work, community service, or work programs, the hours you entered when adding your activity are reflected as your community engagement hours.<br /><br />If you're enrolled less than half-time as a student, each credit hour counts as 13 hours of community engagement.
         hours_calculated_title: How are my community engagement hours calculated in Emmy?
+        income_body: Yes. In addition to activities you report here, %{agency_name} will also use your household income to calculate your total community engagement.
+        income_title: Does income count toward meeting requirements?
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.
           other: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} months</strong> in the reporting period to meet community engagement requirements.
