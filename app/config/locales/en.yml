@@ -677,7 +677,7 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute towards meeting community engagement requirements in addition to the activities you submit here.
+        income_body: Yes. In addition to activities you report here, %{agency_name} will also use your household income to calculate your total community engagement.
         income_title: Does income count toward meeting requirements?
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.

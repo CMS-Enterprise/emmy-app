@@ -20,7 +20,7 @@
       <%= t("activities.hub.common_questions.income_title") %>
     <% end %>
     <% accordion.with_accordion_item do %>
-      <%= t("activities.hub.common_questions.income_body") %>
+      <%= t("activities.hub.common_questions.income_body", agency_name: agency_translation("shared.agency_full_name")) %>
     <% end %>
   <% end %>
 </section>
