@@ -60,13 +60,14 @@ RSpec.describe Activities::OverridesController do
     let(:original) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant)) }
     let(:incoming) { original }
 
-    it "offers the unnamed warning and starts a fresh report only after confirmation" do
+    it "offers the unnamed warning and starts a fresh report only after confirmation, keeping the original for historical record" do
       expect(rendered).to have_selector("h2", text: I18n.t("activities.overrides.show.heading"))
       expect(rendered).to have_no_text(original.cbv_applicant.first_name)
       confirmation = rendered.find("input[name='confirmation']", visible: :all).value
       post :create, params: { token: token, confirmation: confirmation }
-      expect(original.activity_flows.sole.id).to eq(session[:flow_id])
-      expect(ActivityFlow.exists?(active.id)).to be(false)
+      replacement = original.activity_flows.find_by(replaced_flow_id: active.id)
+      expect(replacement.id).to eq(session[:flow_id])
+      expect(active.reload.replaced?).to be(true)
     end
   end
 
@@ -88,13 +89,14 @@ RSpec.describe Activities::OverridesController do
       post :create, params: { token: token, confirmation: confirmation }
     end
 
-    it "deletes only the active draft and binds the session to the incoming invitation" do
+    it "keeps the active report and its draft for historical record, and binds the session to the incoming invitation" do
       other = ActivityFlow.create_from_invitation(original, SecureRandom.uuid)
       confirm
       expect(response).to redirect_to(activities_flow_entry_path)
-      expect(session[:flow_id]).to eq(incoming.activity_flows.sole.id)
-      expect(ActivityFlow.exists?(active.id)).to be(false)
-      expect(VolunteeringActivity.exists?(draft.id)).to be(false)
+      replacement = incoming.activity_flows.find_by(replaced_flow_id: active.id)
+      expect(session[:flow_id]).to eq(replacement.id)
+      expect(active.reload.replaced?).to be(true)
+      expect(VolunteeringActivity.exists?(draft.id)).to be(true)
       expect(other.reload).to be_persisted
     end
 

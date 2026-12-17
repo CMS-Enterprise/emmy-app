@@ -33,6 +33,7 @@ class ActivityFlow < Flow
   scope :completed, -> { where.not(completed_at: nil) }
   scope :incomplete, -> { where(completed_at: nil) }
   scope :transmitted, -> { where.not(transmitted_at: nil) }
+  scope :unreplaced, -> { where(replaced_at: nil) }
 
   def self.create_from_invitation(invitation, device_id, params = {})
     attrs = flow_attributes_from_params(params)
@@ -127,6 +128,10 @@ class ActivityFlow < Flow
 
   def complete?
     completed_at.present?
+  end
+
+  def replaced?
+    replaced_at.present?
   end
 
   def invitation_id

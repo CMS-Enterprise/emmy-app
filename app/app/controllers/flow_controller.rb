@@ -73,16 +73,13 @@ class FlowController < ApplicationController
         end
 
         @cbv_flow = @flow # Maintain for compatibility until all controllers are converted
-      rescue ActiveRecord::RecordNotFound
-        if flow_param == :activity && (replacement = ActivityFlow.find_by(replaced_flow_id: session[:flow_id]))
-          # This request started before another tab's override destroyed our flow
-          # and replaced it. Its in-memory session still names the destroyed flow,
-          # so resetting (or otherwise writing) the session here could race with
-          # and clobber the override's own cookie once both responses land. Leave
-          # the session alone entirely and send this request to the stale tab page.
-          request.session_options[:skip] = true
-          return redirect_to activities_flow_stale_tab_path(client_agency_id: replacement.cbv_applicant.client_agency_id)
+
+        if flow_param == :activity && @flow.replaced?
+          redirect_to_stale_tab_for(session[:flow_id])
         end
+      rescue ActiveRecord::RecordNotFound
+        return if flow_param == :activity && redirect_to_stale_tab_for(session[:flow_id])
+
         reset_cbv_session!
         redirect_to root_url(cbv_flow_timeout: true)
       end
@@ -90,6 +87,15 @@ class FlowController < ApplicationController
       track_deeplink_without_cookie_event
       redirect_to root_url(cbv_flow_timeout: true), flash: { slim_alert: { type: "info", message_html: t("cbv.error_missing_token_html") } }
     end
+  end
+
+  def redirect_to_stale_tab_for(flow_id)
+    replacement = ActivityFlow.find_by(replaced_flow_id: flow_id)
+    return false unless replacement
+
+    request.session_options[:skip] = true
+    redirect_to activities_flow_stale_tab_path(client_agency_id: replacement.cbv_applicant.client_agency_id)
+    true
   end
 
   def usable_invitation

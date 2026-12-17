@@ -86,7 +86,8 @@ class Activities::OverridesController < Activities::BaseController
       return
     end
 
-    # The previous report may already be gone when a second request acquires the lock.
+    # The previous report may already have been replaced by a sibling
+    # confirmation when a second request acquires the lock.
     return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) unless active
 
     # Activites::SummaryController#update serializes a submission by locking
@@ -105,9 +106,14 @@ class Activities::OverridesController < Activities::BaseController
     # waited, and a competing override confirmation may be racing to replace it.
     active = ActivityFlow.lock.find_by(id: active.id)
     return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) if active.nil?
-    return if active.complete?
+    return if active.complete? || active.replaced?
 
-    active.destroy!
+    # Keep the report for historical record keeping instead of destroying it.
+    # Mark it replaced so it's no longer treated as anyone's active report
+    # (see ActivityFlow.unreplaced) and so a concurrent duplicate confirmation
+    # that reaches this same lock afterward see `replaced?` above and bails
+    # out instead of replacing it again.
+    active.update!(replaced_at: Time.current)
 
     event_logger.track(TrackEvent::ApplicantReplacedActivityFlow, request, {
       replaced_flow_id: active.id,
@@ -118,6 +124,12 @@ class Activities::OverridesController < Activities::BaseController
 
     replacement = create_invited_flow(@invitation)
     replacement.update!(replaced_flow_id: active.id)
+
+    # The remote aggregator connection isn't torn down implicitly anymore
+    # (that previously happend via `active.destroy!`'s dependent: :destory
+    # cascade), so do it explicitly now that we know the replacement succeeded.
+    active.payroll_accounts.each(&:safely_delete_aggregator_account)
+
     replacement
   end
 

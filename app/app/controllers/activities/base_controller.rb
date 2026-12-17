@@ -50,7 +50,7 @@ class Activities::BaseController < FlowController
     redirect_to activities_flow_stale_tab_path(client_agency_id: @flow.cbv_applicant.client_agency_id)
   end
 
-  def active_session_report(scope = ActivityFlow.incomplete)
+  def active_session_report(scope = ActivityFlow.incomplete.unreplaced)
     return unless session[:flow_type].to_s == "activity" && session[:flow_id].present?
 
     flow = scope.find_by(id: session[:flow_id])
