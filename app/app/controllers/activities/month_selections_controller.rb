@@ -9,7 +9,7 @@ class Activities::MonthSelectionsController < Activities::BaseController
   helper_method :activity_info_path, :month_selection_path, :track_event_prefix
 
   def edit
-    @selected_months = @activity.selected_months
+    @selected_months = @activity.editable_months
   end
 
   def update
@@ -17,13 +17,16 @@ class Activities::MonthSelectionsController < Activities::BaseController
     submitted_months = params.require(form_key).permit(selected_months: []).fetch(:selected_months, [])
     @selected_months = @reporting_months.select { |month| submitted_months.include?(month.iso8601) }
 
-    if @selected_months.empty?
-      @error = true
-      render :edit, status: :unprocessable_content
-      return
+    with_current_month_edit(@activity) do
+      if @selected_months.empty?
+        @error = true
+        render :edit, status: :unprocessable_content
+      else
+        @activity.select_months_for_edit!(@selected_months)
+      end
     end
+    return if performed?
 
-    @activity.update_selected_months!(@selected_months)
     track_event(TrackEvent.const_get("#{track_event_prefix}MonthSelectionSubmitted"),
       activity_id_key => @activity.id,
       selected_months: @selected_months.map { |month| I18n.l(month, format: :month_year) }

@@ -16,11 +16,13 @@ class WorkProgramActivity < Activity
     city: :string,
     state: :string,
     zip_code: :string,
-    additional_comments: :string
+    additional_comments: :string,
+    pending_month_edit: :object
   )
 
   include HasActivityMonths
   include HasSelectableActivityMonths
+  include HasPendingMonthEdit
   include DocumentUploadable
 
   FIELDS = %w[
@@ -62,14 +64,13 @@ class WorkProgramActivity < Activity
   end
 
   def document_upload_months_to_verify
-    work_program_activity_months.map(&:month)
+    editable_month_records.map(&:month)
   end
 
   def document_upload_details_for_month(month)
-    month_record = work_program_activity_months
-      .find { |activity_month| activity_month.month == month }
+    month_record = editable_month_record(month)
 
-    I18n.t("shared.hours", count: ApplicationHelper.format_decimal_amount(month_record.hours)) if month_record
+    I18n.t("shared.hours", count: ApplicationHelper.format_decimal_amount(month_record.hours)) if month_record.hours
   end
 
   def document_upload_suggestion_text

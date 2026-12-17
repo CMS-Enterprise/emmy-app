@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Activities::OverridesController do
   include_context "activity_hub"
+
   render_views
 
   let(:incoming) { create(:activity_flow_invitation) }

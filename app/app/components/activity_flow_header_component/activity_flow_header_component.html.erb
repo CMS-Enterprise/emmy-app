@@ -44,9 +44,9 @@
           </li>
           <li class="usa-button-group__item">
             <%= link_to t("activities.activity_header_component.modal.exit_link"),
-                  exit_url,
+                  discard_url || exit_url,
                   class: "usa-button usa-button--unstyled padding-105 text-center",
-                  data: { "activity-flow-header-target": "modalConfirmButton" } %>
+                  data: { "activity-flow-header-target": "modalConfirmButton", turbo_method: discard_url ? :delete : nil } %>
           </li>
         </ul>
       </div>

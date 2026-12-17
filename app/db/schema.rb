@@ -245,6 +245,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.datetime "updated_at", null: false
     t.string "zip_code"
     t.datetime "redacted_at"
+    t.jsonb "pending_month_edit"
     t.index ["activity_flow_id"], name: "index_employment_activities_on_activity_flow_id"
   end
 
@@ -315,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.string "zip_code"
     t.datetime "redacted_at"
     t.date "selected_months", array: true
+    t.jsonb "pending_month_edit"
     t.index ["activity_flow_id"], name: "index_job_training_activities_on_activity_flow_id"
   end
 
@@ -524,6 +526,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_150000) do
     t.string "zip_code"
     t.datetime "redacted_at"
     t.date "selected_months", array: true
+    t.jsonb "pending_month_edit"
     t.index ["activity_flow_id"], name: "index_volunteering_activities_on_activity_flow_id"
   end
 

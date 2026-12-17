@@ -4,6 +4,7 @@
   <%= render ActivityFlowHeaderComponent.new(
     title: t("activities.community_service.title_singular"),
     exit_url: activities_flow_root_path,
+    discard_url: discard_month_edit_path(@volunteering_activity),
     back_url: @back_url,
     track_event_prefix: "CommunityService"
   ) %>

@@ -53,6 +53,7 @@ Rails.application.routes.draw do
 
     scope "/activities", as: :activities_flow, module: :activities do
       root to: "activities#index"
+      delete "month_edit/:activity_type/:activity_id", to: "month_edits#destroy", as: :month_edit
       resource :expired_invitation, only: %i[show]
       resource :stale_tab, only: %i[show]
       resource :entry, only: %i[show], controller: "entries"

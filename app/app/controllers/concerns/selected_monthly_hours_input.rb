@@ -14,13 +14,13 @@ module SelectedMonthlyHoursInput
   end
 
   def hours_input_months
-    hours_input_activity.months_to_report
+    hours_input_activity.editable_months
   end
 
   def valid_hours_submission?
     return super unless hours_input_activity.uses_selected_month_hours?
 
-    @activity_month.hours.positive?
+    hours_input_activity.reportable_month?(@activity_month)
   end
 
   def add_hours_submission_errors

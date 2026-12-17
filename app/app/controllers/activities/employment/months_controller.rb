@@ -49,17 +49,12 @@ class Activities::Employment::MonthsController < Activities::BaseController
   end
 
   def ensure_months_selected
-    return if @employment_activity.months_to_report.any?
+    return if hours_input_months.any?
 
     redirect_to edit_activities_flow_income_employment_month_selection_path(
       employment_id: @employment_activity,
       from_edit: params[:from_edit].presence
     )
-  end
-
-  def set_hours_input_vars
-    super
-    @activity_month&.tap { |m| m.gross_income = nil if m.new_record? }
   end
 
   def assign_hours_submission_values
@@ -93,7 +88,7 @@ class Activities::Employment::MonthsController < Activities::BaseController
   end
 
   def hours_input_months
-    @employment_activity.months_to_report
+    @employment_activity.editable_months
   end
 
   def activity_month_param_key
@@ -147,14 +142,6 @@ class Activities::Employment::MonthsController < Activities::BaseController
   end
 
   def valid_hours_submission?
-    if @employment_activity.uses_unpaid_work_flow?
-      return (@activity_month.hours || 0).positive?
-    end
-
-    return false unless @activity_month.valid?
-
-    income = @activity_month.gross_income
-    hours = @activity_month.hours || 0
-    income >= 0 && hours >= 0 && (income.positive? || hours.positive?)
+    @employment_activity.reportable_month?(@activity_month)
   end
 end

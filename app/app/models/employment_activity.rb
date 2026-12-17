@@ -11,7 +11,8 @@ class EmploymentActivity < Activity
     city: :string,
     state: :string,
     zip_code: :string,
-    additional_comments: :string
+    additional_comments: :string,
+    pending_month_edit: :object
   )
 
   include HasActivityMonths
@@ -34,6 +35,7 @@ class EmploymentActivity < Activity
 
   has_many :employment_activity_months, dependent: :destroy
   has_activity_months :employment_activity_months
+  include HasPendingMonthEdit
 
   # Employment reports collect income and hours for both paid and in-kind work.
   # Compensation type still records the applicant's choice for JSON reporting.
@@ -76,6 +78,8 @@ class EmploymentActivity < Activity
   end
 
   def document_upload_months_to_verify
+    return editable_months if month_edit_revision
+
     employment_activity_months
       .where(month: months_to_report)
       .order(:month)
@@ -100,11 +104,16 @@ class EmploymentActivity < Activity
     end
   end
 
-  def document_upload_details_for_month(month)
-    activity_month = employment_activity_months
-      .find { |employment_activity_month| employment_activity_month.month == month }
+  def reportable_month?(record)
+    return record.hours&.positive? if uses_unpaid_work_flow?
+    return false unless record.valid?
 
-    return unless activity_month
+    record.gross_income.positive? || record.hours.positive?
+  end
+
+  def document_upload_details_for_month(month)
+    activity_month = editable_month_record(month)
+    return unless activity_month.hours
 
     hours = I18n.t("shared.hours", count: ApplicationHelper.format_decimal_amount(activity_month.hours))
     return hours if uses_unpaid_work_flow?

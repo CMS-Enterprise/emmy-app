@@ -11,7 +11,7 @@ class Activities::WorkProgramsController < Activities::BaseController
   include NavigationTracking
 
   before_action :set_work_program_activity, only: %i[edit update destroy review save_review]
-  before_action :ensure_review_ready, only: %i[review save_review]
+  before_action :ensure_review_ready, only: :review
   before_action :set_back_url, only: %i[edit review]
 
   after_action :track_info_viewed_event, only: %i[new edit]
@@ -52,8 +52,8 @@ class Activities::WorkProgramsController < Activities::BaseController
   end
 
   def save_review
-    @work_program_activity.update(review_params)
-    publish_activity(@work_program_activity, activity_type: :work_programs)
+    return unless save_activity_review(@work_program_activity, activity_type: :work_programs) { review_params }
+
     track_event(TrackEvent::WorkProgramReviewSubmitted, work_program_activity_id: @work_program_activity.id)
     redirect_to after_activity_path
   end
@@ -68,9 +68,13 @@ class Activities::WorkProgramsController < Activities::BaseController
 
   def ensure_review_ready
     return unless @work_program_activity.uses_selected_month_hours?
-    return redirect_to month_entry_path if @work_program_activity.months_to_report.empty?
+    return redirect_to month_entry_path if @work_program_activity.editable_months.empty?
 
-    month_index = @work_program_activity.first_unreported_month_index
+    month_index = if @work_program_activity.month_edit_revision
+                    @work_program_activity.incomplete_month_edit_index
+                  else
+                    @work_program_activity.first_unreported_month_index
+                  end
     redirect_to month_hours_path(month_index) if month_index
   end
 

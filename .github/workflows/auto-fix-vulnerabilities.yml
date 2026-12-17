@@ -162,7 +162,9 @@ jobs:
           base: main
           delete-branch: false
           title: 'fix: patch Dockerfile for OS-level CVEs flagged by Trivy/Anchore'
-          labels: security
+          labels: |
+            security
+            release: other
           body-path: pr-body.md
           reviewers: ${{ steps.reviewer.outputs.login }}
           commit-message: 'fix: patch Dockerfile for OS-level CVEs flagged by Trivy/Anchore'

@@ -9,6 +9,17 @@ module MonthlyHoursInput
   end
 
   def update
+    with_current_month_edit(hours_input_activity) { save_hours }
+  end
+
+  private
+
+  def save_hours
+    if params[:reporting_month].present? && hours_input_months[@month_index]&.iso8601 != params[:reporting_month]
+      redirect_to hours_input_path(0, from_edit: params[:from_edit].presence), status: :see_other
+      return
+    end
+
     assign_hours_submission_values
 
     if !valid_hours_submission?
@@ -18,7 +29,7 @@ module MonthlyHoursInput
       return
     end
 
-    @activity_month.save!
+    hours_input_activity.save_month_for_edit!(@activity_month)
 
     if params[:from_review].present?
       redirect_to hours_input_completed_path
@@ -31,8 +42,6 @@ module MonthlyHoursInput
       end
     end
   end
-
-  private
 
   def assign_hours_submission_values
     if params[:no_hours] == "1"
@@ -60,9 +69,7 @@ module MonthlyHoursInput
     end
 
     @current_month = @months[@month_index]
-    @activity_month = hours_input_activity.activity_months
-      .find_or_initialize_by(month: @current_month.beginning_of_month)
-    @activity_month.hours = nil if @activity_month.new_record?
+    @activity_month = hours_input_activity.editable_month_record(@current_month.beginning_of_month)
   end
 
   def valid_hours_submission?

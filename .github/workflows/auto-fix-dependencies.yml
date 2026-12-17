@@ -153,7 +153,9 @@ jobs:
           base: main
           delete-branch: false
           title: 'fix: patch Ruby/JS dependencies for CVEs flagged by bundler-audit/npm audit'
-          labels: security
+          labels: |
+            security
+            release: other
           body-path: pr-body.md
           reviewers: ${{ steps.reviewer.outputs.login }}
           commit-message: 'fix: patch Ruby/JS dependencies for CVEs flagged by bundler-audit/npm audit'

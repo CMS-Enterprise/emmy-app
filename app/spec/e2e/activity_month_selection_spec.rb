@@ -100,6 +100,37 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     expect(activity.activity_months.sole).to have_attributes(month: selected_month, hours: 20)
   end
 
+  context "when editing the selected months on saved employment" do
+    let(:saved_month) { flow.reporting_months.first }
+    let(:replacement_month) { flow.reporting_months.second }
+    let(:activity) { create(:employment_activity, activity_flow: flow, selected_months: [ saved_month ]) }
+
+    before do
+      flow.set_required_month_count!(2)
+      activity.activity_months.create!(month: saved_month, hours: 5, gross_income: "124.56")
+      visit edit_activities_flow_income_employment_month_selection_path(employment_id: activity, from_edit: 1)
+      verify_page(page, title: I18n.t("activities.employment.month_selections.edit.title", employer_name: activity.employer_name))
+      uncheck I18n.l(saved_month, format: :month_year), allow_label_click: true
+      check I18n.l(replacement_month, format: :month_year), allow_label_click: true
+      click_button I18n.t("activities.employment.month_selections.edit.continue")
+      verify_page(page, title: I18n.t("activities.employment.hours_input.heading", organization: activity.employer_name))
+    end
+
+    it "discards the pending month selection when the applicant confirms Exit" do
+      expect(activity.reload.editable_months).to eq([ replacement_month ])
+
+      click_link I18n.t("activities.activity_header_component.exit")
+      within("#exit-confirmation-modal") do
+        click_link I18n.t("activities.activity_header_component.modal.exit_link")
+      end
+      verify_page(page, title: I18n.t("activities.hub.title"))
+
+      expect(activity.reload.pending_month_edit).to be_nil
+      expect(activity.selected_months).to eq([ saved_month ])
+      expect(activity.activity_months.sole).to have_attributes(month: saved_month, hours: 5, gross_income: 124.56)
+    end
+  end
+
   def verify_hours_page(organization, month, current:, total:)
     indicator = I18n.t("activities.selected_month_hours.month_indicator", current: current, total: total)
     expect(page).to have_selector(".month-indicator", text: "#{indicator} #{I18n.l(month, format: :month)}")
