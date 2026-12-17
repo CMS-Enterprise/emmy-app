@@ -22,6 +22,10 @@ module HasSelectableActivityMonths
     months_to_report.index { |month| reported_months.exclude?(month) }
   end
 
+  def reportable_month?(record)
+    record.hours&.positive?
+  end
+
   def update_selected_months!(months)
     transaction do
       update!(selected_months: months)

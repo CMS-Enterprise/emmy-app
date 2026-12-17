@@ -2,6 +2,7 @@
   <%= render ActivityFlowHeaderComponent.new(
     title: title,
     exit_url: activities_flow_root_path,
+    discard_url: discard_month_edit_path(activity),
     back_url: @back_url,
     track_event_prefix: track_event_prefix
   ) %>
@@ -15,6 +16,7 @@
     current_month: @current_month,
     months: @months,
     month_index: @month_index,
+    month_edit_revision: activity.month_edit_revision,
     month_selection_url: (activity.requires_month_selection? ? month_selection_path : nil),
     t_scope: t_scope,
     submit_label: params[:from_review].present? ? t("activities.hub.save") : nil %>

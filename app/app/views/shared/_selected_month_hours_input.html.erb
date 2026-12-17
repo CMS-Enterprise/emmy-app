@@ -21,6 +21,8 @@
 </h1>
 
 <%= uswds_form_with(model: activity_month, id: "hours_input_form", url: form_url, method: :patch) do |f| %>
+  <%= hidden_field_tag :month_edit_revision, month_edit_revision %>
+  <%= hidden_field_tag :reporting_month, current_month.iso8601 %>
   <%= f.text_field :hours, type: :number, step: "any", required: true,
         value: decimal_input_value(activity_month.hours),
         label: t("#{t_scope}.selected_month_hours_label"), label_class: "text-bold" %>

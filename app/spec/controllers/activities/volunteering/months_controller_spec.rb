@@ -31,6 +31,33 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
 
       expect(response).to redirect_to(edit_activities_flow_community_service_month_path(community_service_id: volunteering_activity, id: 0))
     end
+
+    context "with a pending edit to a saved activity" do
+      let(:activity_flow) do
+        create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation),
+          volunteering_activities_count: 0, reporting_window_months: 3)
+      end
+      let(:replacement_month) { activity_flow.reporting_months.second }
+      let(:volunteering_activity) do
+        create(:volunteering_activity, activity_flow: activity_flow, selected_months: [ activity_flow.reporting_months.first ])
+      end
+
+      before do
+        volunteering_activity.select_months_for_edit!([ replacement_month ])
+        get :edit, params: { community_service_id: volunteering_activity.id, id: 0, from_edit: 1 }
+      end
+
+      it "requires exit confirmation and includes the rendered revision in the DELETE link" do
+        discard_url = activities_flow_month_edit_path(activity_type: :community_service,
+          activity_id: volunteering_activity.id, month_edit_revision: volunteering_activity.month_edit_revision)
+        rendered = Capybara.string(response.body)
+
+        expect(rendered).to have_selector("[data-activity-flow-header-confirm-on-exit-value='true']")
+        expect(rendered.find("#exit-confirmation-modal")).to have_link(
+          I18n.t("activities.activity_header_component.modal.exit_link"), href: discard_url, visible: :all
+        ) { |link| link["data-turbo-method"] == "delete" }
+      end
+    end
   end
 
   describe "PATCH #update" do

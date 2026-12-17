@@ -7,23 +7,26 @@ class Activities::Employment::MonthSelectionsController < Activities::BaseContro
   after_action :track_month_selection_viewed_event, only: :edit
 
   def edit
-    @selected_months = @employment_activity.months_to_report
+    @selected_months = @employment_activity.editable_months
   end
 
   def update
     @selected_months = selected_months_from_params
 
-    if @selected_months.empty?
-      @error = true
-      render :edit, status: :unprocessable_content
-      return
+    with_current_month_edit(@employment_activity) do
+      if @selected_months.empty?
+        @error = true
+        render :edit, status: :unprocessable_content
+      else
+        @employment_activity.select_months_for_edit!(@selected_months)
+      end
     end
+    return if performed?
 
-    @employment_activity.update_selected_months!(@selected_months)
     track_event(
       TrackEvent::EmploymentMonthSelectionSubmitted,
       employment_activity_id: @employment_activity.id,
-      selected_months: @employment_activity.selected_months.map { |month| I18n.l(month, format: :month_year) }
+      selected_months: @selected_months.map { |month| I18n.l(month, format: :month_year) }
     )
 
     redirect_to edit_activities_flow_income_employment_month_path(
