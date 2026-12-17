@@ -47,6 +47,7 @@ class Activities::BaseController < FlowController
     return if request.get? && request.path == entry_path &&
       expected_flow_id.to_i == @flow.replaced_flow_id
 
+    request.session_options[:skip] = true
     redirect_to activities_flow_stale_tab_path(client_agency_id: @flow.cbv_applicant.client_agency_id)
   end
 

@@ -4,6 +4,7 @@
 # transaction: callers should enqueue it only after committing, not
 # call PayrollAccount#safely_delete_aggregator_account directly from inside one.
 class DisconnectPayrollAccountJob < ApplicationJob
+  self.enqueue_after_transaction_commit = true
   queue_as :default
 
   def perform(payroll_account_id)
