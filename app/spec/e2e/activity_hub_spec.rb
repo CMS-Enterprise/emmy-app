@@ -42,6 +42,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
       )
     end
     let(:income_body) { I18n.t("activities.hub.common_questions.income_body", agency_name: agency_name) }
+    let(:hours_calculated_title) { I18n.t("activities.hub.common_questions.hours_calculated_title") }
 
     def open_hub
       visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
@@ -59,6 +60,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
       click_button income_question
       expect(page).to have_text(income_body)
       expect(page).to have_text(requirements_body)
+      expect(page).not_to have_text(hours_calculated_title)
       verify_page(page, title: I18n.t("activities.hub.common_questions.heading"))
       take_percy_snapshot("Activity Hub - common questions expanded")
     end
@@ -72,7 +74,7 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
       verify_page(page, title: I18n.t("activities.hub.title"))
       expect(page).to have_content(I18n.t("activities.hub.cards.hours", count: ApplicationHelper.format_decimal_amount(activity_month.hours)))
       take_percy_snapshot("Activity Hub - community service added")
-
+      expect(page).to have_text(hours_calculated_title)
       expect(page).to have_button(I18n.t("activities.hub.review_and_submit"))
       click_button I18n.t("activities.hub.review_and_submit")
       verify_page(page, title: I18n.t("activities.summary.title"))
