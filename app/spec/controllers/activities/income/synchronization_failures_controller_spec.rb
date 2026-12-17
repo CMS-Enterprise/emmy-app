@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Activities::Income::SynchronizationFailuresController do
   include_context "activity_hub"
+
   describe "#show" do
     render_views
 

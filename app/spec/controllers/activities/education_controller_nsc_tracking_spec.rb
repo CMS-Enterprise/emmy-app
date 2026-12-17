@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Activities::EducationController, type: :controller do
   include_context "activity_hub"
+
   render_views
 
   let(:activity_flow) do
