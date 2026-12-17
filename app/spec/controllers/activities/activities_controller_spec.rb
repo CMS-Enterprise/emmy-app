@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Activities::ActivitiesController, type: :controller do
   include_context "activity_hub"
+
   render_views
 
   context "when a CE flow needs an identity for education verification" do
