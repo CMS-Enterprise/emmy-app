@@ -9,6 +9,7 @@ jobs:
     if: |
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'dependabot[bot]' &&
+      !startsWith(github.event.pull_request.head.ref, 'release/') &&
       !contains(github.event.pull_request.requested_reviewers.*.type, 'User')
     name: Add random reviewer via Reviewer Lottery
     runs-on: ubuntu-latest
