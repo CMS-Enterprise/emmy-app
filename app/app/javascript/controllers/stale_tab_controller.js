@@ -7,7 +7,8 @@ export default class extends Controller {
   static values = { flowId: String, staleTabPath: String }
 
   connect() {
-    if (!this.flowIdValue) return
+    if (!this.flowIdValue ||
+      document.documentElement.hasAttribute("data-turbo-preview")) return
 
     this.channel = new BroadcastChannel(CHANNEL_NAME)
     this.channel.addEventListener("message", this.handleBroadcast)
