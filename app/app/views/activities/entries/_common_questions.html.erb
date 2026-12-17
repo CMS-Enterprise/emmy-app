@@ -16,6 +16,6 @@
   <% end %>
   <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_will_i_need_to_report") do |accordion| %>
     <% accordion.with_title { t(".what_will_i_need_to_report.title") } %>
-    <% accordion.with_accordion_item { t(".what_will_i_need_to_report.body_html", agency_name: agency_name) } %>
+    <% accordion.with_body { t(".what_will_i_need_to_report.body_html", agency_name: agency_name) } %>
   <% end %>
 <% end %>
