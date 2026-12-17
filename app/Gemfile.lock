@@ -416,7 +416,7 @@ GEM
       pry (~> 0.11)
       yard (~> 0.9.21)
     public_suffix (7.1.0)
-    puma (8.0.4)
+    puma (8.2.0)
       nio4r (~> 2.0)
     raabro (1.5.0)
     racc (1.8.1)
@@ -709,7 +709,7 @@ DEPENDENCIES
   premailer-rails
   pry (~> 0.16.1)
   pry-doc (~> 1.7)
-  puma (~> 8.0.2)
+  puma (~> 8.2.0)
   rack-mini-profiler
   rails (~> 8.1.4)
   rails-controller-testing
