@@ -138,7 +138,9 @@ class Activities::OverridesController < Activities::BaseController
     # it while still holding the invitation/flow locks (and this request's
     # database connection) acquired above, blocking any competing submission
     # or override for as long as that request takes.
-    DisconnectPayrollAccountJob.perform_later(active.payroll_accounts.pluck(:id))
+    active.payroll_accounts.pluck(:id).each do |account_id|
+      DisconnectPayrollAccountJob.perform_later(account_id)
+    end
 
     replacement
   end

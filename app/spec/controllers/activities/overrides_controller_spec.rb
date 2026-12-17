@@ -134,14 +134,19 @@ RSpec.describe Activities::OverridesController do
         allow(Aggregators::Sdk::ArgyleService).to receive(:new).with(environment).and_return(argyle)
       end
 
-      it "deletes the remote account after replacing the report" do
-        confirm
+      it "schedules the remote account for deletion after replacing the report" do
+        expect { confirm }.to have_enqueued_job(DisconnectPayrollAccountJob).with(account.id)
+        expect(argyle).not_to have_received(:delete_account_api)
+
+        perform_enqueued_jobs
         expect(argyle).to have_received(:delete_account_api).with(account: account.aggregator_account_id).once
       end
 
       it "preserves progress and the remote account if creating the replacement fails" do
         allow(ActivityFlow).to receive(:create_from_invitation).and_raise(ActiveRecord::RecordInvalid)
-        expect { confirm }.to raise_error(ActiveRecord::RecordInvalid)
+        expect {
+          expect { confirm }.to raise_error(ActiveRecord::RecordInvalid)
+        }.not_to have_enqueued_job(DisconnectPayrollAccountJob)
         expect(argyle).not_to have_received(:delete_account_api)
         expect(account.reload.flow).to eq(active)
         expect(draft.reload).to be_persisted
