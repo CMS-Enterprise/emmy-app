@@ -110,7 +110,7 @@ Merge the release PR before smoke testing, triggering the automatic `dev` deploy
 ## 8. Deploy!
 With smoke tests complete, you can deploy to demo, prod, and CMS deploys, all using the same SHA
 
-## 9. Notify of a succesful deployment
+## 8. Notify of a successful deployment
 Let the team know that deployments are complete and the code freeze can end.
 
 ## 10. Notify states on a MAJOR release
