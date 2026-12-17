@@ -34,7 +34,11 @@ export default class extends Controller {
   // never redirects itself, so a stale page can never "reclaim" ownership
   // back from the real active flow's own load.
   handleBroadcast = (event) => {
-    if (event.data !== this.flowIdValue) Turbo.visit(this.staleTabPathValue)
+    const activeFlowId = localStorage.getItem(STORAGE_KEY)
+
+    if (event.data !== this.flowIdValue && event.data == activeFlowId) {
+      Turbo.visit(this.staleTabPathValue)
+    }
   }
 
   verifyRestoredOwnership() {
