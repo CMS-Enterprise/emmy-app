@@ -62,6 +62,7 @@ describe("StaleTabController", () => {
     await renderBody("123")
 
     const otherTabChannel = new BroadcastChannel("emmy-stale-tab")
+    localStorage.setItem("emmyActiveFlowId", "456")
     otherTabChannel.postMessage("456")
 
     await vi.waitFor(() => expect(Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab"))
