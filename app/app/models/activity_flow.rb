@@ -50,7 +50,7 @@ class ActivityFlow < Flow
   end
 
   def self.resume_or_create_from_invitation(invitation, device_id, params = {})
-    invitation.activity_flows.incomplete.order(created_at: :desc).first ||
+    invitation.activity_flows.incomplete.unreplaced.order(created_at: :desc).first ||
       create_from_invitation(invitation, device_id, params)
   end
 

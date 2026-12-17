@@ -87,8 +87,13 @@ class Activities::OverridesController < Activities::BaseController
     end
 
     # The previous report may already have been replaced by a sibling
-    # confirmation when a second request acquires the lock.
-    return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) unless active
+    # confirmation when a second request acquires the lock. If that
+    # replacement has itself since been replaced again (e.g. a delayed
+    # duplicate of this exact confirmation finally arrives after a
+    # subsequent override moved the session on), treat it the same as
+    # finding nothing: fall through to the cookie-preserving branch in
+    # #create instead of reactivating a now-stale replacement.
+    return @invitation.activity_flows.unreplaced.find_by(replaced_flow_id: confirmed_id) unless active
 
     # Activites::SummaryController#update serializes a submission by locking
     # the report's own invitation before completing it. Lock that same
@@ -105,7 +110,7 @@ class Activities::OverridesController < Activities::BaseController
     # submission that was already in flight may have completed it while we
     # waited, and a competing override confirmation may be racing to replace it.
     active = ActivityFlow.lock.find_by(id: active.id)
-    return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) if active.nil?
+    return @invitation.activity_flows.unreplaced.find_by(replaced_flow_id: confirmed_id) if active.nil?
     return if active.complete? || active.replaced?
 
     # Keep the report for historical record keeping instead of destroying it.
@@ -126,9 +131,14 @@ class Activities::OverridesController < Activities::BaseController
     replacement.update!(replaced_flow_id: active.id)
 
     # The remote aggregator connection isn't torn down implicitly anymore
-    # (that previously happend via `active.destroy!`'s dependent: :destory
-    # cascade), so do it explicitly now that we know the replacement succeeded.
-    active.payroll_accounts.each(&:safely_delete_aggregator_account)
+    # (that previously happend via `active.destroy!`'s dependent: :destroy
+    # cascade), so schedule it explicitly now that we know the replacement
+    # succeeded. This must stay a queued job, not a direct call: it's a real
+    # network request with its own timeouts, and calling it here would run
+    # it while still holding the invitation/flow locks (and this request's
+    # database connection) acquired above, blocking any competing submission
+    # or override for as long as that request takes.
+    DisconnectPayrollAccountJob.perform_later(active.payroll_accounts.pluck(:id))
 
     replacement
   end
