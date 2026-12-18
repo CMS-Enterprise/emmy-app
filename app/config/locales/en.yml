@@ -252,6 +252,16 @@ en:
     education:
       add_your_education:
         show:
+          common_questions:
+            do_i_need_to_report_education:
+              body: No. You only need to report your school enrollment from %{date_range} for your community engagement. Any prior education, like high school or college enrollment doesn't need to be reported.
+              title: Do I need to report all my education?
+            how_will_my_enrollment_count:
+              body_html: "<ul><li>If you're enrolled at least half-time in a month, your enrollment satisifies the monthly community engagement requirement.</li><li>If you're enrolled less than half-time in a month, each credit hour counts as 13 hours toward the monthly 80-hour community engagement requirement.</li></ul>"
+              title: How will my school enrollment count toward community engagement requirements?
+            what_information_will_i_need:
+              body_html: To report your education, you will need:<ol><li>Basic information about your school, such as their address.</li><li>Contact information for someone who %{agency_name} can reach out to at your school for more information, if needed. This is optional, but recommended.</li><li>Documents that show your school enrollment, like transcripts. This is also optional, but recommended.</li></ol>
+              title: What information will I need to report my education?
           description: If you were enrolled in multiple schools or programs during the reporting period, you’ll need to add each school separately.
           header: Choose the type of education you want to add
           options:
@@ -268,16 +278,6 @@ en:
               hint: Focused program on trade or vocation or a career and technical education (CTE) program.
               label: Trade or technical program
           reporting_period_label: 'Reporting period:'
-          common_questions:
-            do_i_need_to_report_education:
-              title: Do I need to report all my education?
-              body: No. You only need to report your school enrollment from %{date_range} for your community engagement. Any prior education, like high school or college enrollment doesn't need to be reported.
-            what_information_will_i_need:
-              title: What information will I need to report my education?
-              body_html: To report your education, you will need:<ol><li>Basic information about your school, such as their address.</li><li>Contact information for someone who %{agency_name} can reach out to at your school for more information, if needed. This is optional, but recommended.</li><li>Documents that show your school enrollment, like transcripts. This is also optional, but recommended.</li></ol>
-            how_will_my_enrollment_count:
-              title: How will my school enrollment count toward community engagement requirements?
-              body_html: <ul><li>If you're enrolled at least half-time in a month, your enrollment satisifies the monthly community engagement requirement.</li><li>If you're enrolled less than half-time in a month, each credit hour counts as 13 hours toward the monthly 80-hour community engagement requirement.</li></ul>
       add_your_term:
         edit:
           continue: Continue
