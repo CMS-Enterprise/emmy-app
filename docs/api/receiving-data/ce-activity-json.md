@@ -24,7 +24,7 @@ For self-attested employment in Emmy Employment reports
 (`ce_report.report_variant == "employment"`), `employment_type` is `paid` for
 manually entered paid work, including manual fallback from an automatic
 connection, or `in_kind` for work added through "Enter in-kind work".
-Self-attested employment in Community Engagement reports
+Self-attested employment in community engagement reports
 (`ce_report.report_variant == "community_engagement"`) retains `employment_type`
 as `null`.
 

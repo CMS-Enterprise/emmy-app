@@ -1,3 +1,5 @@
+<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
+
 <% unless @flow.employment_focused? %>
   <% content_for :activity_flow_header do %>
     <%= render ActivityFlowHeaderComponent.new(
@@ -38,7 +40,7 @@
           month: reporting_window_start_month,
           start_month: reporting_window_start_month,
           end_month: reporting_window_end_month,
-          agency_acronym: agency_translation("shared.agency_acronym"),
+          agency_name: agency_translation("shared.agency_full_name"),
         ) %>
   <% else %>
     <hr class="margin-y-5">
@@ -104,15 +106,21 @@
 
     <% if @flow.employment_focused? %>
       <p id="employment-additional-information-hint">
-        <%= t("activities.employment.additional_comments_description", agency_initials: agency_translation("shared.agency_acronym")) %>
+        <%= t("activities.employment.additional_comments_description", agency_name: agency_translation("shared.agency_full_name")) %>
       </p>
       <%= form.label :additional_information, t(".additional_information_header"), class: "usa-label text-bold" %>
     <% else %>
-      <% additional_information_label = t(".additional_information_label", agency_acronym: agency_translation("shared.agency_acronym")) %>
+      <% additional_information_label = t(".additional_information_label", agency_name: agency_translation("shared.agency_full_name")) %>
       <%= form.label :additional_information, additional_information_label, class: "usa-label" %>
     <% end %>
     <%= form.text_area :additional_information, class: "usa-textarea", rows: 5,
         aria: { describedby: @flow.employment_focused? ? "employment-additional-information-hint" : nil } %>
-    <%= form.submit t(".continue"), class: "usa-button usa-button--primary" %>
+    <%= form.submit t(".continue"),
+          class: class_names("usa-button usa-button--primary", "margin-bottom-0" => show_common_questions) %>
   <% end %>
 </div>
+
+<% if show_common_questions %>
+  <% employment_types = @payroll_account_reports.map { |report| report.employment.employment_type } %>
+  <%= render "common_questions", employment_types: employment_types %>
+<% end %>

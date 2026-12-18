@@ -51,14 +51,18 @@ RSpec.describe "e2e Employment self-attestation review flow", :js, type: :featur
 
     # Employer search page
     verify_page(page, title: I18n.t("activities.income.employer_searches.show.header"))
+    take_percy_snapshot("Employment reporting - employer search")
     find('.usa-input[type="search"]').fill_in with: "blahblahblah"
     click_button I18n.t("activities.income.employer_searches.show.search")
     verify_page(page, title: I18n.t("activities.income.employer_searches.show.search_results_header"))
+    take_percy_snapshot("Employment reporting - employer search results")
     expect(page).to have_selector("strong", text: "Reporting period:")
     expect(page).to have_text(flow.reporting_window_display)
     expect(page).to have_no_selector("[data-controller='activity-flow-header']")
     expect(page).to have_content(I18n.t("activities.income.employer_searches.employer.search_subheader"))
-    click_link I18n.t("activities.income.employer_searches.employer.add_employment_manually")
+    login_help = "activities.income.employer_searches.common_questions.payroll_login_issues"
+    click_button I18n.t("#{login_help}.title")
+    click_link I18n.t("#{login_help}.manual_entry.link")
 
     verify_page(page, title: I18n.t("activities.employment_info.title"))
     expect(page).to have_no_selector("[data-controller='activity-flow-header']")
@@ -165,7 +169,7 @@ RSpec.describe "e2e Employment self-attestation review flow", :js, type: :featur
     # Review page
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Gainesville Wrecking"))
     expect(page).to have_selector("h1 + p br", visible: :all)
-    expect(page).to have_text(I18n.t("activities.employment.review.employment_focused.comment_prompt", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+    expect(page).to have_text(I18n.t("activities.employment.review.employment_focused.comment_prompt", agency_name: I18n.t("shared.agency_full_name.sandbox")))
     expect(page).to have_content "Gainesville Wrecking"
     expect(page).to have_content "942 W Harlan Ave"
     expect(page).to have_content "Donny Spears"

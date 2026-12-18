@@ -22,6 +22,7 @@ RSpec.describe "Employment-focused payment details copy", :js, type: :feature do
 
     it "shows employment and monthly details for a single-month report" do
       open_payment_details(months: 1)
+      take_percy_snapshot("Employment reporting - connected employer details")
       expect(page).to have_selector("table", count: 2)
       verify_employment_details_copy
     end
@@ -58,14 +59,14 @@ RSpec.describe "Employment-focused payment details copy", :js, type: :feature do
       open_payment_details(months: 3)
 
       expect(page).to have_text("This will be included in your community engagement report.")
-      expect(page).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+      expect(page).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
       expect(page).to have_no_selector("h2", text: "Employment information", exact_text: true)
     end
   end
 
   def verify_employment_details_copy
     expect(page).to have_text("Please review your information.")
-    expect(page).to have_text(I18n.t("activities.employment.additional_comments_description", agency_initials: I18n.t("shared.agency_acronym.sandbox")))
+    expect(page).to have_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
     expect(page).to have_no_text("This will be included in your community engagement report.")
     expect(page.all("h2").map(&:text).first(3)).to eq(
       [ "Employment information", "Monthly details", "Have anything else to share?" ]
@@ -90,7 +91,7 @@ RSpec.describe "Employment-focused payment details copy", :js, type: :feature do
 
   def open_payment_details(months:)
     invitation = create(:activity_flow_invitation, employment_focused: employment_focused)
-    visit activities_flow_start_path(token: invitation.auth_token)
+    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_start: "2026-09-01")
     entry_title = employment_focused ? "activities.entries.show.employment_focused.header" : "activities.entries.show.title"
     verify_page(page, title: I18n.t(entry_title, benefit: "Medicaid"))
     flow = ActivityFlow.last
