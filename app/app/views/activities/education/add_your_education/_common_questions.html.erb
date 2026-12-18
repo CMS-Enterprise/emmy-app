@@ -15,7 +15,7 @@
       <%= t("activities.education.add_your_education.show.common_questions.what_information_will_i_need.title") %>
     <% end %>
     <% accordion.with_accordion_item do %>
-      <%= t("activities.education.add_your_education.show.common_questions.what_information_will_i_need.body_html", agency_name: agency_name) %>
+      <% accordion.with_body { t("activities.education.add_your_education.show.common_questions.what_information_will_i_need.body_html", agency_name: agency_name) } %>
     <% end %>
   <% end %>
   <%= render AccordionComponent.for_common_question(page: tracking_page, section: "how_will_my_enrollment_count") do |accordion| %>
