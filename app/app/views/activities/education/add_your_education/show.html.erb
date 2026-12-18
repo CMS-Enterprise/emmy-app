@@ -27,5 +27,7 @@
   <%= f.radio_button(:add_education_method, "trade_or_technical", { label: tag.span(t(".options.trade_or_technical.label"), class: "text-bold"), hint: t(".options.trade_or_technical.hint") }) %>
   <%= f.radio_button(:add_education_method, "other", { label: tag.span(t(".options.other.label"), class: "text-bold"), hint: t(".options.other.hint") }) %>
 
-  <%= f.submit t("continue") %>
+  <%= f.submit t("continue"), class: "margin-bottom-0" %>
 <% end %>
+
+<%= render "activities/education/add_your_education/common_questions" %>

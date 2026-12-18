@@ -1,0 +1,29 @@
+<% agency_name = agency_translation("shared.agency_full_name") %>
+<% tracking_page = "education_screener" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "education-screener-questions-heading") do %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "do_i_need_to_report_education") do |accordion| %>
+    <% accordion.with_title do %>
+      <%= t("activities.education.add_your_education.show.common_questions.do_i_need_to_report_education.title") %>
+    <% end %>
+    <% accordion.with_accordion_item do %>
+      <%= t("activities.education.add_your_education.show.common_questions.do_i_need_to_report_education.body", date_range: @flow.reporting_window_display) %>
+    <% end %>
+  <% end %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_information_will_i_need") do |accordion| %>
+    <% accordion.with_title do %>
+      <%= t("activities.education.add_your_education.show.common_questions.what_information_will_i_need.title") %>
+    <% end %>
+    <% accordion.with_body do %>
+      <%= t("activities.education.add_your_education.show.common_questions.what_information_will_i_need.body_html", agency_name: agency_name) %>
+    <% end %>
+  <% end %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "how_will_my_enrollment_count") do |accordion| %>
+    <% accordion.with_title do %>
+      <%= t("activities.education.add_your_education.show.common_questions.how_will_my_enrollment_count.title") %>
+    <% end %>
+    <% accordion.with_body do %>
+      <%= t("activities.education.add_your_education.show.common_questions.how_will_my_enrollment_count.body_html") %>
+    <% end %>
+  <% end %>
+<% end %>
