@@ -1,5 +1,7 @@
 ## [FFS-XXXX](https://jiraent.cms.gov/browse/FFS-XXXX)
 
+<!-- Add one release label before merging: release: both, release: income, release: ce, release: other, or release: skip. See docs/release-process.md. -->
+
 ## Changes
 <!-- What was added, updated, or removed in this PR. -->
 

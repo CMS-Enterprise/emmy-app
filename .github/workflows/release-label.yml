@@ -1,0 +1,28 @@
+name: Release label
+
+on:
+  pull_request:
+    types: [ opened, reopened, labeled, unlabeled, synchronize ]
+
+permissions:
+  contents: read
+
+jobs:
+  release-label:
+    name: release-label
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: app/lib/release_notes.rb
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Require exactly one release label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          ruby -r json -r ./app/lib/release_notes -e '
+            error = ReleaseNotes.release_label_error(JSON.parse(ENV.fetch("LABELS")))
+            abort "::error::#{error}" if error
+          '

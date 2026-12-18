@@ -1,8 +1,8 @@
 <% content_for :title, t(".header") %>
 
 <h1><%= t(".header") %></h1>
-<% agency_acronym = agency_translation("shared.agency_acronym") || t(".agency_fallback") %>
-<p><%= t(".description", agency_acronym: agency_acronym) %></p>
+<% agency_full_name = agency_translation("shared.agency_full_name") || t(".agency_fallback") %>
+<p><%= t(".description", agency_name: agency_full_name) %></p>
 <div
   class="usa-summary-box margin-bottom-4 measure-5"
   role="region"

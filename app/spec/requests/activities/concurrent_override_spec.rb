@@ -3,6 +3,7 @@ require "timeout"
 
 RSpec.describe "Concurrent activity overrides", type: :request do
   include_context "activity_hub"
+
   self.use_transactional_tests = false
 
   let(:applicant) { create(:cbv_applicant, client_agency_id: "sandbox") }
