@@ -139,6 +139,16 @@ en:
       heading: Common questions
     community_service:
       city: City
+      common_questions:
+        calculate_hours:
+          body: Calculate your hours based on all the time you spent completing your community service.
+        coordinator_contact_information:
+          body: Providing your coordinator’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for coordinator contact information?
+        missing_organization_information:
+          title: What if I don’t know all my organization’s information?
+        no_work_in_reporting_window:
+          title: What if I didn’t have any community service in these months?
       continue: Continue
       coordinator_email: Coordinator's email
       coordinator_name: Coordinator's name
