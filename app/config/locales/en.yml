@@ -185,8 +185,7 @@ en:
       title_singular: Community service
       zip_code: Zip code
     document_uploads:
-      edit: Edit uploaded documents
-      employment_common_questions:
+      common_questions:
         missing_documents:
           intro: 'If you don’t have your documents right now, you can:'
           return_with_documents: 'Come back once you have your documents and submit everything together. Please note: you will lose any progress you’ve made with Emmy if you leave and come back.'
@@ -207,6 +206,7 @@ en:
         why_upload_documents:
           body: Adding supporting documents is optional, but helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
           title: Why do I need to upload documents?
+      edit: Edit uploaded documents
       empty_state: No documents uploaded
       heading: Uploaded documents (%{document_count})
       heading_empty: Uploaded documents
@@ -493,9 +493,18 @@ en:
           title: Select which months you worked for %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
+          unpaid_work_only:
+            common_questions:
+              no_work_in_reporting_window:
+                body: "%{agency_name} needs you to report your community engagement or work requirements from %{reporting_period}."
+                other_activities: You can still go back and add a different activity with Emmy, if you’d like.
+                title: What if I didn’t have any unpaid work in these months?
       months:
         edit:
           common_questions:
+            calculate_hours:
+              body: Calculate your hours based on all the time you spent completing tasks related to your unpaid work.
+              title: How do I calculate my hours?
             gross_income:
               body: "“Gross income” is the pay from your job before taxes, benefits, and deductions are taken out."
               title: How do I calculate my gross income?
@@ -535,6 +544,22 @@ en:
       unpaid_or_in_kind:
         document_upload_suggestion_text_html: "<ul><li>Letter of employment or contract with role, responsibilities and key dates.</li><li>Proof of employment forms from a work supervisor or employer.</li><li>Invoices sent, if self-employed.</li></ul>"
       unpaid_title: Unpaid work
+      unpaid_work_common_questions:
+        classify_activity:
+          community_service: If you volunteered for an organization, you may need to report that as community service instead.
+          in_kind: In-kind work is work done for non-monetary goods or services, like housing, meals, or utilities and should be reported as income.
+          intro: 'Here are some activities that are similar to unpaid work, but should be reported differently:'
+          title: I’m not sure if my activity is unpaid work or something else
+        missing_work_information:
+          title: What if I don’t know all my work information?
+        self_employed:
+          body: If you were self-employed and don’t have a business name, you can tell %{agency_name} you worked for yourself and add your home address.
+          title: What if I was self-employed?
+        what_is_unpaid_work:
+          intro: Unpaid work is any work you did without getting money, items, or services in return.
+        work_contact_information:
+          body: Providing your work’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for work contact information?
     employment_info:
       city: City
       contact_email: Employer contact email

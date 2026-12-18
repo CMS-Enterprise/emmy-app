@@ -1,7 +1,7 @@
+<%# locals: (tracking_page:, upload_size_limit:, upload_allowed_types_sentence:) %>
 <% agency_name = agency_translation("shared.agency_full_name") %>
-<% tracking_page = "employment_document_upload" %>
 
-<%= render CommonQuestionsComponent.new(heading_id: "employment-document-upload-questions-heading") do %>
+<%= render CommonQuestionsComponent.new(heading_id: "#{tracking_page.dasherize}-questions-heading") do %>
   <%= render AccordionComponent.for_common_question(page: tracking_page, section: "why_upload_documents") do |accordion| %>
     <% accordion.with_title { t(".why_upload_documents.title") } %>
     <% accordion.with_accordion_item { t(".why_upload_documents.body", agency_name: agency_name) } %>

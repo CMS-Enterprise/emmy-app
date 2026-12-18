@@ -98,6 +98,25 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
       end
     end
 
+    context "with a tokenized unpaid-work-only flow" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+      let(:question) { "activities.employment.months.edit.common_questions.calculate_hours" }
+      let(:rendered) { Capybara.string(response.body) }
+
+      before do
+        activity_flow.update!(unpaid_work_only: true, activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))
+        employment_activity.update_selected_months!([ activity_flow.reporting_months.first ])
+        get :edit, params: { employment_id: employment_activity.id, id: 0 }
+      end
+
+      it "shows and tracks the unpaid hours answer" do
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="unpaid_work_month"][data-section-identifier="calculate_hours"]',
+          text: I18n.t("#{question}.title")
+        )
+        expect(rendered).to have_text(I18n.t("#{question}.body"))
+      end
+    end
 
     it_behaves_like "an activity header controlled by employment focus", :activity_flow, -> { get :edit, params: { employment_id: employment_activity.id, id: 0 } }
 

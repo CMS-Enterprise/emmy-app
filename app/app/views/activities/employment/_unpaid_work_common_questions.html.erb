@@ -1,0 +1,41 @@
+<% agency_name = agency_translation("shared.agency_full_name") %>
+<% tracking_page = "unpaid_work_information" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "unpaid-work-information-questions-heading") do %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_is_unpaid_work") do |accordion| %>
+    <% accordion.with_title { t("activities.employment_info.unpaid_or_in_kind.accordion.unpaid_title") } %>
+    <% accordion.with_body do %>
+      <p><%= t(".what_is_unpaid_work.intro") %></p>
+      <ul class="usa-list">
+        <li><%= t("activities.employment_info.unpaid_or_in_kind.accordion.item_1") %></li>
+        <li><%= t("activities.employment_info.unpaid_or_in_kind.accordion.item_2") %></li>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "classify_activity") do |accordion| %>
+    <% accordion.with_title { t(".classify_activity.title") } %>
+    <% accordion.with_body do %>
+      <p><%= t(".classify_activity.intro") %></p>
+      <ul class="usa-list">
+        <li><%= t(".classify_activity.in_kind") %></li>
+        <li><%= t(".classify_activity.community_service") %></li>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "self_employed") do |accordion| %>
+    <% accordion.with_title { t(".self_employed.title") } %>
+    <% accordion.with_accordion_item { t(".self_employed.body", agency_name: agency_name) } %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "work_contact_information") do |accordion| %>
+    <% accordion.with_title { t(".work_contact_information.title") } %>
+    <% accordion.with_accordion_item { t(".work_contact_information.body", agency_name: agency_name) } %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "missing_work_information") do |accordion| %>
+    <% accordion.with_title { t(".missing_work_information.title") } %>
+    <% accordion.with_accordion_item { t("activities.employment.employer_common_questions.missing_employer_information.body", agency_name: agency_name) } %>
+  <% end %>
+<% end %>

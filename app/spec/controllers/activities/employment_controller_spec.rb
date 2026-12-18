@@ -234,6 +234,37 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       expect(rendered).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.description"))
     end
 
+    context "with a tokenized link" do
+      let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
+      let(:questions_key) { "activities.employment.unpaid_work_common_questions" }
+      let(:rendered) { Capybara.string(response.body) }
+
+      before do
+        activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))
+        get :new
+      end
+
+      it "shows the tracked unpaid work question once in Common questions" do
+        title = I18n.t("activities.employment_info.unpaid_or_in_kind.accordion.unpaid_title")
+
+        expect(rendered).to have_button(title, count: 1)
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="unpaid_work_information"][data-section-identifier="what_is_unpaid_work"]',
+          text: title
+        )
+        expect(rendered).to have_text(I18n.t("#{questions_key}.what_is_unpaid_work.intro"))
+      end
+
+      it "moves self-employment guidance from the two field hints into Common questions" do
+        expect(rendered).to have_field(I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"))
+        expect(rendered).to have_field(I18n.t("activities.employment_info.street_address"))
+        expect(rendered).to have_no_text(I18n.t("activities.employment_info.employer_name_hint"))
+        expect(rendered).to have_no_text(I18n.t("activities.employment_info.street_address_hint"))
+        expect(rendered).to have_text(I18n.t("#{questions_key}.self_employed.body", agency_name: agency_name))
+      end
+    end
+
     it "returns to the hub when going back from a validation error" do
       post :create, params: { employment_activity: { employer_name: "" } }
 

@@ -54,6 +54,27 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       end
     end
 
+    context "with an unpaid-work-only flow" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
+      let(:question) { "activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window" }
+      let(:rendered) { Capybara.string(response.body) }
+
+      before do
+        activity_flow.update!(unpaid_work_only: true)
+        get :edit, params: { employment_id: employment_activity.id }
+      end
+
+      it "shows the agency and reporting window in the tracked unpaid work answer" do
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="unpaid_work_month_selection"][data-section-identifier="no_work_in_reporting_window"]',
+          text: I18n.t("#{question}.title")
+        )
+        expect(rendered).to have_text(I18n.t("#{question}.body",
+          agency_name: I18n.t("shared.agency_full_name.sandbox"), reporting_period: activity_flow.reporting_window_display))
+        expect(rendered).to have_text(I18n.t("#{question}.other_activities"))
+      end
+    end
+
     it_behaves_like "tracks an event", TrackEvent::EmploymentMonthSelectionViewed,
       extra_attributes: -> { { employment_activity_id: employment_activity.id } }
 
