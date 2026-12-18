@@ -70,18 +70,27 @@ RSpec.describe "Activity month selection", :js, type: :feature do
   it "reviews and edits community service hours for the selected month" do # rubocop:disable RSpec/ExampleLength
     organization = "Helping Hands"
     hours_scope = "activities.community_service.hours_input"
+    questions = "activities.community_service.common_questions"
+    agency_name = I18n.t("shared.agency_full_name.sandbox")
     selected_month = flow.reporting_months.second
 
     within("[data-activity-type='community_service']") { click_button I18n.t("activities.hub.add") }
     verify_page(page, title: I18n.t("activities.community_service.new_title"))
+    take_percy_snapshot("Community service - tokenized organization details")
+    click_button I18n.t("#{questions}.coordinator_contact_information.title")
+    expect(page).to have_text(I18n.t("#{questions}.coordinator_contact_information.body", agency_name: agency_name))
     fill_in I18n.t("activities.community_service.organization_name"), with: organization
     click_button I18n.t("activities.community_service.continue")
     verify_page(page, title: I18n.t("activities.community_service.month_selection.title", organization: organization))
     take_percy_snapshot("Community service - select reporting months")
+    click_button I18n.t("#{questions}.no_work_in_reporting_window.title")
+    expect(page).to have_text(I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.other_activities"))
     check I18n.l(selected_month, format: :month_year), allow_label_click: true
     click_button I18n.t("#{selection_scope}.continue")
     verify_hours_page(organization, selected_month, current: 1, total: 1)
     take_percy_snapshot("Community service - selected month hours")
+    click_button I18n.t("activities.employment.months.edit.common_questions.calculate_hours.title")
+    expect(page).to have_text(I18n.t("#{questions}.calculate_hours.body"))
     enter_hours(hours_scope, "15")
 
     verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: organization))
