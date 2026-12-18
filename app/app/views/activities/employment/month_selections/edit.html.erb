@@ -4,7 +4,7 @@
              t(".title", employer_name: @employment_activity.employer_name)
            end %>
 <% unpaid = @flow.unpaid_work_only? %>
-<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
+<% show_common_questions = (@flow.employment_focused? || unpaid) && @flow.tokenized? %>
 <% content_for :title, title %>
 
 <% unless @flow.employment_focused? %>
@@ -56,14 +56,21 @@
 <% end %>
 
 <% if show_common_questions %>
-  <%= render CommonQuestionsComponent.new(heading_id: "employment-month-selection-questions-heading") do %>
-    <%= render AccordionComponent.for_common_question(page: "employment_month_selection", section: "no_work_in_reporting_window") do |accordion| %>
-      <% accordion.with_title { t(".employment_focused.common_questions.no_work_in_reporting_window.title") } %>
-      <% accordion.with_accordion_item do %>
-        <%= t(".employment_focused.common_questions.no_work_in_reporting_window.body",
-              agency_name: agency_translation("shared.agency_full_name"), reporting_period: @flow.reporting_window_display) %>
+  <% tracking_page = unpaid ? "unpaid_work_month_selection" : "employment_month_selection" %>
+  <% agency_name = agency_translation("shared.agency_full_name") %>
+  <% reporting_period = @flow.reporting_window_display %>
+
+  <%= render CommonQuestionsComponent.new(heading_id: "#{tracking_page.dasherize}-questions-heading") do %>
+    <%= render AccordionComponent.for_common_question(page: tracking_page, section: "no_work_in_reporting_window") do |accordion| %>
+      <% if unpaid %>
+        <% accordion.with_title { t(".unpaid_work_only.common_questions.no_work_in_reporting_window.title") } %>
+        <% accordion.with_accordion_item { t(".unpaid_work_only.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: reporting_period) } %>
+        <% accordion.with_accordion_item { t(".unpaid_work_only.common_questions.no_work_in_reporting_window.other_activities") } %>
+      <% else %>
+        <% accordion.with_title { t(".employment_focused.common_questions.no_work_in_reporting_window.title") } %>
+        <% accordion.with_accordion_item { t(".employment_focused.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: reporting_period) } %>
+        <% accordion.with_accordion_item { t(".employment_focused.common_questions.no_work_in_reporting_window.other_jobs") } %>
       <% end %>
-      <% accordion.with_accordion_item { t(".employment_focused.common_questions.no_work_in_reporting_window.other_jobs") } %>
     <% end %>
   <% end %>
 <% end %>
