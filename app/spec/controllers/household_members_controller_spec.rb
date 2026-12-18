@@ -99,5 +99,16 @@ RSpec.describe HouseholdMembersController, type: :controller do
 
       expect(response).to redirect_to(root_url)
     end
+
+    it "starts a fresh activity when the existing one was replaced by an override, instead of resuming the retained, replaced report" do
+      replaced_flow = create(:activity_flow, activity_flow_invitation: member.activity_flow_invitation, completed_at: nil, replaced_at: Time.zone.now)
+
+      expect {
+        post :create, params: { token: household.auth_token, member_id: member.id }
+      }.to change(ActivityFlow, :count).by(1)
+
+      expect(session[:flow_id]).not_to eq(replaced_flow.id)
+      expect(ActivityFlow.find(session[:flow_id]).activity_flow_invitation).to eq(member.activity_flow_invitation)
+    end
   end
 end

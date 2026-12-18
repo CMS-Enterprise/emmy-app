@@ -20,7 +20,7 @@ class Activities::OverridesController < Activities::BaseController
   def create
     return redirect_to root_path, status: :see_other unless session[:flow_type].to_s == "activity" && session[:flow_id]
 
-    replacement = @invitation.with_lock do
+    replacement = with_consistently_locked_invitations do
       if invitation_unusable?(@invitation)
         track_expired_event(@invitation)
         return redirect_to expired_invitation_path(@invitation), status: :see_other
@@ -51,6 +51,23 @@ class Activities::OverridesController < Activities::BaseController
 
   private
 
+  def with_consistently_locked_invitations
+    active_invitation = active_session_report&.activity_flow_invitation
+
+    if active_invitation && active_invitation.id != @invitation.id
+      first, second = [ @invitation, active_invitation ].sort_by(&:id)
+      result = nil
+      ActivityFlowInvitation.transaction do
+        first.lock!
+        second.lock!
+        result = yield
+      end
+      result
+    else
+      @invitation.with_lock { yield }
+    end
+  end
+
   def track_override_viewed_event
     return unless request.get? && response.successful?
 
@@ -62,19 +79,69 @@ class Activities::OverridesController < Activities::BaseController
   end
 
   def replace_confirmed_report
-    active = active_session_report(ActivityFlow.incomplete.lock)
+    active = active_session_report
     confirmed_id = confirmation_verifier.verified(params[:confirmation], purpose: @invitation.id.to_s)
     unless confirmed_id == session[:flow_id]
       redirect_to override_path, status: :see_other if active
       return
     end
 
-    # The previous report may already be gone when a second request acquires the lock.
-    return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) unless active
+    # The previous report may already have been replaced by a sibling
+    # confirmation when a second request acquires the lock. If that
+    # replacement has itself since been replaced again (e.g. a delayed
+    # duplicate of this exact confirmation finally arrives after a
+    # subsequent override moved the session on), treat it the same as
+    # finding nothing: fall through to the cookie-preserving branch in
+    # #create instead of reactivating a now-stale replacement.
+    return @invitation.activity_flows.unreplaced.find_by(replaced_flow_id: confirmed_id) unless active
 
-    active.destroy!
+    # Activites::SummaryController#update serializes a submission by locking
+    # the report's own invitation before completing it. Lock that same
+    # invitation here too, not just @invitation but the *incoming* one also,
+    # so an in-flight submission for this exact report can't interleave with this
+    # override: whichever request gets here first finishes before the other
+    # proceeds, instead of this one deleting a row the submission is mid-updated on.
+    # (Skip when it's the same invitation as @invitation, the outer with_lock
+    # already holds it.)
+    active_invitation = active.activity_flow_invitation
+    active_invitation.lock! if active_invitation && active_invitation != @invitation
+
+    # Refetch and lock the flow itself under that invitation lock: a
+    # submission that was already in flight may have completed it while we
+    # waited, and a competing override confirmation may be racing to replace it.
+    active = ActivityFlow.lock.find_by(id: active.id)
+    return @invitation.activity_flows.unreplaced.find_by(replaced_flow_id: confirmed_id) if active.nil?
+    return if active.complete? || active.replaced?
+
+    # Keep the report for historical record keeping instead of destroying it.
+    # Mark it replaced so it's no longer treated as anyone's active report
+    # (see ActivityFlow.unreplaced) and so a concurrent duplicate confirmation
+    # that reaches this same lock afterward see `replaced?` above and bails
+    # out instead of replacing it again.
+    active.update!(replaced_at: Time.current)
+
+    event_logger.track(TrackEvent::ApplicantReplacedActivityFlow, request, {
+      replaced_flow_id: active.id,
+      invitation_id: @invitation.id,
+      client_agency_id: @invitation.client_agency_id,
+      time: Time.now.to_i
+    })
+
     replacement = create_invited_flow(@invitation)
     replacement.update!(replaced_flow_id: active.id)
+
+    # The remote aggregator connection isn't torn down implicitly anymore
+    # (that previously happend via `active.destroy!`'s dependent: :destroy
+    # cascade), so schedule it explicitly now that we know the replacement
+    # succeeded. This must stay a queued job, not a direct call: it's a real
+    # network request with its own timeouts, and calling it here would run
+    # it while still holding the invitation/flow locks (and this request's
+    # database connection) acquired above, blocking any competing submission
+    # or override for as long as that request takes.
+    active.payroll_accounts.pluck(:id).each do |account_id|
+      DisconnectPayrollAccountJob.perform_later(account_id)
+    end
+
     replacement
   end
 
