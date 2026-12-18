@@ -10,10 +10,6 @@ class Activities::StaleTabsController < ApplicationController
 
   private
 
-  def current_agency
-    agency_config[params[:client_agency_id].presence || client_agency_from_domain]
-  end
-
   def activity_flow?
     true
   end

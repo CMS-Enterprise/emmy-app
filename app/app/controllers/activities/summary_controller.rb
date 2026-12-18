@@ -36,7 +36,7 @@ class Activities::SummaryController < Activities::BaseController
         # so acquire this lock even for agencies that allow invitation reuse.
         invitation.lock!
 
-        if !Rails.application.config.client_agencies[invitation.client_agency_id].allow_activity_invitation_reuse && invitation.used?
+        if !agency_config[invitation.client_agency_id].allow_activity_invitation_reuse && invitation.used?
           track_expired_event(invitation)
           return redirect_to(expired_invitation_path(invitation))
         end
