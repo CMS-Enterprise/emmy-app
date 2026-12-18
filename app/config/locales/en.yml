@@ -683,6 +683,40 @@ en:
       title: Add your community engagement activities
     income:
       employer_searches:
+        common_questions:
+          payroll_login_information:
+            steps:
+            - body: Follow the steps to recover your username or password.
+              label: 'Go to your payroll provider’s login page:'
+            - body: Look for any emails from your payroll provider or employer. These may contain your username or Company ID.
+              label: 'Check your email inbox:'
+            - body: Reach out to your HR or payroll administrator to help get your payroll login details or Company ID.
+              label: 'Contact your employer’s Human Resources department:'
+            title: I don’t know my payroll login information
+          payroll_login_issues:
+            manual_entry:
+              body_html: If you’re still running into issues, you can %{manual_entry_link} with Emmy, or you can report your information directly with %{agency_name}.
+              label: 'Enter information manually:'
+              link: enter your information manually
+            steps:
+            - body: Follow the steps to reset your username or password.
+              label: 'Go to your payroll provider’s login page:'
+            - body: Wait 30-60 minutes and try logging in again.
+              label: 'Try again later:'
+            title: I’m having issues logging into my payroll account
+          payroll_provider:
+            intro: 'Try these steps to find your payroll provider:'
+            steps:
+            - body: Try searching for your employer and we will try to help you find your payroll provider.
+              label: 'Search for your employer in Emmy:'
+            - body: Look for names like ADP, Paylocity, or Workday on your pay stub.
+              label: 'Check your pay stubs:'
+            - body: Look for terms like “payroll”, “pay stub”, or “direct deposit”.
+              label: 'Search your email inbox:'
+            - body: Reach out to your HR or payroll administrator to get the name of your payroll provider.
+              label: 'Contact your employer’s Human Resources department:'
+            title: I don’t know my payroll provider
+          steps_intro: 'Try the following steps:'
         employer:
           add_employment_manually: Add employment manually
           cant_find_employer: Can't find your employer or business?
@@ -731,6 +765,19 @@ en:
           unknown_employer: Unknown employer
       error_no_access: You don't have permission to access that information
       payment_details:
+        common_questions:
+          incorrect_payroll_information:
+            body: If you see information that’s incorrect, add a comment so %{agency_name} can reach out for more information, if needed.
+            title: What if my payroll information is incorrect?
+          monthly_details:
+            gig:
+              accrued_gross_earnings: "“Accrued gross earnings” sums the payments made in that month."
+              mileage_expenses: "“Verified mileage expenses” uses mileage from the Platform/App. We multiply this by the federal mileage rate ($0.76 for 2026), which covers all costs related to a car. These can be costs like gas, car payments or leasing fees, car insurance, repairs, and maintenance."
+              mileage_rate_note: Some reports may include income from multiple years. You’ll see the mileage rate that applies to each year.
+              total_hours_worked: "“Total hours worked” sums the time it took to complete every gig worked in that month. There may be gigs worked in a month that were paid in the following month."
+            gross_income: "“Gross income” is the pay from your job before taxes, benefits, and deductions were taken out of your paychecks. In the table above, your total gross income is summed for the month."
+            number_of_paychecks: "“Number of paychecks” is how many times you were paid in a month."
+            title: What does the information in the monthly details section mean?
         show:
           additional_information_header: Additional comments (optional)
           additional_information_label: Share any comments or additional information about the details above that you'd like %{agency_name} to know. For example, you can share if the information is inaccurate or if you’re no longer working at that job.
