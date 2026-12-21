@@ -28,7 +28,7 @@ name: AI-assisted security & compliance review
 on:
   workflow_dispatch:
   pull_request:
-    types: [opened, ready_for_review, reopened, synchronize]
+    types: [opened, ready_for_review, reopened]
 
 # Least-privilege permissions for the default GITHUB_TOKEN.
 # `contents: read` is needed to check out the repo and run `git diff`.
