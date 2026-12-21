@@ -68,8 +68,11 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
 
       before { get :edit, params: { work_program_id: work_program_activity.id } }
 
-      it "omits the community service question" do
-        expect(Capybara.string(response.body)).to have_no_button(I18n.t("activities.community_service.common_questions.no_work_in_reporting_window.title"))
+      it "shows and tracks the work program question about the reporting window" do
+        expect(Capybara.string(response.body)).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="work_program_month_selection"][data-section-identifier="no_work_in_reporting_window"]',
+          text: I18n.t("activities.work_programs.common_questions.no_work_in_reporting_window.title")
+        )
       end
 
       it "shows how many months can be chosen from the reporting period" do

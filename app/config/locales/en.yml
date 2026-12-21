@@ -1019,6 +1019,16 @@ en:
     unpaid_work:
       title: Unpaid work
     work_programs:
+      common_questions:
+        calculate_hours:
+          body: Calculate your hours based on all the time you spent participating in your work or job training program.
+        missing_work_program_information:
+          title: What if I don’t know all my work program’s information?
+        no_work_in_reporting_window:
+          title: What if I didn’t participate in my work program in these months?
+        work_program_contact_information:
+          body: Providing your work program’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for contact information?
       document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
       edit_title: Edit Work Program Activity
       form:
@@ -1036,6 +1046,9 @@ en:
         state: State
         street_address: Street address
         street_address_line_2: Street address line 2
+        tokenized:
+          organization_name_hint: Name of organization that runs work or training program
+          program_name_hint: Name of work or training program you participated in
         zip_code: Zip code
       hours_input:
         continue: Continue

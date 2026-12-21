@@ -14,19 +14,55 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
   end
 
   describe "GET #new" do
-    before { get :new }
+    let(:rendered) { Capybara.string(response.body) }
 
     it "renders the form" do
+      get :new
+
       expect(controller).to have_received(:track_event).with(TrackEvent::WorkProgramInfoViewed, work_program_activity_id: nil)
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(I18n.t("activities.work_programs.new.title"))
     end
 
     it "identifies the organization and program names as required" do
-      rendered = Capybara.string(response.body)
+      get :new
 
       expect(rendered).to have_selector("input[name='work_program_activity[organization_name]'][required]")
       expect(rendered).to have_selector("input[name='work_program_activity[program_name]'][required]")
+    end
+
+    it "shows the original hints without Common questions for a generic link" do
+      get :new
+
+      expect(rendered).to have_text(I18n.t("activities.work_programs.form.organization_name_hint"))
+      expect(rendered).to have_text(I18n.t("activities.work_programs.form.program_name_hint"))
+      expect(rendered).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+    end
+
+    context "with a tokenized unpaid-work-only flow" do
+      let(:questions) { "activities.work_programs.common_questions" }
+      let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
+
+      before do
+        activity_flow.update!(unpaid_work_only: true, activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))
+        get :new
+      end
+
+      it "shows the shorter organization and program name hints" do
+        expect(rendered).to have_text(I18n.t("activities.work_programs.form.tokenized.organization_name_hint"))
+        expect(rendered).to have_text(I18n.t("activities.work_programs.form.tokenized.program_name_hint"))
+      end
+
+      it "shows the work program questions and tracks contact guidance" do
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="work_program_information"][data-section-identifier="work_program_contact_information"]',
+          text: I18n.t("#{questions}.work_program_contact_information.title")
+        )
+        expect(rendered).to have_text(I18n.t("#{questions}.work_program_contact_information.body", agency_name: agency_name))
+        expect(rendered).to have_button(I18n.t("#{questions}.missing_work_program_information.title"))
+        expect(rendered).to have_text(I18n.t("activities.common_questions.missing_information.body", agency_name: agency_name))
+      end
     end
   end
 
