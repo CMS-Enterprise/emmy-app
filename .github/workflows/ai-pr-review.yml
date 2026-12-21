@@ -1,7 +1,8 @@
 # .github/workflows/ai-pr-review.yml
 #
 # AI-assisted PR review workflow. Runs the pr-review skill on every pull
-# request and posts the result as inline comments.
+# request and posts a comment-only review. Findings are advisory: the workflow
+# does not fail for findings, approve the PR, or request changes.
 #
 # ┌─────────────────────────────────────────────────────────────────────────┐
 # │ 🛑 DISABLED BY DEFAULT                                                  │
@@ -27,7 +28,7 @@ name: AI-assisted security & compliance review
 on:
   workflow_dispatch:
   pull_request:
-    types: [opened, ready_for_review, reopened]
+    types: [opened, ready_for_review, reopened, synchronize]
 
 # Least-privilege permissions for the default GITHUB_TOKEN.
 # `contents: read` is needed to check out the repo and run `git diff`.
@@ -120,11 +121,8 @@ jobs:
           # fetches the merge commit but may not set up a refs/remotes entry.
           git fetch --no-tags --depth=200 origin "${BASE_REF}:refs/remotes/origin/${BASE_REF}" || true
 
-          # Run the dispatcher. --post-comments enables gh-api inline review
-          # comment posting. --gate is left OFF here so that findings appear
-          # as advisory comments rather than failing the build. Uncomment
-          # --gate to convert any non-APPROVE result into a workflow failure.
+          # Group comments in a COMMENT review without approving or requesting
+          # changes. Findings remain advisory, regardless of severity.
           .skills/pr-review/scripts/pr-review-dispatcher.sh \
             --pr "${PR_NUMBER}" \
             --post-comments
-            # --gate

@@ -42,22 +42,22 @@ copy under `.claude/`, `.codex/`, or `.github/copilot/`, depending on what
 6. **Emit two artifacts:**
    - A **human-readable terminal report** for developers running the dispatcher locally
    - A **machine-readable JSON block** the dispatcher uses to post inline PR comments
-7. **Emit result marker** — exactly one of `<<<AI_REVIEW_RESULT:APPROVE|REQUEST_CHANGES|COMMENT>>>`
+7. **Emit result marker** — exactly one of `<<<AI_REVIEW_RESULT:APPROVE|COMMENT|REQUEST_CHANGES>>>`
 
-**Severity-to-action mapping (PR layer is advisory):**
-| Severity contributing to report | GitHub review action |
+**Severity-to-result mapping:**
+| Severity contributing to report | Internal result |
 |---|---|
-| Any finding at any severity | `COMMENT` |
+| Any Critical, High, or Medium finding | `REQUEST_CHANGES` |
+| Low findings only | `COMMENT` |
 | No findings | `APPROVE` |
 
-> Why every severity is `COMMENT` rather than `REQUEST_CHANGES`: the pre-commit
-> hooks already block `{Critical, High, Medium}` from being committed. By the
-> time the diff reaches a PR, those classes of issue have been either fixed or
-> explicitly bypassed (with documented justification). PR review is a second-
-> opinion layer; it surfaces findings as inline comments and lets the human
-> reviewer and PR author decide. The dispatcher's `--gate` flag (used in CI)
-> can convert any non-`APPROVE` result into a non-zero exit if the team wants
-> the PR build to fail on findings, but the default is advisory.
+The dispatcher groups inline comments and a summary into a GitHub PR review
+with `event: COMMENT`. It never approves or requests changes, even for a clean
+review. The internal result (`APPROVE`, `COMMENT`, or `REQUEST_CHANGES`) appears
+in the review body. The workflow treats all findings as advisory and does not
+enable the optional `--gate` flag.
+Explicitly running the dispatcher with `--gate` fails on any non-`APPROVE`
+result; it does not change how comments are posted.
 
 ---
 
@@ -196,16 +196,17 @@ perspectives' findings interleaved and grouped by file.
 | Medium   | 1 | 0 | 1 |
 | Low      | 0 | 0 | 0 |
 
-**Review recommendation:** COMMENT (advisory PR review; findings posted as
-inline comments on the PR for the author to address).
+**Internal review result:** REQUEST_CHANGES (advisory findings grouped in a
+comment-only review).
 ```
 
 ### 6B — Machine-Readable JSON Block (for dispatcher → GitHub API)
 
 After the human-readable report, emit a single fenced JSON block, exactly
 once per response. The dispatcher extracts this block, validates it, and uses
-it to construct a single GitHub PR review with multiple inline comments via
-the `POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews` API.
+it to post one review containing inline comments and a summary via
+`POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews`. The GitHub API payload
+always uses `event: COMMENT`, regardless of the internal `review_action`.
 
 The fence opener must be exactly `<!-- AI_REVIEW_JSON_BEGIN -->` and the
 closer exactly `<!-- AI_REVIEW_JSON_END -->`, on their own lines. The JSON
@@ -214,7 +215,7 @@ between the markers must be a single object with the schema below.
 ```
 <!-- AI_REVIEW_JSON_BEGIN -->
 {
-  "review_action": "COMMENT",
+  "review_action": "REQUEST_CHANGES",
   "summary": "Reviewed N files against the base ref. Found X findings (C critical, H high, M medium, L low) across security and compliance perspectives. See inline comments for details and suggested fixes.",
   "comments": [
     {
@@ -258,14 +259,15 @@ between the markers must be a single object with the schema below.
 
 **JSON schema requirements:**
 
-- `review_action` — one of `APPROVE`, `COMMENT`, `REQUEST_CHANGES`.
-  - Always emit `COMMENT` if there are any findings.
+- `review_action` — internal result, one of `APPROVE`, `COMMENT`, or `REQUEST_CHANGES`.
+  - Emit `REQUEST_CHANGES` if any findings are Medium, High, or Critical.
+  - Emit `COMMENT` if there are only Low findings.
   - Emit `APPROVE` only if there are zero findings of any severity.
-  - Never emit `REQUEST_CHANGES` from the AI side. The dispatcher's `--gate`
-    flag converts any non-`APPROVE` result into a non-zero exit if the team
-    wants the PR build to fail; that is a dispatcher concern, not an AI one.
-- `summary` — a short overall PR-level review body, posted as the review's
-  top-level body (not attached to a line). The dispatcher appends the
+  - The dispatcher displays this result in the body. GitHub receives only
+    `COMMENT` reviews, including when the internal result is `REQUEST_CHANGES`.
+- `summary` — a short overall PR-level summary, posted as the review body
+  (not attached to a line). The dispatcher prepends the internal review result;
+  do not repeat it in the summary. The dispatcher appends the
   attribution line (`_Reviewed by AI, was this helpful? Please react with
   👍 or 👎._`) as the final line of the rendered summary; do not include it
   yourself in the JSON `summary` value (the dispatcher handles it to avoid
@@ -364,9 +366,11 @@ End the response with exactly one of:
 The marker must match the `review_action` field in the JSON block:
 
 - `APPROVE` — no findings at any severity
-- `COMMENT` — any findings present (most reviews land here)
-- `REQUEST_CHANGES` — never emit from the AI side; reserved for the
-  dispatcher's `--gate` mode
+- `COMMENT` — Low findings only
+- `REQUEST_CHANGES` — any Medium, High, or Critical findings
+
+These internal results are displayed in the review body. The GitHub review
+event is always `COMMENT`, and findings remain advisory in the workflow.
 
 The marker must be on its own line with no surrounding text. Failure to emit
 a marker, or mismatch between the marker and the JSON `review_action`, causes
