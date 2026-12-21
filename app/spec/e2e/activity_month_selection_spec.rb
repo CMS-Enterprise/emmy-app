@@ -84,12 +84,12 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     verify_page(page, title: I18n.t("activities.community_service.month_selection.title", organization: organization))
     take_percy_snapshot("Community service - select reporting months")
     click_button I18n.t("#{questions}.no_work_in_reporting_window.title")
-    expect(page).to have_text(I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.other_activities"))
+    expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.other_activities"))
     check I18n.l(selected_month, format: :month_year), allow_label_click: true
     click_button I18n.t("#{selection_scope}.continue")
     verify_hours_page(organization, selected_month, current: 1, total: 1)
     take_percy_snapshot("Community service - selected month hours")
-    click_button I18n.t("activities.employment.months.edit.common_questions.calculate_hours.title")
+    click_button I18n.t("activities.common_questions.calculate_hours.title")
     expect(page).to have_text(I18n.t("#{questions}.calculate_hours.body"))
     enter_hours(hours_scope, "15")
 

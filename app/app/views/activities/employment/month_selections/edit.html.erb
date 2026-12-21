@@ -66,8 +66,8 @@
     <%= render AccordionComponent.for_common_question(page: tracking_page, section: "no_work_in_reporting_window") do |accordion| %>
       <% if unpaid %>
         <% accordion.with_title { t(".unpaid_work_only.common_questions.no_work_in_reporting_window.title") } %>
-        <% accordion.with_accordion_item { t(".unpaid_work_only.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: reporting_period) } %>
-        <% accordion.with_accordion_item { t(".unpaid_work_only.common_questions.no_work_in_reporting_window.other_activities") } %>
+        <% accordion.with_accordion_item { t("activities.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: reporting_period) } %>
+        <% accordion.with_accordion_item { t("activities.common_questions.no_work_in_reporting_window.other_activities") } %>
       <% else %>
         <% accordion.with_title { t(".employment_focused.common_questions.no_work_in_reporting_window.title") } %>
         <% accordion.with_accordion_item { t(".employment_focused.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: reporting_period) } %>

@@ -38,14 +38,13 @@
 <% end %>
 
 <% if show_common_questions %>
-  <% answer = "activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window" %>
   <% agency_name = agency_translation("shared.agency_full_name") %>
 
   <%= render CommonQuestionsComponent.new(heading_id: "community-service-month-selection-questions-heading") do %>
     <%= render AccordionComponent.for_common_question(page: "community_service_month_selection", section: "no_work_in_reporting_window") do |accordion| %>
       <% accordion.with_title { t("activities.community_service.common_questions.no_work_in_reporting_window.title") } %>
-      <% accordion.with_accordion_item { t("#{answer}.body", agency_name: agency_name, reporting_period: @flow.reporting_window_display) } %>
-      <% accordion.with_accordion_item { t("#{answer}.other_activities") } %>
+      <% accordion.with_accordion_item { t("activities.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: @flow.reporting_window_display) } %>
+      <% accordion.with_accordion_item { t("activities.common_questions.no_work_in_reporting_window.other_activities") } %>
     <% end %>
   <% end %>
 <% end %>

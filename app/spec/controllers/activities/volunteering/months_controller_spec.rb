@@ -50,7 +50,7 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
 
         expect(rendered).to have_selector(
           'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="community_service_month"][data-section-identifier="calculate_hours"]',
-          text: I18n.t("activities.employment.months.edit.common_questions.calculate_hours.title")
+          text: I18n.t("activities.common_questions.calculate_hours.title")
         )
         expect(rendered).to have_text(I18n.t("activities.community_service.common_questions.calculate_hours.body"))
       end

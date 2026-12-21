@@ -17,7 +17,7 @@
 <% if show_common_questions %>
   <%= render CommonQuestionsComponent.new(heading_id: "community-service-month-questions-heading") do %>
     <%= render AccordionComponent.for_common_question(page: "community_service_month", section: "calculate_hours") do |accordion| %>
-      <% accordion.with_title { t("activities.employment.months.edit.common_questions.calculate_hours.title") } %>
+      <% accordion.with_title { t("activities.common_questions.calculate_hours.title") } %>
       <% accordion.with_accordion_item { t("activities.community_service.common_questions.calculate_hours.body") } %>
     <% end %>
   <% end %>

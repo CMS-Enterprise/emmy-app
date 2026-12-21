@@ -36,7 +36,7 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
 
       it "shows the agency and reporting window in the tracked community service answer" do
         rendered = Capybara.string(response.body)
-        answer = "activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window"
+        answer = "activities.common_questions.no_work_in_reporting_window"
 
         expect(rendered).to have_selector(
           'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="community_service_month_selection"][data-section-identifier="no_work_in_reporting_window"]',

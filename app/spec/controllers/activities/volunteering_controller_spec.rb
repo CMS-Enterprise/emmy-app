@@ -68,7 +68,7 @@ RSpec.describe Activities::VolunteeringController, type: :controller do
         )
         expect(rendered).to have_text(I18n.t("#{questions}.coordinator_contact_information.body", agency_name: agency_name))
         expect(rendered).to have_button(I18n.t("#{questions}.missing_organization_information.title"))
-        expect(rendered).to have_text(I18n.t("activities.employment.employer_common_questions.missing_employer_information.body", agency_name: agency_name))
+        expect(rendered).to have_text(I18n.t("activities.common_questions.missing_information.body", agency_name: agency_name))
       end
     end
   end

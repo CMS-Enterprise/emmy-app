@@ -9,6 +9,6 @@
 
   <%= render AccordionComponent.for_common_question(page: tracking_page, section: "missing_organization_information") do |accordion| %>
     <% accordion.with_title { t("activities.community_service.common_questions.missing_organization_information.title") } %>
-    <% accordion.with_accordion_item { t("activities.employment.employer_common_questions.missing_employer_information.body", agency_name: agency_name) } %>
+    <% accordion.with_accordion_item { t("activities.common_questions.missing_information.body", agency_name: agency_name) } %>
   <% end %>
 <% end %>
