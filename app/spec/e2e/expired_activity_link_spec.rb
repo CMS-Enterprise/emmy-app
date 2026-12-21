@@ -16,7 +16,9 @@ RSpec.describe "Expired CE links", :js, type: :feature do
       visit URI(invitation.to_url).request_uri
       verify_page(page, title: expired_title)
 
-      expect(page).to have_link("Visit Louisiana Department of Health website", href: Rails.application.config.client_agencies["la_ldh"].agency_contact_website)
+      expect(page).to have_link("Return to state website", href: Rails.application.config.client_agencies["la_ldh"].agency_contact_website)
+      expect(page).to have_text("submitted information via Louisiana’s Self-Service Portal")
+      expect(page).to have_no_selector("main p a")
       expect(page).to have_no_selector("#session-timeout-modal", visible: :all)
     end
   end

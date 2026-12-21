@@ -54,7 +54,7 @@
     <%= icon_list.with_item(icon: "groups") do %>
       <h3><%= employment_focused ? t(".employment_focused.whats_next.head_of_household.heading") : t(".head_of_household_title") %></h3>
       <p>
-        <%= t(".head_of_household_description_html", agency_website: current_agency.agency_contact_website) %>
+        <%= t(".head_of_household_description_html", agency_ssp_link: agency_ssp_link) %>
       </p>
     <% end %>
 

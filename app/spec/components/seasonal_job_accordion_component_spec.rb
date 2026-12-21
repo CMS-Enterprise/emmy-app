@@ -11,18 +11,29 @@ RSpec.describe SeasonalJobAccordionComponent, type: :component do
     )
   end
   let(:employment_focused) { true }
+  let(:agency) { Rails.application.config.client_agencies["nh_dhhs"] }
+
+  before { allow(vc_test_controller).to receive(:current_agency).and_return(agency) }
 
   context "when the flow is employment focused" do
     let(:employment_focused) { true }
 
     context "when the reporting window is less than 12 months" do
-      let(:reporting_window_months) { 3 }
+      let(:reporting_window_months) { 11 }
 
       it "renders the seasonal job accordion" do
         render_inline(described_class.new(flow: activity_flow))
 
         expect(page).to have_content(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.title"))
-        expect(page).to have_content(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.body"))
+        expect(page).to have_content(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.body", agency_ssp_name: agency.agency_ssp_name))
+      end
+
+      it "starts collapsed and names the portal without linking to it" do
+        rendered = render_inline(described_class.new(flow: activity_flow))
+
+        expect(rendered).to have_selector('button[aria-expanded="false"]')
+        expect(rendered).to have_text("NH EASY")
+        expect(rendered).to have_no_selector("a")
       end
 
       it "uses the passed heading level" do
@@ -48,13 +59,13 @@ RSpec.describe SeasonalJobAccordionComponent, type: :component do
     let(:employment_focused) { false }
 
     context "when the reporting window is less than 12 months" do
-      let(:reporting_window_months) { 3 }
+      let(:reporting_window_months) { 11 }
 
       it "renders the seasonal job accordion" do
         render_inline(described_class.new(flow: activity_flow))
 
         expect(page).to have_content(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.title"))
-        expect(page).to have_content(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.body"))
+        expect(page).to have_content(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.body", agency_ssp_name: agency.agency_ssp_name))
       end
     end
 

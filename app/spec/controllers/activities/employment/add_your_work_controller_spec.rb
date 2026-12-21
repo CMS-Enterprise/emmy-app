@@ -232,7 +232,7 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
 
       it "renders the agency-specific answers and payroll intro" do
         expect(rendered).to have_text(I18n.t("#{questions_key}.unpaid_work.body", agency_name: agency_name))
-        expect(rendered).to have_text(I18n.t("#{questions_key}.seasonal_job.body", agency_name: agency_name))
+        expect(rendered).to have_text(I18n.t("#{questions_key}.seasonal_job.body", agency_ssp_name: Rails.application.config.client_agencies["sandbox"].agency_ssp_name))
         expect(rendered).to have_text(I18n.t("#{questions_key}.connect_payroll_account.intro"))
       end
 

@@ -187,6 +187,12 @@ RSpec.describe PagesController do
           I18n.t("pages.activity_flow_timeout.issues")
         )
       end
+
+      it "links to the agency's portal in the next steps" do
+        expect(Capybara.string(response.body).find(".usa-summary-box")).to have_link(
+          "Test Agency’s website", href: "https://www.example.com/"
+        )
+      end
     end
 
     context "when an activity flow timeout has no agency" do
@@ -198,6 +204,13 @@ RSpec.describe PagesController do
         expect(response.body).to have_text(
           I18n.t("pages.activity_flow_timeout.description", agency_name: I18n.t("pages.activity_flow_timeout.agency_fallback"))
         )
+      end
+
+      it "renders the next steps without an empty portal link" do
+        summary = Capybara.string(response.body).find(".usa-summary-box")
+
+        expect(summary).to have_text("access your link via your benefits agency’s website.")
+        expect(summary).to have_no_selector("a")
       end
     end
 
