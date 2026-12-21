@@ -519,7 +519,7 @@ en:
         gross_income: Gross income
         name: Name
         save: Add to my report
-        title: Review your job information for %{employer_name}
+        title: Review your information for %{employer_name}
         unpaid_or_in_kind:
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your community engagement report.
