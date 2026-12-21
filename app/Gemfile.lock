@@ -212,8 +212,8 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
-    factory_bot (6.6.0)
-      activesupport (>= 6.1.0)
+    factory_bot (6.7.0)
+      activesupport (>= 7.0.0)
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
     faraday (2.15.0)
@@ -681,7 +681,7 @@ DEPENDENCIES
   dotenv-rails (~> 3.2)
   ed25519
   erb_lint
-  factory_bot (~> 6.6)
+  factory_bot (~> 6.7)
   faker (~> 3.8)
   faraday (~> 2.15.0)
   gpgme (~> 2.1)
