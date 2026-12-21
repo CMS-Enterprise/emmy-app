@@ -172,7 +172,7 @@ RSpec.describe Cbv::BaseController, type: :controller do
   describe "#append_log_tags" do
     controller(described_class) do
       def show
-        render json: Rails.logger.formatter.tag_stack.tags
+        render json: Rails.logger.named_tags
       end
     end
 
@@ -192,7 +192,7 @@ RSpec.describe Cbv::BaseController, type: :controller do
         get :show, params: { id: "foo" }
 
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body).first.symbolize_keys).to match(
+        expect(JSON.parse(response.body).symbolize_keys).to match(
           flow_id: flow.id,
           flow_type: "CbvFlow",
           invitation_id: flow.invitation_id,
@@ -215,7 +215,7 @@ RSpec.describe Cbv::BaseController, type: :controller do
         get :show, params: { id: "foo" }
 
         expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body).first.symbolize_keys).to match(
+        expect(JSON.parse(response.body).symbolize_keys).to match(
           flow_id: flow.id,
           flow_type: "ActivityFlow",
           invitation_id: flow.invitation_id,
