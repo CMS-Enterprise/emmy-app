@@ -63,7 +63,7 @@ gem "datadog", "~> 2.49", require: false
 gem "dogstatsd-ruby", "~> 5.7", require: false
 gem "mixpanel-ruby"
 gem "newrelic_rpm"
-gem "rails_semantic_logger", require: false
+gem "rails_semantic_logger"
 
 gem "solid_queue", ">= 0.3.0"
 # dashboard to manage solid queue
