@@ -50,8 +50,16 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
       verify_page(page, title: I18n.t("activities.hub.title"))
     end
 
-    it "shows the correct answers when both questions are opened" do
+    it "opens and closes help and shows both answers to common questions" do
       open_hub
+
+      click_link "Help"
+      within("#ce-help-modal") do
+        verify_page(page, title: I18n.t("activities.help.index.title"))
+        take_percy_snapshot("Activity Hub - help menu")
+        find("button[aria-label='#{I18n.t('help.close_modal')}']").click
+      end
+      expect(page).to have_no_selector("#ce-help-modal")
 
       expect(page).to have_no_text(income_body)
       click_button requirements_question
