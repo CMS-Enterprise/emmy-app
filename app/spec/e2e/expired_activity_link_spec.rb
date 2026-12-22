@@ -33,6 +33,26 @@ RSpec.describe "Expired CE links", :js, type: :feature do
     end
   end
 
+  context "when another session submits a single-use invitation" do
+    before do
+      allow(Rails.application.config.client_agencies["sandbox"]).to receive(:allow_activity_invitation_reuse).and_return(false)
+      visit activities_flow_start_path(token: invitation.auth_token)
+      verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+      click_link I18n.t("activities.entries.show.continue")
+      verify_page(page, title: I18n.t("activities.hub.title"))
+      create(:activity_flow, activity_flow_invitation: invitation, completed_at: Time.current)
+    end
+
+    it "shows the expired-link page as soon as the user tries to add education" do
+      within("[data-activity-type='education']") do
+        click_button I18n.t("activities.hub.add")
+      end
+
+      verify_page(page, title: expired_title)
+      expect(page).to have_current_path(activities_flow_expired_invitation_path(client_agency_id: invitation.client_agency_id))
+    end
+  end
+
   context "when an unsubmitted session ends with a valid link" do
     it "shows the existing timeout page and allows the link to be reused" do
       visit URI(invitation.to_url).request_uri

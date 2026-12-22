@@ -121,6 +121,16 @@ RSpec.describe Activities::EntriesController do
           expect(response).to redirect_to(activities_flow_expired_invitation_path(client_agency_id: invitation.client_agency_id))
           expect(session[:flow_id]).to be_nil
         end
+
+        context "when the agency no longer exists" do
+          before { invitation.update_columns(client_agency_id: "retired_agency") }
+
+          it "redirects to the CE expired-link page" do
+            get :show, params: { token: invitation.auth_token }
+
+            expect(response).to redirect_to(activities_flow_expired_invitation_path(client_agency_id: "retired_agency"))
+          end
+        end
       end
 
       context "when a report has already been submitted for the invitation" do
