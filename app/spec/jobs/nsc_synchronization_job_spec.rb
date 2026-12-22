@@ -46,11 +46,11 @@ RSpec.describe NscSynchronizationJob do
       end
     end
 
-    context "when internal env and invitation matches an NSC launcher test user" do
+    context "when internal env and identity matches an NSC launcher test user" do
       let(:first_name) { "Lynette" }
       let(:last_name) { "Oyola" }
       let(:date_of_birth) { Date.parse("1988-10-24") }
-      let(:invitation) { create(:activity_flow_invitation, reference_id: "demo-lynette") }
+      let(:invitation) { create(:activity_flow_invitation, reference_id: nil) }
       let(:activity_flow) do
         create(
           :activity_flow,

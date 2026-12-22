@@ -20,7 +20,8 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     end
 
     before do
-      visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1, reporting_window_start: "2026-09-01")
+      invitation.update!(development_overrides: { reporting_window_months: 1, reporting_window_start: "2026-09-01" })
+      visit activities_flow_start_path(token: invitation.auth_token)
     end
 
     it "lets applicants open and close each answer independently" do
@@ -44,7 +45,8 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
   end
 
   it "routes employment-focused in-kind work through manual income and hours entry while preserving the in-kind compensation type" do
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
+    invitation.update!(development_overrides: { reporting_window_months: 3 })
+    visit activities_flow_start_path(token: invitation.auth_token)
 
     verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
     expect(page).to have_text(reporting_for_text, count: 1)
@@ -173,7 +175,8 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     end
 
     it "lists added jobs and supports adding another job or finishing" do # rubocop:disable RSpec/ExampleLength,RSpec/MultipleExpectations
-      visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+      invitation.update!(development_overrides: { reporting_window_months: 1 })
+      visit activities_flow_start_path(token: invitation.auth_token)
       click_link I18n.t("activities.entries.show.employment_focused.get_started")
 
       flow = ActivityFlow.last

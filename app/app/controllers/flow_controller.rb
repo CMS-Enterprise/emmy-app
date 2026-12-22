@@ -11,7 +11,6 @@ class FlowController < ApplicationController
     @cbv_flow = @flow # Maintain for compatibility until all controllers are converted
 
     set_flow_session(@flow.id, flow_param)
-    apply_launcher_overrides
 
     track_generic_link_clicked_event(@flow)
   end
@@ -103,7 +102,6 @@ class FlowController < ApplicationController
 
   def create_invited_flow(invitation)
     @flow = @cbv_flow = flow_class(flow_param).create_from_invitation(invitation, cookies.permanent.signed[:device_id], params)
-    apply_launcher_overrides
     @flow
   end
 
@@ -152,26 +150,6 @@ class FlowController < ApplicationController
 
   def flow_attributes_from_params
     flow_class(flow_param).flow_attributes_from_params(params)
-  end
-
-  def apply_launcher_overrides
-    return unless internal_environment?
-
-    if params[:reporting_window_months].present?
-      @flow.set_reporting_window_months!(params[:reporting_window_months])
-    end
-
-    if params[:renewal_required_months].present?
-      @flow.set_required_month_count!(params[:renewal_required_months])
-    end
-
-    if params[:reporting_window_start].present?
-      @flow.shift_reporting_window_start!(params[:reporting_window_start])
-    end
-
-    if params[:launcher_timeout].present?
-      session[:launcher_timeout] = params[:launcher_timeout].to_i.minutes.to_i
-    end
   end
 
   def redirect_empty_employment_flow

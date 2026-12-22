@@ -28,7 +28,8 @@ class Api::V2::InvitationsController < Api::InvitationsController
           verification_range: params[:verification_range],
           employment_focused: employment?,
           unpaid_work_only: params.fetch(:unpaid_work_only, false),
-          context: :v2
+          context: :v2,
+          development_overrides: development_overrides.to_h
         )
     end
 
@@ -74,6 +75,7 @@ class Api::V2::InvitationsController < Api::InvitationsController
 
     permitted.deep_merge(
       client_agency_id: @current_user.client_agency_id,
+      development_overrides: development_overrides.to_h,
       email_address: @current_user.email,
       cbv_applicant_attributes:  {
         client_agency_id: @current_user.client_agency_id,

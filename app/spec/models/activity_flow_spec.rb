@@ -23,22 +23,10 @@ RSpec.describe ActivityFlow, type: :model do
   end
 
   describe ".flow_attributes_from_params" do
-    it "sets employment_focused to true when params[:employment_focused] is truthy" do
-      attrs = described_class.flow_attributes_from_params(employment_focused: "true")
-
-      expect(attrs[:employment_focused]).to be(true)
-    end
-
-    it "sets employment_focused to false when params[:employment_focused] is falsy" do
-      attrs = described_class.flow_attributes_from_params(employment_focused: "false")
-
-      expect(attrs[:employment_focused]).to be(false)
-    end
-
-    it "defaults employment_focused to false when absent from params" do
-      attrs = described_class.flow_attributes_from_params({})
-
-      expect(attrs[:employment_focused]).to be(false)
+    it "ignores launcher query overrides" do
+      expect(described_class.flow_attributes_from_params(employment_focused: "true", reporting_window: "renewal")).to eq(
+        reporting_window_type: "application", employment_focused: false
+      )
     end
   end
 

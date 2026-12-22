@@ -5,7 +5,6 @@ class ApplicationController < ActionController::Base
 
   helper :view
   helper_method :alert_enabled?, :current_agency, :show_menu?, :pilot_ended?, :get_site_alert_title, :get_site_alert_body, :activity_flow?, :session_timeout_enabled?, :session_timeout_duration, :internal_environment?, :nsc_disabled?, :show_activity_reporting_banner?
-  helper_method :advanced_launcher_page?
   around_action :switch_locale
   before_action :redirect_if_maintenance_mode, :add_newrelic_metadata, :set_device_id_cookie
   after_action :apply_iframe_embedding
@@ -90,10 +89,6 @@ class ApplicationController < ActionController::Base
     request.path == root_path
   end
 
-  def advanced_launcher_page?
-    controller_path == "launcher" && action_name == "advanced"
-  end
-
   def current_agency
     return @current_agency if @current_agency.present?
 
@@ -124,7 +119,14 @@ class ApplicationController < ActionController::Base
   end
 
   def session_timeout_duration
-    (session[:launcher_timeout] if internal_environment?) || Rails.application.config.cbv_session_expires_after
+    return Rails.application.config.cbv_session_expires_after unless internal_environment?
+
+    invitation = if session[:flow_id]
+                   flow = @flow || flow_class.find_by(id: session[:flow_id])
+                   flow.is_a?(ActivityFlow) ? flow.activity_flow_invitation : flow&.cbv_flow_invitation
+                 end
+    minutes = DevelopmentOverrides.for(invitation).session_timeout_minutes
+    minutes ? minutes.to_i.minutes.to_i : Rails.application.config.cbv_session_expires_after
   end
 
   def internal_environment?

@@ -192,9 +192,7 @@ Rails.application.routes.draw do
   if Rails.application.config.is_internal_environment
     mount Lookbook::Engine, at: "/lookbook"
     get  "/launcher",          to: "launcher#launcher"
-    post "/launcher",          to: "launcher#simple_create"
-    get  "/launcher/advanced", to: "launcher#advanced"
-    post "/launcher/advanced", to: "launcher#create"
+    post "/launcher",          to: "launcher#create"
     get  "/demo",              to: redirect("/launcher")
   end
 end

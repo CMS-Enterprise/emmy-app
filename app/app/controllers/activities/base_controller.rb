@@ -80,11 +80,7 @@ class Activities::BaseController < FlowController
   def start_invited_flow(invitation)
     return super unless active_session_report
 
-    redirect_to activities_flow_override_path(token: invitation.auth_token, **invitation_entry_options)
-  end
-
-  def invitation_entry_options
-    params.permit(:reporting_window, :reporting_window_months, :reporting_window_start, :renewal_required_months, :launcher_timeout).to_h
+    redirect_to activities_flow_override_path(token: invitation.auth_token)
   end
 
   def publish_activity(activity, activity_type:)

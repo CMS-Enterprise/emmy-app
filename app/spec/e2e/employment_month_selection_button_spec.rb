@@ -16,7 +16,8 @@ RSpec.describe "Employment month selection button", :js, type: :feature do
   before do
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
       width: viewport_width, height: 900, deviceScaleFactor: 1, mobile: viewport_width < 1024)
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
+    invitation.update!(development_overrides: { reporting_window_months: 3 })
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
     visit edit_activities_flow_income_employment_month_selection_path(employment_id: activity)
     verify_page(page, title: I18n.t(month_selection_title_key, employer_name: activity.employer_name))

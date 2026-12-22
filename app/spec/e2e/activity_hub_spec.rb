@@ -44,7 +44,8 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     let(:income_body) { I18n.t("activities.hub.common_questions.income_body") }
 
     def open_hub
-      visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+      invitation.update!(development_overrides: { reporting_window_months: 1 })
+      visit activities_flow_start_path(token: invitation.auth_token)
       verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
       click_link I18n.t("activities.entries.show.continue")
       verify_page(page, title: I18n.t("activities.hub.title"))

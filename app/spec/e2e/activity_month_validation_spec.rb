@@ -12,7 +12,8 @@ RSpec.describe "Work program month validation", :js, type: :feature do
   let(:title) { I18n.t("#{scope}.heading", month: month_label, organization: activity.program_name) }
 
   before do
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 2)
+    invitation.update!(development_overrides: { reporting_window_months: 2 })
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
     create(:work_program_activity_month, work_program_activity: activity, month: flow.reporting_months.first, hours: 0)
     visit edit_activities_flow_work_program_month_path(work_program_id: activity, id: 1)

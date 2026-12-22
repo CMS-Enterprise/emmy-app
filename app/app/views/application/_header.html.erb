@@ -66,7 +66,7 @@
             <%= render partial: "help/help_link", locals: { class_name: "usa-nav__link", text: t("shared.header.help"), source: "nav" } %>
           </li>
         <% end %>
-        <% if activity_flow? && !advanced_launcher_page? %>
+        <% if activity_flow? %>
           <li class="usa-nav__primary-item">
             <%= render partial: "help/help_link", locals: {
               class_name: "usa-nav__link",

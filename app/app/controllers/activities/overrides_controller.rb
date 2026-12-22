@@ -7,7 +7,7 @@ class Activities::OverridesController < Activities::BaseController
   def show
     no_store
     @flow = @cbv_flow = active_session_report
-    return redirect_to activities_flow_start_path(token: @invitation.auth_token, **invitation_entry_options) unless @flow
+    return redirect_to activities_flow_start_path(token: @invitation.auth_token) unless @flow
 
     @confirmation = confirmation_verifier.generate(@flow.id, purpose: @invitation.id.to_s)
     return if @flow.for_invitation_recipient?(@invitation)
@@ -31,11 +31,6 @@ class Activities::OverridesController < Activities::BaseController
 
     if replacement
       @flow = @cbv_flow = replacement
-      if internal_environment? && params[:launcher_timeout].present?
-        session[:launcher_timeout] = params[:launcher_timeout].to_i.minutes.to_i
-      else
-        session.delete(:launcher_timeout)
-      end
       flash.clear
       activate_invited_flow(@invitation)
     else
@@ -83,7 +78,7 @@ class Activities::OverridesController < Activities::BaseController
   end
 
   def override_path
-    activities_flow_override_path(token: @invitation.auth_token, **invitation_entry_options)
+    activities_flow_override_path(token: @invitation.auth_token)
   end
   helper_method :override_path
 

@@ -9,8 +9,6 @@ class ActivityFlow < Flow
     confirmation_code: :string
   )
 
-  include LauncherOverrides
-
   DEFAULT_RENEWAL_REPORTING_WINDOW_MONTHS = 6
   DEFAULT_APPLICATION_REPORTING_WINDOW_MONTHS = 1
   DEFAULT_APPLICATION_REQUIRED_MONTHS = 1
@@ -34,8 +32,8 @@ class ActivityFlow < Flow
   scope :incomplete, -> { where(completed_at: nil) }
   scope :transmitted, -> { where.not(transmitted_at: nil) }
 
-  def self.create_from_invitation(invitation, device_id, params = {})
-    attrs = flow_attributes_from_params(params)
+  def self.create_from_invitation(invitation, device_id, _params = {})
+    attrs = { reporting_window_type: "application" }.merge(DevelopmentOverrides.for(invitation).activity_attributes(invitation))
     # Keep the employment_focused value from the invitation if it exists, don't let params override it
     attrs[:employment_focused] = invitation.employment_focused if invitation.respond_to?(:employment_focused)
     attrs[:unpaid_work_only] = invitation.unpaid_work_only
@@ -53,12 +51,8 @@ class ActivityFlow < Flow
       create_from_invitation(invitation, device_id, params)
   end
 
-  def self.flow_attributes_from_params(params)
-    reporting_window_type = params[:reporting_window] == "renewal" ? "renewal" : "application"
-    {
-      reporting_window_type: reporting_window_type,
-      employment_focused: ActiveModel::Type::Boolean.new.cast(params[:employment_focused]) || false
-    }
+  def self.flow_attributes_from_params(_params)
+    { reporting_window_type: "application", employment_focused: false }
   end
 
   # Reporting window an ActivityFlow would have if created on `reference_date`
@@ -183,6 +177,11 @@ class ActivityFlow < Flow
     window_months = reporting_window_months || calculate_reporting_window_months
 
     renewal_required_months || window_months
+  end
+
+  def shift_reporting_window_start!(date_str)
+    start_date = Date.parse(date_str).beginning_of_month
+    update_columns(created_at: (start_date + reporting_window_months.months).beginning_of_day)
   end
 
   def set_required_month_count!(requested_count)
