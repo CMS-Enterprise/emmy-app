@@ -1716,17 +1716,14 @@ en:
       research: Research
       sandbox: Sandbox
     agency: Agency
-    application: Application
     copied: Link copied.
     copy: Copy link
-    default: Use default
     errors:
       failed: Unable to generate a link. Please try again.
       invalid_selection: Choose a valid agency, invitation type, and persona.
     generate: Generate link
     generated_link: Generated link
     generic_note: Generic links do not contain persona data or support overrides. Choose a tokenized invitation to use these settings.
-    invitation_type: Invitation type
     invitation_types:
       community_engagement: Tokenized (Emmy CE)
       employment: Tokenized (Emmy CE Employment-focused)
@@ -1734,8 +1731,10 @@ en:
       income: Tokenized (Income)
       unpaid_work: Tokenized (Emmy CE Unpaid-only)
     open: Open in new tab
-    overrides_hint: Optional. Leave fields blank to use the invitation and agency defaults.
-    persona: Test persona
+    overrides_hint: Optional. Expand a section to adjust its settings.
+    persona_groups:
+      education: Emmy Education Test Scenarios
+      nsc: NSC Test Scenarios
     persona_hint: The invitation uses only the persona fields supported by the selected invitation type. NSC scenarios apply when verifying education.
     personas:
       dominique: "%{name} — NSC non-current enrollment"
@@ -1757,11 +1756,8 @@ en:
       spring_fall_no_summer_morgan: "%{name} — Spring and fall without summer enrollment"
       summer_term_carryover_sage: "%{name} — Summer enrollment carryover"
       supplemental_enrollment_history_quinn: "%{name} — Enrolled and less-than-half-time history"
-    renewal: Renewal
-    renewal_required_months: Required renewal months
-    reporting_window: Reporting context
-    reporting_window_months: Reporting window (months)
-    reporting_window_start: Reporting window start date
+    reporting_window: Reporting Window
+    session_settings: Session Settings
     session_timeout_minutes: Session timeout (minutes)
     steps:
       agency: 1. Agency
@@ -1770,6 +1766,9 @@ en:
       persona: 3. Persona Data
     subtitle: Choose an agency, invitation, and test persona to generate a link.
     title: Emmy launcher
+    verification_ranges:
+      last_12_complete_months: Last 12 complete months
+      last_complete_month: Last complete month
   maintenance:
     body_1: The site is not available right now. Any information you entered will not be saved.
     body_2: Visit your agency's website for more information on how to submit proof of income for your benefits.

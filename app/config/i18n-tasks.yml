@@ -187,6 +187,8 @@ ignore_unused:
   all:
     - "launcher.invitation_types.*" # Configured invitation presets
     - "launcher.personas.*" # Configured NSC personas
+    - "launcher.persona_groups.*" # Configured persona groups
+    - "launcher.verification_ranges.*" # API verification ranges
     - "*.{sandbox,accenture,la_ldh,default,nh_dhhs,research}" # site-specific translations
     - "activerecord.errors.*"                     # model errors are not always explicitly used
     - "date.*"                                    # date formats are not always explicitly used

@@ -1,0 +1,4 @@
+<div class="usa-radio">
+  <%= radio_button_tag :persona, key, key == "sample", class: "usa-radio__input usa-radio__input--tile" %>
+  <%= label_tag "persona_#{key}", t("launcher.personas.#{key}", name: "#{persona.fetch("first_name")} #{persona.fetch("last_name")}"), class: "usa-radio__label" %>
+</div>

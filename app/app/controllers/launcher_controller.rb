@@ -6,11 +6,12 @@ class LauncherController < ApplicationController
     set_flow_session(nil, :activity)
     @agencies = Launcher::Configuration.agencies
     @personas = Launcher::Configuration.personas
-    @invitation_types = @agencies.transform_values do |presets|
-      presets.keys.map do |type|
-        { id: type, label: t("launcher.invitation_types.#{type}"), generic: type == "generic_income", activity: !type.in?(%w[income generic_income]) }
-      end
-    end
+    @invitation_types = @agencies.transform_values(&:keys)
+    @presets = Launcher::Configuration.data.fetch("invitation_types")
+    @persona_groups = {
+      nsc: @personas.slice(*Launcher::Configuration.data.fetch("personas").keys).except("sample"),
+      education: @personas.except(*Launcher::Configuration.data.fetch("personas").keys)
+    }
   end
 
   def create
@@ -24,8 +25,11 @@ class LauncherController < ApplicationController
       payload = preset.slice("verification_range", "unpaid_work_only").merge(
         "language" => "en",
         "agency_partner_metadata" => metadata.slice(*preset.fetch("metadata_fields")),
-        "development_overrides" => params.fetch(:overrides, ActionController::Parameters.new).permit(*DevelopmentOverrides::FIELDS).to_h.compact_blank
+        "development_overrides" => params.fetch(:overrides, ActionController::Parameters.new).permit(:session_timeout_minutes).to_h.compact_blank
       )
+      if preset.key?("verification_range")
+        payload["verification_range"] = params[:verification_range].presence || preset.fetch("verification_range")
+      end
       status, result = Launcher::InvitationClient.create(agency_id: agency_id, endpoint: preset.fetch("endpoint"), payload: payload, origin: request.base_url)
       return render json: result, status: status unless status == 201
 

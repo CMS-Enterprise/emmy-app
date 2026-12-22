@@ -6,12 +6,11 @@ export default class extends Controller {
     "form",
     "agency",
     "invitationType",
+    "invitationOption",
     "personaFields",
     "genericNote",
     "overrideFields",
     "activityOverrides",
-    "reportingWindow",
-    "renewalOverride",
     "submit",
     "error",
     "linkCard",
@@ -26,37 +25,29 @@ export default class extends Controller {
   }
 
   selectAgency() {
-    const previous = this.invitationTypeTarget.value
-    this.invitationTypeTarget.replaceChildren(
-      ...this.invitationTypesValue[this.agencyTarget.value].map(
-        (type) => new Option(type.label, type.id)
-      )
-    )
-    if (this.invitationTypesValue[this.agencyTarget.value].some((type) => type.id === previous)) {
-      this.invitationTypeTarget.value = previous
+    const available = this.invitationTypesValue[this.agencyTarget.value]
+    this.invitationOptionTargets.forEach((option) => {
+      const input = option.querySelector("input")
+      option.hidden = input.disabled = !available.includes(input.value)
+      if (input.disabled) input.checked = false
+    })
+    if (!this.invitationTypeTargets.some((input) => input.checked)) {
+      this.invitationTypeTargets.find((input) => input.value === available[0]).checked = true
     }
     this.selectInvitationType()
   }
 
   selectInvitationType() {
-    const type = this.invitationTypesValue[this.agencyTarget.value].find(
-      (preset) => preset.id === this.invitationTypeTarget.value
-    )
-    this.personaFieldsTarget.hidden = this.personaFieldsTarget.disabled = type.generic
-    this.genericNoteTarget.hidden = !type.generic
-    this.overrideFieldsTarget.hidden = this.overrideFieldsTarget.disabled = type.generic
-    this.activityOverridesTarget.hidden = !type.activity
-    this.activityOverridesTarget.querySelectorAll("input, select").forEach((input) => {
-      input.disabled = !type.activity
+    const selected = this.invitationTypeTargets.find((input) => input.checked)
+    const generic = selected.dataset.generic === "true"
+    const activity = selected.dataset.activity === "true"
+    this.personaFieldsTarget.hidden = this.personaFieldsTarget.disabled = generic
+    this.genericNoteTarget.hidden = !generic
+    this.overrideFieldsTarget.hidden = this.overrideFieldsTarget.disabled = generic
+    this.activityOverridesTarget.hidden = !activity
+    this.activityOverridesTarget.querySelectorAll("input").forEach((input) => {
+      input.disabled = !activity
     })
-    this.selectWindow()
-  }
-
-  selectWindow() {
-    const renewal =
-      !this.activityOverridesTarget.hidden && this.reportingWindowTarget.value === "renewal"
-    this.renewalOverrideTarget.hidden = !renewal
-    this.renewalOverrideTarget.querySelector("input").disabled = !renewal
     this.invalidateLink()
   }
 

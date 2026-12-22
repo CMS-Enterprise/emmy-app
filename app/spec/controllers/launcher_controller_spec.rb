@@ -14,7 +14,17 @@ RSpec.describe LauncherController, type: :controller do
       expect(page).to have_selector("h2", text: "2. Invitation Type")
       expect(page).to have_selector("h2", text: "3. Persona Data")
       expect(page).to have_selector("h2", text: "4. Overrides")
-      expect(page).to have_select("Test persona", with_options: [ "Dedupe Testuser — Duplicate enrollment records" ])
+      expect(page).to have_selector("h1", text: "Emmy launcher 🏆🚀", normalize_ws: true)
+      expect(page).to have_field("Tokenized (Emmy CE Employment-focused)", type: "radio")
+      expect(page).to have_field("Dedupe Testuser — Duplicate enrollment records", type: "radio")
+      expect(page).to have_button("NSC Test Scenarios")
+      expect(page).to have_button("Emmy Education Test Scenarios")
+      expect(page).to have_button("Session Settings")
+      expect(page).to have_button("Reporting Window")
+      expect(page).to have_field("Last complete month", type: "radio")
+      expect(page).to have_field("Last 12 complete months", type: "radio")
+      expect(page).to have_no_field("Reporting window (months)")
+      expect(page).to have_no_field("Reporting context")
       expect(page).not_to have_link("Advanced launcher")
     end
   end
@@ -29,6 +39,7 @@ RSpec.describe LauncherController, type: :controller do
       expect { launch }.to change(ActivityFlowInvitation, :count).by(1).and change(CbvFlowInvitation, :count).by(1)
       expect(response).to have_http_status(:ok)
       expect(invitation).to be_employment_focused
+      expect(invitation.verification_range).to eq("last_complete_month")
       expect(invitation.cbv_applicant).to have_attributes(first_name: "Lynette", last_name: "Oyola", individual_id: "123456789", date_of_birth: nil, doc_id: nil)
       expect(response.parsed_body.fetch("url")).to include("/activities/start/#{invitation.auth_token}")
       expect(response.parsed_body.fetch("url")).not_to include("reporting_window")
@@ -104,28 +115,49 @@ RSpec.describe LauncherController, type: :controller do
       end
     end
 
-    context "overrides" do
-      let(:launch_params) do
-        super().merge(overrides: { reporting_window: "renewal", reporting_window_months: "6", renewal_required_months: "4", reporting_window_start: "2026-06-01", session_timeout_minutes: "5" })
-      end
+    context "API reporting window" do
+      let(:launch_params) { super().merge(verification_range: "last_12_complete_months") }
 
-      it "stores overrides through the API and applies them when the invitation is opened" do
+      it "passes the selected API value and starts a twelve-month report" do
         launch
         expect(response).to have_http_status(:ok)
-        flow = ActivityFlow.create_from_invitation(invitation, "device")
-        expect(flow).to have_attributes(reporting_window_type: "renewal", reporting_window_months: 6, renewal_required_months: 4)
-        expect(flow.reporting_window_range).to eq(Date.new(2026, 6, 1)..Date.new(2026, 11, 30))
-        expect(invitation.development_overrides.fetch("session_timeout_minutes")).to eq("5")
+        expect(invitation.verification_range).to eq("last_12_complete_months")
+        expect(invitation.development_overrides).to eq({})
+        expect(ActivityFlow.create_from_invitation(invitation, "device").reporting_window_months).to eq(12)
       end
     end
 
-    context "invalid overrides" do
-      let(:launch_params) { super().merge(overrides: { reporting_window_months: "0" }) }
+    context "session settings" do
+      let(:launch_params) do
+        super().merge(overrides: { session_timeout_minutes: "5", reporting_window: "renewal", reporting_window_months: "6", reporting_window_start: "2026-06-01", renewal_required_months: "4" })
+      end
+
+      it "sends only the timeout override and uses the API reporting window" do
+        launch
+        expect(response).to have_http_status(:ok)
+        expect(invitation.development_overrides).to eq("session_timeout_minutes" => "5")
+        flow = ActivityFlow.create_from_invitation(invitation, "device")
+        expect(flow).to have_attributes(reporting_window_type: "application", reporting_window_months: 1)
+      end
+    end
+
+    context "invalid API reporting window" do
+      let(:launch_params) { super().merge(verification_range: "last_6_complete_months") }
+
+      it "returns API validation errors instead of a link" do
+        launch
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.fetch("errors")).to include(a_hash_including("field" => "verification_range"))
+      end
+    end
+
+    context "invalid session settings" do
+      let(:launch_params) { super().merge(overrides: { session_timeout_minutes: "0" }) }
 
       it "returns the API validation error without creating an invitation" do
         expect { launch }.not_to change(CbvFlowInvitation, :count)
         expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body.fetch("errors").first.fetch("field")).to eq("development_overrides.reporting_window_months")
+        expect(response.parsed_body.fetch("errors").first.fetch("field")).to eq("development_overrides.session_timeout_minutes")
       end
     end
 

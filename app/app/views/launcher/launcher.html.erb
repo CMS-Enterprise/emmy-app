@@ -4,8 +4,11 @@
      data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
      data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
   <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateLink change->launcher#invalidateLink" }) do |f| %>
-    <h1><%= t("launcher.title") %></h1>
-    <p><%= t("launcher.subtitle") %></p>
+    <h1 class="margin-top-0 margin-bottom-1">
+      <%= t("launcher.title") %>
+      <span class="margin-left-1" aria-hidden="true">🏆🚀</span>
+    </h1>
+    <p class="margin-top-0"><%= t("launcher.subtitle") %></p>
 
     <section class="launcher__step" aria-labelledby="agency-heading">
       <h2 id="agency-heading"><%= t("launcher.steps.agency") %></h2>
@@ -15,16 +18,37 @@
 
     <section class="launcher__step" aria-labelledby="invitation-heading">
       <h2 id="invitation-heading"><%= t("launcher.steps.invitation_type") %></h2>
-      <%= label_tag :invitation_type, t("launcher.invitation_type"), class: "usa-label" %>
-      <%= select_tag :invitation_type, options_for_select(@invitation_types.fetch("sandbox").map { |type| [ type[:label], type[:id] ] }), class: "usa-select", data: { launcher_target: "invitationType", action: "change->launcher#selectInvitationType" } %>
+      <fieldset class="usa-fieldset" aria-labelledby="invitation-heading">
+        <div class="launcher__options">
+          <% @presets.each do |type, preset| %>
+            <div class="usa-radio" data-launcher-target="invitationOption">
+              <%= radio_button_tag :invitation_type, type, type == "generic_income", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "invitationType", action: "change->launcher#selectInvitationType", generic: preset["generic"] == true, activity: preset.key?("verification_range") } %>
+              <%= label_tag "invitation_type_#{type}", t("launcher.invitation_types.#{type}"), class: "usa-radio__label" %>
+            </div>
+          <% end %>
+        </div>
+      </fieldset>
     </section>
 
     <section class="launcher__step" aria-labelledby="persona-heading">
       <h2 id="persona-heading"><%= t("launcher.steps.persona") %></h2>
       <p data-launcher-target="genericNote" hidden><%= t("launcher.generic_note") %></p>
-      <fieldset class="usa-fieldset" data-launcher-target="personaFields">
-        <%= label_tag :persona, t("launcher.persona"), class: "usa-label" %>
-        <%= select_tag :persona, options_for_select(@personas.map { |key, data| [ t("launcher.personas.#{key}", name: "#{data.fetch("first_name")} #{data.fetch("last_name")}"), key ] }), class: "usa-select" %>
+      <fieldset class="usa-fieldset" aria-labelledby="persona-heading" data-launcher-target="personaFields">
+        <%= render "persona", key: "sample", persona: @personas.fetch("sample") %>
+        <% @persona_groups.each do |group, personas| %>
+          <%= render AccordionComponent.new(id: "launcher-personas-#{group}") do |accordion| %>
+            <% accordion.with_title do %>
+              <%= t("launcher.persona_groups.#{group}") %>
+            <% end %>
+            <% accordion.with_body do %>
+              <div class="launcher__options">
+                <% personas.each do |key, persona| %>
+                  <%= render "persona", key: key, persona: persona %>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        <% end %>
         <p class="usa-hint"><%= t("launcher.persona_hint") %></p>
       </fieldset>
     </section>
@@ -32,21 +56,33 @@
     <section class="launcher__step" aria-labelledby="overrides-heading">
       <h2 id="overrides-heading"><%= t("launcher.steps.overrides") %></h2>
       <p><%= t("launcher.overrides_hint") %></p>
-      <fieldset class="usa-fieldset" data-launcher-target="overrideFields">
+      <fieldset class="usa-fieldset" aria-labelledby="overrides-heading" data-launcher-target="overrideFields">
+        <%= render AccordionComponent.new(id: "launcher-session-settings") do |accordion| %>
+          <% accordion.with_title do %>
+            <%= t("launcher.session_settings") %>
+          <% end %>
+          <% accordion.with_body do %>
+            <%= label_tag :session_timeout_minutes, t("launcher.session_timeout_minutes"), class: "usa-label margin-top-0" %>
+            <%= number_field_tag "overrides[session_timeout_minutes]", nil, id: :session_timeout_minutes, autocomplete: "off", min: 1, max: 120, class: "usa-input usa-input--small" %>
+          <% end %>
+        <% end %>
         <div data-launcher-target="activityOverrides">
-          <%= label_tag :reporting_window, t("launcher.reporting_window"), class: "usa-label" %>
-          <%= select_tag "overrides[reporting_window]", options_for_select([ [ t("launcher.default"), "" ], [ t("launcher.application"), "application" ], [ t("launcher.renewal"), "renewal" ] ]), id: :reporting_window, class: "usa-select", data: { launcher_target: "reportingWindow", action: "change->launcher#selectWindow" } %>
-          <%= label_tag :reporting_window_months, t("launcher.reporting_window_months"), class: "usa-label" %>
-          <%= number_field_tag "overrides[reporting_window_months]", nil, id: :reporting_window_months, autocomplete: "off", min: 1, max: 12, class: "usa-input usa-input--small" %>
-          <%= label_tag :reporting_window_start, t("launcher.reporting_window_start"), class: "usa-label" %>
-          <%= date_field_tag "overrides[reporting_window_start]", nil, id: :reporting_window_start, autocomplete: "off", class: "usa-input" %>
-          <div data-launcher-target="renewalOverride" hidden>
-            <%= label_tag :renewal_required_months, t("launcher.renewal_required_months"), class: "usa-label" %>
-            <%= number_field_tag "overrides[renewal_required_months]", nil, id: :renewal_required_months, autocomplete: "off", min: 1, max: 12, class: "usa-input usa-input--small", disabled: true %>
-          </div>
+          <%= render AccordionComponent.new(id: "launcher-reporting-window") do |accordion| %>
+            <% accordion.with_title do %>
+              <%= t("launcher.reporting_window") %>
+            <% end %>
+            <% accordion.with_body do %>
+              <div class="launcher__options">
+                <% Flow::VALID_VERIFICATION_RANGES.each do |range| %>
+                  <div class="usa-radio">
+                    <%= radio_button_tag :verification_range, range, range == "last_complete_month", class: "usa-radio__input usa-radio__input--tile" %>
+                    <%= label_tag "verification_range_#{range}", t("launcher.verification_ranges.#{range}"), class: "usa-radio__label" %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
         </div>
-        <%= label_tag :session_timeout_minutes, t("launcher.session_timeout_minutes"), class: "usa-label" %>
-        <%= number_field_tag "overrides[session_timeout_minutes]", nil, id: :session_timeout_minutes, autocomplete: "off", min: 1, max: 120, class: "usa-input usa-input--small" %>
       </fieldset>
     </section>
 

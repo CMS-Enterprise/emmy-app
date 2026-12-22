@@ -17,8 +17,9 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
   it "launches and completes unpaid work using the employment activity flow" do
     visit launcher_path
     verify_page(page, title: I18n.t("launcher.title"))
-    select "Tokenized (Emmy CE Unpaid-only)", from: "Invitation type"
-    fill_in "Reporting window (months)", with: "3"
+    choose "Tokenized (Emmy CE Unpaid-only)", allow_label_click: true
+    click_button "Reporting Window"
+    choose "Last complete month", allow_label_click: true
     click_button "Generate link"
     launched_window = window_opened_by { click_link "Open in new tab" }
 
@@ -50,16 +51,9 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: work_name
       click_button I18n.t("activities.employment_info.continue")
 
-      # Month selection: show guidance for the reporting window and choose a month.
-      verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: work_name))
-      take_percy_snapshot("Unpaid work - month selection")
       activity = EmploymentActivity.last
       flow = activity.activity_flow
-      question = "activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window"
-      click_button I18n.t("#{question}.title")
-      expect(page).to have_text(I18n.t("#{question}.body", agency_name: agency_name, reporting_period: flow.reporting_window_display))
-      check I18n.l(flow.reporting_months.first, format: :month_year), allow_label_click: true
-      click_button I18n.t("activities.employment.month_selections.edit.continue")
+      expect(flow.reporting_window_months).to eq(1)
 
       # Monthly hours: report time worked without an income field.
       verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: work_name))
