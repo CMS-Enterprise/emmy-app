@@ -31,12 +31,12 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
       expect(rendered).to have_selector("input[name='work_program_activity[program_name]'][required]")
     end
 
-    it "shows the original hints without Common questions for a generic link" do
+    it "shows Common questions and the shorter hints for a generic link" do
       get :new
 
-      expect(rendered).to have_text(I18n.t("activities.work_programs.form.organization_name_hint"))
-      expect(rendered).to have_text(I18n.t("activities.work_programs.form.program_name_hint"))
-      expect(rendered).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      expect(rendered).to have_text(I18n.t("activities.work_programs.form.with_common_questions.organization_name_hint"))
+      expect(rendered).to have_text(I18n.t("activities.work_programs.form.with_common_questions.program_name_hint"))
     end
 
     context "with a tokenized unpaid-work-only flow" do
@@ -46,11 +46,6 @@ RSpec.describe Activities::WorkProgramsController, type: :controller do
       before do
         activity_flow.update!(unpaid_work_only: true, activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))
         get :new
-      end
-
-      it "shows the shorter organization and program name hints" do
-        expect(rendered).to have_text(I18n.t("activities.work_programs.form.tokenized.organization_name_hint"))
-        expect(rendered).to have_text(I18n.t("activities.work_programs.form.tokenized.program_name_hint"))
       end
 
       it "shows the work program questions and tracks contact guidance" do

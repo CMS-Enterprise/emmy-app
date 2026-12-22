@@ -24,6 +24,12 @@ RSpec.describe Activities::WorkPrograms::MonthsController, type: :controller do
       expect(Capybara.string(response.body)).to have_selector('[data-activity-flow-header-track-event-prefix-value="WorkProgram"]')
     end
 
+    it "shows Common questions for a generic link" do
+      get :edit, params: { work_program_id: work_program_activity.id, id: 0 }
+
+      expect(Capybara.string(response.body)).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+    end
+
     context "with a tokenized unpaid-work-only flow" do
       before do
         activity_flow.update!(unpaid_work_only: true, activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))

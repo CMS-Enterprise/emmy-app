@@ -1046,7 +1046,7 @@ en:
         state: State
         street_address: Street address
         street_address_line_2: Street address line 2
-        tokenized:
+        with_common_questions:
           organization_name_hint: Name of organization that runs work or training program
           program_name_hint: Name of work or training program you participated in
         zip_code: Zip code

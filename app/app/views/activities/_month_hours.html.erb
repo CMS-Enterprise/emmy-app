@@ -1,8 +1,8 @@
-<%# locals: (activity:, activity_name:, title:, track_event_prefix:, form_url:) %>
+<%# locals: (activity:, activity_name:, title:, track_event_prefix:, show_common_questions:, form_url:) %>
 <%# i18n-tasks-use t('activities.community_service.common_questions.calculate_hours.body') %>
 <%# i18n-tasks-use t('activities.work_programs.common_questions.calculate_hours.body') %>
-<% activity_scope = "activities.#{activity.class.activity_type}" %>
-<% show_common_questions = @flow.tokenized? && !@flow.employment_focused? %>
+<% activity_type = activity.class.activity_type %>
+<% activity_scope = "activities.#{activity_type}" %>
 
 <% content_for :activity_flow_header do %>
   <%= render ActivityFlowHeaderComponent.new(
@@ -29,7 +29,7 @@
     submit_label: params[:from_review].present? ? t("activities.hub.save") : nil %>
 
 <% if show_common_questions %>
-  <% tracking_page = "#{track_event_prefix.underscore}_month" %>
+  <% tracking_page = activity_type == :community_service ? "community_service_month" : "work_program_month" %>
 
   <%= render CommonQuestionsComponent.new(heading_id: "#{tracking_page.dasherize}-questions-heading") do %>
     <%= render AccordionComponent.for_common_question(page: tracking_page, section: "calculate_hours") do |accordion| %>

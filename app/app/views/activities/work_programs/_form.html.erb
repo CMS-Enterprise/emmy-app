@@ -1,4 +1,4 @@
-<% show_common_questions = @flow.tokenized? && !@flow.employment_focused? %>
+<% show_common_questions = !@flow.employment_focused? %>
 
 <%= uswds_form_with(model: work_program_activity, url: work_program_activity.persisted? ? activities_flow_work_program_path(id: work_program_activity.id, from_review: params[:from_review].presence, from_edit: params[:from_edit].presence) : activities_flow_work_programs_path) do |f| %>
   <h2>
@@ -7,11 +7,11 @@
   <%= f.text_field :organization_name,
         required: true,
         label: t(".organization_name"),
-        hint: show_common_questions ? t(".tokenized.organization_name_hint") : t(".organization_name_hint") %>
+        hint: show_common_questions ? t(".with_common_questions.organization_name_hint") : t(".organization_name_hint") %>
   <%= f.text_field :program_name,
         required: true,
         label: t(".program_name"),
-        hint: show_common_questions ? t(".tokenized.program_name_hint") : t(".program_name_hint") %>
+        hint: show_common_questions ? t(".with_common_questions.program_name_hint") : t(".program_name_hint") %>
   <%= f.text_field :street_address, label: t(".street_address") %>
   <%= f.text_field :street_address_line_2,
         label: t(".street_address_line_2"),
