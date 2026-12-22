@@ -121,10 +121,9 @@ en:
         employment_header: 'Job %{count}: %{employer_name}'
         gross_income: Gross income
         header: Review and submit the jobs you've added
-        hours_and_income: Income and hours
         hours_worked: Hours worked
         month: Month
-        monthly_details: Monthly details
+        monthly_table_header: Income and hours
         submit: Submit to %{agency_name}
     activity_header_component:
       back: Back
@@ -914,6 +913,7 @@ en:
         employer_name: Employer name
         gross_income: Gross income
         month: Month
+      income_and_hours: Income and hours
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.

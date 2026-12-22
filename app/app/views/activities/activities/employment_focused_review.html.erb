@@ -19,7 +19,7 @@
             <%= table.with_data_point(:hourly_rate, account_report.income&.compensation_amount, account_report.income&.compensation_unit) %>
         <% end %>
 
-        <h2><%= t(".monthly_details") %></h2>
+        <h2><%= t(".monthly_table_header") %></h2>
         <% if account_report.employment.employment_type == :w2 %>
             <%= render(Report::W2MonthlySummaryTableComponent.new(
                 @persisted_report,
@@ -44,7 +44,7 @@
 <% end %>
 <% @employment_activities.each do |activity| %>
     <% job_index += 1 %>
-    <% hours_and_income = t(".hours_and_income") %>
+    <% monthly_table_header = t(".monthly_table_header") %>
     <h2><%= t(".employment_header", count: job_index, employer_name: activity.employer_name) %></h2>
     <h3><%= t(".employer_information") %></h3>
     <%= render(ContactInfoReviewTableComponent.new(
@@ -59,8 +59,8 @@
           ]
         )) %>
 
-    <h2><%= hours_and_income %></h2>
-    <%= render(TableComponent.new(caption: hours_and_income, activity_hours_review: true)) do |table| %>
+    <h2><%= monthly_table_header %></h2>
+    <%= render(TableComponent.new(caption: monthly_table_header, activity_hours_review: true)) do |table| %>
         <%= table.with_header_cell(scope: "col") { t(".month") } %>
         <%= table.with_header_cell(scope: "col") { t(".gross_income") } %>
         <%= table.with_header_cell(scope: "col") { t(".hours_worked") } %>
