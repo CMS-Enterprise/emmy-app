@@ -1,6 +1,6 @@
 <% other = @employment_activity.uses_unpaid_work_flow? %>
 <% unpaid = @flow.unpaid_work_only? %>
-<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
+<% show_common_questions = (@flow.employment_focused? || unpaid) && @flow.tokenized? %>
 <% discard_url = discard_month_edit_path(@employment_activity) %>
 <% if !@flow.employment_focused? || discard_url %>
   <% content_for :activity_flow_header do %>
@@ -81,17 +81,24 @@
 <% end %>
 
 <% if show_common_questions %>
-  <% tracking_page = "employment_month" %>
+  <% tracking_page = unpaid ? "unpaid_work_month" : "employment_month" %>
 
-  <%= render CommonQuestionsComponent.new(heading_id: "employment-month-questions-heading") do %>
-    <%= render AccordionComponent.for_common_question(page: tracking_page, section: "in_kind_work") do |accordion| %>
-      <% accordion.with_title { t(".common_questions.in_kind_work.title") } %>
-      <% accordion.with_accordion_item { t(".common_questions.in_kind_work.body") } %>
-    <% end %>
+  <%= render CommonQuestionsComponent.new(heading_id: "#{tracking_page.dasherize}-questions-heading") do %>
+    <% if unpaid %>
+      <%= render AccordionComponent.for_common_question(page: tracking_page, section: "calculate_hours") do |accordion| %>
+        <% accordion.with_title { t(".common_questions.calculate_hours.title") } %>
+        <% accordion.with_accordion_item { t(".common_questions.calculate_hours.body") } %>
+      <% end %>
+    <% else %>
+      <%= render AccordionComponent.for_common_question(page: tracking_page, section: "in_kind_work") do |accordion| %>
+        <% accordion.with_title { t(".common_questions.in_kind_work.title") } %>
+        <% accordion.with_accordion_item { t(".common_questions.in_kind_work.body") } %>
+      <% end %>
 
-    <%= render AccordionComponent.for_common_question(page: tracking_page, section: "gross_income") do |accordion| %>
-      <% accordion.with_title { t(".common_questions.gross_income.title") } %>
-      <% accordion.with_accordion_item { t(".common_questions.gross_income.body") } %>
+      <%= render AccordionComponent.for_common_question(page: tracking_page, section: "gross_income") do |accordion| %>
+        <% accordion.with_title { t(".common_questions.gross_income.title") } %>
+        <% accordion.with_accordion_item { t(".common_questions.gross_income.body") } %>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>

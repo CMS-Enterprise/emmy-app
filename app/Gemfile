@@ -17,7 +17,7 @@ gem "csv"
 gem "pg", "~> 1.7"
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 8.0.2"
+gem "puma", "~> 8.2.0"
 
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 gem "jsbundling-rails"
@@ -31,7 +31,7 @@ gem "stimulus-rails"
 # Bundle and process CSS [https://github.com/rails/cssbundling-rails]
 gem "cssbundling-rails"
 gem "premailer-rails"
-gem "css_parser", "~> 3.4.0"
+gem "css_parser", "~> 3.6.0"
 
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
@@ -63,7 +63,7 @@ gem "datadog", "~> 2.49", require: false
 gem "dogstatsd-ruby", "~> 5.7", require: false
 gem "mixpanel-ruby"
 gem "newrelic_rpm"
-gem "rails_semantic_logger", require: false
+gem "rails_semantic_logger"
 
 gem "solid_queue", ">= 0.3.0"
 # dashboard to manage solid queue
@@ -129,7 +129,7 @@ group :test do
   gem "axe-core-rspec", "~> 4.14"
   gem "climate_control", "~> 1.0"
   gem "webmock", ">= 3.24.0"
-  gem "factory_bot", "~> 6.6"
+  gem "factory_bot", "~> 6.7"
   gem "percy-capybara", "~> 5.0", require: false
   gem "rails-controller-testing"
   gem "vcr"

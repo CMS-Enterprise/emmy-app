@@ -93,7 +93,6 @@ RSpec.describe Activities::SubmitController, type: :controller do
 
         pdf_text = extract_pdf_text(response)
         expect(response).to have_http_status(:ok)
-        # PDF extraction can interleave neighboring table cells when the term wraps.
         expect(pdf_text).to include(I18n.t("activities.education.add_your_term.edit.enrollment_status_options.less_than_half_time"))
         expect(pdf_text).to include(ApplicationHelper.format_decimal_amount(education.credit_hours).to_s)
       end
@@ -364,13 +363,11 @@ RSpec.describe Activities::SubmitController, type: :controller do
       it "retains the certified status and distinguishes self-attested details in the PDF" do
         get :show, format: :pdf
 
-        text = extract_pdf_text(response)
-        # PDF extraction can interleave neighboring columns between wrapped lines.
-        expect(text).to match(/#{Regexp.escape(I18n.t("activities.submit.pdf.enrolled"))} \(as of .*?November 15,.*?2025\)/)
+        text = extract_pdf_text(response).gsub(/-\s+/, "-")
+        expect(text).to include("#{I18n.t("activities.submit.pdf.enrolled")} (as of November 15, 2025)")
         supplemental_status = I18n.t("activities.submit.pdf.supplemental_enrollment_status", status: term.supplemental_enrollment_status_display)
-        expect(text.gsub(/-\s+/, "-")).to include(supplemental_status)
-        credit_hours_label = I18n.t("activities.summary.education.credit_hours").split(/(?<=-)|\s+/).map { |part| Regexp.escape(part) }.join(".*?")
-        expect(text).to match(/#{credit_hours_label}/)
+        expect(text).to include(supplemental_status)
+        expect(text).to include(I18n.t("activities.summary.education.credit_hours"))
       end
     end
 

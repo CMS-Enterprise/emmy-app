@@ -60,7 +60,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
       title: I18n.t("activities.document_uploads.new.title", name: "Gainesville Wrecking")
     )
     within("#employment-document-upload-why-upload-documents") do
-      question_key = "activities.document_uploads.employment_common_questions.why_upload_documents"
+      question_key = "activities.document_uploads.common_questions.why_upload_documents"
       title = I18n.t("#{question_key}.title")
       reason = I18n.t("#{question_key}.body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
       expect(page).to have_no_text(reason)

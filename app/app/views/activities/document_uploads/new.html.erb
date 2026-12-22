@@ -3,7 +3,7 @@
 <% upload_size_limit = number_to_human_size(upload_max_file_size) %>
 <% upload_allowed_content_types = current_agency.allowed_document_content_types.join(",") %>
 <% upload_allowed_types_sentence = document_upload_allowed_types_sentence(current_agency) %>
-<% show_common_questions = @activity.is_a?(EmploymentActivity) && @flow.employment_focused? && @flow.tokenized? %>
+<% show_common_questions = @flow.tokenized? %>
 <% content_for :title, title %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title', name: 'name') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title_generic') %>
@@ -117,7 +117,8 @@
 <% end %>
 
 <% if show_common_questions %>
-  <%= render "employment_common_questions", upload_size_limit: upload_size_limit,
+  <% tracking_page = @activity.is_a?(EmploymentActivity) && @flow.employment_focused? ? "employment_document_upload" : "document_upload" %>
+  <%= render "common_questions", tracking_page: tracking_page, upload_size_limit: upload_size_limit,
         upload_allowed_types_sentence: upload_allowed_types_sentence %>
 <% end %>
 

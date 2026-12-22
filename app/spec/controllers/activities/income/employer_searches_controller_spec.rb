@@ -83,6 +83,7 @@ RSpec.describe Activities::Income::EmployerSearchesController do
       expect(rendered).to have_selector("strong", text: "Reporting period:")
       expect(rendered).to have_text(activity_flow.reporting_window_display)
       expect(rendered).to have_no_text(I18n.t("activities.income.employer_searches.show.search_label"))
+      expect(rendered).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
     end
 
     it "preserves the search instructions for other activity flows" do
@@ -93,6 +94,45 @@ RSpec.describe Activities::Income::EmployerSearchesController do
       rendered = Capybara.string(response.body)
       expect(rendered).to have_text(I18n.t("activities.income.employer_searches.show.search_label"))
       expect(rendered).to have_no_selector("strong", text: "Reporting period:")
+    end
+
+    context "with a tokenized employment-focused flow" do
+      let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
+      let(:activity_flow) { create(:activity_flow, activity_flow_invitation: invitation, employment_focused: true) }
+      let(:questions_key) { "activities.income.employer_searches.common_questions" }
+      let(:rendered) { Capybara.string(response.body) }
+
+      it "shows the payroll provider question with ordered steps" do
+        get :show
+
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(rendered).to have_selector(
+          'button[data-page="employment_employer_search"][data-section-identifier="payroll_provider"][data-action="click->common-questions#view"][aria-expanded="false"]',
+          text: I18n.t("#{questions_key}.payroll_provider.title")
+        )
+        expect(rendered).to have_selector("ol li", text: I18n.t("#{questions_key}.payroll_provider.steps").first.fetch(:body))
+      end
+
+      context "when there are search results" do
+        before do
+          pinwheel_stub_request_items_response
+          argyle_stub_request_employer_search_response("bob")
+          get :show, params: { query: "results" }
+        end
+
+        it "shows the login questions and links to manual entry" do
+          expect(rendered).to have_selector('button[data-page="employment_employer_search_results"][data-section-identifier="payroll_login_information"]',
+            text: I18n.t("#{questions_key}.payroll_login_information.title"))
+          expect(rendered).to have_selector('button[data-page="employment_employer_search_results"][data-section-identifier="payroll_login_issues"]',
+            text: I18n.t("#{questions_key}.payroll_login_issues.title"))
+
+          answer = rendered.find("#employment-employer-search-payroll-login-issues-content")
+          link_text = I18n.t("#{questions_key}.payroll_login_issues.manual_entry.link")
+          expect(answer).to have_link(link_text, href: new_activities_flow_income_employment_path)
+          expect(answer).to have_text(I18n.t("#{questions_key}.payroll_login_issues.manual_entry.body_html",
+            manual_entry_link: link_text, agency_name: I18n.t("shared.agency_full_name.sandbox")))
+        end
+      end
     end
 
     it "renders the activity flow header with exit button" do

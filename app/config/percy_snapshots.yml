@@ -40,6 +40,8 @@ groups:
     - app/app/views/activities/activities/
     - app/app/views/activities/employment/
     - app/app/views/activities/entries/
+    - app/app/views/activities/income/employer_searches/
+    - app/app/views/activities/income/payment_details/
     - app/app/views/activities/success/
   Landing page:
     - app/app/views/pages/home.html.erb

@@ -184,8 +184,7 @@ en:
       title_singular: Community service
       zip_code: Zip code
     document_uploads:
-      edit: Edit uploaded documents
-      employment_common_questions:
+      common_questions:
         missing_documents:
           intro: 'If you don’t have your documents right now, you can:'
           return_with_documents: 'Come back once you have your documents and submit everything together. Please note: you will lose any progress you’ve made with Emmy if you leave and come back.'
@@ -206,6 +205,7 @@ en:
         why_upload_documents:
           body: Adding supporting documents is optional, but helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
           title: Why do I need to upload documents?
+      edit: Edit uploaded documents
       empty_state: No documents uploaded
       heading: Uploaded documents (%{document_count})
       heading_empty: Uploaded documents
@@ -492,9 +492,18 @@ en:
           title: Select which months you were paid by %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
+          unpaid_work_only:
+            common_questions:
+              no_work_in_reporting_window:
+                body: "%{agency_name} needs you to report your community engagement or work requirements from %{reporting_period}."
+                other_activities: You can still go back and add a different activity with Emmy, if you’d like.
+                title: What if I didn’t have any unpaid work in these months?
       months:
         edit:
           common_questions:
+            calculate_hours:
+              body: Calculate your hours based on all the time you spent completing tasks related to your unpaid work.
+              title: How do I calculate my hours?
             gross_income:
               body: "“Gross income” is the pay from your job before taxes, benefits, and deductions are taken out."
               title: How do I calculate my gross income?
@@ -534,6 +543,22 @@ en:
       unpaid_or_in_kind:
         document_upload_suggestion_text_html: "<ul><li>Letter of employment or contract with role, responsibilities and key dates.</li><li>Proof of employment forms from a work supervisor or employer.</li><li>Invoices sent, if self-employed.</li></ul>"
       unpaid_title: Unpaid work
+      unpaid_work_common_questions:
+        classify_activity:
+          community_service: If you volunteered for an organization, you may need to report that as community service instead.
+          in_kind: In-kind work is work done for non-monetary goods or services, like housing, meals, or utilities and should be reported as income.
+          intro: 'Here are some activities that are similar to unpaid work, but should be reported differently:'
+          title: I’m not sure if my activity is unpaid work or something else
+        missing_work_information:
+          title: What if I don’t know all my work information?
+        self_employed:
+          body: If you were self-employed and don’t have a business name, you can tell %{agency_name} you worked for yourself and add your home address.
+          title: What if I was self-employed?
+        what_is_unpaid_work:
+          intro: Unpaid work is any work you did without getting money, items, or services in return.
+        work_contact_information:
+          body: Providing your work’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for work contact information?
     employment_info:
       city: City
       contact_email: Employer contact email
@@ -682,6 +707,40 @@ en:
       title: Add your community engagement activities
     income:
       employer_searches:
+        common_questions:
+          payroll_login_information:
+            steps:
+            - body: Follow the steps to recover your username or password.
+              label: 'Go to your payroll provider’s login page:'
+            - body: Look for any emails from your payroll provider or employer. These may contain your username or Company ID.
+              label: 'Check your email inbox:'
+            - body: Reach out to your HR or payroll administrator to help get your payroll login details or Company ID.
+              label: 'Contact your employer’s Human Resources department:'
+            title: I don’t know my payroll login information
+          payroll_login_issues:
+            manual_entry:
+              body_html: If you’re still running into issues, you can %{manual_entry_link} with Emmy, or you can report your information directly with %{agency_name}.
+              label: 'Enter information manually:'
+              link: enter your information manually
+            steps:
+            - body: Follow the steps to reset your username or password.
+              label: 'Go to your payroll provider’s login page:'
+            - body: Wait 30-60 minutes and try logging in again.
+              label: 'Try again later:'
+            title: I’m having issues logging into my payroll account
+          payroll_provider:
+            intro: 'Try these steps to find your payroll provider:'
+            steps:
+            - body: Try searching for your employer and we will try to help you find your payroll provider.
+              label: 'Search for your employer in Emmy:'
+            - body: Look for names like ADP, Paylocity, or Workday on your pay stub.
+              label: 'Check your pay stubs:'
+            - body: Look for terms like “payroll”, “pay stub”, or “direct deposit”.
+              label: 'Search your email inbox:'
+            - body: Reach out to your HR or payroll administrator to get the name of your payroll provider.
+              label: 'Contact your employer’s Human Resources department:'
+            title: I don’t know my payroll provider
+          steps_intro: 'Try the following steps:'
         employer:
           add_employment_manually: Add your job manually
           cant_find_employer: Can't find your employer or business?
@@ -730,6 +789,19 @@ en:
           unknown_employer: Unknown employer
       error_no_access: You don't have permission to access that information
       payment_details:
+        common_questions:
+          incorrect_payroll_information:
+            body: If you see information that’s incorrect, add a comment so %{agency_name} can reach out for more information, if needed.
+            title: What if my payroll information is incorrect?
+          monthly_details:
+            gig:
+              accrued_gross_earnings: "“Accrued gross earnings” sums the payments made in that month."
+              mileage_expenses: "“Verified mileage expenses” uses mileage from the Platform/App. We multiply this by the federal mileage rate ($0.76 for 2026), which covers all costs related to a car. These can be costs like gas, car payments or leasing fees, car insurance, repairs, and maintenance."
+              mileage_rate_note: Some reports may include income from multiple years. You’ll see the mileage rate that applies to each year.
+              total_hours_worked: "“Total hours worked” sums the time it took to complete every gig worked in that month. There may be gigs worked in a month that were paid in the following month."
+            gross_income: "“Gross income” is the pay from your job before taxes, benefits, and deductions were taken out of your paychecks. In the table above, your total gross income is summed for the month."
+            number_of_paychecks: "“Number of paychecks” is how many times you were paid in a month."
+            title: What does the information in the monthly details section mean?
         show:
           additional_information_header: Additional comments (optional)
           additional_information_label: Share any comments or additional information about the details above that you'd like %{agency_name} to know. For example, you can share if the information is inaccurate or if you’re no longer working at that job.
