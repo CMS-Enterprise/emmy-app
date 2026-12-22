@@ -4,25 +4,6 @@
 # request and posts a comment-only review. Findings are advisory: the workflow
 # does not fail for findings, approve the PR, or request changes.
 #
-# ┌─────────────────────────────────────────────────────────────────────────┐
-# │ 🛑 DISABLED BY DEFAULT                                                  │
-# │                                                                         │
-# │ To enable, change the trigger below from `on: workflow_dispatch:` to    │
-# │ include `pull_request:` events, AND complete the setup steps in         │
-# │ docs/PR_REVIEW_SETUP.md:                                                │
-# │                                                                         │
-# │   1. Add a repository variable:  AI_REVIEW_TOOL = claude|codex|copilot  │
-# │   2. Add the matching API-key secret (see docs/PR_REVIEW_SETUP.md       │
-# │      "GitHub Actions setup" section).                                   │
-# │   3. Confirm the workflow has `pull-requests: write` permission         │
-# │      (set below). On private repos with restrictive default-token       │
-# │      permissions, you may need to relax them in Settings → Actions.     │
-# │                                                                         │
-# │ The dispatcher uses GITHUB_TOKEN (with the permissions set below) to    │
-# │ post inline review comments. No PAT is required for the CI path; a      │
-# │ fine-grained PAT is only needed for local use (`gh auth login`).        │
-# └─────────────────────────────────────────────────────────────────────────┘
-
 name: AI-assisted security & compliance review
 
 on:
