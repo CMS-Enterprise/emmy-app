@@ -127,13 +127,9 @@ module TestHelpers
     Rails.application.config.supported_providers = old_value
   end
 
-  def extract_pdf_text(response)
+  def extract_pdf_text(response, **options)
     pdf = PDF::Reader.new(StringIO.new(response.body))
-    pdf_text = ""
-    pdf.pages.each do |page|
-      pdf_text += page.text.gsub(/\s+/, ' ')
-    end
-    pdf_text
+    PdfTextExtractor.new(pdf, **options).text
   end
 
   def performing_active_jobs(&block)
