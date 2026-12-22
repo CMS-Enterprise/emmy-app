@@ -475,9 +475,12 @@ RSpec.describe Activities::SubmitController, type: :controller do
     context "with gig mileage spanning the July 2026 rate change" do
       let(:frozen_time) { Time.zone.local(2026, 9, 1, 12, 0, 0) }
 
-      it "renders $0.725 for June and $0.76 for July and August" do
+      it "uses each month's own mileage rate" do
         activity_flow.update!(reporting_window_months: 3) # June–August 2026
-        payroll_account = create_persisted_payroll_account(employment_type: "gig", total_mileage: 100)
+        payroll_account = create_persisted_payroll_account(
+          employment_type: "gig",
+          total_mileage: { Date.new(2026, 6, 1) => 100, Date.new(2026, 7, 1) => 200, Date.new(2026, 8, 1) => 300 }
+        )
         paystub = Aggregators::ResponseObjects::Paystub.new(
           account_id: payroll_account.aggregator_account_id,
           gross_pay_amount: 450_00,
@@ -487,11 +490,11 @@ RSpec.describe Activities::SubmitController, type: :controller do
 
         get :show, format: :pdf
 
-        pdf_text = extract_pdf_text(response)
-        # [^A-Z]*? keeps each match inside its own month's row (it cannot cross the next month name).
-        expect(pdf_text).to match(/June 2026[^A-Z]*?\$72\.50\s*\(\$0\.725\s*x\s*100\s*miles\)/)
-        expect(pdf_text).to match(/July 2026[^A-Z]*?\$76\.00\s*\(\$0\.76\s*x\s*100\s*miles\)/)
-        expect(pdf_text).to match(/August 2026[^A-Z]*?\$76\.00\s*\(\$0\.76\s*x\s*100\s*miles\)/)
+        expect(extract_pdf_text(response)).to include(
+          "$72.50 ($0.725 x 100", # June: old rate
+          "$152.00 ($0.76 x 200", # July: new rate
+          "$228.00 ($0.76 x 300"  # August: new rate
+        )
       end
     end
 
@@ -536,7 +539,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
         accrued_gross_earnings_cents: 450_00,
         paychecks_count: 1,
         total_gig_hours: employment_type == "gig" ? 20 : 0,
-        total_mileage: total_mileage,
+        total_mileage: total_mileage.is_a?(Hash) ? total_mileage.fetch(month.beginning_of_month) : total_mileage,
         total_w2_hours: employment_type == "w2" ? 32 : 0
       )
     end
