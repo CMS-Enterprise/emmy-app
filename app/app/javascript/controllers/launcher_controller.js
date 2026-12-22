@@ -12,11 +12,15 @@ export default class extends Controller {
     "overrideFields",
     "activityOverrides",
     "submit",
+    "curlButton",
     "error",
     "linkCard",
     "linkInput",
     "linkOpen",
     "linkCopied",
+    "curlCard",
+    "curlInput",
+    "curlCopied",
   ]
   static values = { invitationTypes: Object, errorMessage: String }
 
@@ -44,20 +48,24 @@ export default class extends Controller {
     this.personaFieldsTarget.hidden = this.personaFieldsTarget.disabled = generic
     this.genericNoteTarget.hidden = !generic
     this.overrideFieldsTarget.hidden = this.overrideFieldsTarget.disabled = generic
+    this.curlButtonTarget.hidden = generic
     this.activityOverridesTarget.hidden = !activity
     this.activityOverridesTarget.querySelectorAll("input").forEach((input) => {
       input.disabled = !activity
     })
-    this.invalidateLink()
+    this.invalidateOutput()
   }
 
   async launch(event) {
     event.preventDefault()
-    this.invalidateLink()
-    this.submitTarget.disabled = true
+    this.invalidateOutput()
+    this.submitTargets.forEach((button) => {
+      button.disabled = true
+    })
     const revision = this.revision
     const fields = new FormData(this.formTarget)
-    const payload = { overrides: {} }
+    const output = event.submitter?.value === "curl" ? "curl" : "url"
+    const payload = { overrides: {}, output }
     fields.forEach((value, key) => {
       const override = key.match(/^overrides\[(.+)\]$/)
       if (override && value) payload.overrides[override[1]] = value
@@ -70,41 +78,61 @@ export default class extends Controller {
         body: JSON.stringify(payload),
       })
       if (revision !== this.revision) return
-      if (!result.url)
+      if (!result[output])
         throw new Error(
           result.error ||
             result.errors?.map((error) => error.message).join("; ") ||
             this.errorMessageValue
         )
-      this.linkInputTarget.value = result.url
-      this.linkOpenTarget.href = result.url
-      this.linkCardTarget.hidden = false
-      this.linkInputTarget.focus()
+      if (output === "curl") {
+        this.curlInputTarget.value = result.curl
+        this.curlCardTarget.hidden = false
+        this.curlInputTarget.focus()
+      } else {
+        this.linkInputTarget.value = result.url
+        this.linkOpenTarget.href = result.url
+        this.linkCardTarget.hidden = false
+        this.linkInputTarget.focus()
+      }
     } catch (error) {
       if (revision !== this.revision) return
       this.errorTarget.textContent = error.message || this.errorMessageValue
       this.errorTarget.hidden = false
     } finally {
-      this.submitTarget.disabled = false
+      this.submitTargets.forEach((button) => {
+        button.disabled = false
+      })
     }
   }
 
-  async copy() {
+  copyLink() {
+    return this.copy(this.linkInputTarget, this.linkCopiedTarget)
+  }
+
+  copyCurl() {
+    return this.copy(this.curlInputTarget, this.curlCopiedTarget)
+  }
+
+  async copy(input, copied) {
+    const revision = this.revision
     try {
-      await navigator.clipboard.writeText(this.linkInputTarget.value)
-      this.linkCopiedTarget.hidden = false
+      await navigator.clipboard.writeText(input.value)
+      if (revision === this.revision) copied.hidden = false
     } catch (_) {
-      this.linkInputTarget.focus()
-      this.linkInputTarget.select()
+      input.focus()
+      input.select()
     }
   }
 
-  invalidateLink() {
+  invalidateOutput() {
     this.revision = (this.revision || 0) + 1
     this.linkCardTarget.hidden = true
     this.linkInputTarget.value = ""
     this.linkOpenTarget.removeAttribute("href")
     this.linkCopiedTarget.hidden = true
+    this.curlCardTarget.hidden = true
+    this.curlInputTarget.value = ""
+    this.curlCopiedTarget.hidden = true
     this.errorTarget.hidden = true
   }
 }

@@ -3,7 +3,7 @@
      data-controller="launcher"
      data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
      data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
-  <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateLink change->launcher#invalidateLink" }) do |f| %>
+  <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateOutput change->launcher#invalidateOutput" }) do |f| %>
     <h1 class="margin-top-0 margin-bottom-1">
       <%= t("launcher.title") %>
       <span class="margin-left-1" aria-hidden="true">🏆🚀</span>
@@ -88,12 +88,15 @@
 
     <p class="usa-error-message" role="alert" data-launcher-target="error" hidden></p>
     <%= f.submit t("launcher.generate"), class: "usa-button", data: { launcher_target: "submit" } %>
+    <button type="submit" name="output" value="curl" class="usa-button usa-button--outline margin-top-1 mobile-lg:margin-top-0" data-launcher-target="submit curlButton" hidden>
+      <%= t("launcher.curl.view") %>
+    </button>
 
     <div class="launcher__linkcard" data-launcher-target="linkCard" hidden>
       <%= label_tag :generated_link, t("launcher.generated_link"), class: "usa-label" %>
       <%= text_field_tag :generated_link, nil, readonly: true, autocomplete: "off", class: "usa-input maxw-none", data: { launcher_target: "linkInput" } %>
       <div class="margin-top-2">
-        <button type="button" class="usa-button usa-button--outline" data-action="launcher#copy">
+        <button type="button" class="usa-button usa-button--outline" data-action="launcher#copyLink">
           <%= t("launcher.copy") %>
         </button>
         <a class="usa-button" target="_blank" rel="noopener" data-launcher-target="linkOpen">
@@ -101,6 +104,16 @@
         </a>
       </div>
       <p role="status" data-launcher-target="linkCopied" hidden><%= t("launcher.copied") %></p>
+    </div>
+
+    <div class="launcher__linkcard" data-launcher-target="curlCard" hidden>
+      <%= label_tag :curl_command, t("launcher.curl.command"), class: "usa-label" %>
+      <p class="usa-hint" id="curl-hint"><%= t("launcher.curl.hint") %></p>
+      <%= text_area_tag :curl_command, nil, readonly: true, spellcheck: false, rows: 16, class: "usa-textarea maxw-none height-auto font-mono-sm", aria: { describedby: "curl-hint" }, data: { launcher_target: "curlInput" } %>
+      <button type="button" class="usa-button usa-button--outline margin-top-2" data-action="launcher#copyCurl">
+        <%= t("launcher.curl.copy") %>
+      </button>
+      <p role="status" data-launcher-target="curlCopied" hidden><%= t("launcher.curl.copied") %></p>
     </div>
   <% end %>
 </div>

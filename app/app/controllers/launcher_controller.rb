@@ -18,6 +18,9 @@ class LauncherController < ApplicationController
     agency_id = params[:client_agency_id]
     preset = Launcher::Configuration.invitation_type(agency_id, params[:invitation_type])
     if preset["generic"]
+      if params[:output] == "curl"
+        return render json: { error: t("launcher.errors.curl_tokenized_only") }, status: :unprocessable_content
+      end
       url = cbv_flow_new_url(client_agency_id: agency_id, **launcher_url_options)
     else
       persona = Launcher::Configuration.personas.fetch(params[:persona])
@@ -29,6 +32,9 @@ class LauncherController < ApplicationController
       )
       if preset.key?("verification_range")
         payload["verification_range"] = params[:verification_range].presence || preset.fetch("verification_range")
+      end
+      if params[:output] == "curl"
+        return render json: { curl: Launcher::CurlCommand.build(url: "#{request.base_url}#{preset.fetch('endpoint')}", payload: payload) }
       end
       status, result = Launcher::InvitationClient.create(agency_id: agency_id, endpoint: preset.fetch("endpoint"), payload: payload, origin: request.base_url)
       return render json: result, status: status unless status == 201

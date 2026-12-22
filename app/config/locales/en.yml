@@ -1718,8 +1718,15 @@ en:
     agency: Agency
     copied: Link copied.
     copy: Copy link
+    curl:
+      command: cURL command
+      copied: cURL command copied.
+      copy: Copy cURL command
+      hint: Set $EMMY_TOKEN to your API key for the selected agency before running this command.
+      view: View as cURL command
     errors:
-      failed: Unable to generate a link. Please try again.
+      curl_tokenized_only: Choose a tokenized invitation to view a cURL command.
+      failed: Unable to generate a link or cURL command. Please try again.
       invalid_selection: Choose a valid agency, invitation type, and persona.
     generate: Generate link
     generated_link: Generated link

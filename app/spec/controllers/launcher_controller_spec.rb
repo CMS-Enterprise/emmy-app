@@ -1,4 +1,5 @@
 require "rails_helper"
+require "shellwords"
 
 RSpec.describe LauncherController, type: :controller do
   render_views
@@ -54,6 +55,81 @@ RSpec.describe LauncherController, type: :controller do
         expect(invitation).to be_unpaid_work_only
         expect(invitation).not_to be_employment_focused
         expect(invitation.cbv_applicant).to have_attributes(first_name: "Jordan", last_name: "Testuser", individual_id: "123456789", date_of_birth: Date.new(1995, 6, 12))
+      end
+    end
+
+    context "cURL preview" do
+      let(:launch_params) { super().merge(output: "curl") }
+      let(:arguments) { Shellwords.split(response.parsed_body.fetch("curl")) }
+      let(:payload) { JSON.parse(arguments.last) }
+
+      it "shows the employment request without creating invitations or credentials" do
+        expect(Launcher::InvitationClient).not_to receive(:create)
+        expect { launch }.not_to change { [ User.count, ApiAccessToken.count, CbvApplicant.count, CbvFlowInvitation.count, ActivityFlowInvitation.count ] }
+        expect(response).to have_http_status(:ok)
+        expect(arguments).to include("http://localhost/api/v2/employment/invitations", "Authorization: Bearer $EMMY_TOKEN")
+        expect(payload).to eq(
+          "language" => "en",
+          "verification_range" => "last_complete_month",
+          "agency_partner_metadata" => { "first_name" => "Lynette", "last_name" => "Oyola", "individual_id" => "123456789" },
+          "development_overrides" => {}
+        )
+      end
+
+      context "LA unpaid-only with overrides" do
+        let(:launch_params) do
+          super().merge(invitation_type: "unpaid_work", verification_range: "last_12_complete_months", overrides: { session_timeout_minutes: "5", unknown: "ignored" })
+        end
+
+        it "includes the unpaid flag, date of birth, reporting range, and permitted timeout" do
+          launch
+          expect(arguments).to include("http://localhost/api/v2/community-engagement/invitations")
+          expect(payload).to include("unpaid_work_only" => true, "verification_range" => "last_12_complete_months", "development_overrides" => { "session_timeout_minutes" => "5" })
+          expect(payload.fetch("agency_partner_metadata")).to eq("first_name" => "Lynette", "last_name" => "Oyola", "individual_id" => "123456789", "date_of_birth" => "1988-10-24")
+        end
+      end
+
+      context "LA income" do
+        let(:launch_params) { super().merge(invitation_type: "income") }
+
+        it "uses the v1 endpoint and document ID" do
+          launch
+          expect(arguments).to include("http://localhost/api/v1/invitations")
+          expect(payload.fetch("agency_partner_metadata")).to eq("doc_id" => "123456789")
+          expect(payload).not_to have_key("verification_range")
+        end
+      end
+
+      context "NH income" do
+        let(:launch_params) { super().merge(client_agency_id: "nh_dhhs", invitation_type: "income") }
+
+        it "includes names, case number, and date of birth" do
+          launch
+          expect(arguments).to include("http://localhost/api/v1/invitations")
+          expect(payload.fetch("agency_partner_metadata")).to eq("first_name" => "Lynette", "last_name" => "Oyola", "case_number" => "123456789", "date_of_birth" => "1988-10-24")
+        end
+      end
+
+      context "behind an HTTPS proxy" do
+        before do
+          request.headers["X-Forwarded-Proto"] = "https"
+          request.headers["X-Forwarded-Host"] = "preview.example.com"
+        end
+
+        it "uses the current preview origin" do
+          launch
+          expect(arguments).to include("https://preview.example.com/api/v2/employment/invitations")
+        end
+      end
+
+      context "generic income" do
+        let(:launch_params) { super().merge(invitation_type: "generic_income") }
+
+        it "does not offer a cURL command" do
+          launch
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body).to eq("error" => I18n.t("launcher.errors.curl_tokenized_only"))
+        end
       end
     end
 

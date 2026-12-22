@@ -16,6 +16,7 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_selector("label", text: "Tokenized (Emmy CE Unpaid-only)", exact_text: true)
     expect(page).to have_no_selector("label", text: "Tokenized (Emmy CE)", exact_text: true)
     expect(page).to have_no_button("NSC Test Scenarios")
+    expect(page).to have_no_button("View as cURL command")
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/cbv/links/la_ldh})
 
@@ -78,5 +79,50 @@ RSpec.describe "Launcher", :js, type: :feature do
     click_button "Generate link"
     expect(page).to have_selector("[role='alert']", text: "less than or equal to 120")
     expect(page).to have_no_field("Generated link")
+  end
+
+  it "previews and copies a tokenized request, then generates a link with the same settings" do
+    select "LA LDH", from: "Agency"
+    choose "Tokenized (Emmy CE Unpaid-only)", allow_label_click: true
+    click_button "Session Settings"
+    fill_in "Session timeout (minutes)", with: "5"
+    click_button "Reporting Window"
+    choose "Last 12 complete months", allow_label_click: true
+    expect do
+      click_button "View as cURL command"
+      expect(page).to have_field("cURL command", with: %r{/api/v2/community-engagement/invitations})
+    end.not_to change(ActivityFlowInvitation, :count)
+    command = find_field("cURL command").value
+    expect(command).to include('"Authorization: Bearer $EMMY_TOKEN"', '"unpaid_work_only": true', '"verification_range": "last_12_complete_months"', '"session_timeout_minutes": "5"')
+    expect(page).to have_no_field("Generated link")
+    page.execute_script("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.copiedCommand = text } } })")
+    click_button "Copy cURL command"
+    expect(page).to have_selector("[role='status']", text: "cURL command copied.")
+    expect(page.evaluate_script("window.copiedCommand")).to eq(command)
+    verify_page(page, title: I18n.t("launcher.title"))
+
+    click_button "Generate link"
+    expect(page).to have_field("Generated link", with: %r{/activities/start/})
+    expect(page).to have_no_field("cURL command")
+    expect(ActivityFlowInvitation.last).to have_attributes(unpaid_work_only: true, verification_range: "last_12_complete_months", development_overrides: { "session_timeout_minutes" => "5" })
+  end
+
+  it "clears a stale command when settings change and selects it if clipboard access fails" do
+    choose "Tokenized (Income)", allow_label_click: true
+    click_button "View as cURL command"
+    expect(page).to have_field("cURL command", with: %r{/api/v1/invitations})
+    page.execute_script("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('Denied') } } })")
+    click_button "Copy cURL command"
+    expect(page).to have_no_selector("[role='status']", text: "cURL command copied.")
+    expect(find_field("cURL command").evaluate_script("this.value.substring(this.selectionStart, this.selectionEnd)")).to eq(find_field("cURL command").value)
+
+    select "NH DHHS", from: "Agency"
+    expect(page).to have_no_field("cURL command")
+    click_button "View as cURL command"
+    expect(page).to have_field("cURL command", with: /case_number/)
+    select "LA LDH", from: "Agency"
+    choose "Generic (Income)", allow_label_click: true
+    expect(page).to have_no_field("cURL command")
+    expect(page).to have_no_button("View as cURL command")
   end
 end
