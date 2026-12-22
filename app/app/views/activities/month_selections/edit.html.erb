@@ -2,7 +2,9 @@
 <%# i18n-tasks-use t('activities.community_service.month_selection.description') %>
 <%# i18n-tasks-use t('activities.work_programs.month_selection.title') %>
 <%# i18n-tasks-use t('activities.work_programs.month_selection.description') %>
-<% activity_scope = "activities.#{@activity.class.activity_type}" %>
+<% activity_type = @activity.class.activity_type %>
+<% activity_scope = "activities.#{activity_type}" %>
+<% show_common_questions = activity_type == :community_service && @flow.tokenized? && !@flow.employment_focused? %>
 <% title = t("#{activity_scope}.month_selection.title", organization: @activity.document_upload_object_title) %>
 <% content_for :title, title %>
 
@@ -32,5 +34,17 @@
   <%= hidden_field_tag :month_edit_revision, @activity.month_edit_revision %>
   <%= render "shared/month_selection_fields", form: f, legend: t(".legend"), error: @error,
         reporting_months: @reporting_months, selected_months: @selected_months %>
-  <%= f.submit t(".continue"), class: "margin-top-4" %>
+  <%= f.submit t(".continue"), class: class_names("margin-top-4", "margin-bottom-0" => show_common_questions) %>
+<% end %>
+
+<% if show_common_questions %>
+  <% agency_name = agency_translation("shared.agency_full_name") %>
+
+  <%= render CommonQuestionsComponent.new(heading_id: "community-service-month-selection-questions-heading") do %>
+    <%= render AccordionComponent.for_common_question(page: "community_service_month_selection", section: "no_work_in_reporting_window") do |accordion| %>
+      <% accordion.with_title { t("activities.community_service.common_questions.no_work_in_reporting_window.title") } %>
+      <% accordion.with_accordion_item { t("activities.common_questions.no_work_in_reporting_window.body", agency_name: agency_name, reporting_period: @flow.reporting_window_display) } %>
+      <% accordion.with_accordion_item { t("activities.common_questions.no_work_in_reporting_window.other_activities") } %>
+    <% end %>
+  <% end %>
 <% end %>

@@ -43,6 +43,34 @@ RSpec.describe Activities::VolunteeringController, type: :controller do
       expect(response.body).to include(I18n.t("activities.community_service.new_title"))
       expect(Capybara.string(response.body)).to have_selector('input[name="volunteering_activity[organization_name]"][required]')
     end
+
+    it "omits Common questions for a generic link" do
+      get :new
+
+      expect(Capybara.string(response.body)).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+    end
+
+    context "with a tokenized unpaid-work-only flow" do
+      let(:questions) { "activities.community_service.common_questions" }
+      let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
+      let(:rendered) { Capybara.string(response.body) }
+
+      before do
+        activity_flow.update!(unpaid_work_only: true, activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))
+        get :new
+      end
+
+      it "shows the organization questions and tracks coordinator guidance" do
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="community_service_information"][data-section-identifier="coordinator_contact_information"]',
+          text: I18n.t("#{questions}.coordinator_contact_information.title")
+        )
+        expect(rendered).to have_text(I18n.t("#{questions}.coordinator_contact_information.body", agency_name: agency_name))
+        expect(rendered).to have_button(I18n.t("#{questions}.missing_organization_information.title"))
+        expect(rendered).to have_text(I18n.t("activities.common_questions.missing_information.body", agency_name: agency_name))
+      end
+    end
   end
 
   describe "POST #create" do

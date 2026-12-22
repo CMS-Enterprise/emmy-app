@@ -1,3 +1,4 @@
+<%# locals: (activity:, activity_name:, title:, track_event_prefix:, t_scope:, form_url:, submit_class: nil) %>
 <% content_for :activity_flow_header do %>
   <%= render ActivityFlowHeaderComponent.new(
     title: title,
@@ -19,4 +20,5 @@
     month_edit_revision: activity.month_edit_revision,
     month_selection_url: (activity.requires_month_selection? ? month_selection_path : nil),
     t_scope: t_scope,
+    submit_class: submit_class,
     submit_label: params[:from_review].present? ? t("activities.hub.save") : nil %>

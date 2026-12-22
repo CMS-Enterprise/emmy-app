@@ -1,12 +1,24 @@
+<% show_common_questions = @flow.tokenized? && !@flow.employment_focused? %>
+
 <%= render "activities/month_hours",
     activity: @volunteering_activity,
     activity_name: @volunteering_activity.organization_name,
     title: t("activities.community_service.title_singular"),
     track_event_prefix: "CommunityService",
     t_scope: "activities.community_service.hours_input",
+    submit_class: ("margin-bottom-0" if show_common_questions),
     form_url: activities_flow_community_service_month_path(
       community_service_id: @volunteering_activity,
       id: @month_index,
       from_review: params[:from_review].presence && 1,
       from_edit: params[:from_edit].presence && 1
     ) %>
+
+<% if show_common_questions %>
+  <%= render CommonQuestionsComponent.new(heading_id: "community-service-month-questions-heading") do %>
+    <%= render AccordionComponent.for_common_question(page: "community_service_month", section: "calculate_hours") do |accordion| %>
+      <% accordion.with_title { t("activities.common_questions.calculate_hours.title") } %>
+      <% accordion.with_accordion_item { t("activities.community_service.common_questions.calculate_hours.body") } %>
+    <% end %>
+  <% end %>
+<% end %>

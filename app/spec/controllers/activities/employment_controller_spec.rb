@@ -66,7 +66,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           expect(rendered).to have_no_selector("#employer_name_hint, #street_address_hint")
           expect(rendered).to have_text(I18n.t("#{questions}.self_employed.body"))
           expect(rendered).to have_text(I18n.t("#{questions}.employer_contact_information.body", agency_name: agency_name))
-          expect(rendered).to have_text(I18n.t("#{questions}.missing_employer_information.body", agency_name: agency_name))
+          expect(rendered).to have_text(I18n.t("activities.common_questions.missing_information.body", agency_name: agency_name))
         end
       end
     end

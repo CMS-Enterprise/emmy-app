@@ -100,7 +100,6 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
 
     context "with a tokenized unpaid-work-only flow" do
       let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
-      let(:question) { "activities.employment.months.edit.common_questions.calculate_hours" }
       let(:rendered) { Capybara.string(response.body) }
 
       before do
@@ -112,9 +111,9 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
       it "shows and tracks the unpaid hours answer" do
         expect(rendered).to have_selector(
           'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="unpaid_work_month"][data-section-identifier="calculate_hours"]',
-          text: I18n.t("#{question}.title")
+          text: I18n.t("activities.common_questions.calculate_hours.title")
         )
-        expect(rendered).to have_text(I18n.t("#{question}.body"))
+        expect(rendered).to have_text(I18n.t("activities.employment.months.edit.common_questions.calculate_hours.body"))
       end
     end
 
