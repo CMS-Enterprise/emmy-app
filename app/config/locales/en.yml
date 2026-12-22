@@ -797,8 +797,8 @@ en:
           monthly_details:
             gig:
               accrued_gross_earnings: "“Accrued gross earnings” sums the payments made in that month."
-              mileage_expenses: "“Verified mileage expenses” uses mileage from the Platform/App. We multiply this by the federal mileage rate ($0.76 for 2026), which covers all costs related to a car. These can be costs like gas, car payments or leasing fees, car insurance, repairs, and maintenance."
-              mileage_rate_note: Some reports may include income from multiple years. You’ll see the mileage rate that applies to each year.
+              mileage_expenses: "“Verified mileage expenses” uses mileage from the Platform/App. We multiply this by the federal mileage rate ($0.725 through June 2026, $0.76 from July 2026), which covers all costs related to a car. These can be costs like gas, car payments or leasing fees, car insurance, repairs, and maintenance."
+              mileage_rate_note: The federal mileage rate can change, so you’ll see the rate that applies to each month.
               total_hours_worked: "“Total hours worked” sums the time it took to complete every gig worked in that month. There may be gigs worked in a month that were paid in the following month."
             gross_income: "“Gross income” is the pay from your job before taxes, benefits, and deductions were taken out of your paychecks. In the table above, your total gross income is summed for the month."
             number_of_paychecks: "“Number of paychecks” is how many times you were paid in a month."
@@ -1570,8 +1570,8 @@ en:
           footnote:
             definition_accrued_gross_earnings: '"Accrued gross earnings" sums the payments made in that month.'
             definition_total_hours_worked: '"Total hours worked" sums the time it took to complete every gig worked in that month. There may be gigs worked in a month that were paid in the following month.'
-            definition_verified_mileage_expenses: '"Verified mileage expenses" uses mileage from the Platform/App. We multiply this by the federal mileage rate ($0.725 for 2026), which covers all costs related to a car. These can be costs like gas, car payments or leasing fees, car insurance, repairs, and maintenance.'
-            mileage_rate_note: Some reports may include income from multiple years. You'll see the mileage rate that applies to each year.
+            definition_verified_mileage_expenses: '"Verified mileage expenses" uses mileage from the Platform/App. We multiply this by the federal mileage rate ($0.725 through June 2026, $0.76 from July 2026), which covers all costs related to a car. These can be costs like gas, car payments or leasing fees, car insurance, repairs, and maintenance.'
+            mileage_rate_note: The federal mileage rate can change, so you'll see the rate that applies to each month.
             what_does_this_mean: What does this information mean?
         dollars_times_miles: "(%{dollar_amount} x %{number_of_miles} miles)"
         month: Month

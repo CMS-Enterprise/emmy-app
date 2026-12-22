@@ -472,6 +472,29 @@ RSpec.describe Activities::SubmitController, type: :controller do
       expect(pdf_text).not_to include("Mileage expenses")
     end
 
+    context "with gig mileage spanning the July 2026 rate change" do
+      let(:frozen_time) { Time.zone.local(2026, 9, 1, 12, 0, 0) }
+
+      it "renders $0.725 for June and $0.76 for July and August" do
+        activity_flow.update!(reporting_window_months: 3) # June–August 2026
+        payroll_account = create_persisted_payroll_account(employment_type: "gig", total_mileage: 100)
+        paystub = Aggregators::ResponseObjects::Paystub.new(
+          account_id: payroll_account.aggregator_account_id,
+          gross_pay_amount: 450_00,
+          pay_date: "2026-07-15"
+        )
+        stub_detailed_income_report(payroll_account, employment_type: :gig, paystubs: [ paystub ])
+
+        get :show, format: :pdf
+
+        pdf_text = extract_pdf_text(response)
+        # [^A-Z]*? keeps each match inside its own month's row (it cannot cross the next month name).
+        expect(pdf_text).to match(/June 2026[^A-Z]*?\$72\.50\s*\(\$0\.725\s*x\s*100\s*miles\)/)
+        expect(pdf_text).to match(/July 2026[^A-Z]*?\$76\.00\s*\(\$0\.76\s*x\s*100\s*miles\)/)
+        expect(pdf_text).to match(/August 2026[^A-Z]*?\$76\.00\s*\(\$0\.76\s*x\s*100\s*miles\)/)
+      end
+    end
+
     it "omits activity sections the client did not submit" do
       activity_flow.update!(completed_at: frozen_time, confirmation_code: test_confirmation_code)
       create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Food Pantry", hours: 5)

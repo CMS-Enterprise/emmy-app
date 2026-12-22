@@ -109,7 +109,7 @@
                 format_money(summary[:accrued_gross_earnings])
               ]
               if show_mileage
-                cents_per_mile = federal_cents_per_mile(month.year)
+                cents_per_mile = federal_cents_per_mile(month)
                 miles = summary[:total_mileage].to_f.round
                 row << t(
                   "activities.submit.pdf.mileage_expense_value",
