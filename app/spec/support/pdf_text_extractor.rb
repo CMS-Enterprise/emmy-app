@@ -1,8 +1,10 @@
 require "pdf-reader"
 
-# Reconstructs reading order for horizontal, left-to-right report text. Coordinates
-# cannot identify table cells exactly: these font-relative thresholds assume that
-# gaps between rows are larger than line spacing within a wrapped cell.
+# Reconstructs reading order for horizontal, left-to-right report text. Adjacent
+# table rows need vertical padding: runs separated by at most line_spacing times
+# the smaller font size merge into one row and are read column by column. Pass a
+# lower line_spacing (for example, 1.0) for layouts with unpadded rows. Coordinates
+# alone cannot distinguish adjacent rows from wrapped lines within a cell.
 class PdfTextExtractor
   def initialize(pdf, line_spacing: 1.75, column_gap: 1.0, baseline_tolerance: 0.25)
     @pdf = pdf
