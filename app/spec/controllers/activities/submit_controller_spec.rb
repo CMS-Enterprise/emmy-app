@@ -411,6 +411,44 @@ RSpec.describe Activities::SubmitController, type: :controller do
       expect(pdf_text.scan("Transcript.pdf").size).to eq(2)
     end
 
+    context "with W-2 payments", :skip_pdf_accessibility_export do
+      let(:employment_focused) { false }
+      let(:invitation) { create(:activity_flow_invitation, cbv_applicant: cbv_applicant, employment_focused: employment_focused) }
+      let(:payroll_account) { create_persisted_payroll_account(employment_type: "w2") }
+      let(:paystubs) do
+        window = activity_flow.reporting_window_range
+        [
+          Aggregators::ResponseObjects::Paystub.new(pay_date: window.begin.iso8601, gross_pay_amount: 800_00, hours: 40),
+          Aggregators::ResponseObjects::Paystub.new(pay_date: window.end.iso8601, gross_pay_amount: 600_00, hours: nil)
+        ]
+      end
+      let(:document) { Capybara.string(response.body) }
+
+      before do
+        activity_flow.update!(activity_flow_invitation: invitation, employment_focused: employment_focused)
+        stub_detailed_income_report(payroll_account, employment_type: :w2, paystubs: paystubs)
+        allow(PdfRenderer).to receive(:render) { |html, **| html }
+        get :show, format: :pdf
+      end
+
+      it "leaves CE payment rows unhighlighted" do
+        expect(document).to have_selector("th", text: I18n.t("cbv.payment_details.show.pay_date_prompt"), count: paystubs.size)
+        expect(document).to have_no_selector("tr.cbv-row-highlight")
+      end
+
+      context "with an employment-focused flow" do
+        let(:employment_focused) { true }
+        let(:payment_labels) do
+          I18n.t(%w[pay_date_prompt pay_gross number_of_hours_worked], scope: "cbv.payment_details.show")
+        end
+
+        it "highlights the pay date, gross pay and hours for each payment, including missing hours" do
+          highlighted_labels = document.all("tr.cbv-row-highlight th").map { |cell| cell.text.squish }
+          expect(highlighted_labels).to eq(payment_labels * paystubs.size)
+        end
+      end
+    end
+
     it "renders the approved W-2 payment details" do
       payroll_account = create_persisted_payroll_account(employment_type: "w2")
       paystub = Aggregators::ResponseObjects::Paystub.new(

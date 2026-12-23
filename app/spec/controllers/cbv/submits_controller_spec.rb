@@ -119,6 +119,30 @@ RSpec.describe Cbv::SubmitsController do
           expect(response.header['Content-Type']).to include 'pdf'
         end
 
+        context "with W-2 payment tables", :skip_pdf_accessibility_export do
+          let(:document) { Capybara.string(response.body) }
+          let(:highlighted_labels) { document.all("tr.cbv-row-highlight th").map { |cell| cell.text.squish } }
+          let(:payment_labels) do
+            I18n.t(%w[pay_date_prompt pay_gross number_of_hours_worked], scope: "cbv.payment_details.show")
+          end
+
+          before { allow(PdfRenderer).to receive(:render) { |html, **| html } }
+
+          it "highlights pay date, gross pay and hours for each payment in the client report" do
+            get :show, format: :pdf
+
+            expect(document).to have_selector("table.income-report-payments thead th",
+              text: I18n.t("cbv.submits.show.pdf.shared.pay_information"), count: pinwheel_report.paystubs.size)
+            expect(highlighted_labels).to eq(payment_labels * pinwheel_report.paystubs.size)
+          end
+
+          it "highlights the same payment fields in the caseworker report" do
+            get :show, format: :pdf, params: { is_caseworker: "true" }
+
+            expect(highlighted_labels).to eq(payment_labels * pinwheel_report.paystubs.size)
+          end
+        end
+
         context "when only paystubs are supported" do
           let(:supported_jobs) { %w[paystubs] }
 
