@@ -16,7 +16,8 @@ RSpec.describe Cbv::SubmitsController do
       let(:supported_jobs) { %w[income paystubs employment identity] }
       let(:errored_jobs) { [] }
       let(:cbv_applicant) { create(:cbv_applicant, created_at: current_time, case_number: "ABC1234") }
-      let(:pinwheel_report) { build(:pinwheel_report, :with_pinwheel_account) }
+      let(:payroll_account) { cbv_flow.payroll_accounts.sole }
+      let(:pinwheel_report) { build(:pinwheel_report, payroll_accounts: [ payroll_account ]) }
       let(:masked_ssn) { "XXX-XX-0000" }
 
       let(:cbv_flow) do
@@ -31,9 +32,13 @@ RSpec.describe Cbv::SubmitsController do
         )
       end
 
+      around do |ex|
+        Timecop.freeze(current_time, &ex)
+      end
+
       before do
         cbv_applicant.update(snap_application_date: current_time)
-        cbv_flow.payroll_accounts.first.update(aggregator_account_id: "03e29160-f7e7-4a28-b2d8-813640e030d3")
+        payroll_account.update!(aggregator_account_id: pinwheel_report.employments.sole.account_id)
         pinwheel_report.identities.sole.ssn = masked_ssn
 
         session[:flow_id] = cbv_flow.id
@@ -128,31 +133,25 @@ RSpec.describe Cbv::SubmitsController do
         context "when only paystubs are supported" do
           let(:supported_jobs) { %w[paystubs] }
 
-          it "renders pdf properly" do
+          it "renders the PDF without an employment status" do
             get :show, format: :pdf
+
             expect(response).to be_successful
-            expect(response.header['Content-Type']).to include 'pdf'
+            expect(response.media_type).to eq("application/pdf")
+            expect(pdf_text).not_to include("Employment status")
           end
         end
 
-        context "when a supported job errors" do
+        context "when the employment job fails" do
           let(:supported_jobs) { %w[income paystubs employment] }
           let(:errored_jobs) { [ "employment" ] }
 
-          it "renders pdf properly" do
+          it "renders the PDF without an employment status" do
             get :show, format: :pdf
-            expect(response).to be_successful
-            expect(response.header['Content-Type']).to include 'pdf'
-          end
-        end
 
-        context "when multiple accounts, one errored one good" do
-          let(:supported_jobs) { %w[income paystubs employment] }
-          let(:errored_jobs) { [ "employment" ] }
-
-          it "renders a pdf" do
-            create(:payroll_account, :pinwheel_fully_synced, flow: cbv_flow, aggregator_account_id: "account1")
             expect(response).to be_successful
+            expect(response.media_type).to eq("application/pdf")
+            expect(pdf_text).not_to include("Employment status")
           end
         end
 
@@ -219,16 +218,13 @@ RSpec.describe Cbv::SubmitsController do
             end
 
             def expect_client_and_report_details
-              start_date = I18n.l(pinwheel_report.from_date.to_date, format: :long)
-              end_date = I18n.l(pinwheel_report.to_date.to_date, format: :long)
-
               expect(response).to be_successful
               expect(response.media_type).to eq("application/pdf")
               expect(pdf_text).to include("First name", "Middle name", "Last name", "Case number")
               expect(pdf_text).to include("Report details", "Confirmation code SANDBOX123", "Employment and Payment details")
               expect(pdf_text).to include("Employment status")
               expect(pdf_text).to include("Date the income report was created June 18, 2024")
-              expect(pdf_text).to include("Date range for the income report #{start_date} to #{end_date}")
+              expect(pdf_text).to include("Date range for the income report March 20, 2024 to June 18, 2024")
             end
 
             it "includes the masked SSN and consent timestamp in the caseworker PDF" do
