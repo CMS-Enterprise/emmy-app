@@ -312,13 +312,9 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
   end
 
   describe "#add_jobs" do
-    it "renders properly" do
-      get :add_jobs
-      expect(response).to be_successful
-    end
-
     it "renders the header and reporting period" do
       get :add_jobs
+      expect(response).to be_successful
       expect(response.body).to include(I18n.t("activities.employment.add_your_work.add_jobs.header"))
       expect(response.body).to include(activity_flow.reporting_window_display)
     end
@@ -329,13 +325,26 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
     end
 
     context "with a manually entered job" do
+      let(:activity_flow) { create(:activity_flow, employment_focused: true) }
+      let(:jobs_key) { "activities.employment.add_your_work.add_jobs" }
+      let(:rendered) { Capybara.string(response.body) }
+
       before { create(:employment_activity, activity_flow: activity_flow, employer_name: "Acme Co") }
 
-      it "lists the manually entered job" do
+      it "counts and labels the manually entered job" do
         get :add_jobs
-        expect(response.body).to include(
-          CGI.escapeHTML(I18n.t("activities.employment.add_your_work.add_jobs.job_manual", name: "Acme Co"))
-        )
+
+        expect(rendered).to have_selector("h2", text: I18n.t("#{jobs_key}.jobs_added_heading", count: 1), exact_text: true)
+        expect(rendered).to have_selector("li", text: I18n.t("#{jobs_key}.job_manual", name: "Acme Co"), exact_text: true)
+      end
+
+      it "counts and labels both jobs after a second manual entry" do
+        create(:employment_activity, activity_flow: activity_flow, employer_name: "Beta Staffing")
+        get :add_jobs
+
+        expect(rendered).to have_selector("h2", text: I18n.t("#{jobs_key}.jobs_added_heading", count: 2), exact_text: true)
+        expect(rendered).to have_selector("li", text: I18n.t("#{jobs_key}.job_manual", name: "Acme Co"), exact_text: true)
+        expect(rendered).to have_selector("li", text: I18n.t("#{jobs_key}.job_manual", name: "Beta Staffing"), exact_text: true)
       end
     end
 
