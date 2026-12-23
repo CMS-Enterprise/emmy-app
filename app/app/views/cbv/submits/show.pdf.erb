@@ -150,24 +150,21 @@
     <%= render(Report::W2MonthlySummaryTableComponent.new(@aggregator_report, account_id, is_caseworker: is_caseworker, is_pdf: true, show_footnote: is_first_w2_job)) %>
     <h3><%= t(".pdf.shared.payments_and_deductions_header", employer_name: employer_name) %></h3>
     <% pay_information = t(".pdf.shared.pay_information") %>
+    <% pay_frequency_text = summary[:income]&.pay_frequency&.humanize || t("cbv.payment_details.show.frequency_unknown") %>
     <% summary[:paystubs]&.each do |paystub| %>
-      <%= render(TableComponent.new(caption: pay_information, subdued_header: true)) do |table| %>
+      <%= render(TableComponent.new(caption: pay_information, class_names: "income-report-payments")) do |table| %>
         <%= table.with_header_cell
               .with_content(pay_information) %>
         <%= table.with_header_cell
               .with_content(t(".pdf.shared.details")) %>
 
-        <%= table.with_data_point(:pay_date, paystub.pay_date) %>
-        <% if summary[:income]&.pay_frequency %>
-          <%= table.with_data_point(:pay_period_with_frequency, paystub.start, paystub.end, summary[:income]&.pay_frequency&.humanize, highlight: is_caseworker) %>
-        <% else %>
-          <%= table.with_data_point(:pay_period_with_frequency, paystub.start, paystub.end, t("cbv.payment_details.show.frequency_unknown"), highlight: is_caseworker) %>
-        <% end %>
-        <%= table.with_data_point(:pay_gross, paystub.gross_pay_amount, highlight: is_caseworker) %>
+        <%= table.with_data_point(:pay_date, paystub.pay_date, highlight: true) %>
+        <%= table.with_data_point(:pay_period_with_frequency, paystub.start, paystub.end, pay_frequency_text) %>
+        <%= table.with_data_point(:pay_gross, paystub.gross_pay_amount, highlight: true) %>
         <% (paystub.earnings || []).reject { |earning| earning.amount.nil? }.each do |earning| %>
           <%= table.with_data_point(:gross_pay_line_item, earning.category, earning.amount) %>
         <% end %>
-        <%= table.with_data_point(:number_of_hours_worked, paystub.hours, highlight: is_caseworker) %>
+        <%= table.with_data_point(:number_of_hours_worked, paystub.hours, highlight: true) %>
         <% paystub.hours_by_earning_category.each do |category, total_hours| %>
           <%= table.with_data_point(:earnings_entry, category, total_hours) %>
         <% end %>

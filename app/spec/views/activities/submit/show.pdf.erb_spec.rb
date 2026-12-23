@@ -42,6 +42,11 @@ RSpec.describe "activities/submit/show.pdf.erb", type: :view do
     expect(document).to have_selector('table[aria-labelledby="client-and-report-information"]')
   end
 
+  it "styles the institution title in both the summary and details" do
+    title = I18n.t("activities.submit.pdf.institution_title_single", name: education_activity.school_name)
+    expect(document).to have_selector("h3.activity-report__table-title", text: title, count: 2)
+  end
+
   it "renders all four education summary columns" do
     expect(term_table).to have_selector("thead th", text: I18n.t("activities.education.review.term"))
     expect(term_table).to have_selector("thead th", text: I18n.t("components.enrollment_term_table_component.enrollment_status"))

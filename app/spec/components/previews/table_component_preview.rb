@@ -18,23 +18,6 @@ class TableComponentPreview < ApplicationPreview
     end
   end
 
-  def subdued_header
-    render(TableComponent.new(caption: "Employer information", subdued_header: true)) do |table|
-      table.with_header_cell { "Field" }
-      table.with_header_cell { "Value" }
-
-      table.with_row do |row|
-        row.with_data_cell(is_header: true) { "Employer" }
-        row.with_data_cell(data_label: "Employer") { "Patuxent Labs" }
-      end
-
-      table.with_row do |row|
-        row.with_data_cell(is_header: true) { "Net pay" }
-        row.with_data_cell(data_label: "Net pay") { "$1,950.25" }
-      end
-    end
-  end
-
   def multi_column
     render(TableComponent.new(caption: "Monthly income", multi_column: true)) do |table|
       table.with_header_cell { "Month" }
