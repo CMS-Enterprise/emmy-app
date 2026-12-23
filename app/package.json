@@ -43,9 +43,6 @@
     "nanoid": "^5.0.9"
   },
   "overrides": {
-    "@percy/cli-doctor": {
-      "minimatch": "^11.0.10"
-    },
     "@percy/core": {
       "fast-xml-parser": "^5.12.1"
     },
