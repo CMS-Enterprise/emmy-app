@@ -320,12 +320,16 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         extra_attributes: -> { { employment_activity_id: kind_of(Integer), from_edit: "1", from_review: "1" } }
     end
 
-    it "renders the employment info form" do
-      get :edit, params: { id: employment_activity.id }
+    it "prefills the employer address and contact details when editing from review" do
+      activity_flow.update!(employment_focused: true)
+      get :edit, params: { id: employment_activity.id, from_review: 1 }
 
+      rendered = Capybara.string(response.body)
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(I18n.t("activities.employment_info.edit_title"))
-      expect(response.body).to include(I18n.t("activities.employment_info.employer_name"))
+      expect(rendered).to have_text(I18n.t("activities.employment_info.edit_title"))
+      %i[employer_name street_address city zip_code contact_name contact_email contact_phone_number].each do |field|
+        expect(rendered).to have_field(I18n.t("activities.employment_info.#{field}"), with: employment_activity.public_send(field))
+      end
     end
   end
 
@@ -477,10 +481,29 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       expect(response).to redirect_to(edit_activities_flow_income_employment_month_path(employment_id: employment_activity, id: 0))
     end
 
-    it "redirects to review when from_review is present" do
-      patch :update, params: { id: employment_activity.id, from_review: 1, employment_activity: { employer_name: "Updated Corp" } }
+    context "when editing employer details from review" do
+      let(:updated_details) do
+        {
+          street_address: "123 New Street", city: "Tampa", state: "TX", zip_code: "75001",
+          contact_email: "jane@example.com", contact_phone_number: "(555) 123-4567"
+        }
+      end
 
-      expect(response).to redirect_to(review_activities_flow_income_employment_path(id: employment_activity))
+      before do
+        activity_flow.update!(employment_focused: true)
+        create(:employment_activity_month, employment_activity: employment_activity)
+        patch :update, params: { id: employment_activity.id, from_review: 1, employment_activity: updated_details }
+      end
+
+      it "returns to review with the updated address, email and phone number" do
+        expect(response).to redirect_to(review_activities_flow_income_employment_path(id: employment_activity))
+
+        get :review, params: { id: employment_activity.id }
+        rendered = Capybara.string(response.body)
+        expect(rendered).to have_selector("tr", text: "#{I18n.t('activities.employment.review.address')} 123 New Street, Tampa, TX 75001", normalize_ws: true)
+        expect(rendered).to have_selector("tr", text: "#{I18n.t('activities.employment.review.contact_email')} #{updated_details[:contact_email]}", normalize_ws: true)
+        expect(rendered).to have_selector("tr", text: "#{I18n.t('activities.employment.review.contact_phone')} #{updated_details[:contact_phone_number]}", normalize_ws: true)
+      end
     end
 
     it "threads from_edit through to the redirect" do
