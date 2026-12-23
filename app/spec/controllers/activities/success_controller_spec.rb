@@ -70,6 +70,7 @@ RSpec.describe Activities::SuccessController, type: :controller do
       let(:agency_name) { I18n.t("shared.agency_full_name.#{client_agency_id}") }
       let(:agency_config) { Rails.application.config.client_agencies[client_agency_id] }
       let(:rendered) { Capybara.string(response.body) }
+      let(:head_of_household_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_ssp_link: agency_config.agency_ssp_name) }
 
       context "without a portal URL" do
         before do
@@ -78,8 +79,8 @@ RSpec.describe Activities::SuccessController, type: :controller do
         end
 
         it "renders the portal name without a link" do
-          expect(rendered).to have_text("Continue in Test Agency’s website or use the forms mailed to you.")
-          expect(rendered).to have_no_link("Test Agency’s website")
+          expect(rendered).to have_text(Capybara.string(head_of_household_instructions).text)
+          expect(rendered).to have_no_link(agency_config.agency_ssp_name)
         end
       end
 
@@ -95,7 +96,6 @@ RSpec.describe Activities::SuccessController, type: :controller do
       end
 
       context "with community engagement" do
-        let(:head_of_household_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_ssp_link: agency_config.agency_ssp_name) }
         let(:agency_website_link_text) { agency_config.agency_ssp_name }
 
         before { get :show }
@@ -170,7 +170,6 @@ RSpec.describe Activities::SuccessController, type: :controller do
       context "with employment-focused work" do
         let(:employment_focused) { true }
         let(:compensation_type) { :paid }
-        let(:head_of_household_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_ssp_link: agency_config.agency_ssp_name) }
         let(:agency_website_link_text) { agency_config.agency_ssp_name }
 
         before do

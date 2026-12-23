@@ -7,28 +7,33 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
 
   let(:document) { Capybara.string(response.body) }
   let(:agency) { Rails.application.config.client_agencies["la_ldh"] }
+  let(:agency_name) { I18n.t("shared.agency_full_name.#{agency.id}") }
+  let(:portal_name) { agency.agency_ssp_name }
+  let(:expired_title) { I18n.t("activities.expired_invitations.show.title") }
+  let(:visit_agency_label) { I18n.t("activities.expired_invitations.show.visit_agency") }
+  let(:body) { I18n.t("activities.expired_invitations.show.body", agency_name: agency_name, agency_ssp_name: portal_name) }
 
   describe "GET #show" do
     before { get :show, params: { client_agency_id: "la_ldh" } }
 
     it "renders the design copy with agency-specific instructions" do
       expect(response).to have_http_status(:ok)
-      expect(document).to have_selector("h1", text: "Your verification link is no longer valid")
-      expect(document).to have_text("This can happen if you've already submitted information via Louisiana’s Self-Service Portal or if the time to submit has expired. Please reach out to the Louisiana Department of Health for assistance.")
+      expect(document).to have_selector("h1", text: expired_title)
+      expect(document).to have_text(body)
       expect(document).to have_no_selector("p a")
     end
 
     it "opens the agency website in a new tab with secure link attributes" do
-      link = document.find_link("Return to state website")
+      link = document.find_link(visit_agency_label)
 
-      expect(document).to have_link("Return to state website", href: agency.agency_contact_website, target: "_blank")
-      expect(document.find_link("Return to state website")[:rel].split).to contain_exactly("noopener", "noreferrer")
+      expect(document).to have_link(visit_agency_label, href: agency.agency_contact_website, target: "_blank")
+      expect(link[:rel].split).to contain_exactly("noopener", "noreferrer")
       expect(link["data-controller"]).to eq("expired-invitation")
       expect(link["data-action"]).to eq("click->expired-invitation#trackAgencyWebsiteClick")
     end
 
     it "uses the Emmy layout" do
-      expect(document).to have_selector("title", text: "Your verification link is no longer valid | Emmy | Eligibility Made Easy", visible: :all)
+      expect(document).to have_selector("title", text: "#{expired_title} | #{I18n.t('shared.pilot_name_hr1_full')}", visible: :all)
     end
 
     it "uses CE branding without an existing flow session" do
@@ -60,18 +65,21 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
     end
 
     it "uses the link's agency and does not show a session timeout modal" do
-      expect(document).to have_link("Return to state website", href: agency.agency_contact_website)
+      expect(document).to have_link(visit_agency_label, href: agency.agency_contact_website)
       expect(document).to have_no_selector("#session-timeout-modal", visible: :all)
     end
   end
 
   context "without an agency" do
+    let(:agency_name) { I18n.t("activities.expired_invitations.show.agency_fallback") }
+    let(:portal_name) { I18n.t("shared.agency_ssp_name_fallback", agency_name: I18n.t("shared.agency_fallback")) }
+
     before { get :show }
 
     it "renders generic instructions without an empty website link" do
       expect(response).to have_http_status(:ok)
-      expect(document).to have_text("Please reach out to the benefits agency for assistance.")
-      expect(document).to have_no_link("Return to state website")
+      expect(document).to have_text(body)
+      expect(document).to have_no_link(visit_agency_label)
     end
   end
 
@@ -82,7 +90,7 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
     end
 
     it "uses the domain's agency" do
-      expect(document).to have_link("Return to state website", href: agency.agency_contact_website)
+      expect(document).to have_link(visit_agency_label, href: agency.agency_contact_website)
     end
   end
 end

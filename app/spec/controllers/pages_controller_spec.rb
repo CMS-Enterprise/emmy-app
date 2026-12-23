@@ -157,6 +157,8 @@ RSpec.describe PagesController do
     end
 
     context "when an activity flow timeout is present" do
+      let(:agency) { Rails.application.config.client_agencies["sandbox"] }
+
       before do
         stub_client_agency_config_value("sandbox", "agency_domain", "sandbox.reportmyincome.org")
         stub_client_agency_config_value("sandbox", "pilot_ended", false)
@@ -190,12 +192,15 @@ RSpec.describe PagesController do
 
       it "links to the agency's portal in the next steps" do
         expect(Capybara.string(response.body).find(".usa-summary-box")).to have_link(
-          "Test Agency’s website", href: "https://www.example.com/"
+          agency.agency_ssp_name, href: agency.agency_ssp_url
         )
       end
     end
 
     context "when an activity flow timeout has no agency" do
+      let(:portal_name) { I18n.t("shared.agency_ssp_name_fallback", agency_name: I18n.t("shared.agency_fallback")) }
+      let(:next_steps) { I18n.t("pages.activity_flow_timeout.summary_box.description_html", agency_ssp_link: portal_name) }
+
       before do
         get :home, params: { activity_flow_timeout: true }
       end
@@ -209,7 +214,7 @@ RSpec.describe PagesController do
       it "renders the next steps without an empty portal link" do
         summary = Capybara.string(response.body).find(".usa-summary-box")
 
-        expect(summary).to have_text("access your link via your benefits agency’s website.")
+        expect(summary).to have_text(next_steps)
         expect(summary).to have_no_selector("a")
       end
     end

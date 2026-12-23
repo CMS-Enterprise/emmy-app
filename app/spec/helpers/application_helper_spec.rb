@@ -2,9 +2,12 @@ require "rails_helper"
 
 RSpec.describe ApplicationHelper do
   describe "agency portal helpers" do
-    let(:agency) { Rails.application.config.client_agencies["la_ldh"] }
-    let(:portal_name) { "Louisiana’s Self-Service Portal" }
-    let(:portal_url) { "https://sspweb.lameds.ldh.la.gov/selfservice/" }
+    let(:agency_config) { Rails.application.config.client_agencies["la_ldh"] }
+    let(:agency) { agency_config.dup }
+    let(:agency_name) { I18n.t("shared.agency_full_name.#{agency_config.id}") }
+    let(:portal_name) { agency_config.agency_ssp_name }
+    let(:portal_url) { agency_config.agency_ssp_url }
+    let(:fallback_portal_name) { I18n.t("shared.agency_ssp_name_fallback", agency_name: agency_name) }
     let(:rendered) { Capybara.string(helper.agency_ssp_link) }
 
     before do
@@ -23,7 +26,7 @@ RSpec.describe ApplicationHelper do
       let(:portal_name) { nil }
 
       it "uses the agency's full name while retaining the configured URL" do
-        expect(rendered).to have_link("Louisiana Department of Health’s website", href: portal_url)
+        expect(rendered).to have_link(fallback_portal_name, href: portal_url)
       end
     end
 
@@ -41,16 +44,17 @@ RSpec.describe ApplicationHelper do
       let(:portal_url) { " " }
 
       it "renders the fallback name as plain text" do
-        expect(rendered).to have_text("Louisiana Department of Health’s website")
+        expect(rendered).to have_text(fallback_portal_name)
         expect(rendered).to have_no_selector("a")
       end
     end
 
     context "without an agency" do
       let(:agency) { nil }
+      let(:agency_name) { I18n.t("shared.agency_fallback") }
 
       it "renders generic text without a link" do
-        expect(rendered).to have_text("your benefits agency’s website")
+        expect(rendered).to have_text(fallback_portal_name)
         expect(rendered).to have_no_selector("a")
       end
     end

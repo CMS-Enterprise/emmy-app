@@ -32,7 +32,7 @@ RSpec.describe SeasonalJobAccordionComponent, type: :component do
         rendered = render_inline(described_class.new(flow: activity_flow))
 
         expect(rendered).to have_selector('button[aria-expanded="false"]')
-        expect(rendered).to have_text("NH EASY")
+        expect(rendered).to have_text(agency.agency_ssp_name)
         expect(rendered).to have_no_selector("a")
       end
 
