@@ -56,7 +56,7 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
 
     context "with an unpaid-work-only flow" do
       let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
-      let(:question) { "activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window" }
+      let(:answer) { "activities.common_questions.no_work_in_reporting_window" }
       let(:rendered) { Capybara.string(response.body) }
 
       before do
@@ -67,11 +67,11 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       it "shows the agency and reporting window in the tracked unpaid work answer" do
         expect(rendered).to have_selector(
           'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="unpaid_work_month_selection"][data-section-identifier="no_work_in_reporting_window"]',
-          text: I18n.t("#{question}.title")
+          text: I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.title")
         )
-        expect(rendered).to have_text(I18n.t("#{question}.body",
+        expect(rendered).to have_text(I18n.t("#{answer}.body",
           agency_name: I18n.t("shared.agency_full_name.sandbox"), reporting_period: activity_flow.reporting_window_display))
-        expect(rendered).to have_text(I18n.t("#{question}.other_activities"))
+        expect(rendered).to have_text(I18n.t("#{answer}.other_activities"))
       end
     end
 

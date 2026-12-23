@@ -1,3 +1,9 @@
+<%# locals: (activity:, activity_name:, title:, track_event_prefix:, show_common_questions:, form_url:) %>
+<%# i18n-tasks-use t('activities.community_service.common_questions.calculate_hours.body') %>
+<%# i18n-tasks-use t('activities.work_programs.common_questions.calculate_hours.body') %>
+<% activity_type = activity.class.activity_type %>
+<% activity_scope = "activities.#{activity_type}" %>
+
 <% content_for :activity_flow_header do %>
   <%= render ActivityFlowHeaderComponent.new(
     title: title,
@@ -18,5 +24,17 @@
     month_index: @month_index,
     month_edit_revision: activity.month_edit_revision,
     month_selection_url: (activity.requires_month_selection? ? month_selection_path : nil),
-    t_scope: t_scope,
+    t_scope: "#{activity_scope}.hours_input",
+    submit_class: ("margin-bottom-0" if show_common_questions),
     submit_label: params[:from_review].present? ? t("activities.hub.save") : nil %>
+
+<% if show_common_questions %>
+  <% tracking_page = activity_type == :community_service ? "community_service_month" : "work_program_month" %>
+
+  <%= render CommonQuestionsComponent.new(heading_id: "#{tracking_page.dasherize}-questions-heading") do %>
+    <%= render AccordionComponent.for_common_question(page: tracking_page, section: "calculate_hours") do |accordion| %>
+      <% accordion.with_title { t("activities.common_questions.calculate_hours.title") } %>
+      <% accordion.with_accordion_item { t("#{activity_scope}.common_questions.calculate_hours.body") } %>
+    <% end %>
+  <% end %>
+<% end %>

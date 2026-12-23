@@ -136,9 +136,26 @@ en:
         exit_link: Exit without saving
         heading: Are you sure you want to exit?
     common_questions:
+      calculate_hours:
+        title: How do I calculate my hours?
       heading: Common questions
+      missing_information:
+        body: Add the information you know. %{agency_name} will be in touch with you if they need additional information.
+      no_work_in_reporting_window:
+        body: "%{agency_name} needs you to report your community engagement or work requirements from %{reporting_period}."
+        other_activities: You can still go back and add a different activity with Emmy, if you’d like.
     community_service:
       city: City
+      common_questions:
+        calculate_hours:
+          body: Calculate your hours based on all the time you spent completing your community service.
+        coordinator_contact_information:
+          body: Providing your coordinator’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for coordinator contact information?
+        missing_organization_information:
+          title: What if I don’t know all my organization’s information?
+        no_work_in_reporting_window:
+          title: What if I didn’t have any community service in these months?
       continue: Continue
       coordinator_email: Coordinator's email
       coordinator_name: Coordinator's name
@@ -457,7 +474,6 @@ en:
           body: Providing your employer’s contact information is optional, but recommended. This can help %{agency_name} gather more information, if they need to.
           title: Why do you need my employer’s contact information?
         missing_employer_information:
-          body: Add the information you know. %{agency_name} will be in touch with you if they need additional information.
           title: What if I don’t know all my employer’s information?
         self_employed:
           body: If you’re self-employed and don’t have an employer or business name, you can enter “Self-employed” in the Employer or business name. You can also add your own personal address in the address fields.
@@ -496,15 +512,12 @@ en:
           unpaid_work_only:
             common_questions:
               no_work_in_reporting_window:
-                body: "%{agency_name} needs you to report your community engagement or work requirements from %{reporting_period}."
-                other_activities: You can still go back and add a different activity with Emmy, if you’d like.
                 title: What if I didn’t have any unpaid work in these months?
       months:
         edit:
           common_questions:
             calculate_hours:
               body: Calculate your hours based on all the time you spent completing tasks related to your unpaid work.
-              title: How do I calculate my hours?
             gross_income:
               body: "“Gross income” is the pay from your job before taxes, benefits, and deductions are taken out."
               title: How do I calculate my gross income?
@@ -1013,6 +1026,16 @@ en:
     unpaid_work:
       title: Unpaid work
     work_programs:
+      common_questions:
+        calculate_hours:
+          body: Calculate your hours based on all the time you spent participating in your work or job training program.
+        missing_work_program_information:
+          title: What if I don’t know all my work program’s information?
+        no_work_in_reporting_window:
+          title: What if I didn’t participate in my work program in these months?
+        work_program_contact_information:
+          body: Providing your work program’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for contact information?
       document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
       edit_title: Edit Work Program Activity
       form:
@@ -1030,6 +1053,9 @@ en:
         state: State
         street_address: Street address
         street_address_line_2: Street address line 2
+        with_common_questions:
+          organization_name_hint: Name of organization that runs work or training program
+          program_name_hint: Name of work or training program you participated in
         zip_code: Zip code
       hours_input:
         continue: Continue

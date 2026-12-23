@@ -81,18 +81,17 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       take_percy_snapshot("Unpaid work - month selection")
       activity = EmploymentActivity.last
       flow = activity.activity_flow
-      question = "activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window"
-      click_button I18n.t("#{question}.title")
-      expect(page).to have_text(I18n.t("#{question}.body", agency_name: agency_name, reporting_period: flow.reporting_window_display))
+      click_button I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.title")
+      expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.body",
+        agency_name: agency_name, reporting_period: flow.reporting_window_display))
       check I18n.l(flow.reporting_months.first, format: :month_year), allow_label_click: true
       click_button I18n.t("activities.employment.month_selections.edit.continue")
 
       # Monthly hours: report time worked without an income field.
       verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: work_name))
       take_percy_snapshot("Unpaid work - tokenized monthly hours")
-      question = "activities.employment.months.edit.common_questions.calculate_hours"
-      click_button I18n.t("#{question}.title")
-      expect(page).to have_text(I18n.t("#{question}.body"))
+      click_button I18n.t("activities.common_questions.calculate_hours.title")
+      expect(page).to have_text(I18n.t("activities.employment.months.edit.common_questions.calculate_hours.body"))
       expect(page).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
       fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "12"
       click_button I18n.t("activities.employment.hours_input.continue")
