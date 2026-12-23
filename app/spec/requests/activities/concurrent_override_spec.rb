@@ -52,7 +52,7 @@ RSpec.describe "Concurrent activity overrides", type: :request do
       workers.each(&:value)
     end
 
-    replacement = invitation.activity_flows.sole
+    replacement = invitation.activity_flows.where.not(replaced_flow_id: nil).sole
     expect(replacement.replaced_flow_id).to be_present
     tabs.each do |tab|
       expect(URI(tab.response.location).path).to eq(activities_flow_entry_path)

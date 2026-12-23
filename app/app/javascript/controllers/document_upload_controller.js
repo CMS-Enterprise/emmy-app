@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import CSRF from "../utilities/csrf"
 import fileChecksum from "../utilities/file_checksum"
 import { trackUserAction } from "../utilities/api"
+import ExpectedFlow from "../utilities/expected_flow"
 
 class InvalidFileError extends Error {}
 
@@ -269,6 +270,7 @@ export default class extends Controller {
         "Content-Type": "application/json",
         Accept: "application/json",
         "X-CSRF-Token": CSRF.token,
+        ...(ExpectedFlow.id ? { "X-Expected-Flow-Id": ExpectedFlow.id } : {})
       },
       body: JSON.stringify({
         files: files.map((file, index) => ({

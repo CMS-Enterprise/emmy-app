@@ -30,6 +30,12 @@ class PayrollAccount < ApplicationRecord
     update!(draft: false)
   end
 
+  # Disconnects this account from its underlying aggregator, if it
+  # established one. Only PayrollAccount::Argyle currently has a live
+  # aggregator connection that needs explicit teardown.
+  def safely_delete_aggregator_account
+  end
+
   # Returns whether the sync process is entirely finished, including both
   # aggregator sync and application-level data processing.
   #
