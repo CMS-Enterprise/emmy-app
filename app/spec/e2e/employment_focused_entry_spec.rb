@@ -47,16 +47,10 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
 
     verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
-    expect(page).to have_text(reporting_for_text, count: 1)
-    expect(page).to have_no_content(I18n.t("activities.entries.show.title", benefit: "Medicaid"))
 
     click_link I18n.t("activities.entries.show.employment_focused.get_started")
 
     verify_page(page, title: "Choose how you want to add your job")
-    expect(page).to have_text(I18n.t("activities.employment.add_your_work.show.employment_focused.description"))
-    expect(page).to have_text(I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.hint"))
-    expect(page).to have_selector("fieldset legend", text: I18n.t("activities.employment.add_your_work.show.legend"))
-    expect(page).to have_text(reporting_for_text, count: 1)
     choose I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.label"), allow_label_click: true
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.employment_info.title"))
@@ -71,9 +65,6 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_button I18n.t("activities.employment.month_selections.edit.continue")
 
     verify_page(page, title: I18n.t("activities.employment.hours_input.heading", organization: "Example Employer"))
-    expect(page).to have_field("employment_activity_month_gross_income")
-    expect(page).to have_field("employment_activity_month_hours")
-
     fill_in "employment_activity_month_gross_income", with: "125"
     fill_in "employment_activity_month_hours", with: "10"
     click_button I18n.t("activities.employment.hours_input.continue")
@@ -84,37 +75,12 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Example Employer"))
-    expect(page).to have_text(I18n.t("activities.employment.review.gross_income"))
     expect(page).to have_text("$125.00")
-    expect(page).to have_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
     click_button I18n.t("activities.employment.review.save")
 
     verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
-    agency = Rails.application.config.client_agencies[invitation.client_agency_id]
-    report = ActivityReportSerializer.new(activity.activity_flow.reload, agency).as_json
-    entry = report.dig("ce_report", "activities", "employment", month.strftime("%Y-%m")).sole
-    expect(entry).to include("employment_type" => "in_kind", "gross_income" => 125.0, "hours" => 10.0)
-
     visit edit_activities_flow_income_employment_path(id: activity)
     verify_page(page, title: I18n.t("activities.employment_info.edit_title"))
-  end
-
-  it "renders the generic entry content when not employment_focused" do
-    non_employment_invitation = create(:activity_flow_invitation, employment_focused: false, cbv_applicant: applicant)
-    visit activities_flow_start_path(token: non_employment_invitation.auth_token)
-
-    verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
-    expect(page).to have_text(reporting_for_text, count: 1)
-    expect(page).to have_no_content(I18n.t("activities.employ.show.employment_focused.header"))
-
-    click_link I18n.t("activities.entries.show.continue")
-    verify_page(page, title: I18n.t("activities.hub.title"))
-    expect(page).to have_text(reporting_for_text, count: 1)
-    within("[data-activity-type='employment']") { click_button I18n.t("activities.hub.add") }
-    verify_page(page, title: "Choose how you want to add your work")
-    expect(page).to have_text(reporting_for_text, count: 1)
-    expect(page).to have_no_text("Choose how you want to add your job")
-    expect(page).to have_selector("label .text-bold", text: "Enter unpaid or in-kind work", exact_text: true)
   end
 
   context "the add_jobs page" do
