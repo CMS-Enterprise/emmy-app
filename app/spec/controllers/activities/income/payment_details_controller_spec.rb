@@ -51,34 +51,24 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.payment_information"))
       end
 
-      it "renders the employment-focused tables before additional comments" do
-        flow.update!(employment_focused: true, reporting_window_months: 3)
-
-        get :show, params: { user: { account_id: account_id } }
-
-        page = Capybara.string(response.body)
-        headings = page.all("h2").map(&:text)
-        expect(headings.first(3)).to eq([ "Employment information", "Monthly details", "Have anything else to share?" ])
-        expect(page).to have_selector("table", count: 2)
-        expect(page).to have_text("Compensation amount")
-        expect(page).to have_text("Hours worked")
-        expect(page).to have_field("payroll_account_additional_information")
-        expect(page).to have_no_text("Community engagement hours")
-        expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
-      end
-
-      context "for a non-employment-focused CE flow" do
-        before { flow.update!(employment_focused: false) }
-
-        it "omits the Employment-focused comments hint" do
-          get :show, params: { user: { account_id: account_id } }
-
-          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
-        end
-      end
-
       context "for an employment_focused activity" do
         before { flow.update!(employment_focused: true) }
+
+        it "renders the employment-focused tables before additional comments" do
+          flow.update!(reporting_window_months: 3)
+
+          get :show, params: { user: { account_id: account_id } }
+
+          page = Capybara.string(response.body)
+          headings = page.all("h2").map(&:text)
+          expect(headings.first(3)).to eq([ "Employment information", "Monthly details", "Have anything else to share?" ])
+          expect(page).to have_selector("table", count: 2)
+          expect(page).to have_text("Compensation amount")
+          expect(page).to have_text("Hours worked")
+          expect(page).to have_field("payroll_account_additional_information")
+          expect(page).to have_no_text("Community engagement hours")
+          expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        end
 
         it "shows the hint above the comments field for Employment-focused flows" do
           get :show, params: { user: { account_id: account_id } }
@@ -130,6 +120,12 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       context "for a standard CE activity" do
         before { flow.update!(employment_focused: false) }
 
+        it "omits the Employment-focused comments hint" do
+          get :show, params: { user: { account_id: account_id } }
+
+          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
+        end
+
         it "includes the community engagement report description for a single month" do
           flow.update!(reporting_window_months: 1)
           get :show, params: { user: { account_id: account_id } }
@@ -139,13 +135,14 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(page).to have_text("This will be included in your community engagement report.")
         end
 
-        it "includes the community engagement report description for multiple months" do
+        it "shows the community engagement description without the employment-focused heading for multiple months" do
           flow.update!(reporting_window_months: 3)
           get :show, params: { user: { account_id: account_id } }
 
           page = Capybara.string(response.body)
           expect(page).to have_text("Please review your information.")
           expect(page).to have_text("This will be included in your community engagement report.")
+          expect(page).to have_no_selector("h2", text: "Employment information", exact_text: true)
         end
       end
 
