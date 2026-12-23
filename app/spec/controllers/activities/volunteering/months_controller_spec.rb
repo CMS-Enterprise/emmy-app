@@ -161,13 +161,17 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
       expect(response).to redirect_to(review_activities_flow_community_service_path(id: volunteering_activity))
     end
 
-    it "validates at least one month has hours when editing from review" do
+    it "shows only the inline hours error when an edit would leave every month at zero" do
       create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: activity_flow.reporting_months.first, hours: 10)
       create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: activity_flow.reporting_months.second, hours: 0)
 
-      patch :update, params: { community_service_id: volunteering_activity.id, id: 0, from_review: 1, volunteering_activity_month: { hours: 0 } }
+      patch :update, params: { community_service_id: volunteering_activity.id, id: 0, from_review: 1, from_edit: 1, volunteering_activity_month: { hours: 0 } }
 
+      rendered = Capybara.string(response.body)
       expect(response).to have_http_status(:unprocessable_content)
+      expect(rendered).to have_selector("#volunteering_activity_month_hours_error",
+        text: I18n.t("activities.community_service.hours_input.field_error"))
+      expect(rendered).to have_no_selector(".usa-alert--error")
     end
 
     it "allows saving when another month still has hours" do

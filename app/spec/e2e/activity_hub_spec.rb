@@ -469,131 +469,46 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     expect(page.evaluate_script("window.scrollY")).to eq(0)
   end
 
-  it "supports editing a community service activity through the full flow" do # rubocop:disable RSpec/ExampleLength
-    upload_path = Rails.root.join("spec/fixtures/files/document_upload.pdf")
+  context "with a saved community service activity" do
+    let(:flow) { ActivityFlow.last }
+    let(:activity) { create(:volunteering_activity, activity_flow: flow, organization_name: "Helping Hands") }
+    let(:month_label) { I18n.l(flow.reporting_months.first, format: :month_year) }
+    let(:updated_title) { I18n.t("activities.community_service.review.title", organization_name: "Updated Org") }
 
-    visit URI(root_url).request_uri
-    visit activities_flow_entry_path(client_agency_id: "sandbox")
-    click_link I18n.t("activities.entries.show.continue")
-    verify_page(page, title: I18n.t("activities.hub.title"))
-
-    flow = ActivityFlow.last
-    month1 = flow.reporting_months.first
-    month2 = flow.reporting_months.second
-    month1_label = I18n.l(month1, format: :month_year)
-    month2_label = I18n.l(month2, format: :month_year)
-
-    # --- Step 1: Create a new CS activity ---
-    within("[data-activity-type='community_service']") do
-      click_button I18n.t("activities.hub.add")
+    before do
+      visit activities_flow_entry_path(client_agency_id: "sandbox", reporting_window_months: 2)
+      verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+      create(:volunteering_activity_month, volunteering_activity: activity, month: flow.reporting_months.first, hours: 20)
+      create(:volunteering_activity_month, volunteering_activity: activity, month: flow.reporting_months.second, hours: 10)
+      click_link I18n.t("activities.entries.show.continue")
+      verify_page(page, title: I18n.t("activities.hub.title"))
     end
-    verify_page(page, title: I18n.t("activities.community_service.new_title"))
-    fill_in I18n.t("activities.community_service.organization_name"), with: "Helping Hands"
-    fill_in I18n.t("activities.community_service.street_address"), with: "123 Main St"
-    fill_in I18n.t("activities.community_service.city"), with: "Springfield"
-    fill_in I18n.t("activities.community_service.state"), with: "Illinois"
-    find(".usa-combo-box__list-option", text: "Illinois (IL)").click
-    fill_in I18n.t("activities.community_service.zip_code"), with: "62701"
-    fill_in I18n.t("activities.community_service.coordinator_name"), with: "Jane Doe"
-    fill_in I18n.t("activities.community_service.coordinator_email"), with: "jane@example.com"
-    click_button I18n.t("activities.community_service.continue")
 
-    # Hours input month 1
-    verify_page(page, title: I18n.t("activities.community_service.hours_input.heading",
-      month: month1_label, organization: "Helping Hands"))
-    fill_in I18n.t("activities.community_service.hours_input.hours_label", month: month1_label), with: "20"
-    click_button I18n.t("activities.community_service.hours_input.continue")
+    it "edits the organization and one month of hours from the review page" do
+      within("[data-activity-type='community_service']") { click_link I18n.t("activities.hub.edit") }
+      verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: activity.organization_name))
+      within(".activity-review-edit-header", text: I18n.t("activities.community_service.review.organization_info")) do
+        click_link I18n.t("activities.hub.edit")
+      end
 
-    # Hours input month 2
-    verify_page(page, title: I18n.t("activities.community_service.hours_input.heading",
-      month: month2_label, organization: "Helping Hands"))
-    fill_in I18n.t("activities.community_service.hours_input.hours_label", month: month2_label), with: "10"
-    click_button I18n.t("activities.community_service.hours_input.continue")
+      verify_page(page, title: I18n.t("activities.community_service.edit_title"))
+      fill_in I18n.t("activities.community_service.organization_name"), with: "Updated Org"
+      click_button I18n.t("activities.hub.save")
+      verify_page(page, title: updated_title)
 
-    # Document upload
-    verify_page(
-      page,
-      title: I18n.t("activities.document_uploads.new.title", name: "Helping Hands")
-    )
-    attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
-    click_button I18n.t("activities.document_uploads.new.continue")
+      find("a[aria-label='#{I18n.t("shared.edit_month", month: month_label)}']").click
+      hours_title = I18n.t("activities.community_service.hours_input.heading", month: month_label, organization: "Updated Org")
+      hours_label = I18n.t("activities.community_service.hours_input.hours_label", month: month_label)
+      verify_page(page, title: hours_title)
+      fill_in hours_label, with: "30"
+      click_button I18n.t("activities.hub.save")
+      verify_page(page, title: updated_title)
+      within("tr", text: month_label) { expect(page).to have_selector("td", exact_text: "30") }
+      click_button I18n.t("activities.hub.save")
 
-    # Review page
-    verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: "Helping Hands"))
-    click_button I18n.t("activities.community_service.review.save")
-
-    verify_page(page, title: I18n.t("activities.hub.title"))
-    expect(page).to have_content "Helping Hands"
-
-    # --- Step 2: Edit the activity from the hub ---
-    click_link I18n.t("activities.hub.edit")
-
-    # Should land on review page (from_edit flow — no back, "Save changes" button)
-    verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: "Helping Hands"))
-    expect(page).to have_button I18n.t("activities.hub.save")
-
-    # Edit org info from review
-    edit_links = all("a", text: I18n.t("activities.hub.edit"))
-    edit_links.first.click
-
-    verify_page(page, title: I18n.t("activities.community_service.edit_title"))
-    fill_in I18n.t("activities.community_service.organization_name"), with: "Updated Org"
-    click_button I18n.t("activities.hub.save")
-
-    # Should return directly to review with updated data
-    verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: "Updated Org"))
-    expect(page).to have_button I18n.t("activities.hub.save")
-
-    # --- Step 3: Edit a single month from the review page ---
-    # Click Edit on month 1 — should go to hours input and return directly to review
-    edit_links = all("table a", text: I18n.t("activities.community_service.review.edit"))
-    edit_links.first.click
-
-    verify_page(page, title: I18n.t("activities.community_service.hours_input.heading",
-      month: month1_label, organization: "Updated Org"))
-    fill_in I18n.t("activities.community_service.hours_input.hours_label", month: month1_label), with: "30"
-    click_button I18n.t("activities.hub.save")
-
-    # Should go directly back to review, NOT to month 2
-    verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: "Updated Org"))
-    expect(page).to have_content "30"
-
-    # --- Step 4: Validation guard — cannot set all months to 0 from review ---
-    # First, set month 2 to 0 via edit from review
-    edit_links = all("table a", text: I18n.t("activities.community_service.review.edit"))
-    edit_links.last.click
-
-    verify_page(page, title: I18n.t("activities.community_service.hours_input.heading",
-      month: month2_label, organization: "Updated Org"))
-    fill_in I18n.t("activities.community_service.hours_input.hours_label", month: month2_label), with: "0"
-    click_button I18n.t("activities.hub.save")
-
-    # Should succeed — month 1 still has 30 hours
-    verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: "Updated Org"))
-
-    # Now try to set month 1 to 0 — should fail validation
-    edit_links = all("table a", text: I18n.t("activities.community_service.review.edit"))
-    edit_links.first.click
-
-    verify_page(page, title: I18n.t("activities.community_service.hours_input.heading",
-      month: month1_label, organization: "Updated Org"))
-    fill_in I18n.t("activities.community_service.hours_input.hours_label", month: month1_label), with: "0"
-    click_button I18n.t("activities.hub.save")
-
-    # Should stay on hours input with an error
-    expect(page).to have_selector(".usa-error-message", text: I18n.t("activities.community_service.hours_input.field_error"))
-    expect(page).to have_no_selector(".usa-alert--error")
-
-    # Fix it — set to a valid value and save
-    fill_in I18n.t("activities.community_service.hours_input.hours_label", month: month1_label), with: "5"
-    click_button I18n.t("activities.hub.save")
-
-    # Back to review, then save to hub
-    verify_page(page, title: I18n.t("activities.community_service.review.title", organization_name: "Updated Org"))
-    click_button I18n.t("activities.hub.save")
-
-    verify_page(page, title: I18n.t("activities.hub.title"))
-    expect(page).to have_content "Updated Org"
-    expect(page).to have_no_selector(".usa-alert--success")
+      verify_page(page, title: I18n.t("activities.hub.title"))
+      expect(page).to have_text("Updated Org")
+      expect(page).to have_no_selector(".usa-alert--success")
+    end
   end
 end
