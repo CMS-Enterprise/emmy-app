@@ -670,7 +670,7 @@ DEPENDENCIES
   capybara
   cgi (>= 0.4.2)
   climate_control (~> 1.0)
-  css_parser (~> 3.6.0)
+  css_parser (>= 3.6.0)
   cssbundling-rails
   csv
   datadog (~> 2.49)
