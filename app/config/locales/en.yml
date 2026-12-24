@@ -541,7 +541,7 @@ en:
         gross_income: Gross income
         name: Name
         save: Add to my report
-        title: Review your employment information for %{employer_name}
+        title: Review your information for %{employer_name}
         unpaid_or_in_kind:
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your community engagement report.
@@ -756,9 +756,9 @@ en:
             title: I don’t know my payroll provider
           steps_intro: 'Try the following steps:'
         employer:
-          add_employment_manually: Add employment manually
+          add_employment_manually: Add your job manually
           cant_find_employer: Can't find your employer or business?
-          no_results_body: You will need to enter information about your employment manually. You will also need to upload documents like pay stubs.
+          no_results_body: You will need to enter information about your job manually. You will also need to upload documents like pay stubs.
           no_results_title: We couldn't find your employer or business.
           results:
             one: We found 1 result
@@ -769,12 +769,12 @@ en:
         payroll_consent:
           close: Close and return to employer selection
           continue: Continue to log in
-          description: We'll gather your payroll information to verify your employment.
+          description: We'll gather your payroll information to verify your job.
           disclosure: By continuing, you agree to allow us to access your payment information and share it with %{agency_name}.
           error: We couldn't confirm your consent. Please try again.
           heading: Log in to your payroll account
         show:
-          add_employment_manually: Add employment manually
+          add_employment_manually: Add your job manually
           alert:
             heading: Can't connect to your payroll provider?
           app_based_providers: App-based providers
@@ -840,12 +840,11 @@ en:
           unknown: Unknown
       synchronization_failures:
         show:
-          add_employment_manually: Add employment manually
+          add_employment_manually: Add your job manually
           back_to_search: Back to employer search
           description: 'We were unable to connect to your employer''s system due to an error. To continue, you can:'
-          option_1: Go back to employer search to retry adding this employer.
-          option_2: Go back to employer search to add another job.
-          option_3: Submit your income information for this employer directly to %{agency_name}.
+          option_1: Add your job details manually
+          option_2: Go back to employer search to retry adding your job details again.
           title: We couldn't access your employer information
       synchronizations:
         show:
@@ -899,9 +898,9 @@ en:
         education_details: Education details
         education_summary: Education summary
         employer_title: 'Employer %{number}: %{name}'
-        employment_details: Employment details
+        employment_details: Job details
         employment_status: Employment status
-        employment_summary: Employment summary
+        employment_summary: Job summary
         enrolled: Enrolled
         gig_payments_description: 'These were the dates that the client was paid for their work at %{employer_name} and the gross pay amount:'
         heading: Community Engagement Report

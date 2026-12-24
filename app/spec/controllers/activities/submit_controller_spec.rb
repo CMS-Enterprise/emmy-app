@@ -289,7 +289,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
       last_summary_page = pages.reverse.find { |page| page.text.include?("Enrollment record 3.pdf") }
       expect(last_summary_page&.text).to include(
         "Enrollment record 3.pdf",
-        "Employment details"
+        "Job details"
       )
       education_details_text = pages.find { |page| page.text.include?("Education details") }&.text
       expect(education_details_text).to include(
@@ -515,7 +515,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
 
       pdf_text = extract_pdf_text(response)
       expect(pdf_text).to include("Community service summary")
-      expect(pdf_text).not_to include("Employment summary")
+      expect(pdf_text).not_to include("Job summary")
       expect(pdf_text).not_to include("Education summary")
       expect(pdf_text).not_to include("Work program summary")
     end
