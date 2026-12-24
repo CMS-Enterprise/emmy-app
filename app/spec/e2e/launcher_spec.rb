@@ -9,30 +9,26 @@ RSpec.describe "Launcher", :js, type: :feature do
     verify_page(page, title: I18n.t("launcher.title"))
   end
 
-  it "groups all invitation cards by product and updates their agency usage" do
+  it "groups all invitation cards by product for every agency" do
     select "LA LDH", from: "Agency"
     expect(page).to have_checked_field("Generic (Income)", visible: :all)
     within("#invitation-income") do
       expect(page).to have_selector("h3", text: "Emmy Income")
       expect(page).to have_selector("label", count: 2)
-      expect(page).to have_selector("[data-invitation-usage]", text: "In use by this agency.", exact_text: true, count: 2)
     end
     within("#invitation-ce") do
       expect(page).to have_selector("h3", text: "Emmy CE", exact_text: true)
       expect(page).to have_selector("label", count: 3)
       expect(page).to have_field("Emmy Community Engagement", disabled: false, visible: :all)
-      expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow. In use by this agency.", normalize_ws: true)
-      expect(page).to have_selector("label", text: "Emmy Community Engagement Tokenized Link for Emmy CE flow. Not in use by this agency. Available for testing.", normalize_ws: true)
+      expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow.", normalize_ws: true, exact_text: true)
+      expect(page).to have_selector("label", text: "Emmy Community Engagement Tokenized Link for Emmy CE flow.", normalize_ws: true, exact_text: true)
     end
 
     select "NH DHHS", from: "Agency"
     expect(page).to have_selector("[data-launcher-target='invitationOption']", count: 5)
-    expect(page).to have_selector("[data-invitation-usage]", text: "In use by this agency.", exact_text: true, count: 1)
-    expect(page).to have_selector("[data-invitation-usage]", text: "Not in use by this agency. Available for testing.", exact_text: true, count: 4)
 
     select "Sandbox", from: "Agency"
-    expect(page).to have_selector("[data-invitation-usage]", text: "In use by this agency.", exact_text: true, count: 5)
-    expect(page).to have_no_text("Not in use by this agency.")
+    expect(page).to have_selector("[data-launcher-target='invitationOption']", count: 5)
   end
 
   it "preserves the selected invitation across agencies and clears stale links" do
@@ -54,7 +50,7 @@ RSpec.describe "Launcher", :js, type: :feature do
 
     select "NH DHHS", from: "Agency"
     expect(page).to have_checked_field("Emmy Employment", visible: :all)
-    expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow. Not in use by this agency. Available for testing.", normalize_ws: true)
+    expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow.", normalize_ws: true, exact_text: true)
     expect(page).to have_no_field("Generated link")
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/activities/start/})

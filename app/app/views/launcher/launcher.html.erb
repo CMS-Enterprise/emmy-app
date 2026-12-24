@@ -2,8 +2,6 @@
 <div class="launcher-page"
      data-controller="launcher"
      data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
-     data-launcher-in-use-message-value="<%= t("launcher.invitation_usage.in_use") %>"
-     data-launcher-not-in-use-message-value="<%= t("launcher.invitation_usage.not_in_use") %>"
      data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
   <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateOutput change->launcher#invalidateOutput" }) do |f| %>
     <h1 class="margin-top-0 margin-bottom-1">
@@ -38,14 +36,11 @@
                     <span class="text-bold">
                       <%= t("launcher.invitation_types.#{type}") %>
                     </span>
-                    <span class="usa-radio__label-description">
-                      <% if preset.fetch("product") == "ce" %>
+                    <% if preset.fetch("product") == "ce" %>
+                      <span class="usa-radio__label-description">
                         <%= t("launcher.invitation_descriptions.#{type}") %>
-                      <% end %>
-                      <span data-invitation-usage>
-                        <%= t("launcher.invitation_usage.in_use") %>
                       </span>
-                    </span>
+                    <% end %>
                   <% end %>
                 </div>
               <% end %>

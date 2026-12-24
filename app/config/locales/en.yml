@@ -1744,9 +1744,6 @@ en:
       generic_income: Generic (Income)
       income: Tokenized (Income)
       unpaid_work: Emmy Unpaid Work
-    invitation_usage:
-      in_use: In use by this agency.
-      not_in_use: Not in use by this agency. Available for testing.
     open: Open in new tab
     overrides_hint: Optional. Expand a section to adjust its settings.
     persona_groups:
