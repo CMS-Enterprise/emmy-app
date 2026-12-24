@@ -121,10 +121,9 @@ en:
         employment_header: 'Job %{count}: %{employer_name}'
         gross_income: Gross income
         header: Review and submit the jobs you've added
-        hours_and_income: Hours and income
         hours_worked: Hours worked
         month: Month
-        monthly_details: Monthly details
+        monthly_table_header: Income and hours
         submit: Submit to %{agency_name}
     activity_header_component:
       back: Back
@@ -502,11 +501,11 @@ en:
                 body: "%{agency_name} needs you to report your income from %{reporting_period}. If you earned income outside this date range (e.g., your work was seasonal), you’ll need to report that directly to %{agency_name}."
                 other_jobs: You can still go back and add a different job with Emmy, if you’d like.
                 title: What if I didn’t work for my job in these months?
-            description: For each month, you will need to report how much you made and how many hours you worked. Only include months you were paid, you can report unpaid work later.
+            description: Choose each month you were paid during the reporting period. If you worked in one month but were paid the next, choose the month you were paid. You can add unpaid work later.
           error_body: Select at least one month to continue
           legend: 'Please select all that apply:'
           paid_description: For each month, you will need to report how much you made and how many hours you worked.
-          title: Select which months you worked for %{employer_name}
+          title: Select which months you were paid by %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
           unpaid_work_only:
@@ -999,6 +998,7 @@ en:
         employer_name: Employer name
         gross_income: Gross income
         month: Month
+      income_and_hours: Income and hours
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.

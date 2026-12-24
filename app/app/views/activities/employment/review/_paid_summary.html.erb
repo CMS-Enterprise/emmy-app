@@ -6,8 +6,8 @@
   { label: t("activities.employment.review.contact_phone"), value: employment_activity.contact_phone_number }
 ])) %>
 
-<h2><%= t("activities.summary.monthly_details") %></h2>
-<%= render(TableComponent.new(caption: t("activities.summary.monthly_details"), activity_hours_review: true)) do |table| %>
+<h2><%= t("activities.summary.income_and_hours") %></h2>
+<%= render(TableComponent.new(caption: t("activities.summary.income_and_hours"), activity_hours_review: true)) do |table| %>
   <%= table.with_header_cell.with_content(t("activities.summary.employment.month")) %>
   <%= table.with_header_cell.with_content(t("activities.employment.review.gross_income")) %>
   <%= table.with_header_cell(class_names: "text-no-wrap").with_content(t("activities.employment.review.community_engagement_hours")) %>

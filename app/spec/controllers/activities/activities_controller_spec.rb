@@ -1295,10 +1295,10 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
         expect(rendered).to have_text("(415) 344-8009")
       end
 
-      it "renders the hours and income section with monthly data" do
+      it "renders the income and hours section with monthly data" do
         rendered = Capybara.string(response.body)
 
-        expect(rendered).to have_text(I18n.t("activities.activities.employment_focused_review.hours_and_income"))
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.activities.employment_focused_review.monthly_table_header"))
         expect(rendered).to have_text(I18n.l(reporting_month, format: :month_year))
         expect(rendered).to have_text("$450.00")
         expect(rendered).to have_text("15")
@@ -1425,7 +1425,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       it "renders the monthly details table with month, gross income, number of paychecks, and hours worked" do
         rendered = Capybara.string(response.body)
 
-        expect(rendered).to have_text(I18n.t("activities.activities.employment_focused_review.monthly_details"))
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.activities.employment_focused_review.monthly_table_header"))
         expect(rendered).to have_text(I18n.t("components.report.monthly_summary_table.w2.title_number_of_paychecks"))
         expect(rendered).to have_text(I18n.t("components.report.monthly_summary_table.activity.hours_worked"))
         expect(rendered).to have_text(I18n.l(latest_month.beginning_of_month, format: :month_year))
@@ -1475,7 +1475,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       it "renders the gig monthly summary table with the employment-focused hours label" do
         rendered = Capybara.string(response.body)
 
-        expect(rendered).to have_text(I18n.t("activities.activities.employment_focused_review.monthly_details"))
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.activities.employment_focused_review.monthly_table_header"))
         # On the employment-focused review page, gig hours use the same
         # employment-focused label as the W2 table (GigMonthlySummaryTableComponent#hours_header
         # mirrors W2MonthlySummaryTableComponent#hours_header).

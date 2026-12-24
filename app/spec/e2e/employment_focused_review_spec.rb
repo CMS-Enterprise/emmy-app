@@ -95,7 +95,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     expect(page).to have_content("donny@gainesvillewrecking.com")
     expect(page).to have_content("(415) 344-8009")
 
-    expect(page).to have_content(I18n.t("activities.activities.employment_focused_review.hours_and_income"))
+    expect(page).to have_selector("h2", text: I18n.t("activities.activities.employment_focused_review.monthly_table_header"))
     expect(page).to have_content(I18n.l(flow.reporting_months.first, format: :month_year))
     expect(page).to have_content("$500.00")
     expect(page).to have_content("40")
