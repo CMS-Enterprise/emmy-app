@@ -1,24 +1,36 @@
 shared:
   invitation_types:
     generic_income:
+      product: income
       generic: true
+      metadata_fields: []
     income:
+      product: income
       endpoint: /api/v1/invitations
       response_key: tokenized_url
+      metadata_fields: [first_name, last_name, case_number, date_of_birth]
     employment:
+      product: ce
       endpoint: /api/v2/employment/invitations
       response_key: activity_tokenized_url
       verification_range: last_complete_month
+      metadata_fields: [first_name, last_name, individual_id]
     community_engagement:
+      product: ce
       endpoint: /api/v2/community-engagement/invitations
       response_key: activity_tokenized_url
       verification_range: last_complete_month
+      metadata_fields: [first_name, last_name, individual_id, date_of_birth]
     unpaid_work:
+      product: ce
       endpoint: /api/v2/community-engagement/invitations
       response_key: activity_tokenized_url
       verification_range: last_complete_month
       unpaid_work_only: true
+      metadata_fields: [first_name, last_name, individual_id, date_of_birth]
 
+  # Entries mark types in use and their agency-specific metadata. Other types
+  # remain available for testing with the default metadata fields above.
   agencies:
     la_ldh:
       generic_income: []

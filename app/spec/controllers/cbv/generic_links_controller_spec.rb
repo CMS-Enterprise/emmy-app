@@ -23,9 +23,23 @@ RSpec.describe Cbv::GenericLinksController do
           stub_client_agency_config_value("sandbox", "generic_links_disabled", true)
         end
 
-        it 'redirects to the root path' do
-          get :show, params: { client_agency_id: "sandbox" }
-          expect(response).to redirect_to(root_path)
+        context "in internal environments" do
+          before { allow(Rails.application.config).to receive(:is_internal_environment).and_return(true) }
+
+          it "starts a generic flow for testing" do
+            get :show, params: { client_agency_id: "sandbox" }
+            expect(response).to redirect_to(cbv_flow_entry_path)
+            expect(assigns(:cbv_flow)).to be_persisted
+          end
+        end
+
+        context "outside internal environments" do
+          before { allow(Rails.application.config).to receive(:is_internal_environment).and_return(false) }
+
+          it "redirects to the root path without creating a flow" do
+            expect { get :show, params: { client_agency_id: "sandbox" } }.not_to change(CbvFlow, :count)
+            expect(response).to redirect_to(root_path)
+          end
         end
       end
 

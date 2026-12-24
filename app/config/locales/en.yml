@@ -1731,12 +1731,18 @@ en:
     generate: Generate link
     generated_link: Generated link
     generic_note: Generic links do not contain persona data or support overrides. Choose a tokenized invitation to use these settings.
+    invitation_groups:
+      ce: Emmy CE
+      income: Emmy Income
     invitation_types:
       community_engagement: Tokenized (Emmy CE)
       employment: Tokenized (Emmy CE Employment-focused)
       generic_income: Generic (Income)
       income: Tokenized (Income)
       unpaid_work: Tokenized (Emmy CE Unpaid-only)
+    invitation_usage:
+      in_use: In use by this agency.
+      not_in_use: Not in use by this agency. Available for testing.
     open: Open in new tab
     overrides_hint: Optional. Expand a section to adjust its settings.
     persona_groups:

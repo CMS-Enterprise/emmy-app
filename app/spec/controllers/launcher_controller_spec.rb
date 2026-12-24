@@ -13,6 +13,10 @@ RSpec.describe LauncherController, type: :controller do
       page = Capybara.string(response.body)
       expect(page).to have_selector("h2", text: "1. Agency")
       expect(page).to have_selector("h2", text: "2. Invitation Type")
+      expect(page).to have_selector("#invitation-income h3", text: "Emmy Income")
+      expect(page).to have_selector("#invitation-income input[type='radio']", count: 2)
+      expect(page).to have_selector("#invitation-ce h3", text: "Emmy CE")
+      expect(page).to have_selector("#invitation-ce input[type='radio']", count: 3)
       expect(page).to have_selector("h2", text: "3. Persona Data")
       expect(page).to have_selector("h2", text: "4. Overrides")
       expect(page).to have_selector("h1", text: "Emmy launcher 🏆🚀", normalize_ws: true)
@@ -110,6 +114,17 @@ RSpec.describe LauncherController, type: :controller do
         end
       end
 
+      context "NH community engagement, which is not in use" do
+        let(:launch_params) { super().merge(client_agency_id: "nh_dhhs", invitation_type: "community_engagement") }
+
+        it "previews the default CE metadata for testing" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(arguments).to include("http://localhost/api/v2/community-engagement/invitations")
+          expect(payload.fetch("agency_partner_metadata")).to eq("first_name" => "Lynette", "last_name" => "Oyola", "individual_id" => "123456789", "date_of_birth" => "1988-10-24")
+        end
+      end
+
       context "behind an HTTPS proxy" do
         before do
           request.headers["X-Forwarded-Proto"] = "https"
@@ -173,8 +188,61 @@ RSpec.describe LauncherController, type: :controller do
       end
     end
 
-    context "unsupported agency/invitation pair" do
+    context "NH employment, which is not in use" do
       let(:launch_params) { super().merge(client_agency_id: "nh_dhhs") }
+
+      it "creates an employment invitation using the default metadata for testing" do
+        expect { launch }.to change(ActivityFlowInvitation, :count).by(1)
+        expect(response).to have_http_status(:ok)
+        expect(invitation).to be_employment_focused
+        expect(invitation.cbv_applicant).to have_attributes(client_agency_id: "nh_dhhs", first_name: "Lynette", last_name: "Oyola", individual_id: "123456789", date_of_birth: nil)
+      end
+    end
+
+    context "NH unpaid-only, which is not in use" do
+      let(:launch_params) { super().merge(client_agency_id: "nh_dhhs", invitation_type: "unpaid_work") }
+
+      it "creates an unpaid-only invitation with date of birth for testing" do
+        launch
+        expect(response).to have_http_status(:ok)
+        expect(invitation).to be_unpaid_work_only
+        expect(invitation.cbv_applicant).to have_attributes(client_agency_id: "nh_dhhs", first_name: "Lynette", last_name: "Oyola", individual_id: "123456789", date_of_birth: Date.new(1988, 10, 24))
+      end
+    end
+
+    context "LA community engagement, which is not in use" do
+      let(:launch_params) { super().merge(invitation_type: "community_engagement") }
+
+      it "creates a full CE invitation with the default metadata for testing" do
+        launch
+        expect(response).to have_http_status(:ok)
+        expect(invitation).not_to be_employment_focused
+        expect(invitation).not_to be_unpaid_work_only
+        expect(invitation.cbv_applicant).to have_attributes(client_agency_id: "la_ldh", first_name: "Lynette", last_name: "Oyola", individual_id: "123456789", date_of_birth: Date.new(1988, 10, 24))
+      end
+    end
+
+    context "NH generic income, which is not in use" do
+      let(:launch_params) { { client_agency_id: "nh_dhhs", invitation_type: "generic_income" } }
+
+      it "returns the generic URL for testing" do
+        expect { launch }.not_to change(CbvFlowInvitation, :count)
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.fetch("url")).to include("/cbv/links/nh_dhhs")
+      end
+    end
+
+    context "unknown invitation type" do
+      let(:launch_params) { super().merge(invitation_type: "unknown") }
+
+      it "rejects it without creating an invitation" do
+        expect { launch }.not_to change(CbvFlowInvitation, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    context "unknown agency" do
+      let(:launch_params) { super().merge(client_agency_id: "unknown") }
 
       it "rejects it without creating an invitation" do
         expect { launch }.not_to change(CbvFlowInvitation, :count)

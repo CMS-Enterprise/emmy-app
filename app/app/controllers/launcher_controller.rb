@@ -7,7 +7,7 @@ class LauncherController < ApplicationController
     @agencies = Launcher::Configuration.agencies
     @personas = Launcher::Configuration.personas
     @invitation_types = @agencies.transform_values(&:keys)
-    @presets = Launcher::Configuration.data.fetch("invitation_types")
+    @invitation_groups = Launcher::Configuration.data.fetch("invitation_types").group_by { |_type, preset| preset.fetch("product") }
     @persona_groups = {
       nsc: @personas.slice(*Launcher::Configuration.data.fetch("personas").keys).except("sample"),
       education: @personas.except(*Launcher::Configuration.data.fetch("personas").keys)

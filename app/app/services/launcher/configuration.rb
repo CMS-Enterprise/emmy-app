@@ -8,8 +8,9 @@ class Launcher::Configuration
   end
 
   def self.invitation_type(agency_id, type)
-    fields = agencies.fetch(agency_id).fetch(type)
-    data.fetch("invitation_types").fetch(type).merge("metadata_fields" => fields)
+    preset = data.fetch("invitation_types").fetch(type)
+    fields = agencies.fetch(agency_id).fetch(type) { preset.fetch("metadata_fields") }
+    preset.merge("metadata_fields" => fields)
   end
 
   def self.personas

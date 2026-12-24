@@ -2,6 +2,8 @@
 <div class="launcher-page"
      data-controller="launcher"
      data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
+     data-launcher-in-use-message-value="<%= t("launcher.invitation_usage.in_use") %>"
+     data-launcher-not-in-use-message-value="<%= t("launcher.invitation_usage.not_in_use") %>"
      data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
   <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateOutput change->launcher#invalidateOutput" }) do |f| %>
     <h1 class="margin-top-0 margin-bottom-1">
@@ -23,18 +25,28 @@
         <%= t("launcher.steps.invitation_type") %>
       </h2>
       <fieldset class="usa-fieldset" aria-labelledby="invitation-heading">
-        <div class="launcher__options">
-          <% @presets.each do |type, preset| %>
-            <div class="usa-radio" data-launcher-target="invitationOption">
-              <%= radio_button_tag :invitation_type, type, type == "generic_income", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "invitationType", action: "change->launcher#selectInvitationType", generic: preset["generic"] == true, activity: preset.key?("verification_range") } %>
-              <%= label_tag "invitation_type_#{type}", class: "usa-radio__label" do %>
-                <span class="text-bold">
-                  <%= t("launcher.invitation_types.#{type}") %>
-                </span>
+        <% @invitation_groups.each do |product, presets| %>
+          <section id="invitation-<%= product %>" aria-labelledby="invitation-<%= product %>-heading">
+            <h3 id="invitation-<%= product %>-heading" class="margin-top-2 margin-bottom-2">
+              <%= t("launcher.invitation_groups.#{product}") %>
+            </h3>
+            <div class="launcher__options">
+              <% presets.each do |type, preset| %>
+                <div class="usa-radio" data-launcher-target="invitationOption">
+                  <%= radio_button_tag :invitation_type, type, type == "generic_income", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "invitationType", action: "change->launcher#selectInvitationType", generic: preset["generic"] == true, activity: preset.key?("verification_range") } %>
+                  <%= label_tag "invitation_type_#{type}", class: "usa-radio__label" do %>
+                    <span class="text-bold">
+                      <%= t("launcher.invitation_types.#{type}") %>
+                    </span>
+                    <span class="usa-radio__label-description">
+                      <%= t("launcher.invitation_usage.in_use") %>
+                    </span>
+                  <% end %>
+                </div>
               <% end %>
             </div>
-          <% end %>
-        </div>
+          </section>
+        <% end %>
       </fieldset>
     </section>
 

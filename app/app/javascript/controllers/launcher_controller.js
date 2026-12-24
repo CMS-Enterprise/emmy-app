@@ -22,22 +22,27 @@ export default class extends Controller {
     "curlInput",
     "curlCopied",
   ]
-  static values = { invitationTypes: Object, errorMessage: String }
+  static values = {
+    invitationTypes: Object,
+    inUseMessage: String,
+    notInUseMessage: String,
+    errorMessage: String,
+  }
 
   connect() {
     this.selectAgency()
   }
 
   selectAgency() {
-    const available = this.invitationTypesValue[this.agencyTarget.value]
+    const inUse = this.invitationTypesValue[this.agencyTarget.value]
     this.invitationOptionTargets.forEach((option) => {
       const input = option.querySelector("input")
-      option.hidden = input.disabled = !available.includes(input.value)
-      if (input.disabled) input.checked = false
+      option.querySelector(".usa-radio__label-description").textContent = inUse.includes(
+        input.value
+      )
+        ? this.inUseMessageValue
+        : this.notInUseMessageValue
     })
-    if (!this.invitationTypeTargets.some((input) => input.checked)) {
-      this.invitationTypeTargets.find((input) => input.value === available[0]).checked = true
-    }
     this.selectInvitationType()
   }
 
