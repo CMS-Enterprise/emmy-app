@@ -626,14 +626,21 @@ en:
             body: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) that can pull data from your employer's payroll with your consent. Emmy can also help you report your jobs by entering information and optionally, uploading documents.
             title: What is Emmy?
       show:
-        card_heading: 'Enter information related to the following activities:'
+        card_heading: 'You can report:'
         card_item_1: Work or earned income
+        card_item_1_description: Anything you earn from a job
         card_item_1_unpaid: Unpaid work
+        card_item_1_unpaid_description: Work, without pay, that does not fall into any other category
         card_item_2: School enrollment
-        card_item_3: Community service or work program participation
+        card_item_2_description: High school, college, university or similar
+        card_item_3: Community service
+        card_item_3_description: Public or nonprofit organizations
+        card_item_4: Work program participation
+        card_item_4_description: Public employment or training programs
         continue: Report your activities
-        description: "%{agency_name} needs your information to determine your %{benefit} eligibility."
-        disclaimer: Your state will determine eligibility based on the information you submit.
+        description: "%{agency_name} needs to know about any jobs, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
+        description_unpaid: "%{agency_name} needs to know about any unpaid work, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
+        disclaimer: "%{agency_name} will decide whether you qualify based on what you report."
         employment_focused:
           get_started: Get started
           header: Add your jobs with Emmy
@@ -645,7 +652,7 @@ en:
           step2_description: You will be able to preview and approve your information before it's shared.
           step3: Share with %{agency_name}
           step3_description: We'll send information about your jobs to %{agency_name}. This can help you get a benefits decision faster.
-        title: Report your %{benefit} eligibility
+        title: Report your community engagement activities
     error_no_identity: Please provide your name and date of birth
     errors:
       invalid_token: The link you used is invalid.

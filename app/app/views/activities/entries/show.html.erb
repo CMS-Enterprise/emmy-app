@@ -1,26 +1,64 @@
 <% if @flow.employment_focused? %>
   <%= render "employment_focused" %>
 <% else %>
-  <% title = t(".title", benefit: agency_translation("shared.benefit")) %>
+  <% title = t(".title") %>
   <% content_for :title, title %>
 
-  <h1><%= title %></h1>
-  <p><%= t(".description", agency_name: agency_translation("shared.agency_full_name"), benefit: agency_translation("shared.benefit")) %></p>
+  <h1>
+    <%= title %>
+  </h1>
+  <p>
+    <% if @flow.unpaid_work_only? %>
+      <%= t(".description_unpaid", agency_name: agency_translation("shared.agency_full_name"), benefit: agency_translation("shared.benefit")) %>
+    <% else %>
+      <%= t(".description", agency_name: agency_translation("shared.agency_full_name"), benefit: agency_translation("shared.benefit")) %>
+    <% end %>
+  </p>
 
-  <%= render(Uswds::Card.new(heading_text: t(".card_heading"), class: "measure-5 margin-y-4")) do |card| %>
+  <%= render(Uswds::Card.new(heading_text: t(".card_heading"), class: "ce-entry-card measure-5 margin-y-4")) do |card| %>
     <% card.with_body do %>
-      <%= render(Uswds::IconList.new) do |icon_list| %>
-        <% work_content = @flow.unpaid_work_only? ? t(".card_item_1_unpaid") : t(".card_item_1") %>
-        <% icon_list.with_item(icon: "work").with_content(work_content) %>
-        <% icon_list.with_item(icon: "school").with_content(t(".card_item_2")) %>
-        <% icon_list.with_item(icon: "people").with_content(t(".card_item_3")) %>
+      <%= render(Uswds::IconList.new(class_names: "ce-entry-activities margin-top-2", item_class_names: "margin-bottom-0 padding-top-0 display-flex flex-align-start")) do |icon_list| %>
+        <%= icon_list.with_item(icon: "work") do %>
+          <h3>
+            <%= @flow.unpaid_work_only? ? t(".card_item_1_unpaid") : t(".card_item_1") %>
+          </h3>
+          <p>
+            <%= @flow.unpaid_work_only? ? t(".card_item_1_unpaid_description") : t(".card_item_1_description") %>
+          </p>
+        <% end %>
+        <%= icon_list.with_item(icon: "school") do %>
+          <h3>
+            <%= t(".card_item_2") %>
+          </h3>
+          <p>
+            <%= t(".card_item_2_description") %>
+          </p>
+        <% end %>
+        <%= icon_list.with_item(icon: "groups") do %>
+          <h3>
+            <%= t(".card_item_3") %>
+          </h3>
+          <p>
+            <%= t(".card_item_3_description") %>
+          </p>
+        <% end %>
+        <%= icon_list.with_item(icon: "verified") do %>
+          <h3>
+            <%= t(".card_item_4") %>
+          </h3>
+          <p>
+            <%= t(".card_item_4_description") %>
+          </p>
+        <% end %>
       <% end %>
     <% end %>
 
     <% card.with_footer do %>
-      <hr class="margin-bottom-3 border-base-light border-top-0">
+      <hr class="margin-top-0 margin-bottom-2 border-base-light border-top-0">
 
-      <p><em><%= t(".disclaimer") %></em></p>
+      <p class="font-body-xs">
+        <%= t(".disclaimer", agency_name: agency_translation("shared.agency_full_name")) %>
+      </p>
     <% end %>
   <% end %>
 

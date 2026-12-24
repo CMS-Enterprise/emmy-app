@@ -1,6 +1,29 @@
 @forward "uswds";
 @use "uswds" as *;
 
+.ce-entry-card .usa-card__heading {
+  font-size: size("heading", 8);
+}
+
+.ce-entry-activities {
+  display: flex;
+  flex-direction: column;
+  gap: units(3);
+
+  .usa-icon-list__content {
+    padding-left: 0;
+  }
+
+  h3 {
+    font-size: size("heading", 7);
+    margin: units("2px") 0 units(0.5);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
 .ce-completion-steps h3 {
   @include u-minh(6);
   @include u-display("flex");
