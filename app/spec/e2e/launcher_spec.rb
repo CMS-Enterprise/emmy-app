@@ -42,7 +42,7 @@ RSpec.describe "Launcher", :js, type: :feature do
     select "LA LDH", from: "Agency"
     choose "Tokenized (Emmy CE Unpaid-only)", allow_label_click: true
     click_button "Emmy Education Test Scenarios"
-    choose "Jordan Testuser — Enrollment without an enrollment level", allow_label_click: true
+    choose "Jordan Testuser", allow_label_click: true
     click_button "Emmy Education Test Scenarios"
     click_button "Reporting Window"
     expect(page).to have_checked_field("Last complete month", visible: :all)
@@ -61,13 +61,13 @@ RSpec.describe "Launcher", :js, type: :feature do
 
   it "keeps one persona selected across the two accordions" do
     choose "Tokenized (Emmy CE)", allow_label_click: true
-    expect(page).to have_checked_field("Sample Testuser — Sample data", visible: :all)
+    expect(page).to have_checked_field("Sample Testuser", visible: :all)
     click_button "NSC Test Scenarios"
-    choose "Lynette Oyola — NSC full-time enrollment", allow_label_click: true
+    choose "Lynette Oyola", allow_label_click: true
     click_button "Emmy Education Test Scenarios"
-    choose "Jordan Testuser — Enrollment without an enrollment level", allow_label_click: true
-    expect(page).to have_unchecked_field("Lynette Oyola — NSC full-time enrollment", visible: :all)
-    expect(page).to have_unchecked_field("Sample Testuser — Sample data", visible: :all)
+    choose "Jordan Testuser", allow_label_click: true
+    expect(page).to have_unchecked_field("Lynette Oyola", visible: :all)
+    expect(page).to have_unchecked_field("Sample Testuser", visible: :all)
     verify_page(page, title: I18n.t("launcher.title"))
   end
 

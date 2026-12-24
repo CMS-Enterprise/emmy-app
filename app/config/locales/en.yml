@@ -1744,25 +1744,25 @@ en:
       nsc: NSC Test Scenarios
     persona_hint: The invitation uses only the persona fields supported by the selected invitation type. NSC scenarios apply when verifying education.
     personas:
-      dominique: "%{name} — NSC non-current enrollment"
-      duplicate_enrollments_dedupe: "%{name} — Duplicate enrollment records"
-      enrollment_only_jordan: "%{name} — Enrollment without an enrollment level"
-      linda: "%{name} — No NSC enrollment"
-      lynette: "%{name} — NSC full-time enrollment"
-      mixed_enrollment_history_harper: "%{name} — Enrolled and half-time history at two schools"
-      partial_enrollment_casey: "%{name} — Half-time and less-than-half-time at two schools"
-      partial_enrollment_maya: "%{name} — Less-than-half-time across multiple terms"
-      partial_enrollment_multi_term: "%{name} — Multiple terms across two months"
-      partial_enrollment_riley: "%{name} — Enrolled and less-than-half-time at two schools"
-      partial_enrollment_sam: "%{name} — Less-than-half-time at two schools"
-      partial_enrollment_taylor: "%{name} — Half-time then less-than-half-time"
-      partial_enrollment_ziggy: "%{name} — Less-than-half-time at one school"
-      renewal_half_time_last_4_of_6_avery: "%{name} — Half-time for the last four of six months"
-      rick: "%{name} — NSC half-time enrollment at two schools"
-      sample: "%{name} — Sample data"
-      spring_fall_no_summer_morgan: "%{name} — Spring and fall without summer enrollment"
-      summer_term_carryover_sage: "%{name} — Summer enrollment carryover"
-      supplemental_enrollment_history_quinn: "%{name} — Enrolled and less-than-half-time history"
+      dominique: NSC non-current enrollment
+      duplicate_enrollments_dedupe: Duplicate enrollment records
+      enrollment_only_jordan: Enrollment without an enrollment level
+      linda: No NSC enrollment
+      lynette: NSC full-time enrollment
+      mixed_enrollment_history_harper: Enrolled and half-time history at two schools
+      partial_enrollment_casey: Half-time and less-than-half-time at two schools
+      partial_enrollment_maya: Less-than-half-time across multiple terms
+      partial_enrollment_multi_term: Multiple terms across two months
+      partial_enrollment_riley: Enrolled and less-than-half-time at two schools
+      partial_enrollment_sam: Less-than-half-time at two schools
+      partial_enrollment_taylor: Half-time then less-than-half-time
+      partial_enrollment_ziggy: Less-than-half-time at one school
+      renewal_half_time_last_4_of_6_avery: Half-time for the last four of six months
+      rick: NSC half-time enrollment at two schools
+      sample: Sample data
+      spring_fall_no_summer_morgan: Spring and fall without summer enrollment
+      summer_term_carryover_sage: Summer enrollment carryover
+      supplemental_enrollment_history_quinn: Enrolled and less-than-half-time history
     reporting_window: Reporting Window
     session_settings: Session Settings
     session_timeout_minutes: Session timeout (minutes)

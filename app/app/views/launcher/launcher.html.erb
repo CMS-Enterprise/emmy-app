@@ -11,19 +11,27 @@
     <p class="margin-top-0"><%= t("launcher.subtitle") %></p>
 
     <section class="launcher__step" aria-labelledby="agency-heading">
-      <h2 id="agency-heading"><%= t("launcher.steps.agency") %></h2>
-      <%= label_tag :client_agency_id, t("launcher.agency"), class: "usa-label" %>
+      <h2 id="agency-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.agency") %>
+      </h2>
+      <%= label_tag :client_agency_id, t("launcher.agency"), class: "usa-label margin-top-0" %>
       <%= select_tag :client_agency_id, options_for_select(@agencies.keys.map { |id| [ t("launcher.agencies.#{id}"), id ] }, "sandbox"), class: "usa-select", data: { launcher_target: "agency", action: "change->launcher#selectAgency" } %>
     </section>
 
     <section class="launcher__step" aria-labelledby="invitation-heading">
-      <h2 id="invitation-heading"><%= t("launcher.steps.invitation_type") %></h2>
+      <h2 id="invitation-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.invitation_type") %>
+      </h2>
       <fieldset class="usa-fieldset" aria-labelledby="invitation-heading">
         <div class="launcher__options">
           <% @presets.each do |type, preset| %>
             <div class="usa-radio" data-launcher-target="invitationOption">
               <%= radio_button_tag :invitation_type, type, type == "generic_income", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "invitationType", action: "change->launcher#selectInvitationType", generic: preset["generic"] == true, activity: preset.key?("verification_range") } %>
-              <%= label_tag "invitation_type_#{type}", t("launcher.invitation_types.#{type}"), class: "usa-radio__label" %>
+              <%= label_tag "invitation_type_#{type}", class: "usa-radio__label" do %>
+                <span class="text-bold">
+                  <%= t("launcher.invitation_types.#{type}") %>
+                </span>
+              <% end %>
             </div>
           <% end %>
         </div>
@@ -31,7 +39,9 @@
     </section>
 
     <section class="launcher__step" aria-labelledby="persona-heading">
-      <h2 id="persona-heading"><%= t("launcher.steps.persona") %></h2>
+      <h2 id="persona-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.persona") %>
+      </h2>
       <p data-launcher-target="genericNote" hidden><%= t("launcher.generic_note") %></p>
       <fieldset class="usa-fieldset" aria-labelledby="persona-heading" data-launcher-target="personaFields">
         <%= render "persona", key: "sample", persona: @personas.fetch("sample") %>
@@ -54,7 +64,9 @@
     </section>
 
     <section class="launcher__step" aria-labelledby="overrides-heading">
-      <h2 id="overrides-heading"><%= t("launcher.steps.overrides") %></h2>
+      <h2 id="overrides-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.overrides") %>
+      </h2>
       <p><%= t("launcher.overrides_hint") %></p>
       <fieldset class="usa-fieldset" aria-labelledby="overrides-heading" data-launcher-target="overrideFields">
         <%= render AccordionComponent.new(id: "launcher-session-settings") do |accordion| %>
@@ -76,7 +88,11 @@
                 <% Flow::VALID_VERIFICATION_RANGES.each do |range| %>
                   <div class="usa-radio">
                     <%= radio_button_tag :verification_range, range, range == "last_complete_month", class: "usa-radio__input usa-radio__input--tile" %>
-                    <%= label_tag "verification_range_#{range}", t("launcher.verification_ranges.#{range}"), class: "usa-radio__label" %>
+                    <%= label_tag "verification_range_#{range}", class: "usa-radio__label" do %>
+                      <span class="text-bold">
+                        <%= t("launcher.verification_ranges.#{range}") %>
+                      </span>
+                    <% end %>
                   </div>
                 <% end %>
               </div>

@@ -1,4 +1,11 @@
 <div class="usa-radio">
   <%= radio_button_tag :persona, key, key == "sample", class: "usa-radio__input usa-radio__input--tile" %>
-  <%= label_tag "persona_#{key}", t("launcher.personas.#{key}", name: "#{persona.fetch("first_name")} #{persona.fetch("last_name")}"), class: "usa-radio__label" %>
+  <%= label_tag "persona_#{key}", class: "usa-radio__label" do %>
+    <span class="text-bold">
+      <%= persona.fetch("first_name") %> <%= persona.fetch("last_name") %>
+    </span>
+    <span class="usa-radio__label-description">
+      <%= t("launcher.personas.#{key}") %>
+    </span>
+  <% end %>
 </div>
