@@ -655,12 +655,14 @@ es:
       nh_dhhs: NH DHHS
       research: EDOH
       sandbox: TA
+    agency_fallback: su agencia de beneficios
     agency_full_name:
       accenture: Agencia de pruebas
       la_ldh: Departamento de Salud de Luisiana
       nh_dhhs: NH DHHS Oficina de Asistencia Familiar (BFA)
       research: Departamento de Salud de Ejemplo
       sandbox: Agencia de pruebas
+    agency_ssp_name_fallback: sitio web de %{agency_name}
     app_name:
       default: TAApp
     banner:

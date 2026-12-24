@@ -31,6 +31,18 @@ module ApplicationHelper
     current_agency&.activity_types&.[](type.to_sym)
   end
 
+  def agency_ssp_name
+    current_agency&.agency_ssp_name.presence || t("shared.agency_ssp_name_fallback",
+      agency_name: agency_translation("shared.agency_full_name") || current_agency&.agency_name || t("shared.agency_fallback"))
+  end
+
+  def agency_ssp_link
+    return agency_ssp_name unless current_agency&.agency_ssp_url.present?
+
+    link_to agency_ssp_name, current_agency.agency_ssp_url,
+      target: "_blank", rel: "noopener noreferrer"
+  end
+
   def nsc_disabled?
     Nsc.disabled?
   end

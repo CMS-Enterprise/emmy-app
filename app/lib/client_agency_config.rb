@@ -61,6 +61,8 @@ class ClientAgencyConfig
       id
       agency_name
       agency_contact_website
+      agency_ssp_name
+      agency_ssp_url
       agency_missing_employers_website
       agency_domain
       authorized_emails
@@ -98,6 +100,8 @@ class ClientAgencyConfig
       @id = yaml["id"]
       @agency_name = yaml["agency_name"]
       @agency_contact_website = yaml["agency_contact_website"]
+      @agency_ssp_name = yaml["agency_ssp_name"].presence
+      @agency_ssp_url = yaml["agency_ssp_url"].presence
       # Special override for nh_dhhs; verify whether this can be removed if
       # that pilot config is removed:
       @agency_missing_employers_website = yaml["agency_missing_employers_website"]

@@ -1,6 +1,74 @@
 require "rails_helper"
 
 RSpec.describe ApplicationHelper do
+  describe "agency portal helpers" do
+    let(:agency_config) { Rails.application.config.client_agencies["la_ldh"] }
+    let(:agency) { agency_config.dup }
+    let(:agency_name) { I18n.t("shared.agency_full_name.#{agency_config.id}") }
+    let(:portal_name) { agency_config.agency_ssp_name }
+    let(:portal_url) { agency_config.agency_ssp_url }
+    let(:fallback_portal_name) { I18n.t("shared.agency_ssp_name_fallback", agency_name: agency_name) }
+    let(:rendered) { Capybara.string(helper.agency_ssp_link) }
+
+    before do
+      without_partial_double_verification do
+        allow(helper).to receive(:current_agency).and_return(agency)
+      end
+      allow(agency).to receive_messages(agency_ssp_name: portal_name, agency_ssp_url: portal_url) if agency
+    end
+
+    it "links the configured name to the portal in a new tab" do
+      expect(rendered).to have_link(portal_name, href: portal_url, target: "_blank")
+      expect(rendered.find_link(portal_name)[:rel]).to eq("noopener noreferrer")
+    end
+
+    context "without a portal name" do
+      let(:portal_name) { nil }
+
+      it "uses the agency's full name while retaining the configured URL" do
+        expect(rendered).to have_link(fallback_portal_name, href: portal_url)
+      end
+    end
+
+    context "without a portal URL" do
+      let(:portal_url) { nil }
+
+      it "renders the configured name as plain text" do
+        expect(rendered).to have_text(portal_name)
+        expect(rendered).to have_no_selector("a")
+      end
+    end
+
+    context "with blank portal settings" do
+      let(:portal_name) { " " }
+      let(:portal_url) { " " }
+
+      it "renders the fallback name as plain text" do
+        expect(rendered).to have_text(fallback_portal_name)
+        expect(rendered).to have_no_selector("a")
+      end
+    end
+
+    context "without an agency" do
+      let(:agency) { nil }
+      let(:agency_name) { I18n.t("shared.agency_fallback") }
+
+      it "renders generic text without a link" do
+        expect(rendered).to have_text(fallback_portal_name)
+        expect(rendered).to have_no_selector("a")
+      end
+    end
+
+    context "with markup in the configured name" do
+      let(:portal_name) { "<b>Agency portal</b>" }
+
+      it "escapes the name" do
+        expect(rendered).to have_link(portal_name, href: portal_url)
+        expect(rendered).to have_no_selector("b")
+      end
+    end
+  end
+
   describe "#show_government_banner?" do
     subject(:show_banner) { helper.show_government_banner? }
 
