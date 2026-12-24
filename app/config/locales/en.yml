@@ -639,7 +639,7 @@ en:
         card_item_4: Work program participation
         card_item_4_description: Public employment or training programs
         continue: Report your activities
-        description: "%{agency_name} needs to know about any employment, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
+        description: "%{agency_name} needs to know about any jobs, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
         description_unpaid: "%{agency_name} needs to know about any unpaid work, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
         disclaimer: "%{agency_name} will decide whether you qualify based on what you report."
         employment_focused:
