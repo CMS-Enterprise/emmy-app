@@ -39,7 +39,12 @@
                       <%= t("launcher.invitation_types.#{type}") %>
                     </span>
                     <span class="usa-radio__label-description">
-                      <%= t("launcher.invitation_usage.in_use") %>
+                      <% if preset.fetch("product") == "ce" %>
+                        <%= t("launcher.invitation_descriptions.#{type}") %>
+                      <% end %>
+                      <span data-invitation-usage>
+                        <%= t("launcher.invitation_usage.in_use") %>
+                      </span>
                     </span>
                   <% end %>
                 </div>

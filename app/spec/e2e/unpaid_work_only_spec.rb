@@ -17,7 +17,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
   it "launches and completes unpaid work using the employment activity flow" do
     visit launcher_path
     verify_page(page, title: I18n.t("launcher.title"))
-    choose "Tokenized (Emmy CE Unpaid-only)", allow_label_click: true
+    choose "Emmy Unpaid Work", allow_label_click: true
     click_button "Reporting Window"
     choose "Last complete month", allow_label_click: true
     click_button "Generate link"

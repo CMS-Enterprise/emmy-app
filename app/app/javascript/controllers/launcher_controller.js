@@ -37,9 +37,9 @@ export default class extends Controller {
     const inUse = this.invitationTypesValue[this.agencyTarget.value]
     this.invitationOptionTargets.forEach((option) => {
       const input = option.querySelector("input")
-      option.querySelector(".usa-radio__label-description").textContent = inUse.includes(
-        input.value
-      )
+      const isInUse = inUse.includes(input.value)
+      option.classList.toggle("launcher__invitation--unused", !isInUse)
+      option.querySelector("[data-invitation-usage]").textContent = isInUse
         ? this.inUseMessageValue
         : this.notInUseMessageValue
     })

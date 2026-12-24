@@ -15,22 +15,23 @@ RSpec.describe "Launcher", :js, type: :feature do
     within("#invitation-income") do
       expect(page).to have_selector("h3", text: "Emmy Income")
       expect(page).to have_selector("label", count: 2)
-      expect(page).to have_selector(".usa-radio__label-description", text: "In use by this agency.", exact_text: true, count: 2)
+      expect(page).to have_selector("[data-invitation-usage]", text: "In use by this agency.", exact_text: true, count: 2)
     end
     within("#invitation-ce") do
       expect(page).to have_selector("h3", text: "Emmy CE", exact_text: true)
       expect(page).to have_selector("label", count: 3)
-      expect(page).to have_field("Tokenized (Emmy CE)", disabled: false, visible: :all)
-      expect(page).to have_selector("label", text: "Tokenized (Emmy CE) Not in use by this agency. Available for testing.", normalize_ws: true)
+      expect(page).to have_field("Emmy Community Engagement", disabled: false, visible: :all)
+      expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow. In use by this agency.", normalize_ws: true)
+      expect(page).to have_selector("label", text: "Emmy Community Engagement Tokenized Link for Emmy CE flow. Not in use by this agency. Available for testing.", normalize_ws: true)
     end
 
     select "NH DHHS", from: "Agency"
     expect(page).to have_selector("[data-launcher-target='invitationOption']", count: 5)
-    expect(page).to have_selector(".usa-radio__label-description", text: "In use by this agency.", exact_text: true, count: 1)
-    expect(page).to have_selector(".usa-radio__label-description", text: "Not in use by this agency. Available for testing.", exact_text: true, count: 4)
+    expect(page).to have_selector("[data-invitation-usage]", text: "In use by this agency.", exact_text: true, count: 1)
+    expect(page).to have_selector("[data-invitation-usage]", text: "Not in use by this agency. Available for testing.", exact_text: true, count: 4)
 
     select "Sandbox", from: "Agency"
-    expect(page).to have_selector(".usa-radio__label-description", text: "In use by this agency.", exact_text: true, count: 5)
+    expect(page).to have_selector("[data-invitation-usage]", text: "In use by this agency.", exact_text: true, count: 5)
     expect(page).to have_no_text("Not in use by this agency.")
   end
 
@@ -41,7 +42,7 @@ RSpec.describe "Launcher", :js, type: :feature do
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/cbv/links/la_ldh})
 
-    choose "Tokenized (Emmy CE Employment-focused)", allow_label_click: true
+    choose "Emmy Employment", allow_label_click: true
     expect(page).to have_no_field("Generated link")
     expect(page).to have_selector("button[aria-expanded='false']", text: "NSC Test Scenarios")
     expect(page).to have_selector("button[aria-expanded='false']", text: "Session Settings")
@@ -52,7 +53,8 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(ActivityFlowInvitation.last.development_overrides).to include("session_timeout_minutes" => "5")
 
     select "NH DHHS", from: "Agency"
-    expect(page).to have_checked_field("Tokenized (Emmy CE Employment-focused)", visible: :all)
+    expect(page).to have_checked_field("Emmy Employment", visible: :all)
+    expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow. Not in use by this agency. Available for testing.", normalize_ws: true)
     expect(page).to have_no_field("Generated link")
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/activities/start/})
@@ -80,7 +82,7 @@ RSpec.describe "Launcher", :js, type: :feature do
 
   it "opens LA unpaid-only invitations with the persona and API reporting window" do
     select "LA LDH", from: "Agency"
-    choose "Tokenized (Emmy CE Unpaid-only)", allow_label_click: true
+    choose "Emmy Unpaid Work", allow_label_click: true
     click_button "Emmy Education Test Scenarios"
     choose "Jordan Testuser", allow_label_click: true
     click_button "Emmy Education Test Scenarios"
@@ -100,7 +102,7 @@ RSpec.describe "Launcher", :js, type: :feature do
   end
 
   it "keeps one persona selected across the two accordions" do
-    choose "Tokenized (Emmy CE)", allow_label_click: true
+    choose "Emmy Community Engagement", allow_label_click: true
     expect(page).to have_checked_field("Sample Testuser", visible: :all)
     click_button "NSC Test Scenarios"
     choose "Lynette Oyola", allow_label_click: true
@@ -112,7 +114,7 @@ RSpec.describe "Launcher", :js, type: :feature do
   end
 
   it "shows API validation errors without displaying a link" do
-    choose "Tokenized (Emmy CE)", allow_label_click: true
+    choose "Emmy Community Engagement", allow_label_click: true
     click_button "Session Settings"
     find_field("Session timeout (minutes)").execute_script("this.removeAttribute('max')")
     fill_in "Session timeout (minutes)", with: "121"
@@ -123,7 +125,7 @@ RSpec.describe "Launcher", :js, type: :feature do
 
   it "previews and copies a tokenized request, then generates a link with the same settings" do
     select "LA LDH", from: "Agency"
-    choose "Tokenized (Emmy CE Unpaid-only)", allow_label_click: true
+    choose "Emmy Unpaid Work", allow_label_click: true
     click_button "Session Settings"
     fill_in "Session timeout (minutes)", with: "5"
     click_button "Reporting Window"

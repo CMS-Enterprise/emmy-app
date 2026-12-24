@@ -185,6 +185,7 @@ ignore_missing:
 ## Consider these keys used:
 ignore_unused:
   all:
+    - "launcher.invitation_descriptions.*" # Configured CE invitation types
     - "launcher.invitation_groups.*" # Configured invitation products
     - "launcher.invitation_types.*" # Configured invitation presets
     - "launcher.personas.*" # Configured NSC personas

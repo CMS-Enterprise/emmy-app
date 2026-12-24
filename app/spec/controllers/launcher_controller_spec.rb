@@ -20,7 +20,7 @@ RSpec.describe LauncherController, type: :controller do
       expect(page).to have_selector("h2", text: "3. Persona Data")
       expect(page).to have_selector("h2", text: "4. Overrides")
       expect(page).to have_selector("h1", text: "Emmy launcher 🏆🚀", normalize_ws: true)
-      expect(page).to have_field("Tokenized (Emmy CE Employment-focused)", type: "radio")
+      expect(page).to have_field("Emmy Employment", type: "radio")
       expect(page).to have_field("Dedupe Testuser", type: "radio")
       expect(page).to have_button("NSC Test Scenarios")
       expect(page).to have_button("Emmy Education Test Scenarios")
