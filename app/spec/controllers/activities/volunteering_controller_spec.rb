@@ -238,14 +238,27 @@ RSpec.describe Activities::VolunteeringController, type: :controller do
       expect(response.body).to include("25")
     end
 
-    it "includes an edit link for each month" do
-      create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: activity_flow.reporting_months.first, hours: 25)
+    it "links each selected month to its own edit form on mobile and desktop" do
+      activity_flow.update!(activity_flow_invitation: create(:activity_flow_invitation), reporting_window_months: 3)
+      first_month, _, third_month = activity_flow.reporting_months
+      volunteering_activity.update!(selected_months: [ third_month, first_month ])
+      [ third_month, first_month ].each do |month|
+        create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: month, hours: 25)
+      end
 
       get :review, params: { id: volunteering_activity.id }
 
-      expect(response.body).to include(
-        edit_activities_flow_community_service_month_path(community_service_id: volunteering_activity, id: 0, from_review: 1)
-      )
+      table = Capybara.string(response.body).find("table.activity-review-hours-table")
+      [ first_month, third_month ].each_with_index do |month, index|
+        month_label = I18n.l(month, format: :month_year)
+        edit_path = edit_activities_flow_community_service_month_path(community_service_id: volunteering_activity, id: index, from_review: 1)
+        row = table.find("tbody tr", text: month_label)
+        links = [ row.find("a.mobile-edit-link"), row.find(".desktop-edit-link a") ]
+
+        expect(links).to all(have_text(I18n.t("activities.community_service.review.edit")))
+        expect(links.map { |link| link["href"] }).to all(eq(edit_path))
+        expect(links.map { |link| link["aria-label"] }).to all(eq(I18n.t("shared.edit_month", month: month_label)))
+      end
     end
 
     context "with previously uploaded documents" do

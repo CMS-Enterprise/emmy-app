@@ -39,8 +39,19 @@ When developing on the Rails app, ensure you are always in the `app` subdirector
   positions, rather than visible text.
 - Avoid brittle structural selectors, such as deep `nth-child` chains or
   `:last-child`, when a user-visible assertion can verify the same behavior.
-- Make sure to update our Capybara/Selenium end-to-end tests. They are in `spec/e2e`. When running these tests, you have to prefix the command with `E2E_RUN_TESTS=1`.
-- In end-to-end specs, use `verify_page` after each navigation to assert page headers/titles as you move through flows.
+- Reserve end-to-end (E2E) tests for major user workflows and behavior that
+  requires a browser, such as JavaScript interactions, keyboard focus, and
+  responsive layouts.
+- Prefer extending an existing E2E scenario over adding a new one.
+- Prefer model, controller, and component specs for branching conditions,
+  validation rules, and rendered content.
+- Minimize I18n assertions in E2E specs. After each navigation, use
+  `verify_page` with the translated heading or title to confirm the expected page.
+- Use factories to establish prerequisites when the setup workflow is already
+  covered elsewhere.
+- Before removing an assertion, verify that remaining coverage exercises
+  the same behavior, including relevant state changes and user-visible outcomes.
+- Run the Capybara/Selenium tests in `spec/e2e` with `E2E_RUN_TESTS=1`.
 - For faster local iteration, create an `.rspec-local` (gitignored) with `--fail-fast=3` or similar overrides.
 - Profile factory and SQL cost with `FACTORY_PROF=flamegraph bin/rspec spec/some_dir` or `EVENT_PROF=sql.active_record bin/rspec spec/some_dir` (test-prof).
 

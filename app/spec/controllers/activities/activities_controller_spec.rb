@@ -327,22 +327,6 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       end
     end
 
-    it "shows current flow community service activities" do
-      expect(
-        assigns(:community_service_activities)
-      ).to match_array(
-        current_flow.volunteering_activities
-      )
-    end
-
-    it "shows current flow work programs activities" do
-      expect(
-        assigns(:work_program_activities)
-      ).to match_array(
-        current_flow.work_program_activities
-      )
-    end
-
     it "shows current flow education activities" do
       expect(
         assigns(:education_activities)
@@ -383,6 +367,51 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
         "[data-activity-type='community_service'] a[data-hub-action='edit']"
       )
       expect(rendered).to have_css("form[data-hub-action='review']", count: 2)
+    end
+  end
+
+  describe "monthly hours on the hub" do
+    let(:current_flow) do
+      create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0,
+        work_program_activities_count: 0, education_activities_count: 0)
+    end
+    let(:first_month) { current_flow.reporting_months.first }
+    let(:second_month) { current_flow.reporting_months.second }
+
+    before do
+      create(:activity_flow, volunteering_activities_count: 1, work_program_activities_count: 1, education_activities_count: 0)
+      session[:flow_id] = current_flow.id
+      session[:flow_type] = :activity
+    end
+
+    def month_with_hours(month, hours)
+      "#{I18n.l(month, format: :month_year)} #{I18n.t('activities.hub.cards.hours', count: hours)}"
+    end
+
+    it "shows community service hours by month for the current flow" do
+      activity = create(:volunteering_activity, activity_flow: current_flow)
+      create(:volunteering_activity_month, volunteering_activity: activity, month: first_month, hours: 20)
+      create(:volunteering_activity_month, volunteering_activity: activity, month: second_month, hours: 10)
+
+      get :index
+
+      expect(assigns(:community_service_activities)).to contain_exactly(activity)
+      section = Capybara.string(response.body).find("[data-activity-type='community_service']")
+      expect(section).to have_selector(".activity-month-details", exact_text: month_with_hours(first_month, 20), normalize_ws: true)
+      expect(section).to have_selector(".activity-month-details", exact_text: month_with_hours(second_month, 10), normalize_ws: true)
+    end
+
+    it "shows work program hours by month for the current flow" do
+      activity = create(:work_program_activity, activity_flow: current_flow)
+      create(:work_program_activity_month, work_program_activity: activity, month: first_month, hours: 6)
+      create(:work_program_activity_month, work_program_activity: activity, month: second_month, hours: 4)
+
+      get :index
+
+      expect(assigns(:work_program_activities)).to contain_exactly(activity)
+      section = Capybara.string(response.body).find("[data-activity-type='work_programs']")
+      expect(section).to have_selector(".activity-month-details", exact_text: month_with_hours(first_month, 6), normalize_ws: true)
+      expect(section).to have_selector(".activity-month-details", exact_text: month_with_hours(second_month, 4), normalize_ws: true)
     end
   end
 

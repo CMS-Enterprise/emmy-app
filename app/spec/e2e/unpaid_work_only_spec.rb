@@ -9,40 +9,34 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
     I18n.t("activities.hub.activity_added", activity_type: I18n.t("activities.unpaid_work.title").downcase)
   end
   let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
-  let(:agency_website) { Rails.application.config.client_agencies["sandbox"].agency_ssp_url }
-  let(:agency_website_link_text) { Rails.application.config.client_agencies["sandbox"].agency_ssp_name }
   let(:work_name) { "Example unpaid work" }
 
-  it "allows only one CE flow variant in the launcher" do
+  before do
     visit launcher_advanced_path
     verify_page(page, title: "Emmy Launcher", skip_axe_rules: %w[heading-order label select-name])
-    expect(page).to have_checked_field("ce_flow_variant_standard", visible: :all)
+  end
 
+  def selected_variants
+    all("input[name='ce_flow_variant']:checked", visible: :all).map(&:value)
+  end
+
+  it "allows only one CE variant and hides the choices for income verification" do
+    expect(selected_variants).to eq([ "standard" ])
     choose "ce_flow_variant_employment", allow_label_click: true
-    expect(page).to have_checked_field("ce_flow_variant_employment", visible: :all)
-    expect(page).to have_unchecked_field("ce_flow_variant_standard", visible: :all)
-
+    expect(selected_variants).to eq([ "employment_focused" ])
     choose "ce_flow_variant_unpaid", allow_label_click: true
-    expect(page).to have_checked_field("ce_flow_variant_unpaid", visible: :all)
-    expect(page).to have_unchecked_field("ce_flow_variant_employment", visible: :all)
-
+    expect(selected_variants).to eq([ "unpaid_work_only" ])
     choose "ce_flow_variant_standard", allow_label_click: true
-    expect(page).to have_checked_field("ce_flow_variant_standard", visible: :all)
-    expect(page).to have_unchecked_field("ce_flow_variant_unpaid", visible: :all)
+    expect(selected_variants).to eq([ "standard" ])
 
     choose "flow_type_cbv", allow_label_click: true
-    expect(page).to have_no_selector('label[for="ce_flow_variant_standard"]')
-
+    expect(page).to have_no_selector(:fieldset, I18n.t("launcher.advanced.ce_flow_variant.title"))
     choose "flow_type_activity", allow_label_click: true
-    expect(page).to have_selector('label[for="ce_flow_variant_standard"]')
-    expect(page).to have_checked_field("ce_flow_variant_standard", visible: :all)
+    expect(page).to have_selector(:fieldset, I18n.t("launcher.advanced.ce_flow_variant.title"))
+    expect(selected_variants).to eq([ "standard" ])
   end
 
   it "launches and completes unpaid work using the employment activity flow" do
-    # Launcher: create a tokenized unpaid-work flow.
-    visit launcher_advanced_path
-    # Existing advanced-launcher headings and controls lack accessible labels.
-    verify_page(page, title: "Emmy Launcher", skip_axe_rules: %w[heading-order label select-name])
     click_button "3 months"
     choose I18n.t("launcher.advanced.ce_flow_variant.unpaid_work_only"), allow_label_click: true
     launched_window = window_opened_by { click_button "Open in new tab" }
@@ -135,10 +129,6 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       click_button I18n.t("activities.summary.submit", agency_name: agency_name)
 
       verify_page(page, title: I18n.t("activities.success.show.title", agency_name: agency_name))
-      expect(page).to have_selector("p", text: I18n.t("activities.success.show.next_steps_description", agency_name: agency_name), exact_text: true, normalize_ws: true)
-      expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
-      expect(page).to have_text(I18n.t("activities.success.show.household_member_description", agency_name: agency_name))
-      expect(page).to have_link(agency_website_link_text, href: agency_website)
     end
   end
 end

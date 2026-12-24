@@ -20,9 +20,6 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     click_button I18n.t("continue")
     title = I18n.t("activities.employment_info.unpaid_or_in_kind.title")
     verify_page(page, title: title)
-    %w[employer_name street_address street_address_line_2 city state zip_code contact_name contact_email contact_phone_number].each do |field|
-      expect(page).to have_selector("label[for='employment_activity_#{field}'] strong")
-    end
 
     accordion_title = I18n.t("activities.employment_info.unpaid_or_in_kind.accordion.title")
     accordion_content = I18n.t("activities.employment_info.unpaid_or_in_kind.accordion.item_1")
@@ -30,9 +27,6 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     click_button accordion_title
     expect(page).to have_text(accordion_content)
     take_percy_snapshot("Unpaid work - work details with guidance expanded")
-    click_button accordion_title
-    expect(page).to have_no_text(accordion_content)
-    expect(page).to have_no_field(I18n.t("activities.employment_info.self_employed"))
 
     click_button I18n.t("activities.employment_info.continue")
     expect(page).to have_text(I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name_error"))
@@ -41,7 +35,6 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.contact_name"), with: "Example contact"
     click_button I18n.t("activities.employment_info.continue")
     verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: "Example work"))
-    expect(page).to have_text(I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_description"))
     take_percy_snapshot("Employment - select reporting months")
 
     activity = EmploymentActivity.last
@@ -57,13 +50,6 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
       normalize_ws: true
     )
     verify_page(page, title: monthly_title)
-    expect(page).to have_text(I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_hint"))
-    expect(page).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
-    expect(page).to have_no_selector('input[type="checkbox"]')
-    expect(page).to have_no_selector(".usa-alert--info")
-    expect(page).to have_selector('input[name="employment_activity_month[hours]"][required]')
-    expect(page).to have_no_selector(".usa-hint--required")
-    expect(page).to have_no_text(I18n.t("us_form_with.required_fields_notice_html", asterisk: "*"))
     take_percy_snapshot("Unpaid work - monthly hours")
 
     fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "0"
@@ -76,8 +62,6 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
       )
     )
     expect(page).to have_selector(".usa-alert--info", text: error)
-    expect(page).to have_no_selector(".usa-alert--error")
-    expect(page).to have_selector(".usa-error-message", text: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.field_error"), exact_text: true)
     banner = find(".usa-alert--info")
     month_indicator = find(".month-indicator")
     expect(banner.native.rect.y + banner.native.rect.height).to be <= month_indicator.native.rect.y
@@ -107,10 +91,8 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
     verify_page(page, title: I18n.t("activities.employment.review.unpaid_title", employer_name: "Example work"))
-    expect(page).to have_selector("h2", text: I18n.t("activities.employment.review.unpaid_or_in_kind.work_hours"))
     expect(page).to have_text(I18n.l(first_month, format: :month_year))
     expect(page).to have_text(I18n.l(third_month, format: :month_year))
-    expect(page).to have_no_text(I18n.t("activities.employment.review.gross_income"))
 
     expect(activity).to be_unpaid_or_in_kind
     visit edit_activities_flow_income_employment_path(id: activity)

@@ -3,21 +3,9 @@ require "rails_helper"
 RSpec.describe Cbv::SubmitsController do
   include PinwheelApiHelper
   include ArgyleApiHelper
-  include_context "gpg_setup"
 
   let(:current_time) { Date.parse('2024-06-18') }
-  let(:mock_client_agency) { instance_double(ClientAgencyConfig::ClientAgency) }
   let(:sandbox_user) { create(:user, email: "test@test.com", client_agency_id: 'sandbox') }
-
-  before do
-    allow(mock_client_agency).to receive(:income_transmission_method_configuration).and_return({
-      "bucket" => "test-bucket",
-      "region" => "us-west-2",
-      "access_key_id" => "SOME_ACCESS_KEY",
-      "secret_access_key" => "SOME_SECRET_ACCESS_KEY",
-      "public_key" => @public_key
-    })
-  end
 
   around do |ex|
     Timecop.freeze(&ex)
@@ -28,7 +16,9 @@ RSpec.describe Cbv::SubmitsController do
       let(:supported_jobs) { %w[income paystubs employment identity] }
       let(:errored_jobs) { [] }
       let(:cbv_applicant) { create(:cbv_applicant, created_at: current_time, case_number: "ABC1234") }
-      let(:pinwheel_report) { build(:pinwheel_report, :with_pinwheel_account) }
+      let(:payroll_account) { cbv_flow.payroll_accounts.sole }
+      let(:pinwheel_report) { build(:pinwheel_report, payroll_accounts: [ payroll_account ]) }
+      let(:masked_ssn) { "XXX-XX-0000" }
 
       let(:cbv_flow) do
         create(:cbv_flow,
@@ -42,21 +32,24 @@ RSpec.describe Cbv::SubmitsController do
         )
       end
 
+      around do |ex|
+        Timecop.freeze(current_time, &ex)
+      end
+
       before do
         cbv_applicant.update(snap_application_date: current_time)
-        cbv_flow.payroll_accounts.first.update(aggregator_account_id: "03e29160-f7e7-4a28-b2d8-813640e030d3")
+        payroll_account.update!(aggregator_account_id: pinwheel_report.employments.sole.account_id)
+        pinwheel_report.identities.sole.ssn = masked_ssn
 
         session[:flow_id] = cbv_flow.id
-        pinwheel_stub_request_end_user_accounts_response
-        pinwheel_stub_request_end_user_paystubs_response
-        pinwheel_stub_request_employment_info_response unless errored_jobs.include?("employment")
-        pinwheel_stub_request_income_metadata_response if supported_jobs.include?("income")
-        pinwheel_stub_request_identity_response
+        allow(pinwheel_report).to receive(:fetch).and_return(true)
         allow(Aggregators::AggregatorReports::PinwheelReport).to receive(:new).and_return(pinwheel_report)
       end
 
       context "when rendering views" do
         render_views
+
+        let(:pdf_text) { extract_pdf_text(response) }
 
         context "with incomplete cbv_flow" do
           let(:invitation) { create(:cbv_flow_invitation) }
@@ -113,12 +106,6 @@ RSpec.describe Cbv::SubmitsController do
           end
         end
 
-        it "renders pdf properly" do
-          get :show, format: :pdf
-          expect(response).to be_successful
-          expect(response.header['Content-Type']).to include 'pdf'
-        end
-
         context "with W-2 payment tables", :skip_pdf_accessibility_export do
           let(:document) { Capybara.string(response.body) }
           let(:highlighted_labels) { document.all("tr.cbv-row-highlight th").map { |cell| cell.text.squish } }
@@ -146,31 +133,25 @@ RSpec.describe Cbv::SubmitsController do
         context "when only paystubs are supported" do
           let(:supported_jobs) { %w[paystubs] }
 
-          it "renders pdf properly" do
+          it "renders the PDF without an employment status" do
             get :show, format: :pdf
+
             expect(response).to be_successful
-            expect(response.header['Content-Type']).to include 'pdf'
+            expect(response.media_type).to eq("application/pdf")
+            expect(pdf_text).not_to include("Employment status")
           end
         end
 
-        context "when a supported job errors" do
+        context "when the employment job fails" do
           let(:supported_jobs) { %w[income paystubs employment] }
           let(:errored_jobs) { [ "employment" ] }
 
-          it "renders pdf properly" do
+          it "renders the PDF without an employment status" do
             get :show, format: :pdf
-            expect(response).to be_successful
-            expect(response.header['Content-Type']).to include 'pdf'
-          end
-        end
 
-        context "when multiple accounts, one errored one good" do
-          let(:supported_jobs) { %w[income paystubs employment] }
-          let(:errored_jobs) { [ "employment" ] }
-
-          it "renders a pdf" do
-            create(:payroll_account, :pinwheel_fully_synced, flow: cbv_flow, aggregator_account_id: "account1")
             expect(response).to be_successful
+            expect(response.media_type).to eq("application/pdf")
+            expect(pdf_text).not_to include("Employment status")
           end
         end
 
@@ -223,44 +204,12 @@ RSpec.describe Cbv::SubmitsController do
 
               expect(response).to be_successful
 
-              pdf_text = extract_pdf_text(response)
-
               expect(pdf_text).to include("Taylor")
               expect(pdf_text).to include("Household")
             end
           end
 
-          context "when rendering for a caseworker" do
-            it "shows the right client information fields" do
-              get :show, format: :pdf, params: {
-                  is_caseworker: "true"
-                }
-
-              pdf_text = extract_pdf_text(response)
-
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.first_name.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.middle_name.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.last_name.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.case_number.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.submits.show.pdf.caseworker.ssn"))
-            end
-          end
-
-          context "when rendering for a client" do
-            it "does not show the client information fields" do
-              get :show, format: :pdf
-
-              pdf_text = extract_pdf_text(response)
-
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.first_name.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.middle_name.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.last_name.prompt"))
-              expect(pdf_text).to include(I18n.t("cbv.applicant_informations.sandbox.fields.case_number.prompt"))
-              expect(pdf_text).not_to include(I18n.t("cbv.submits.show.pdf.caseworker.ssn"))
-            end
-          end
-
-          context "when rendering report details" do
+          context "with a submitted report" do
             before do
               cbv_flow.update!(
                 confirmation_code: "SANDBOX123",
@@ -268,39 +217,29 @@ RSpec.describe Cbv::SubmitsController do
               )
             end
 
-            it "shows the expected caseworker report details rows" do
-              get :show, format: :pdf, params: {
-                is_caseworker: "true"
-              }
-
+            def expect_client_and_report_details
               expect(response).to be_successful
-
-              pdf_text = extract_pdf_text(response)
-
-              expect(pdf_text).to include(*[
-                I18n.t("cbv.submits.show.pdf.shared.report_details"),
-                "#{I18n.t("cbv.submits.show.pdf.shared.confirmation_code")} #{cbv_flow.confirmation_code}",
-                "#{I18n.t("cbv.submits.show.pdf.client.date_created")} #{I18n.l(cbv_flow.consented_to_authorized_use_at.to_date, format: :long)}",
-                "#{I18n.t("cbv.submits.show.pdf.client.date_range")} #{I18n.l(pinwheel_report.from_date.to_date, format: :long)} to #{I18n.l(pinwheel_report.to_date.to_date, format: :long)}",
-                "#{I18n.t("cbv.submits.show.pdf.caseworker.agreement_consent_timestamp")} #{cbv_flow.consented_to_authorized_use_at}",
-                I18n.t("cbv.submits.show.pdf.client.employment_payment_details")
-              ])
+              expect(response.media_type).to eq("application/pdf")
+              expect(pdf_text).to include("First name", "Middle name", "Last name", "Case number")
+              expect(pdf_text).to include("Report details", "Confirmation code SANDBOX123", "Employment and Payment details")
+              expect(pdf_text).to include("Employment status")
+              expect(pdf_text).to include("Date the income report was created June 18, 2024")
+              expect(pdf_text).to include("Date range for the income report March 20, 2024 to June 18, 2024")
             end
 
-            it "shows the expected client report details rows" do
+            it "includes the masked SSN and consent timestamp in the caseworker PDF" do
+              get :show, format: :pdf, params: { is_caseworker: "true" }
+
+              expect_client_and_report_details
+              expect(pdf_text).to include("SSN #{masked_ssn}", "Agreement Consent Timestamp #{cbv_flow.consented_to_authorized_use_at}")
+            end
+
+            it "omits the masked SSN and consent timestamp from the client PDF" do
               get :show, format: :pdf
 
-              expect(response).to be_successful
-
-              pdf_text = extract_pdf_text(response)
-
-              expect(pdf_text).to include(*[
-                I18n.t("cbv.submits.show.pdf.shared.report_details"),
-                "#{I18n.t("cbv.submits.show.pdf.shared.confirmation_code")} #{cbv_flow.confirmation_code}",
-                "#{I18n.t("cbv.submits.show.pdf.client.date_created")} #{I18n.l(cbv_flow.consented_to_authorized_use_at.to_date, format: :long)}",
-                "#{I18n.t("cbv.submits.show.pdf.client.date_range")} #{I18n.l(pinwheel_report.from_date.to_date, format: :long)} to #{I18n.l(pinwheel_report.to_date.to_date, format: :long)}",
-                I18n.t("cbv.submits.show.pdf.client.employment_payment_details")
-              ])
+              expect_client_and_report_details
+              expect(pdf_text).not_to include("SSN", masked_ssn)
+              expect(pdf_text).not_to include("Agreement Consent Timestamp", cbv_flow.consented_to_authorized_use_at.to_s)
             end
           end
         end
@@ -311,68 +250,45 @@ RSpec.describe Cbv::SubmitsController do
           end
 
           context "when rendering for a caseworker" do
-            it "shows the right client information fields" do
+            it "includes the SSN with the client's Medicaid information" do
               get :show, format: :pdf, params: {
                 is_caseworker: "true"
               }
 
-              pdf_text = extract_pdf_text(response)
-
               expect(pdf_text).to include("Client-provided information")
               expect(pdf_text).to include("Medicaid case number")
               expect(pdf_text).to include("Date of birth")
-              expect(pdf_text).to include("SSN")
+              expect(pdf_text).to include("SSN #{masked_ssn}")
             end
           end
 
           context "when rendering for a client" do
-            it "does not show the client information fields" do
+            it "shows the client's Medicaid information without the SSN" do
               get :show, format: :pdf
-
-              pdf_text = extract_pdf_text(response)
 
               expect(pdf_text).to include("Client-provided information")
               expect(pdf_text).to include("Medicaid case number")
               expect(pdf_text).to include("Date of birth")
-              expect(pdf_text).not_to include("SSN")
+              expect(pdf_text).not_to include("SSN", masked_ssn)
             end
           end
 
-          context "when rendering for a caseworker with a doc_id" do
-            let(:pdf_text) { extract_pdf_text(response) }
+          context "with a document ID" do
+            before { cbv_flow.cbv_applicant.update!(doc_id: "34243") }
 
-            before do
-              cbv_flow.cbv_applicant.update!(doc_id: "34243")
+            it "shows the document ID once in the caseworker PDF" do
               get :show, format: :pdf, params: { is_caseworker: "true" }
-            end
 
-            it "does not show a humanized missing-translation label" do
               expect(pdf_text).not_to include("Super One Html")
+              expect(pdf_text.scan("Doc ID").size).to eq(1)
+              expect(pdf_text).to include("Doc ID 34243")
             end
 
-            it "shows the doc_id once under the Doc ID label" do
-              expect(pdf_text.scan(I18n.t("cbv.submits.show.pdf.caseworker.doc_id")).size).to eq(1)
-            end
-
-            it "shows the doc_id value" do
-              expect(pdf_text).to include("34243")
-            end
-          end
-
-          context "when rendering for a client with a doc_id" do
-            let(:pdf_text) { extract_pdf_text(response) }
-
-            before do
-              cbv_flow.cbv_applicant.update!(doc_id: "34243")
+            it "omits the document ID from the client PDF" do
               get :show, format: :pdf
-            end
 
-            it "does not show a humanized missing-translation label" do
               expect(pdf_text).not_to include("Super One Html")
-            end
-
-            it "does not show the doc_id value" do
-              expect(pdf_text).not_to include("34243")
+              expect(pdf_text).not_to include("Doc ID", "34243")
             end
           end
         end
@@ -406,31 +322,9 @@ RSpec.describe Cbv::SubmitsController do
           cbv_flow.update(confirmation_code: "ABC123")
         end
 
-        it "allows the user to download the PDF summary" do
-          get :show, format: :pdf
-          expect(response).to be_successful
-          expect(response.header['Content-Type']).to include 'pdf'
-        end
-
         it "redirects the user to the success page if the user goes back to the page" do
           get :show
           expect(response).to redirect_to(cbv_flow_success_path)
-        end
-      end
-
-      it "renders pdf properly" do
-        get :show, format: :pdf
-        expect(response).to be_successful
-        expect(response.header['Content-Type']).to include 'pdf'
-      end
-
-      context "when only paystubs are supported" do
-        let(:supported_jobs) { %w[paystubs] }
-
-        it "renders pdf properly" do
-          get :show, format: :pdf
-          expect(response).to be_successful
-          expect(response.header['Content-Type']).to include 'pdf'
         end
       end
     end
@@ -658,7 +552,6 @@ RSpec.describe Cbv::SubmitsController do
   describe "#update" do
     let(:supported_jobs) { %w[income paystubs employment identity] }
     let(:errored_jobs) { [] }
-    let(:current_time) { Date.parse('2024-06-18') }
     let(:cbv_applicant) { create(:cbv_applicant, created_at: current_time, case_number: "ABC1234") }
     let(:pinwheel_report) { build(:pinwheel_report, :with_pinwheel_account) }
 

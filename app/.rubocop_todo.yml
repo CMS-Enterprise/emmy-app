@@ -10,11 +10,6 @@
 RSpec/AnyInstance:
   Enabled: false
 
-# Offense count: 2
-RSpec/BeforeAfterAll:
-  Exclude:
-    - 'spec/e2e/help_feature_spec.rb'
-
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: NegatedMatcher.

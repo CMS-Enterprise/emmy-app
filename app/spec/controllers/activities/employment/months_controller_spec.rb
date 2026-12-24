@@ -259,6 +259,9 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           expect(rendered).to have_text(I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_hint"))
           expect(rendered).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
           expect(rendered).to have_no_selector('input[type="checkbox"]')
+          expect(rendered).to have_selector('input[name="employment_activity_month[hours]"][required]')
+          expect(rendered).to have_no_selector(".usa-hint--required")
+          expect(rendered).to have_no_text(I18n.t("us_form_with.required_fields_notice_html", asterisk: "*"))
         end
       end
     end
@@ -642,11 +645,13 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
             }
           end
 
-          it "links back to month selection with the edit context" do
+          it "shows the hours error inline and links back to month selection with the edit context" do
             rendered = Capybara.string(response.body)
 
             expect(response).to have_http_status(:unprocessable_content)
             expect(rendered).to have_selector(".usa-alert--info")
+            expect(rendered).to have_no_selector(".usa-alert--error")
+            expect(rendered).to have_selector(".usa-error-message", text: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.field_error"), exact_text: true)
             expect(rendered).to have_link("edit the months you selected",
               href: edit_activities_flow_income_employment_month_selection_path(employment_id: employment_activity, from_edit: 1))
           end
