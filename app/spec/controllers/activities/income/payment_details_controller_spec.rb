@@ -64,7 +64,12 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(headings.first(3)).to eq([ "Employment information", "Monthly details", "Have anything else to share?" ])
           expect(page).to have_selector("table", count: 2)
           expect(page).to have_text("Compensation amount")
-          expect(page).to have_text("Hours worked")
+
+          monthly_table = page.find(:table, "Monthly details")
+          expected_months = flow.reporting_months.map { |month| I18n.l(month, format: :month_year) }
+          expect(monthly_table.all("tbody th").map(&:text)).to eq(expected_months)
+          expect(monthly_table).to have_text("Hours worked")
+
           expect(page).to have_field("payroll_account_additional_information")
           expect(page).to have_no_text("Community engagement hours")
           expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))

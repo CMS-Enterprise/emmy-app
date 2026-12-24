@@ -124,6 +124,7 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
 
     # Back to review with updated data
     verify_page(page, title: I18n.t("activities.education.review.title", school_name: "Updated University of Illinois"))
+    expect(page).to have_content("601 E John St, Champaign, IL 61820")
 
     # Edit the term from review
     within(".activity-review-edit-header", text: I18n.t("activities.summary.education.term_details")) do

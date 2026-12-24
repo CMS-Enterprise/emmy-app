@@ -754,32 +754,6 @@ RSpec.describe Activities::EmploymentController, type: :controller do
       )
     end
 
-    it "includes an edit link for each month" do
-      get :review, params: { id: employment_activity.id }
-
-      expect(response.body).to include(
-        edit_activities_flow_income_employment_month_path(employment_id: employment_activity, id: 0, from_review: 1)
-      )
-    end
-
-    it "gives each month edit link a month-specific accessible name" do
-      get :review, params: { id: employment_activity.id }
-
-      month = employment_activity.employment_activity_months.order(:month).first.month
-      edit_path = edit_activities_flow_income_employment_month_path(
-        employment_id: employment_activity,
-        id: 0,
-        from_review: 1
-      )
-      expected_label = I18n.t("shared.edit_month", month: I18n.l(month, format: :month_year))
-
-      links = Capybara.string(response.body).all("a[href='#{edit_path}']")
-
-      expect(links.size).to eq(2)
-      expect(links).to all(have_text(I18n.t("activities.hub.edit")))
-      expect(links.map { |link| link["aria-label"] }).to all(eq(expected_label))
-    end
-
     context "with selected months" do
       let(:activity_flow) do
         create(
@@ -790,6 +764,25 @@ RSpec.describe Activities::EmploymentController, type: :controller do
           education_activities_count: 0,
           reporting_window_months: 3
         )
+      end
+
+      it "links each selected month to its own edit form on mobile and desktop" do
+        first_month, _, third_month = activity_flow.reporting_months
+        employment_activity.update!(selected_months: [ third_month, first_month ])
+
+        get :review, params: { id: employment_activity.id }
+
+        table = Capybara.string(response.body).find("table.activity-review-hours-table")
+        [ first_month, third_month ].each_with_index do |month, index|
+          month_label = I18n.l(month, format: :month_year)
+          edit_path = edit_activities_flow_income_employment_month_path(employment_id: employment_activity, id: index, from_review: 1)
+          row = table.find("tbody tr", text: month_label)
+          links = [ row.find("a.mobile-edit-link"), row.find(".desktop-edit-link a") ]
+
+          expect(links).to all(have_text(I18n.t("activities.hub.edit")))
+          expect(links.map { |link| link["href"] }).to all(eq(edit_path))
+          expect(links.map { |link| link["aria-label"] }).to all(eq(I18n.t("shared.edit_month", month: month_label)))
+        end
       end
 
       it "displays only selected months in chronological order" do

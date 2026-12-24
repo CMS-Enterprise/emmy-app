@@ -59,7 +59,6 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
 
     verify_page(page, title: I18n.t("activities.employment.month_selections.edit.title", employer_name: "Example Employer"))
     activity = invitation.activity_flows.last.employment_activities.last
-    expect(activity).to be_unpaid_or_in_kind
     month = activity.activity_flow.reporting_months.first
     check I18n.l(month, format: :month_year), allow_label_click: true
     click_button I18n.t("activities.employment.month_selections.edit.continue")
@@ -79,6 +78,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_button I18n.t("activities.employment.review.save")
 
     verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
+    expect(activity.reload).to be_unpaid_or_in_kind
     visit edit_activities_flow_income_employment_path(id: activity)
     verify_page(page, title: I18n.t("activities.employment_info.edit_title"))
   end

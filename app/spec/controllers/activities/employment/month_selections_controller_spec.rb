@@ -75,6 +75,8 @@ RSpec.describe Activities::Employment::MonthSelectionsController, type: :control
       end
     end
 
+    it_behaves_like "an activity header controlled by employment focus", :activity_flow, -> { get :edit, params: { employment_id: employment_activity.id } }
+
     it_behaves_like "tracks an event", TrackEvent::EmploymentMonthSelectionViewed,
       extra_attributes: -> { { employment_activity_id: employment_activity.id } }
 
