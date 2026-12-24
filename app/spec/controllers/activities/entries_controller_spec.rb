@@ -65,6 +65,28 @@ RSpec.describe Activities::EntriesController do
     context "with tokenized link" do
       let(:invitation) { create(:activity_flow_invitation) }
 
+      context "for unpaid work only" do
+        let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
+        let(:page) { Capybara.string(response.body) }
+
+        before { get :show, params: { token: invitation.auth_token } }
+
+        it "introduces unpaid work using the agency and benefit" do
+          expect(page).to have_text(
+            I18n.t("activities.entries.show.description_unpaid",
+              agency_name: I18n.t("shared.agency_full_name.sandbox"),
+              benefit: I18n.t("shared.benefit.sandbox"))
+          )
+        end
+
+        it "describes unpaid work instead of earned income" do
+          expect(page).to have_selector("h3", text: I18n.t("activities.entries.show.card_item_1_unpaid"))
+          expect(page).to have_text(I18n.t("activities.entries.show.card_item_1_unpaid_description"))
+          expect(page).to have_no_text(I18n.t("activities.entries.show.card_item_1"))
+          expect(page).to have_no_text(I18n.t("activities.entries.show.card_item_1_description"))
+        end
+      end
+
       context "for Louisiana" do
         let(:invitation) { create(:activity_flow_invitation, client_agency_id: "la_ldh") }
 

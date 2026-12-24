@@ -5,6 +5,8 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
   include_context "activity_hub"
 
   let(:payroll_question_key) { "activities.employment.add_your_work.show.employment_focused.common_questions.connect_payroll_account" }
+  let(:agency) { Rails.application.config.client_agencies["sandbox"] }
+  let(:agency_name) { I18n.t("shared.agency_full_name.#{agency.id}") }
 
   around do |ex|
     override_supported_providers([ :argyle ]) do
@@ -62,7 +64,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     within("#employment-document-upload-why-upload-documents") do
       question_key = "activities.document_uploads.common_questions.why_upload_documents"
       title = I18n.t("#{question_key}.title")
-      reason = I18n.t("#{question_key}.body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+      reason = I18n.t("#{question_key}.body", agency_name: agency_name)
       expect(page).to have_no_text(reason)
       click_button title
       expect(page).to have_text(reason)
@@ -106,7 +108,7 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     take_percy_snapshot("Employment reporting - review and submit")
 
     # --- Submitting is blocked until the consent checkbox is checked ---
-    click_button I18n.t("activities.activities.employment_focused_review.submit", agency_name: "Test Agency")
+    click_button I18n.t("activities.activities.employment_focused_review.submit", agency_name: agency_name)
     # --- The error re-renders the same employment-focused review page, not the generic summary ---
     expect(page).to have_selector(".usa-checkbox > .usa-error-message", text: I18n.t("activities.submit.consent_required"))
     verify_page(page, title: I18n.t("activities.activities.employment_focused_review.header"))
@@ -118,12 +120,13 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     take_percy_snapshot("Employment reporting - missing consent")
 
     find("label[for='activity_flow_consent_to_submit']").click
-    click_button I18n.t("activities.activities.employment_focused_review.submit", agency_name: "Test Agency")
+    click_button I18n.t("activities.activities.employment_focused_review.submit", agency_name: agency_name)
 
-    verify_page(page, title: I18n.t("activities.success.show.employment_focused.title", agency_name: "Test Agency"))
+    verify_page(page, title: I18n.t("activities.success.show.employment_focused.title", agency_name: agency_name))
     expect(page.evaluate_script("window.scrollY")).to eq(0)
     expect(page).to have_text(I18n.t("activities.success.show.subheading"))
-    expect(page).to have_text(Capybara.string(I18n.t("activities.success.show.head_of_household_description_html", agency_website: Rails.application.config.client_agencies["sandbox"].agency_contact_website)).text)
+    expect(page).to have_text(Capybara.string(I18n.t("activities.success.show.head_of_household_description_html", agency_ssp_link: agency.agency_ssp_name)).text)
+    expect(page).to have_link(agency.agency_ssp_name, href: agency.agency_ssp_url)
     expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
     take_percy_snapshot("Employment reporting - confirmation")
   end

@@ -5,12 +5,12 @@
   <%= t(".title") %>
 </h1>
 <p>
-  <%= t(".body", agency_name: agency_name) %>
+  <%= t(".body", agency_name: agency_name, agency_ssp_name: agency_ssp_name) %>
 </p>
 
 <% if current_agency&.agency_contact_website.present? %>
   <div class="margin-top-5">
-    <%= link_to t(".visit_agency", agency_name: agency_name),
+    <%= link_to t(".visit_agency"),
       current_agency.agency_contact_website,
       class: "usa-button",
       target: "_blank",
