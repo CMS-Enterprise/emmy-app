@@ -6,7 +6,6 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
 
   let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
   let(:agency_website) { Rails.application.config.client_agencies["sandbox"].agency_ssp_url }
-  let(:renewal_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_ssp_link: agency_website_link_text) }
   let(:agency_website_link_text) { Rails.application.config.client_agencies["sandbox"].agency_ssp_name }
 
   around do |ex|
