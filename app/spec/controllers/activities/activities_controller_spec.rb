@@ -196,7 +196,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
           count: required_month_count, required_month_count: required_month_count)
       )
     end
-    let(:income_body) { I18n.t("activities.hub.common_questions.income_body") }
+    let(:income_body) { I18n.t("activities.hub.common_questions.income_body", agency_name: I18n.t("shared.agency_full_name.sandbox")) }
 
     before do
       session[:flow_id] = current_flow.id

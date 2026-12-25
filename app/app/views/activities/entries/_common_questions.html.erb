@@ -1,0 +1,21 @@
+<% agency_name = agency_translation("shared.agency_full_name") %>
+<% tracking_page = "activity_entries" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "activity-landing-questions-heading") do %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_is_emmy") do |accordion| %>
+    <% accordion.with_title { t(".what_is_emmy.title") } %>
+    <% accordion.with_accordion_item { t(".what_is_emmy.body_html", agency_name: agency_name) } %>
+  <% end %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_is_work_requirements") do |accordion| %>
+    <% accordion.with_title { t(".what_is_work_requirements.title") } %>
+    <% accordion.with_accordion_item { t(".what_is_work_requirements.body_html", agency_name: agency_name, agency_contact_website: current_agency.agency_contact_website) } %>
+  <% end %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_if_i_dont_have_requirements") do |accordion| %>
+    <% accordion.with_title { t(".what_if_i_dont_have_requirements.title") } %>
+    <% accordion.with_accordion_item { t(".what_if_i_dont_have_requirements.body", agency_name: agency_name) } %>
+  <% end %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "what_will_i_need_to_report") do |accordion| %>
+    <% accordion.with_title { t(".what_will_i_need_to_report.title") } %>
+    <% accordion.with_body { t(".what_will_i_need_to_report.body_html", agency_name: agency_name) } %>
+  <% end %>
+<% end %>

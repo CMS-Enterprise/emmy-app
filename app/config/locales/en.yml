@@ -617,6 +617,19 @@ en:
         work_information_title: Work information
       zip_code: Zip code
     entries:
+      common_questions:
+        what_if_i_dont_have_requirements:
+          body: Any working hours and household income you reported for your jobs count towards community engagement. If you do not have additional community engagement to add, you can return to %{agency_name} for next steps.
+          title: What if I don't have any community engagement or work requirements to report?
+        what_is_emmy:
+          body_html: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) in partnership with %{agency_name}. Emmy can help you report your community engagement or work requirements by entering information and optionally, uploading documents. You can use Emmy to report unpaid work, school enrollment, community service, and work programs you were enrolled in.<br /><br />You may have also seen or used Emmy when you were reporting your jobs.
+          title: What is Emmy?
+        what_is_work_requirements:
+          body_html: Work requirements or community engagement activities include work, work programs, education and volunteering/community service.<br /><br />You can learn more on %{agency_name}'s <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">website</a>.
+          title: What is community engagement or work requirements?
+        what_will_i_need_to_report:
+          body_html: We recommend having the following ready so you can enter your information easily in Emmy:<ul><li>Basic information about your employer, school, or organization, such as their name and address.</li><li>Information about someone %{agency_name} can contact if they need to, like their name and email or phone number.</li><li>Documents you can use to show your community engagement hours, like the transcripts for school enrollment or a signed letter for community service.</li></ul>
+          title: What will I need to report my community engagement or work requirements through Emmy?
       employment_focused:
         common_questions:
           do_i_need_to_use_emmy:
@@ -702,7 +715,9 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute toward meeting community engagement requirements in addition to the activities you submit here.
+        hours_calculated_body_html: For unpaid work, community service, or work programs, the hours you entered when adding your activity are reflected as your community engagement hours.<br /><br />If you're enrolled less than half-time as a student, each credit hour counts as 13 hours of community engagement.
+        hours_calculated_title: How are my community engagement hours calculated in Emmy?
+        income_body: Yes. In addition to activities you report here, %{agency_name} will also use your household income to calculate your total community engagement.
         income_title: Does income count toward meeting requirements?
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.
