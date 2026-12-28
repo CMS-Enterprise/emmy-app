@@ -31,7 +31,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
     selected_employment_ids = selected_employments.pluck(:employment_id)
     if selected_employment_ids.include?(params[:current_employment_id])
       @current_job_index = selected_employment_ids.index(params[:current_employment_id])&.+(1)
-      @next_employment_id = selected_employment_ids.select{|id| id.present? && id > params[:current_employment_id]}.first
+      @next_employment_id = selected_employment_ids.select { |id| id.present? && id > params[:current_employment_id] }.first
       selected_employments = selected_employments.where(employment_id: params[:current_employment_id])
     elsif @total_jobs_count > 1
       first_employment_id = selected_employment_ids.first
