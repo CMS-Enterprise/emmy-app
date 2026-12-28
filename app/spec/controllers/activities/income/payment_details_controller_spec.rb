@@ -239,7 +239,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           ActivityFlowEmploymentSummary.delete_all
           ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: first_emp_id, selected: true)
 
-          get :show, params: { user: { account_id: account_id } }
+          get :show, params: { user: { account_id: account_id }, current_employment_id: first_emp_id }
 
           expect(response).to be_successful
           expect(assigns(:payroll_account_reports).length).to eq(1)
