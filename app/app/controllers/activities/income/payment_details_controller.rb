@@ -53,7 +53,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
 
     if params[:current_employment_id].present?
       @payroll_account_reports = @payroll_account_reports.select { |r| r.employment_id_filter == params[:current_employment_id] }
-    elsif @payroll_account_reports.length > 1 && !request.format.html?
+    elsif @payroll_account_reports.length > 1
       return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: @payroll_account_reports.first.employment_id_filter)
     end
 
