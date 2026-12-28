@@ -23,11 +23,6 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
     end
 
-    set_aggregator_report_for_account(@payroll_account)
-    unless @aggregator_report.valid?(:useful_report)
-      return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
-    end
-
     selected_employments = @flow.activity_flow_employment_summaries
                                    .where(payroll_account: @payroll_account, selected: true)
                                    .order(employment_id: :asc)
@@ -42,6 +37,11 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: first_employment_id)
     end
     selected_employment_ids = selected_employments.pluck(:employment_id)
+
+    set_aggregator_report_for_account(@payroll_account)
+    unless @aggregator_report.valid?(:useful_report)
+      return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
+    end
     all_account_reports = @aggregator_report.find_account_reports(account_id)
 
     @payroll_account_reports = if selected_employment_ids.any?
