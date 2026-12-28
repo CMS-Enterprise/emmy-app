@@ -11,7 +11,7 @@ RSpec.describe "Launcher", :js, type: :feature do
 
   it "groups all invitation cards by product for every agency" do
     select "LA LDH", from: "Agency"
-    expect(page).to have_checked_field("Generic (Income)", visible: :all)
+    expect(page).to have_checked_field("Generic", visible: :all)
     within("#invitation-income") do
       expect(page).to have_selector("h3", text: "Emmy Income")
       expect(page).to have_selector("label", count: 2)
@@ -31,7 +31,28 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_selector("[data-launcher-target='invitationOption']", count: 5)
   end
 
-  it "preserves the selected invitation across agencies and clears stale links" do
+  it "shows a notice only when the selected invitation type is unused by the agency" do
+    expect(page).to have_no_selector("[role='status']")
+    select "LA LDH", from: "Agency"
+    expect(page).to have_no_selector("[role='status']")
+    choose "Emmy Community Engagement", allow_label_click: true
+    expect(page).to have_selector("[role='status']", text: "This invitation type is not currently in use by the LA LDH agency.", exact_text: true)
+    verify_page(page, title: I18n.t("launcher.title"))
+
+    select "NH DHHS", from: "Agency"
+    expect(page).to have_no_selector("[role='status']")
+    choose "Emmy Community Engagement", allow_label_click: true
+    expect(page).to have_selector("[role='status']", text: "This invitation type is not currently in use by the NH DHHS agency.", exact_text: true)
+    choose "Tokenized", allow_label_click: true
+    expect(page).to have_no_selector("[role='status']")
+    choose "Generic", allow_label_click: true
+    expect(page).to have_selector("[role='status']", text: "This invitation type is not currently in use by the NH DHHS agency.", exact_text: true)
+
+    select "LA LDH", from: "Agency"
+    expect(page).to have_no_selector("[role='status']")
+  end
+
+  it "selects the first invitation in use when changing agencies and clears stale links" do
     select "LA LDH", from: "Agency"
     expect(page).to have_no_button("NSC Test Scenarios")
     expect(page).to have_no_button("View as cURL command")
@@ -50,23 +71,27 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(ActivityFlowInvitation.last.development_overrides).to include("session_timeout_minutes" => "5")
 
     select "NH DHHS", from: "Agency"
-    expect(page).to have_checked_field("Emmy Employment", visible: :all)
+    expect(page).to have_checked_field("Tokenized", visible: :all)
     expect(page).to have_selector("label", text: "Emmy Employment Tokenized Link for Emmy CE Employment-focused flow.", normalize_ws: true, exact_text: true)
     expect(page).to have_no_field("Generated link")
+    expect(page).to have_no_button("Reporting Window")
+    expect(page).to have_field("Session timeout (minutes)")
+    choose "Emmy Employment", allow_label_click: true
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/activities/start/})
     expect(ActivityFlowInvitation.last.cbv_applicant).to have_attributes(client_agency_id: "nh_dhhs", first_name: "Sample", last_name: "Testuser", individual_id: "123456789")
-    choose "Tokenized (Income)", allow_label_click: true
+    choose "Tokenized", allow_label_click: true
     expect(page).to have_no_button("Reporting Window")
     expect(page).to have_field("Session timeout (minutes)")
 
     select "Sandbox", from: "Agency"
-    expect(page).to have_checked_field("Tokenized (Income)", visible: :all)
+    expect(page).to have_checked_field("Generic", visible: :all)
+    expect(page).to have_no_button("View as cURL command")
   end
 
   it "opens a generic NH link for testing even though the agency does not use it" do
     select "NH DHHS", from: "Agency"
-    expect(page).to have_checked_field("Generic (Income)", visible: :all)
+    choose "Generic", allow_label_click: true
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/cbv/links/nh_dhhs})
     launched_window = window_opened_by { click_link "Open in new tab" }
@@ -125,7 +150,7 @@ RSpec.describe "Launcher", :js, type: :feature do
     choose "Lynette Oyola", allow_label_click: true
     expect(page).to have_field("First name", with: "Lynette")
     expect(page).to have_field("Last name", with: "Oyola")
-    choose "Tokenized (Income)", allow_label_click: true
+    choose "Tokenized", allow_label_click: true
     expect(page).to have_field("Document ID", with: "123456789")
     expect(page).to have_no_field("First name")
     fill_in "Document ID", with: "0007788"
@@ -136,8 +161,11 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_field("Date of birth", with: "1988-10-24")
     expect(page).to have_no_field("Document ID")
     select "LA LDH", from: "Agency"
+    expect(page).to have_checked_field("Generic", visible: :all)
+    expect(page).to have_no_button("Indexing Fields")
+    choose "Tokenized", allow_label_click: true
     expect(page).to have_field("Document ID", with: "123456789")
-    choose "Generic (Income)", allow_label_click: true
+    choose "Generic", allow_label_click: true
     expect(page).to have_no_button("Indexing Fields")
   end
 
@@ -213,7 +241,7 @@ RSpec.describe "Launcher", :js, type: :feature do
   end
 
   it "clears a stale command when settings change and selects it if clipboard access fails" do
-    choose "Tokenized (Income)", allow_label_click: true
+    choose "Tokenized", allow_label_click: true
     click_button "View as cURL command"
     expect(page).to have_field("cURL command", with: %r{/api/v1/invitations})
     page.execute_script("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('Denied') } } })")
@@ -226,14 +254,14 @@ RSpec.describe "Launcher", :js, type: :feature do
     click_button "View as cURL command"
     expect(page).to have_field("cURL command", with: /case_number/)
     select "LA LDH", from: "Agency"
-    choose "Generic (Income)", allow_label_click: true
+    expect(page).to have_checked_field("Generic", visible: :all)
     expect(page).to have_no_field("cURL command")
     expect(page).to have_no_button("View as cURL command")
   end
 
   it "shows an API key setup tooltip for the selected agency" do
     select "LA LDH", from: "Agency"
-    choose "Tokenized (Income)", allow_label_click: true
+    choose "Tokenized", allow_label_click: true
     click_button "View as cURL command"
     expect(page).to have_selector("h2", text: "cURL command")
     find("button[aria-label='Set your API key']").hover

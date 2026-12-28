@@ -1755,8 +1755,8 @@ en:
     invitation_types:
       community_engagement: Emmy Community Engagement
       employment: Emmy Employment
-      generic_income: Generic (Income)
-      income: Tokenized (Income)
+      generic_income: Generic
+      income: Tokenized
       unpaid_work: Emmy Unpaid Work
     open: Open in new tab
     overrides_hint: Optional. Expand a section to adjust its settings.
@@ -1794,6 +1794,7 @@ en:
       persona: 3. Persona Data
     subtitle: Choose an agency, invitation, and test persona to generate a link.
     title: Emmy launcher
+    unused_invitation_notice: This invitation type is not currently in use by the %{agency} agency.
     verification_ranges:
       last_12_complete_months: Last 12 complete months
       last_complete_month: Last complete month

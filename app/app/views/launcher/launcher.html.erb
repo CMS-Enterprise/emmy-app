@@ -2,6 +2,7 @@
 <div class="launcher-page"
      data-controller="launcher"
      data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
+     data-launcher-unused-invitation-message-value="<%= t("launcher.unused_invitation_notice", agency: "__AGENCY__") %>"
      data-launcher-personas-value="<%= @personas.to_json %>"
      data-launcher-metadata-defaults-value="<%= @metadata_defaults.to_json %>"
      data-launcher-metadata-fields-value="<%= @metadata_fields.to_json %>"
@@ -51,6 +52,11 @@
           </section>
         <% end %>
       </fieldset>
+      <div data-launcher-target="unusedInvitationNotice" hidden>
+        <%= render Uswds::Alert.new(type: :info, slim: true, role: "status", class: "margin-top-2") do %>
+          <span data-launcher-target="unusedInvitationMessage"></span>
+        <% end %>
+      </div>
     </section>
 
     <section class="launcher__step" aria-labelledby="persona-heading">

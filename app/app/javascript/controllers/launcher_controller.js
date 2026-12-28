@@ -7,6 +7,8 @@ export default class extends Controller {
     "agency",
     "invitationType",
     "invitationOption",
+    "unusedInvitationNotice",
+    "unusedInvitationMessage",
     "personaFields",
     "persona",
     "indexingField",
@@ -28,6 +30,7 @@ export default class extends Controller {
   ]
   static values = {
     invitationTypes: Object,
+    unusedInvitationMessage: String,
     personas: Object,
     metadataDefaults: Object,
     metadataFields: Object,
@@ -45,6 +48,7 @@ export default class extends Controller {
       const input = option.querySelector("input")
       option.classList.toggle("launcher__invitation--unused", !inUse.includes(input.value))
     })
+    this.invitationTypeTargets.find((input) => inUse.includes(input.value)).checked = true
     this.selectInvitationType()
   }
 
@@ -60,6 +64,14 @@ export default class extends Controller {
 
   selectInvitationType() {
     const selected = this.invitationTypeTargets.find((input) => input.checked)
+    const inUse = this.invitationTypesValue[this.agencyTarget.value].includes(selected.value)
+    this.unusedInvitationNoticeTarget.hidden = inUse
+    this.unusedInvitationMessageTarget.textContent = inUse
+      ? ""
+      : this.unusedInvitationMessageValue.replace(
+          "__AGENCY__",
+          this.agencyTarget.selectedOptions[0].text
+        )
     const generic = selected.dataset.generic === "true"
     const activity = selected.dataset.activity === "true"
     this.personaFieldsTarget.hidden = this.personaFieldsTarget.disabled = generic
