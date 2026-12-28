@@ -2,6 +2,9 @@
 <div class="launcher-page"
      data-controller="launcher"
      data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
+     data-launcher-personas-value="<%= @personas.to_json %>"
+     data-launcher-metadata-defaults-value="<%= @metadata_defaults.to_json %>"
+     data-launcher-metadata-fields-value="<%= @metadata_fields.to_json %>"
      data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
   <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateOutput change->launcher#invalidateOutput" }) do |f| %>
     <h1 class="margin-top-0 margin-bottom-1">
@@ -81,6 +84,25 @@
       </h2>
       <p><%= t("launcher.overrides_hint") %></p>
       <fieldset class="usa-fieldset" aria-labelledby="overrides-heading" data-launcher-target="overrideFields">
+        <%= render AccordionComponent.new(id: "launcher-indexing-fields") do |accordion| %>
+          <% accordion.with_title do %>
+            <%= t("launcher.indexing_fields.title") %>
+          <% end %>
+          <% accordion.with_body do %>
+            <p class="usa-hint margin-top-0"><%= t("launcher.indexing_fields.hint") %></p>
+            <div class="grid-row grid-gap-2">
+              <% @indexing_fields.each do |field| %>
+                <div class="grid-col-12 tablet:grid-col-6" data-launcher-target="indexingField" data-indexing-field="<%= field %>">
+                  <%= label_tag "indexing_#{field}", t("launcher.indexing_fields.fields.#{field}"), class: "usa-label" %>
+                  <%= text_field_tag "indexing[#{field}]", nil, id: "indexing_#{field}", type: field == "date_of_birth" ? "date" : "text", autocomplete: "off", class: "usa-input maxw-none" %>
+                </div>
+              <% end %>
+            </div>
+            <button type="button" class="usa-button usa-button--unstyled margin-top-2" data-action="launcher#resetIndexingFields">
+              <%= t("launcher.indexing_fields.reset") %>
+            </button>
+          <% end %>
+        <% end %>
         <%= render AccordionComponent.new(id: "launcher-session-settings") do |accordion| %>
           <% accordion.with_title do %>
             <%= t("launcher.session_settings") %>

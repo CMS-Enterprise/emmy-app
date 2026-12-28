@@ -1,4 +1,9 @@
 shared:
+  metadata_defaults:
+    individual_id: "123456789"
+    case_number: "123456789"
+    doc_id: "123456789"
+
   invitation_types:
     generic_income:
       product: income

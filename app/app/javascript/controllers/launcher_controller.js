@@ -8,6 +8,8 @@ export default class extends Controller {
     "invitationType",
     "invitationOption",
     "personaFields",
+    "persona",
+    "indexingField",
     "genericNote",
     "overrideFields",
     "activityOverrides",
@@ -24,6 +26,9 @@ export default class extends Controller {
   ]
   static values = {
     invitationTypes: Object,
+    personas: Object,
+    metadataDefaults: Object,
+    metadataFields: Object,
     errorMessage: String,
   }
 
@@ -52,6 +57,20 @@ export default class extends Controller {
     this.activityOverridesTarget.querySelectorAll("input").forEach((input) => {
       input.disabled = !activity
     })
+    this.resetIndexingFields()
+  }
+
+  resetIndexingFields() {
+    const invitationType = this.invitationTypeTargets.find((input) => input.checked).value
+    const persona = this.personaTargets.find((input) => input.checked).value
+    const fields = this.metadataFieldsValue[this.agencyTarget.value][invitationType]
+    const values = { ...this.metadataDefaultsValue, ...this.personasValue[persona] }
+    this.indexingFieldTargets.forEach((field) => {
+      const input = field.querySelector("input")
+      const name = field.dataset.indexingField
+      field.hidden = input.disabled = !fields.includes(name)
+      input.value = values[name] ?? ""
+    })
     this.invalidateOutput()
   }
 
@@ -64,11 +83,11 @@ export default class extends Controller {
     const revision = this.revision
     const fields = new FormData(this.formTarget)
     const output = event.submitter?.value === "curl" ? "curl" : "url"
-    const payload = { overrides: {}, output }
+    const payload = { overrides: {}, indexing: {}, output }
     fields.forEach((value, key) => {
-      const override = key.match(/^overrides\[(.+)\]$/)
-      if (override && value) payload.overrides[override[1]] = value
-      else if (!override) payload[key] = value
+      const nested = key.match(/^(overrides|indexing)\[(.+)\]$/)
+      if (nested) payload[nested[1]][nested[2]] = value
+      else payload[key] = value
     })
     try {
       const result = await fetchInternal(this.formTarget.action, {

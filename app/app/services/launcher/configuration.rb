@@ -24,4 +24,12 @@ class Launcher::Configuration
       end
     )
   end
+
+  def self.metadata_fields
+    agencies.keys.index_with do |agency_id|
+      data.fetch("invitation_types").keys.index_with do |type|
+        invitation_type(agency_id, type).fetch("metadata_fields")
+      end
+    end
+  end
 end

@@ -6,6 +6,9 @@ class LauncherController < ApplicationController
     set_flow_session(nil, :activity)
     @agencies = Launcher::Configuration.agencies
     @personas = Launcher::Configuration.personas
+    @metadata_defaults = Launcher::Configuration.data.fetch("metadata_defaults")
+    @metadata_fields = Launcher::Configuration.metadata_fields
+    @indexing_fields = @metadata_fields.values.flat_map(&:values).flatten.uniq
     @invitation_types = @agencies.transform_values(&:keys)
     @invitation_groups = Launcher::Configuration.data.fetch("invitation_types").group_by { |_type, preset| preset.fetch("product") }
     @persona_groups = {
@@ -24,7 +27,9 @@ class LauncherController < ApplicationController
       url = cbv_flow_new_url(client_agency_id: agency_id, **launcher_url_options)
     else
       persona = Launcher::Configuration.personas.fetch(params[:persona])
-      metadata = persona.merge("individual_id" => "123456789", "case_number" => "123456789", "doc_id" => "123456789")
+      metadata = Launcher::Configuration.data.fetch("metadata_defaults").merge(persona).merge(
+        params.fetch(:indexing, ActionController::Parameters.new).permit(*preset.fetch("metadata_fields")).to_h
+      )
       payload = preset.slice("verification_range", "unpaid_work_only").merge(
         "language" => "en",
         "agency_partner_metadata" => metadata.slice(*preset.fetch("metadata_fields")),

@@ -62,6 +62,93 @@ RSpec.describe LauncherController, type: :controller do
       end
     end
 
+    context "indexing field overrides" do
+      let(:launch_params) { super().merge(indexing: indexing) }
+      let(:indexing) do
+        {
+          first_name: "Avery", last_name: "O'Example", individual_id: "000001234",
+          date_of_birth: "1992-03-04", case_number: "0005566", doc_id: "0007788",
+          client_agency_id: "nh_dhhs"
+        }
+      end
+
+      it "edits employment indexing values while excluding fields outside the preset" do
+        launch
+        expect(response).to have_http_status(:ok)
+        expect(invitation.cbv_applicant).to have_attributes(client_agency_id: "la_ldh", first_name: "Avery", last_name: "O'Example", individual_id: "000001234", date_of_birth: nil, case_number: nil, doc_id: nil)
+      end
+
+      context "partial overrides" do
+        let(:indexing) { { individual_id: "000001234" } }
+
+        it "keeps the persona values for fields that were not overridden" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(invitation.cbv_applicant).to have_attributes(first_name: "Lynette", last_name: "Oyola", individual_id: "000001234")
+        end
+      end
+
+      context "LA income" do
+        let(:launch_params) { super().merge(invitation_type: "income") }
+
+        it "edits only the document ID and preserves leading zeroes" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(CbvFlowInvitation.last.cbv_applicant).to have_attributes(doc_id: "0007788", first_name: nil, last_name: nil, date_of_birth: nil, individual_id: nil, case_number: nil)
+        end
+      end
+
+      context "NH income" do
+        let(:launch_params) { super().merge(client_agency_id: "nh_dhhs", invitation_type: "income") }
+
+        it "edits names, case number, and date of birth" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(CbvFlowInvitation.last.cbv_applicant).to have_attributes(first_name: "Avery", last_name: "O'Example", case_number: "0005566", date_of_birth: Date.new(1992, 3, 4), individual_id: nil, doc_id: nil)
+        end
+      end
+
+      context "LA unpaid-only" do
+        let(:launch_params) { super().merge(invitation_type: "unpaid_work") }
+
+        it "edits names, individual ID, and date of birth" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(invitation.cbv_applicant).to have_attributes(first_name: "Avery", last_name: "O'Example", individual_id: "000001234", date_of_birth: Date.new(1992, 3, 4), case_number: nil, doc_id: nil)
+        end
+      end
+
+      context "cURL preview" do
+        let(:launch_params) { super().merge(output: "curl") }
+
+        it "includes the edited values and safely quotes names with apostrophes" do
+          launch
+          arguments = Shellwords.split(response.parsed_body.fetch("curl"))
+          expect(JSON.parse(arguments.last).fetch("agency_partner_metadata")).to eq("first_name" => "Avery", "last_name" => "O'Example", "individual_id" => "000001234")
+        end
+      end
+
+      context "a cleared required field" do
+        let(:indexing) { { first_name: "" } }
+
+        it "returns the API validation error instead of restoring the persona value" do
+          expect { launch }.not_to change(CbvFlowInvitation, :count)
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body.fetch("errors")).to include(a_hash_including("field" => "first_name"))
+        end
+
+        context "cURL preview" do
+          let(:launch_params) { super().merge(output: "curl") }
+
+          it "preserves the intentionally empty value" do
+            launch
+            arguments = Shellwords.split(response.parsed_body.fetch("curl"))
+            expect(JSON.parse(arguments.last).fetch("agency_partner_metadata")).to include("first_name" => "", "last_name" => "Oyola")
+          end
+        end
+      end
+    end
+
     context "cURL preview" do
       let(:launch_params) { super().merge(output: "curl") }
       let(:arguments) { Shellwords.split(response.parsed_body.fetch("curl")) }
@@ -180,7 +267,7 @@ RSpec.describe LauncherController, type: :controller do
     end
 
     context "generic income" do
-      let(:launch_params) { { client_agency_id: "la_ldh", invitation_type: "generic_income" } }
+      let(:launch_params) { { client_agency_id: "la_ldh", invitation_type: "generic_income", indexing: { first_name: "Ignored" } } }
 
       it "returns a generic URL without creating records" do
         expect { launch }.not_to change { [ CbvApplicant.count, CbvFlowInvitation.count, ActivityFlowInvitation.count, User.count ] }

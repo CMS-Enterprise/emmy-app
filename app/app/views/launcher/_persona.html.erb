@@ -1,5 +1,5 @@
 <div class="usa-radio">
-  <%= radio_button_tag :persona, key, key == "sample", class: "usa-radio__input usa-radio__input--tile" %>
+  <%= radio_button_tag :persona, key, key == "sample", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "persona", action: "change->launcher#resetIndexingFields" } %>
   <%= label_tag "persona_#{key}", class: "usa-radio__label" do %>
     <span class="text-bold">
       <%= persona.fetch("first_name") %> <%= persona.fetch("last_name") %>

@@ -109,6 +109,72 @@ RSpec.describe "Launcher", :js, type: :feature do
     verify_page(page, title: I18n.t("launcher.title"))
   end
 
+  it "prefills indexing fields and resets them when the persona or invitation changes" do
+    select "LA LDH", from: "Agency"
+    choose "Emmy Employment", allow_label_click: true
+    click_button "Indexing Fields"
+    expect(page).to have_field("First name", with: "Sample")
+    expect(page).to have_field("Individual ID", with: "123456789")
+    expect(page).to have_no_field("Date of birth")
+    fill_in "First name", with: "Edited"
+    click_button "Reset indexing fields"
+    expect(page).to have_field("First name", with: "Sample")
+
+    click_button "NSC Test Scenarios"
+    choose "Lynette Oyola", allow_label_click: true
+    expect(page).to have_field("First name", with: "Lynette")
+    expect(page).to have_field("Last name", with: "Oyola")
+    choose "Tokenized (Income)", allow_label_click: true
+    expect(page).to have_field("Document ID", with: "123456789")
+    expect(page).to have_no_field("First name")
+    fill_in "Document ID", with: "0007788"
+
+    select "NH DHHS", from: "Agency"
+    expect(page).to have_field("First name", with: "Lynette")
+    expect(page).to have_field("Case number", with: "123456789")
+    expect(page).to have_field("Date of birth", with: "1988-10-24")
+    expect(page).to have_no_field("Document ID")
+    select "LA LDH", from: "Agency"
+    expect(page).to have_field("Document ID", with: "123456789")
+    choose "Generic (Income)", allow_label_click: true
+    expect(page).to have_no_button("Indexing Fields")
+  end
+
+  it "uses edited indexing fields for both cURL previews and generated invitations" do
+    select "LA LDH", from: "Agency"
+    choose "Emmy Unpaid Work", allow_label_click: true
+    click_button "Indexing Fields"
+    fill_in "First name", with: "Avery"
+    fill_in "Last name", with: "Example"
+    fill_in "Individual ID", with: "000001234"
+    fill_in "Date of birth", with: Date.new(1992, 3, 4)
+    click_button "View as cURL command"
+    expect(page).to have_field("cURL command", with: /"first_name": "Avery"/)
+    command = find_field("cURL command").value
+    expect(command).to include('"last_name": "Example"', '"individual_id": "000001234"', '"date_of_birth": "1992-03-04"')
+    verify_page(page, title: I18n.t("launcher.title"))
+
+    click_button "Generate link"
+    expect(page).to have_field("Generated link", with: %r{/activities/start/})
+    expect(ActivityFlowInvitation.last.cbv_applicant).to have_attributes(first_name: "Avery", last_name: "Example", individual_id: "000001234", date_of_birth: Date.new(1992, 3, 4))
+    fill_in "First name", with: "Changed"
+    expect(page).to have_no_field("Generated link")
+    click_button "View as cURL command"
+    expect(page).to have_field("cURL command", with: /"first_name": "Changed"/)
+    click_button "Reset indexing fields"
+    expect(page).to have_no_field("cURL command")
+    expect(page).to have_field("First name", with: "Sample")
+  end
+
+  it "sends intentionally cleared indexing values to API validation" do
+    choose "Emmy Employment", allow_label_click: true
+    click_button "Indexing Fields"
+    fill_in "First name", with: ""
+    click_button "Generate link"
+    expect(page).to have_selector("[role='alert']", text: I18n.t("api.v2.fields.first_name.blank"))
+    expect(page).to have_no_field("Generated link")
+  end
+
   it "shows API validation errors without displaying a link" do
     choose "Emmy Community Engagement", allow_label_click: true
     click_button "Session Settings"

@@ -1731,6 +1731,17 @@ en:
     generate: Generate link
     generated_link: Generated link
     generic_note: Generic links do not contain persona data or support overrides. Choose a tokenized invitation to use these settings.
+    indexing_fields:
+      fields:
+        case_number: Case number
+        date_of_birth: Date of birth
+        doc_id: Document ID
+        first_name: First name
+        individual_id: Individual ID
+        last_name: Last name
+      hint: Edit the values sent with this invitation. Changing the agency, invitation type, or persona restores the defaults.
+      reset: Reset indexing fields
+      title: Indexing Fields
     invitation_descriptions:
       community_engagement: Tokenized Link for Emmy CE flow.
       employment: Tokenized Link for Emmy CE Employment-focused flow.
