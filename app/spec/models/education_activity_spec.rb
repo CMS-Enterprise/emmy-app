@@ -742,7 +742,7 @@ RSpec.describe EducationActivity do
       let(:month_start) { Date.new(2025, 7, 1) }
 
       before do
-        flow.shift_reporting_window_start!("2025-07-01")
+        shift_reporting_window_start!(flow, "2025-07-01")
       end
 
       it "uses a qualifying spring term when summer enrollment is less than half time" do

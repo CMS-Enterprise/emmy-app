@@ -1120,7 +1120,7 @@ RSpec.describe ActivityFlowProgressCalculator do
       let(:reporting_months) { flow.reporting_months.sort }
 
       before do
-        flow.shift_reporting_window_start!("2025-07-01")
+        shift_reporting_window_start!(flow, "2025-07-01")
         create(:nsc_enrollment_term,
                   education_activity: education_activity,
                   enrollment_status: "half_time",
@@ -1160,7 +1160,7 @@ RSpec.describe ActivityFlowProgressCalculator do
       end
 
       before do
-        flow.shift_reporting_window_start!("2025-07-01")
+        shift_reporting_window_start!(flow, "2025-07-01")
         create(
           :nsc_enrollment_term,
           education_activity: education_activity,
@@ -1195,7 +1195,7 @@ RSpec.describe ActivityFlowProgressCalculator do
       end
 
       before do
-        flow.shift_reporting_window_start!("2025-06-01")
+        shift_reporting_window_start!(flow, "2025-06-01")
         create(
           :nsc_enrollment_term,
           education_activity: education_activity,

@@ -20,7 +20,7 @@ RSpec.describe DevelopmentOverrides do
   end
 
   describe "flow creation" do
-    subject(:flow) { ActivityFlow.create_from_invitation(invitation, "device", reporting_window_months: 2) }
+    subject(:flow) { ActivityFlow.create_from_invitation(invitation, "device") }
 
     let(:invitation) do
       create(:activity_flow_invitation, verification_range: "last_complete_month", development_overrides: {
@@ -29,7 +29,7 @@ RSpec.describe DevelopmentOverrides do
     end
 
 
-    it "uses renewal defaults and the requested start month without URL overrides" do
+    it "uses renewal defaults and the invitation's requested start month" do
       expect(flow).to have_attributes(reporting_window_type: "renewal", reporting_window_months: 6, renewal_required_months: 4)
       expect(flow.reporting_window_range).to eq(Date.new(2026, 5, 1)..Date.new(2026, 10, 31))
     end

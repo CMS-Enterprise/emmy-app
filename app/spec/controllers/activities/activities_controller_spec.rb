@@ -679,7 +679,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
   end
 
   context "when renewal required-month override is passed in params" do
-    let(:invitation) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, :sandbox)) }
+    let(:invitation) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, :sandbox), verification_range: "last_complete_month") }
 
     before do
       allow(controller).to receive(:internal_environment?).and_return(true)
@@ -690,11 +690,10 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
       }
     end
 
-    it "persists the required-month override on the flow" do
+    it "ignores query overrides and uses the invitation reporting window" do
       flow = ActivityFlow.find(session[:flow_id])
 
-      expect(flow.renewal_required_months).to eq(2)
-      expect(flow.required_month_count).to eq(2)
+      expect(flow).to have_attributes(reporting_window_type: "application", renewal_required_months: nil, required_month_count: 1)
     end
   end
 
@@ -906,7 +905,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
 
     before do
-      current_flow.shift_reporting_window_start!("2025-07-01")
+      shift_reporting_window_start!(current_flow, "2025-07-01")
       education_activity = create(:education_activity, activity_flow: current_flow, status: "succeeded")
       create(
         :nsc_enrollment_term,
@@ -954,7 +953,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
 
     before do
-      current_flow.shift_reporting_window_start!("2025-07-01")
+      shift_reporting_window_start!(current_flow, "2025-07-01")
       education_activity = create(:education_activity, activity_flow: current_flow, status: "succeeded")
       create(
         :nsc_enrollment_term,
@@ -983,7 +982,7 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     let(:current_flow) { create(:activity_flow, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0, reporting_window_months: 2) }
 
     before do
-      current_flow.shift_reporting_window_start!("2025-06-01")
+      shift_reporting_window_start!(current_flow, "2025-06-01")
       education_activity = create(:education_activity, activity_flow: current_flow, status: "succeeded")
       create(
         :nsc_enrollment_term,

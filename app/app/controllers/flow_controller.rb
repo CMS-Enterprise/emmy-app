@@ -101,7 +101,7 @@ class FlowController < ApplicationController
   end
 
   def create_invited_flow(invitation)
-    @flow = @cbv_flow = flow_class(flow_param).create_from_invitation(invitation, cookies.permanent.signed[:device_id], params)
+    @flow = @cbv_flow = flow_class(flow_param).create_from_invitation(invitation, cookies.permanent.signed[:device_id])
     @flow
   end
 

@@ -32,23 +32,21 @@ class ActivityFlow < Flow
   scope :incomplete, -> { where(completed_at: nil) }
   scope :transmitted, -> { where.not(transmitted_at: nil) }
 
-  def self.create_from_invitation(invitation, device_id, _params = {})
-    attrs = { reporting_window_type: "application" }.merge(DevelopmentOverrides.for(invitation).activity_attributes(invitation))
-    # Keep the employment_focused value from the invitation if it exists, don't let params override it
-    attrs[:employment_focused] = invitation.employment_focused if invitation.respond_to?(:employment_focused)
-    attrs[:unpaid_work_only] = invitation.unpaid_work_only
-
+  def self.create_from_invitation(invitation, device_id)
     create!(
       activity_flow_invitation: invitation,
       cbv_applicant: invitation.cbv_applicant || CbvApplicant.create(client_agency_id: invitation.client_agency_id),
       device_id: device_id,
-      **attrs
+      reporting_window_type: "application",
+      employment_focused: invitation.employment_focused,
+      unpaid_work_only: invitation.unpaid_work_only,
+      **DevelopmentOverrides.for(invitation).activity_attributes(invitation)
     )
   end
 
-  def self.resume_or_create_from_invitation(invitation, device_id, params = {})
+  def self.resume_or_create_from_invitation(invitation, device_id)
     invitation.activity_flows.incomplete.order(created_at: :desc).first ||
-      create_from_invitation(invitation, device_id, params)
+      create_from_invitation(invitation, device_id)
   end
 
   def self.flow_attributes_from_params(_params)
@@ -177,11 +175,6 @@ class ActivityFlow < Flow
     window_months = reporting_window_months || calculate_reporting_window_months
 
     renewal_required_months || window_months
-  end
-
-  def shift_reporting_window_start!(date_str)
-    start_date = Date.parse(date_str).beginning_of_month
-    update_columns(created_at: (start_date + reporting_window_months.months).beginning_of_day)
   end
 
   def set_required_month_count!(requested_count)

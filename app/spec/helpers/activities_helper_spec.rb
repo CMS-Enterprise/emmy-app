@@ -499,7 +499,7 @@ RSpec.describe ActivitiesHelper do
 
     it "shows the spring enrollment status on the summer card when carryover applies" do
       summer_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
-      summer_flow.shift_reporting_window_start!("2025-07-01")
+      shift_reporting_window_start!(summer_flow, "2025-07-01")
       summer_months = summer_flow.reporting_months
       activity = create(:education_activity, activity_flow: summer_flow, status: "succeeded")
 
@@ -533,7 +533,7 @@ RSpec.describe ActivitiesHelper do
 
     it "shows the spring enrollment status on the summer card when no summer term exists" do
       summer_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
-      summer_flow.shift_reporting_window_start!("2025-07-01")
+      shift_reporting_window_start!(summer_flow, "2025-07-01")
       summer_months = summer_flow.reporting_months
       activity = create(:education_activity, activity_flow: summer_flow, status: "succeeded")
 
@@ -561,7 +561,7 @@ RSpec.describe ActivitiesHelper do
 
     it "shows spring carryover on partially self-attested cards in a long reporting window" do
       long_flow = create(:activity_flow, reporting_window_months: 12, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
-      long_flow.shift_reporting_window_start!("2025-01-01")
+      shift_reporting_window_start!(long_flow, "2025-01-01")
       long_reporting_months = long_flow.reporting_months
       activity = create(
         :education_activity,
@@ -601,7 +601,7 @@ RSpec.describe ActivitiesHelper do
 
     it "shows spring carryover months on partially self-attested cards when only spring and fall terms exist" do
       spring_fall_flow = create(:activity_flow, reporting_window_months: 4, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
-      spring_fall_flow.shift_reporting_window_start!("2025-06-01")
+      shift_reporting_window_start!(spring_fall_flow, "2025-06-01")
       spring_fall_reporting_months = spring_fall_flow.reporting_months
       activity = create(
         :education_activity,
@@ -639,7 +639,7 @@ RSpec.describe ActivitiesHelper do
 
     it "builds one validated card when two terms overlap the same reporting month" do
       june_flow = create(:activity_flow, reporting_window_months: 2, volunteering_activities_count: 0, work_program_activities_count: 0, education_activities_count: 0)
-      june_flow.shift_reporting_window_start!("2025-06-01")
+      shift_reporting_window_start!(june_flow, "2025-06-01")
       june_months = june_flow.reporting_months
       activity = create(:education_activity, activity_flow: june_flow, status: "succeeded")
 

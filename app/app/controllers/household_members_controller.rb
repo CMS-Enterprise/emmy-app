@@ -17,8 +17,7 @@ class HouseholdMembersController < ApplicationController
 
     flow = ActivityFlow.resume_or_create_from_invitation(
       @household_member.activity_flow_invitation,
-      cookies.permanent.signed[:device_id],
-      params
+      cookies.permanent.signed[:device_id]
     )
 
     set_flow_session(flow.id, :activity)

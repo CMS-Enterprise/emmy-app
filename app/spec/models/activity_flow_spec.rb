@@ -53,11 +53,11 @@ RSpec.describe ActivityFlow, type: :model do
       expect(flow.cbv_applicant).to eq(cbv_applicant)
     end
 
-    it "uses last_complete_month for the reporting window instead of renewal defaults" do
+    it "uses last_complete_month for the reporting window" do
       invitation = create(:activity_flow_invitation, verification_range: "last_complete_month")
       flow = nil
       Timecop.freeze(Time.zone.local(2024, 3, 15)) do
-        flow = described_class.create_from_invitation(invitation, device_id, reporting_window: "renewal")
+        flow = described_class.create_from_invitation(invitation, device_id)
       end
 
       expect(flow.reporting_window_months).to eq(1)
@@ -66,11 +66,11 @@ RSpec.describe ActivityFlow, type: :model do
       expect(flow.aggregator_lookback_days).to eq(w2: 29, gig: 29)
     end
 
-    it "uses last_12_complete_months for the reporting window instead of renewal defaults" do
+    it "uses last_12_complete_months for the reporting window" do
       invitation = create(:activity_flow_invitation, verification_range: "last_12_complete_months")
       flow = nil
       Timecop.freeze(Time.zone.local(2024, 3, 15)) do
-        flow = described_class.create_from_invitation(invitation, device_id, reporting_window: "renewal")
+        flow = described_class.create_from_invitation(invitation, device_id)
       end
 
       expect(flow.reporting_window_months).to eq(12)
@@ -79,7 +79,7 @@ RSpec.describe ActivityFlow, type: :model do
       expect(flow.aggregator_lookback_days).to eq(w2: 366, gig: 366)
     end
 
-    it "defaults employment_focused to false when absent from params" do
+    it "uses the invitation's default employment_focused value" do
       invitation = create(:activity_flow_invitation)
 
       flow = described_class.create_from_invitation(invitation, device_id)
@@ -88,18 +88,18 @@ RSpec.describe ActivityFlow, type: :model do
       expect(flow.employment_focused).to be(false)
     end
 
-    it "uses invitation.employment_focused over a conflicting params[:employment_focused]" do
+    it "uses a true employment_focused value from the invitation" do
       invitation = create(:activity_flow_invitation, employment_focused: true)
 
-      flow = described_class.create_from_invitation(invitation, device_id, employment_focused: "false")
+      flow = described_class.create_from_invitation(invitation, device_id)
 
       expect(flow.employment_focused).to be(true)
     end
 
-    it "does not let params[:employment_focused] override a false invitation flag" do
+    it "uses a false employment_focused value from the invitation" do
       invitation = create(:activity_flow_invitation, employment_focused: false)
 
-      flow = described_class.create_from_invitation(invitation, device_id, employment_focused: "true")
+      flow = described_class.create_from_invitation(invitation, device_id)
 
       expect(flow.employment_focused).to be(false)
     end
@@ -108,22 +108,22 @@ RSpec.describe ActivityFlow, type: :model do
   describe "unpaid-only invitations" do
     let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
 
-    it "persists the restriction from the invitation despite conflicting URL parameters" do
-      flow = described_class.create_from_invitation(invitation, "device", unpaid_work_only: "false")
+    it "persists the restriction from the invitation" do
+      flow = described_class.create_from_invitation(invitation, "device")
 
       expect(flow.reload).to be_unpaid_work_only
     end
 
-    it "does not enable the restriction through URL parameters" do
+    it "preserves an unrestricted invitation" do
       invitation.update!(unpaid_work_only: false)
-      flow = described_class.create_from_invitation(invitation, "device", unpaid_work_only: "true")
+      flow = described_class.create_from_invitation(invitation, "device")
 
       expect(flow.reload).not_to be_unpaid_work_only
     end
 
     it "preserves the restriction when resuming the flow" do
       flow = described_class.create_from_invitation(invitation, "device")
-      resumed_flow = described_class.resume_or_create_from_invitation(invitation, "other-device", unpaid_work_only: "false")
+      resumed_flow = described_class.resume_or_create_from_invitation(invitation, "other-device")
 
       expect(resumed_flow).to eq(flow)
       expect(resumed_flow).to be_unpaid_work_only

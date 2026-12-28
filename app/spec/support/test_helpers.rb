@@ -1,6 +1,11 @@
 require 'pdf-reader'
 
 module TestHelpers
+  def shift_reporting_window_start!(flow, date_str)
+    start_date = Date.parse(date_str).beginning_of_month
+    flow.update_columns(created_at: (start_date + flow.reporting_window_months.months).beginning_of_day)
+  end
+
   def stub_environment_variable(variable, value, &block)
     previous_value = ENV[variable]
     ENV[variable] = value
