@@ -16,8 +16,6 @@ class PayrollAccount < ApplicationRecord
   has_many :activity_flow_employment_summaries, dependent: :destroy
   has_many :payroll_account_notes, dependent: :destroy
 
-  attr_accessor :current_employment_id
-
   def note_for_employment(employment_id)
     payroll_account_notes.find_by(employment_id: employment_id)&.notes || additional_information
   end

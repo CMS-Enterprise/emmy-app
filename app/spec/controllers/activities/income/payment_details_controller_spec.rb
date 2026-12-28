@@ -216,7 +216,9 @@ RSpec.describe Activities::Income::PaymentDetailsController do
 
           expect(page).to have_field("payroll_account_additional_information")
           expect(page).to have_button(I18n.t("activities.income.payment_details.show.continue"))
-          expect(page).to have_selector("input[type=hidden][name=next_employment_id][value='#{second_emp_id}']", visible: false)
+          form = page.find("form.usa-form")
+          expect(form[:action]).to include("next_employment_id=#{second_emp_id}")
+          expect(page).not_to have_selector("input[type=hidden][name=next_employment_id]", visible: false)
         end
 
         it "shows the second job index when on the second employment" do
@@ -426,7 +428,8 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       expect do
         patch :update, params: {
           user: { account_id: account_id },
-          payroll_account: { additional_information: comment, current_employment_id: "emp_123" }
+          payroll_account: { additional_information: comment },
+          current_employment_id: "emp_123"
         }
       end.to change { payroll_account.reload.additional_information }.to(comment)
         .and change { payroll_account.payroll_account_notes.count }.by(1)
@@ -442,7 +445,8 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       expect do
         patch :update, params: {
           user: { account_id: account_id },
-          payroll_account: { additional_information: comment, current_employment_id: "emp_123" }
+          payroll_account: { additional_information: comment },
+          current_employment_id: "emp_123"
         }
       end.to change { payroll_account.payroll_account_notes.find_by(employment_id: "emp_123").notes }.from("Old note").to(comment)
     end

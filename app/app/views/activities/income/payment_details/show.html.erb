@@ -97,10 +97,9 @@
 
 <div class="usa-form-group margin-top-5">
   <h2><%= @flow.employment_focused? ? t("activities.employment.additional_comments_heading") : t(".additional_information_header") %></h2>
-  <%= form_with(model: @payroll_account, scope: :payroll_account, url: @payment_details_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
+  <% @payment_details_url = activities_flow_income_payment_details_path(user: { account_id: params[:user][:account_id] }, current_employment_id: params[:current_employment_id], next_employment_id: @next_employment_id) %>
+  <%= form_with(model: @payroll_account, scope: :payroll_account, url: @payment_details_url, method: :patch, class: "usa-form usa-form--large") do |form| %>
     <%= hidden_field_tag "user[account_id]", params[:user][:account_id] %>
-    <%= hidden_field_tag :next_employment_id, @next_employment_id if @next_employment_id.present? %>
-    <%= form.hidden_field :current_employment_id, value: params[:current_employment_id] %>
 
     <% if @flow.employment_focused? %>
       <p id="employment-additional-information-hint">

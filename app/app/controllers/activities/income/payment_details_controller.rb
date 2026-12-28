@@ -83,7 +83,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
     @payment_details_saved = @payroll_account.update(payroll_account_params.except(:additional_information))
 
     if @payment_details_saved
-      employment_id = params[:current_employment_id].presence || params[:payroll_account][:current_employment_id].presence
+      employment_id = params[:current_employment_id].presence
       notes = @payroll_account.payroll_account_notes.find_or_initialize_by(employment_id: employment_id)
       notes.update(notes: payroll_account_params[:additional_information])
       @payroll_account.update(additional_information: @payroll_account.payroll_account_notes.pluck(:notes).compact.join("\n\n"))
@@ -188,6 +188,6 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
   end
 
   def payroll_account_params
-    params.require(:payroll_account).permit(:additional_information, :current_employment_id)
+    params.require(:payroll_account).permit(:additional_information)
   end
 end
