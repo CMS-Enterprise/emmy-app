@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_194349) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_204259) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -352,7 +352,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_194349) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "redacted_at"
     t.index ["payroll_account_id"], name: "index_payroll_account_notes_on_payroll_account_id"
+    t.index ["redacted_at"], name: "index_payroll_account_notes_on_redacted_at"
   end
 
   create_table "payroll_accounts", force: :cascade do |t|

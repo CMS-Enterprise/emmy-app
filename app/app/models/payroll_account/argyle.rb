@@ -105,6 +105,7 @@ class PayrollAccount::Argyle < PayrollAccount
   end
 
   def redact!
+    super
     delete_aggregator_account
     update_column(:additional_information, Redactable::REDACTION_REPLACEMENTS[:string])
     touch(:redacted_at)

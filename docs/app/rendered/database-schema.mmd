@@ -238,6 +238,13 @@ erDiagram
 		string synchronization_status
 		datetime updated_at
 	}
+	PayrollAccountNote {
+		datetime created_at
+		string employment_id
+		text notes
+		datetime redacted_at
+		datetime updated_at
+	}
 	"SolidQueue::BlockedExecution" {
 		string concurrency_key
 		datetime created_at
@@ -427,6 +434,7 @@ erDiagram
 	EmploymentActivity ||--}o EmploymentActivityMonth : ""
 	Household ||--}o HouseholdMember : ""
 	PayrollAccount ||--}o WebhookEvent : ""
+	PayrollAccount ||--}o PayrollAccountNote : ""
 	"SolidQueue::BlockedExecution" o|--|o "SolidQueue::Semaphore" : ""
 	"SolidQueue::Process" ||--}o "SolidQueue::ClaimedExecution" : ""
 	"SolidQueue::Job" o|--|o "SolidQueue::RecurringExecution" : ""
