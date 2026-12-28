@@ -18,7 +18,7 @@
       <h2 id="agency-heading" class="margin-bottom-2">
         <%= label_tag :client_agency_id, t("launcher.steps.agency") %>
       </h2>
-      <%= select_tag :client_agency_id, options_for_select(@agencies.keys.map { |id| [ t("launcher.agencies.#{id}"), id ] }, "sandbox"), class: "usa-select", data: { launcher_target: "agency", action: "change->launcher#selectAgency" } %>
+      <%= select_tag :client_agency_id, options_for_select(@agencies.keys.map { |id| [ "#{t("shared.agency_full_name.#{id}")} (#{id})", id ] }, "sandbox"), class: "usa-select", data: { launcher_target: "agency", action: "change->launcher#selectAgency" } %>
     </section>
 
     <section class="launcher__step" aria-labelledby="invitation-heading">
