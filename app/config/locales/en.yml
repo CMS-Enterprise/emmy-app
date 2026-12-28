@@ -1765,7 +1765,6 @@ en:
     persona_groups:
       education: Emmy Education Test Scenarios
       nsc: NSC Test Scenarios
-    persona_hint: The invitation uses only the persona fields supported by the selected invitation type. NSC scenarios apply when verifying education.
     personas:
       dominique: NSC non-current enrollment
       duplicate_enrollments_dedupe: Duplicate enrollment records
