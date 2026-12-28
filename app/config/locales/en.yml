@@ -1719,8 +1719,9 @@ en:
     copied: Link copied.
     copy: Copy link
     curl:
+      api_key_command: export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('%{agency}')")
       api_key_help: Set your API key
-      api_key_hint: Use the command 'export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('%{agency}')")' to set your terminal's API key.
+      api_key_hint: 'Use this command to set your terminal''s API key:'
       command: cURL command
       copied: cURL command copied.
       copy: Copy cURL command

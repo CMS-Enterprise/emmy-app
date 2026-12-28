@@ -5,7 +5,6 @@
      data-launcher-personas-value="<%= @personas.to_json %>"
      data-launcher-metadata-defaults-value="<%= @metadata_defaults.to_json %>"
      data-launcher-metadata-fields-value="<%= @metadata_fields.to_json %>"
-     data-launcher-api-key-hint-value="<%= t("launcher.curl.api_key_hint", agency: "__AGENCY__") %>"
      data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
   <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateOutput change->launcher#invalidateOutput" }) do |f| %>
     <h1 class="margin-top-0 margin-bottom-1">
@@ -144,7 +143,9 @@
     </button>
 
     <div class="launcher__linkcard" data-launcher-target="linkCard" hidden>
-      <%= label_tag :generated_link, t("launcher.generated_link"), class: "usa-label" %>
+      <h2 class="margin-top-0 margin-bottom-2">
+        <%= label_tag :generated_link, t("launcher.generated_link") %>
+      </h2>
       <%= text_field_tag :generated_link, nil, readonly: true, autocomplete: "off", class: "usa-input maxw-none", data: { launcher_target: "linkInput" } %>
       <div class="margin-top-2">
         <button type="button" class="usa-button usa-button--outline" data-action="launcher#copyLink">
@@ -162,11 +163,15 @@
         <%= label_tag :curl_command, t("launcher.curl.command") %>
       </h2>
       <% api_key_tooltip = capture do %>
-        <button type="button" class="usa-tooltip usa-button usa-button--unstyled margin-left-05" title="<%= t("launcher.curl.api_key_hint", agency: "sandbox") %>" aria-label="<%= t("launcher.curl.api_key_help") %>" data-classes="text-middle" data-launcher-target="apiKeyHint">
+        <button type="button" class="usa-tooltip usa-button usa-button--unstyled margin-left-05" title="<%= t("launcher.curl.api_key_hint") %>" aria-label="<%= t("launcher.curl.api_key_help") %>" data-classes="text-middle" data-launcher-target="apiKeyHint" data-action="mouseover->launcher#updateApiKeyHint focusin->launcher#updateApiKeyHint">
           <%= render Uswds::Icon.new(name: "info") %>
         </button>
       <% end %>
       <p class="usa-hint" id="curl-hint"><%= t("launcher.curl.hint_html", tooltip: api_key_tooltip) %></p>
+      <template data-launcher-target="apiKeyHintContent">
+        <span><%= t("launcher.curl.api_key_hint") %></span>
+        <code class="display-block margin-top-1 font-mono-sm"><%= t("launcher.curl.api_key_command", agency: "__AGENCY__") %></code>
+      </template>
       <%= text_area_tag :curl_command, nil, readonly: true, spellcheck: false, rows: 16, class: "usa-textarea maxw-none height-auto font-mono-sm", aria: { describedby: "curl-hint" }, data: { launcher_target: "curlInput" } %>
       <button type="button" class="usa-button usa-button--outline margin-top-2" data-action="launcher#copyCurl">
         <%= t("launcher.curl.copy") %>

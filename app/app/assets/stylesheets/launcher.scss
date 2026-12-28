@@ -60,6 +60,10 @@
       overflow-wrap: anywhere;
       text-align: left;
 
+      code {
+        user-select: all;
+      }
+
       &:not(.usa-tooltip__body--wrap) {
         width: max-content;
       }

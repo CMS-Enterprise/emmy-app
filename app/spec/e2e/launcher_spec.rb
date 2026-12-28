@@ -37,6 +37,7 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_no_button("View as cURL command")
     click_button "Generate link"
     expect(page).to have_field("Generated link", with: %r{/cbv/links/la_ldh})
+    expect(page).to have_selector("h2", text: "Generated link")
 
     choose "Emmy Employment", allow_label_click: true
     expect(page).to have_no_field("Generated link")
@@ -236,14 +237,17 @@ RSpec.describe "Launcher", :js, type: :feature do
     click_button "View as cURL command"
     expect(page).to have_selector("h2", text: "cURL command")
     find("button[aria-label='Set your API key']").hover
-    expect(page).to have_selector("[role='tooltip']", text: %(Use the command 'export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('la_ldh')")' to set your terminal's API key.), exact_text: true)
+    expect(page).to have_selector("[role='tooltip']", text: "Use this command to set your terminal's API key:")
+    command = find("[role='tooltip'] code", text: %(export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('la_ldh')")), exact_text: true)
+    command.click
+    expect(page.evaluate_script("window.getSelection().toString()")).to eq(command.text)
     find("button[aria-label='Set your API key']").send_keys(:escape)
     expect(page).to have_no_selector("[role='tooltip']")
 
     select "NH DHHS", from: "Agency"
     click_button "View as cURL command"
     find_field("cURL command").send_keys([ :shift, :tab ])
-    expect(page).to have_selector("[role='tooltip']", text: %(export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('nh_dhhs')")))
+    expect(page).to have_selector("[role='tooltip'] code", text: %(export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('nh_dhhs')")), exact_text: true)
     expect(page).to have_no_selector("[role='tooltip']", text: "la_ldh")
     verify_page(page, title: I18n.t("launcher.title"))
   end

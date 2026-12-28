@@ -24,13 +24,13 @@ export default class extends Controller {
     "curlInput",
     "curlCopied",
     "apiKeyHint",
+    "apiKeyHintContent",
   ]
   static values = {
     invitationTypes: Object,
     personas: Object,
     metadataDefaults: Object,
     metadataFields: Object,
-    apiKeyHint: String,
     errorMessage: String,
   }
 
@@ -39,16 +39,23 @@ export default class extends Controller {
   }
 
   selectAgency() {
-    const hint = this.apiKeyHintValue.replace("__AGENCY__", this.agencyTarget.value)
-    const tooltip = document.getElementById(this.apiKeyHintTarget.getAttribute("aria-describedby"))
-    if (tooltip) tooltip.textContent = hint
-    else this.apiKeyHintTarget.title = hint
+    this.updateApiKeyHint()
     const inUse = this.invitationTypesValue[this.agencyTarget.value]
     this.invitationOptionTargets.forEach((option) => {
       const input = option.querySelector("input")
       option.classList.toggle("launcher__invitation--unused", !inUse.includes(input.value))
     })
     this.selectInvitationType()
+  }
+
+  updateApiKeyHint() {
+    const tooltip = document.getElementById(this.apiKeyHintTarget.getAttribute("aria-describedby"))
+    if (!tooltip) return
+
+    const content = this.apiKeyHintContentTarget.content.cloneNode(true)
+    const command = content.querySelector("code")
+    command.textContent = command.textContent.replace("__AGENCY__", this.agencyTarget.value)
+    tooltip.replaceChildren(content)
   }
 
   selectInvitationType() {
