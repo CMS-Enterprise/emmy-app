@@ -156,30 +156,49 @@ RSpec.describe ApplicationController, type: :controller do
   describe "#session_timeout_duration" do
     let(:default_timeout) { Rails.application.config.cbv_session_expires_after }
 
-    context "when no launcher timeout is set in session" do
-      it "returns the default timeout" do
-        expect(controller.send(:session_timeout_duration)).to eq(default_timeout)
+    it "returns the default without an invitation" do
+      expect(controller.send(:session_timeout_duration)).to eq(default_timeout)
+    end
+
+    context "with an income invitation timeout" do
+      let(:invitation) { create(:cbv_flow_invitation, development_overrides: { session_timeout_minutes: 5 }) }
+      let(:flow) { CbvFlow.create_from_invitation(invitation, "device") }
+
+      before do
+        session[:flow_id] = flow.id
+        session[:flow_type] = "cbv"
+      end
+
+      it "reads the timeout from the income invitation" do
+        expect(controller.send(:session_timeout_duration)).to eq(5.minutes.to_i)
       end
     end
 
-    context "when launcher_timeout is set in session" do
+    context "with an invitation timeout" do
+      let(:invitation) { create(:activity_flow_invitation, development_overrides: { session_timeout_minutes: "10" }) }
+      let(:flow) { ActivityFlow.create_from_invitation(invitation, "device") }
+
       before do
-        session[:launcher_timeout] = 10.minutes.to_i
+        session[:flow_id] = flow.id
+        session[:flow_type] = "activity"
       end
 
-      it "returns the launcher timeout" do
+      it "reads the timeout from the invitation" do
         expect(controller.send(:session_timeout_duration)).to eq(10.minutes.to_i)
       end
-    end
 
-    context "when not in an internal environment" do
-      before do
-        session[:launcher_timeout] = 10.minutes.to_i
-        allow(controller).to receive(:internal_environment?).and_return(false)
+      it "uses the default after switching to an invitation without overrides" do
+        next_flow = create(:activity_flow)
+        session[:flow_id] = next_flow.id
+        expect(controller.send(:session_timeout_duration)).to eq(default_timeout)
       end
 
-      it "ignores launcher_timeout and returns the default" do
-        expect(controller.send(:session_timeout_duration)).to eq(default_timeout)
+      context "outside internal environments" do
+        before { allow(Rails.application.config).to receive(:is_internal_environment).and_return(false) }
+
+        it "ignores the stored override" do
+          expect(controller.send(:session_timeout_duration)).to eq(default_timeout)
+        end
       end
     end
   end

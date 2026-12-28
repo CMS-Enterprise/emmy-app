@@ -3,6 +3,7 @@ class Api::InvitationsController < ApplicationController
   wrap_parameters false
 
   before_action :authenticate
+  before_action :validate_development_overrides, only: :create
 
   def create
     cbv_invitation_service = CbvInvitationService.new(event_logger)
@@ -47,6 +48,23 @@ class Api::InvitationsController < ApplicationController
 
   private
 
+  def development_overrides
+    @development_overrides ||= DevelopmentOverrides.new(
+      internal_environment? ? (params[:development_overrides] || ActionController::Parameters.new).permit(*DevelopmentOverrides::FIELDS).to_h.compact_blank : {}
+    )
+  end
+
+  def validate_development_overrides
+    if internal_environment? && !params[:development_overrides].nil? && !params[:development_overrides].is_a?(ActionController::Parameters)
+      return render json: { errors: [ { field: "development_overrides", message: I18n.t("errors.messages.invalid") } ] }, status: :unprocessable_content
+    end
+    return if development_overrides.valid?
+
+    render json: { errors: development_overrides.errors.map { |error|
+      { field: "development_overrides.#{error.attribute}", message: error.full_message }
+    } }, status: :unprocessable_content
+  end
+
   def cbv_flow_invitation_params
     client_agency_id = @current_user.client_agency_id
 
@@ -55,6 +73,7 @@ class Api::InvitationsController < ApplicationController
     permitted = params.without(:client_agency_id, :agency_partner_metadata, :activities).permit(:language, :email_address, :user_id)
     permitted.deep_merge!(
       client_agency_id: client_agency_id,
+      development_overrides: development_overrides.to_h,
       email_address: @current_user.email,
       cbv_applicant_attributes: {
         client_agency_id: client_agency_id,

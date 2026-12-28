@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -79,6 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.datetime "expires_at"
     t.boolean "manually_expired", default: false, null: false
     t.datetime "redacted_at"
+    t.jsonb "development_overrides", default: {}, null: false
     t.index ["auth_token"], name: "index_activity_flow_invitations_on_auth_token", unique: true
     t.index ["cbv_applicant_id"], name: "index_activity_flow_invitations_on_cbv_applicant_id"
   end
@@ -171,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.bigint "user_id"
     t.string "verification_range"
     t.boolean "manually_expired", default: false, null: false
+    t.jsonb "development_overrides", default: {}, null: false
     t.index ["auth_token"], name: "index_cbv_flow_invitations_on_auth_token", unique: true, where: "(redacted_at IS NULL)"
     t.index ["cbv_applicant_id"], name: "index_cbv_flow_invitations_on_cbv_applicant_id"
     t.index ["user_id"], name: "index_cbv_flow_invitations_on_user_id"
@@ -277,10 +279,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.string "auth_token", null: false
     t.string "client_agency_id", null: false
     t.datetime "created_at", null: false
-    t.jsonb "launcher_overrides", default: {}, null: false
     t.string "reference_id", null: false
     t.datetime "updated_at", null: false
     t.datetime "redacted_at"
+    t.jsonb "launcher_overrides", default: {}, null: false
     t.index ["auth_token"], name: "index_households_on_auth_token", unique: true
     t.index ["reference_id"], name: "index_households_on_reference_id", unique: true
   end

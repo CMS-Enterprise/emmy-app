@@ -1751,49 +1751,94 @@ en:
       launch: Get started
       title: Who are you reporting for?
   launcher:
-    advanced:
-      ce_flow_variant:
-        employment_focused: Employment-focused
-        standard: Standard CE
-        title: CE flow variant
-        unpaid_work_only: Unpaid work only
-      duplicate_enrollments:
-        browser_check: Verify college/university enrollment. Expect two %{school_name} terms. The earlier term is enrolled (Y). The later term shows %{leave_of_absence_status}, with %{withdrawn_status} and a prior Y in an expanded history accordion. The Y in the later term causes history to expand by default. Continue collects supplemental details for the earlier term only.
-        certification_check: The newer Y record is kept for the earlier term. The older Y and the later term's S record are removed; S groups with W as withdrawn.
-        certified_days_after_start:
-          one: Term start + 1 day
-          other: Term start + %{count} days
-          zero: Term start
-        certified_on: School certified on
-        description: Earlier enrolled term and later non-enrolled term; 6 NSC records become 4 entries across 2 terms.
-        earlier_reporting_term: Earlier term
-        keep: Keep
-        later_reporting_term: Later term
-        records: All 6 records are for %{school_name}. The earlier term covers the first month and the later term covers the rest of the selected reporting window. A one-month window is split into two consecutive terms.
-        remove: Remove duplicate
-        result: Expected result
-        status: NSC status
-        term: Reporting term
-        test_data: Test data and expected result
-        title: Dedupe Testuser
-        withdrawn: Withdrawn
-      enrollment_only:
-        description: 1 school with Y (Enrolled); enrollment level not reported.
-        title: Jordan Testuser
-      invalid_ce_flow_variant: Only one CE flow variant can be used at a time.
-      launch_configuration:
-        title: Launch configuration
-      mixed_enrollment_history:
-        description: 2 schools with Y (Enrolled) and half-time history. Y is latest at one school and historical at the other.
-        title: Harper Testuser
-      mixed_partial_enrollment:
-        description: '2 schools: Y (enrollment level not reported) and less-than-half-time. Requires supplemental enrollment details.'
-        title: Riley Testuser
-      settings:
-        title: Agency settings
-      supplemental_enrollment_history:
-        description: Maple Grove reports Enrolled, then Less than half-time for the same term. Cedar Grove reports them in the reverse order. Enter credits for all four records to check enrollment review.
-        title: Quinn Testuser
+    copied: Link copied.
+    copy: Copy link
+    curl:
+      api_key_command: export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('%{agency}')")
+      api_key_help: Set your API key
+      api_key_hint: 'Use this command to set your terminal''s API key:'
+      command: cURL command
+      copied: cURL command copied.
+      copy: Copy cURL command
+      hint_html: Set $EMMY_TOKEN to your API key%{tooltip} for the selected agency before running this command.
+      view: View as cURL command
+    custom_reporting_window:
+      months: Reporting window (months)
+      required_months: Required months
+      start_date: Reporting window start date
+      title: Custom
+    education_scenarios_description: These test cases are managed by Emmy. Synthetic test data is generated without actually calling NSC. Term dates are generated to automatically overlap the reporting range.
+    errors:
+      curl_tokenized_only: Choose a tokenized invitation to view a cURL command.
+      failed: Unable to generate a link or cURL command. Please try again.
+      invalid_selection: Choose a valid agency, invitation type, and persona.
+    expire_immediately: Expire invitation immediately
+    generate: Generate link
+    generated_link: Generated link
+    generic_note: Generic links do not contain persona data or support overrides. Choose a tokenized invitation to use these settings.
+    indexing_fields:
+      fields:
+        case_number: Case number
+        date_of_birth: Date of birth
+        doc_id: Document ID
+        first_name: First name
+        individual_id: Individual ID
+        last_name: Last name
+      hint: Edit the values sent with this invitation. Changing the agency, invitation type, or persona restores the defaults.
+      title: Indexing Fields
+    invitation_descriptions:
+      community_engagement: Tokenized Link for Emmy CE flow.
+      employment: Tokenized Link for Emmy CE Employment-focused flow.
+      unpaid_work: Tokenized Link for Emmy CE Unpaid-only flow.
+    invitation_groups:
+      ce: Emmy CE
+      income: Emmy Income
+    invitation_types:
+      community_engagement: Emmy Community Engagement
+      employment: Emmy Employment
+      generic_income: Generic
+      income: Tokenized
+      unpaid_work: Emmy Unpaid Work
+    nsc_scenarios_description: These test cases are provided by NSC. Based on the name and date of birth of these test users, NSC will return the test case data to Emmy. After receiving the data from NSC, Emmy adjusts the term dates to overlap the reporting window.
+    open: Open in new tab
+    overrides_hint: Optional. Expand a section to adjust its settings.
+    persona_groups:
+      education: Emmy Education Test Scenarios
+      nsc: NSC Test Scenarios
+    personas:
+      dominique: NSC non-current enrollment
+      duplicate_enrollments_dedupe: Duplicate enrollment records
+      enrollment_only_jordan: Enrollment without an enrollment level
+      linda: No NSC enrollment
+      lynette: NSC full-time enrollment
+      mixed_enrollment_history_harper: Enrolled and half-time history at two schools
+      partial_enrollment_casey: Half-time and less-than-half-time at two schools
+      partial_enrollment_maya: Less-than-half-time across multiple terms
+      partial_enrollment_multi_term: Multiple terms across two months
+      partial_enrollment_riley: Enrolled and less-than-half-time at two schools
+      partial_enrollment_sam: Less-than-half-time at two schools
+      partial_enrollment_taylor: Half-time then less-than-half-time
+      partial_enrollment_ziggy: Less-than-half-time at one school
+      renewal_half_time_last_4_of_6_avery: Half-time for the last four of six months
+      rick: NSC half-time enrollment at two schools
+      sample: Default test user with no specific behavior
+      spring_fall_no_summer_morgan: Spring and fall without summer enrollment
+      summer_term_carryover_sage: Summer enrollment carryover
+      supplemental_enrollment_history_quinn: Enrolled and less-than-half-time history
+    reporting_window: Reporting Window
+    session_settings: Session Settings
+    session_timeout_minutes: Session timeout (minutes)
+    steps:
+      agency: 1. Agency
+      invitation_type: 2. Invitation Type
+      overrides: 4. Overrides
+      persona: 3. Persona Data
+    subtitle: Choose an agency, invitation, and test persona to generate a link.
+    title: Emmy launcher
+    unused_invitation_notice: This invitation type is not currently in use by the %{agency} agency.
+    verification_ranges:
+      last_12_complete_months: Last 12 complete months
+      last_complete_month: Last complete month
   maintenance:
     body_1: The site is not available right now. Any information you entered will not be saved.
     body_2: Visit your agency's website for more information on how to submit proof of income for your benefits.

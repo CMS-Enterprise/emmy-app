@@ -10,6 +10,7 @@ module InvitationExpiration
   private
 
   def set_expires_at
+    self.expires_at = 1.second.ago if DevelopmentOverrides.for(self).expire_immediately?
     self.expires_at ||= calculate_expires_at
   end
 

@@ -70,7 +70,7 @@ RSpec.describe Transmitters::ActivityJsonTransmitter do
     end
   end
 
-  LauncherController::TEST_SCENARIOS.each do |key, user_data|
+  Launcher::Configuration.data.fetch("personas").except("sample").transform_values(&:symbolize_keys).each do |key, user_data|
     context "for #{user_data[:first_name]} #{user_data[:last_name]}" do
       let(:scenario_key) { key }
       let(:persona) { user_data }

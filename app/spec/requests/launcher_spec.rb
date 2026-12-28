@@ -9,9 +9,9 @@ RSpec.describe "Launcher routes", type: :request do
   end
 
   describe "GET /launcher/advanced" do
-    it "loads the advanced launcher" do
-      get "/launcher/advanced"
-      expect(response).to have_http_status(:ok)
+    it "removes the advanced launcher" do
+      expect { Rails.application.routes.recognize_path("/launcher/advanced", method: :get) }.to raise_error(ActionController::RoutingError)
+      expect { Rails.application.routes.recognize_path("/launcher/advanced", method: :post) }.to raise_error(ActionController::RoutingError)
     end
   end
 

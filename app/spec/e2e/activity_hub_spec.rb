@@ -41,7 +41,8 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     let(:income_body) { I18n.t("activities.hub.common_questions.income_body") }
 
     def open_hub
-      visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+      invitation.update!(development_overrides: { reporting_window_months: 1 })
+      visit activities_flow_start_path(token: invitation.auth_token)
       verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
       click_link I18n.t("activities.entries.show.continue")
       verify_page(page, title: I18n.t("activities.hub.title"))
@@ -476,8 +477,9 @@ RSpec.describe 'e2e Activity Hub flow test', :js, type: :feature do
     let(:updated_title) { I18n.t("activities.community_service.review.title", organization_name: "Updated Org") }
 
     before do
-      visit activities_flow_entry_path(client_agency_id: "sandbox", reporting_window_months: 2)
+      visit activities_flow_entry_path(client_agency_id: "sandbox")
       verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+      flow.update!(reporting_window_months: 2)
       create(:volunteering_activity_month, volunteering_activity: activity, month: flow.reporting_months.first, hours: 20)
       create(:volunteering_activity_month, volunteering_activity: activity, month: flow.reporting_months.second, hours: 10)
       click_link I18n.t("activities.entries.show.continue")

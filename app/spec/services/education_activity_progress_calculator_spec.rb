@@ -184,7 +184,7 @@ RSpec.describe EducationActivityProgressCalculator do
 
       it "applies summer logic before partial-self-attested fallback in July" do
         flow.update!(reporting_window_months: 2)
-        flow.shift_reporting_window_start!("2025-06-01")
+        shift_reporting_window_start!(flow, "2025-06-01")
         july = Date.new(2025, 7, 1)
 
         create(
@@ -229,7 +229,7 @@ RSpec.describe EducationActivityProgressCalculator do
       end
 
       it "returns the threshold when summer carryover applies" do
-        flow.shift_reporting_window_start!("2025-07-01")
+        shift_reporting_window_start!(flow, "2025-07-01")
         july = Date.new(2025, 7, 1)
         create(
           :nsc_enrollment_term,
@@ -293,7 +293,7 @@ RSpec.describe EducationActivityProgressCalculator do
 
       it "returns the threshold when summer logic applies for July" do
         flow.update!(reporting_window_months: 2)
-        flow.shift_reporting_window_start!("2025-06-01")
+        shift_reporting_window_start!(flow, "2025-06-01")
         july = Date.new(2025, 7, 1)
 
         create(
@@ -362,7 +362,7 @@ RSpec.describe EducationActivityProgressCalculator do
 
     it "returns true when summer carryover applies" do
       flow.update!(reporting_window_months: 2)
-      flow.shift_reporting_window_start!("2025-07-01")
+      shift_reporting_window_start!(flow, "2025-07-01")
       july = Date.new(2025, 7, 1)
       create(
         :nsc_enrollment_term,

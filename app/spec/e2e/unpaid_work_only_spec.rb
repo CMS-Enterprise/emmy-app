@@ -11,35 +11,16 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
   let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
   let(:work_name) { "Example unpaid work" }
 
-  before do
-    visit launcher_advanced_path
-    verify_page(page, title: "Emmy Launcher", skip_axe_rules: %w[heading-order label select-name])
-  end
-
-  def selected_variants
-    all("input[name='ce_flow_variant']:checked", visible: :all).map(&:value)
-  end
-
-  it "allows only one CE variant and hides the choices for income verification" do
-    expect(selected_variants).to eq([ "standard" ])
-    choose "ce_flow_variant_employment", allow_label_click: true
-    expect(selected_variants).to eq([ "employment_focused" ])
-    choose "ce_flow_variant_unpaid", allow_label_click: true
-    expect(selected_variants).to eq([ "unpaid_work_only" ])
-    choose "ce_flow_variant_standard", allow_label_click: true
-    expect(selected_variants).to eq([ "standard" ])
-
-    choose "flow_type_cbv", allow_label_click: true
-    expect(page).to have_no_selector(:fieldset, I18n.t("launcher.advanced.ce_flow_variant.title"))
-    choose "flow_type_activity", allow_label_click: true
-    expect(page).to have_selector(:fieldset, I18n.t("launcher.advanced.ce_flow_variant.title"))
-    expect(selected_variants).to eq([ "standard" ])
-  end
+  before { stub_client_agency_config_value("sandbox", "application_required_months", 3) }
 
   it "launches and completes unpaid work using the employment activity flow" do
-    click_button "3 months"
-    choose I18n.t("launcher.advanced.ce_flow_variant.unpaid_work_only"), allow_label_click: true
-    launched_window = window_opened_by { click_button "Open in new tab" }
+    visit launcher_path
+    verify_page(page, title: I18n.t("launcher.title"))
+    choose "Emmy Unpaid Work", allow_label_click: true
+    click_button "Reporting Window"
+    choose "Last 12 complete months", allow_label_click: true
+    click_button "Generate link"
+    launched_window = window_opened_by { click_link "Open in new tab" }
 
     within_window launched_window do
       # Entry: start reporting community engagement.
@@ -70,10 +51,11 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       click_button I18n.t("activities.employment_info.continue")
 
       # Month selection: show guidance for the reporting window and choose a month.
-      verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: work_name))
-      take_percy_snapshot("Unpaid work - month selection")
       activity = EmploymentActivity.last
       flow = activity.activity_flow
+      expect(flow).to have_attributes(reporting_window_months: 12, required_month_count: 3)
+      verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: work_name))
+      take_percy_snapshot("Unpaid work - month selection")
       click_button I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.title")
       expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.body",
         agency_name: agency_name, reporting_period: flow.reporting_window_display))

@@ -19,7 +19,9 @@ RSpec.describe "e2e Employment-focused review page", :js, type: :feature do
     upload_path = Rails.root.join("spec/fixtures/files/document_upload.pdf")
     invitation = create(:activity_flow_invitation, employment_focused: true)
 
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+    invitation.update!(development_overrides: { reporting_window_months: 1 })
+
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
     take_percy_snapshot("Employment reporting - entry")
     click_link I18n.t("activities.entries.show.employment_focused.get_started")

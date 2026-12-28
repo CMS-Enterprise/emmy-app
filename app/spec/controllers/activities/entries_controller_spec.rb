@@ -65,6 +65,29 @@ RSpec.describe Activities::EntriesController do
     context "with tokenized link" do
       let(:invitation) { create(:activity_flow_invitation) }
 
+      context "with obsolete query overrides" do
+        let(:invitation) { create(:activity_flow_invitation, employment_focused: true, unpaid_work_only: false, verification_range: "last_12_complete_months") }
+        let(:query_overrides) { { employment_focused: "false", unpaid_work_only: "true", reporting_window: "renewal", reporting_window_months: 2 } }
+        let(:created_flow) { ActivityFlow.find(session[:flow_id]) }
+
+        before { get :show, params: query_overrides.merge(token: invitation.auth_token) }
+
+        it "uses the invitation flags and verification range" do
+          expect(response).to have_http_status(:ok)
+          expect(created_flow).to have_attributes(employment_focused: true, unpaid_work_only: false, reporting_window_type: "application", reporting_window_months: 12)
+        end
+
+        context "with an unpaid-only invitation" do
+          let(:invitation) { create(:activity_flow_invitation, employment_focused: false, unpaid_work_only: true) }
+          let(:query_overrides) { super().merge(employment_focused: "true", unpaid_work_only: "false") }
+
+          it "preserves the unpaid-only restriction and CE flow" do
+            expect(response).to have_http_status(:ok)
+            expect(created_flow).to have_attributes(employment_focused: false, unpaid_work_only: true)
+          end
+        end
+      end
+
       context "for unpaid work only" do
         let(:invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
         let(:page) { Capybara.string(response.body) }
@@ -323,12 +346,12 @@ RSpec.describe Activities::EntriesController do
 
   describe "employment focused entry page" do
     context "with a generic link" do
-      it "renders the employment-focused entry without common questions" do
+      it "ignores the employment-focused query parameter" do
         get :show, params: { client_agency_id: "sandbox", employment_focused: true }
 
         page = Capybara.string(response.body)
-        expect(page).to have_selector("h1", text: I18n.t("activities.entries.show.employment_focused.header"))
-        expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(page).to have_selector("h1", text: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+        expect(ActivityFlow.find(session[:flow_id])).not_to be_employment_focused
       end
     end
 

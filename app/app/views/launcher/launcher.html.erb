@@ -1,251 +1,216 @@
-<% content_for :title, "Emmy Launcher" %>
+<% content_for :title, t("launcher.title") %>
 <div class="launcher-page"
      data-controller="launcher"
-     data-launcher-flow-value="activity"
-     data-launcher-window-value="application"
-     data-launcher-months-value="2"
-     data-launcher-status-value="lynette">
-  <%= form_with(url: "/launcher", method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form" }) do |f| %>
-    <div class="launcher__title">
-      <h1>Emmy launcher</h1>
-      <span class="launcher__title-emoji" aria-hidden="true">🏆🚀</span>
-    </div>
-    <p class="launcher__subtitle">
-      For demos with states and external stakeholders.
-    </p>
+     data-launcher-invitation-types-value="<%= @invitation_types.to_json %>"
+     data-launcher-unused-invitation-message-value="<%= t("launcher.unused_invitation_notice", agency: "__AGENCY__") %>"
+     data-launcher-personas-value="<%= @personas.to_json %>"
+     data-launcher-metadata-defaults-value="<%= @metadata_defaults.to_json %>"
+     data-launcher-metadata-fields-value="<%= @metadata_fields.to_json %>"
+     data-launcher-error-message-value="<%= t("launcher.errors.failed") %>">
+  <%= form_with(url: launcher_path, method: :post, html: { class: "launcher__main", autocomplete: "off" }, data: { turbo: false, launcher_target: "form", action: "submit->launcher#launch input->launcher#invalidateOutput change->launcher#invalidateOutput" }) do |f| %>
+    <h1 class="margin-top-0 margin-bottom-1">
+      <%= t("launcher.title") %>
+      <span class="margin-left-1" aria-hidden="true">🏆🚀</span>
+    </h1>
+    <p class="margin-top-0"><%= t("launcher.subtitle") %></p>
 
-    <%= hidden_field_tag :flow_type, "activity", data: { launcher_target: "flowInput" } %>
-    <%= hidden_field_tag :reporting_window, "application", data: { launcher_target: "windowInput" } %>
-    <%= hidden_field_tag :reporting_window_months, "2", data: { launcher_target: "monthsInput" } %>
-    <%= hidden_field_tag :test_scenario, "lynette", data: { launcher_target: "statusInput" } %>
+    <section class="launcher__step" aria-labelledby="agency-heading">
+      <h2 id="agency-heading" class="margin-bottom-2">
+        <%= label_tag :client_agency_id, t("launcher.steps.agency") %>
+      </h2>
+      <%= select_tag :client_agency_id, options_for_select(@agencies.keys.map { |id| [ "#{t("shared.agency_full_name.#{id}")} (#{id})", id ] }, "sandbox"), class: "usa-select", data: { launcher_target: "agency", action: "change->launcher#selectAgency" } %>
+    </section>
 
-    <div class="launcher__step">
-      <div class="launcher__step-header">
-        <span class="launcher__step-num"></span>
-        <h2 class="launcher__step-title">Flow type</h2>
-        <button type="button" class="launcher__step-help" aria-label="More info: Flow type" data-action="launcher#toggleHint">
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#info") %>"></use></svg>
-        </button>
-      </div>
-      <div class="usa-hint launcher__step-hint" hidden>Select which Emmy flow to launch.</div>
-      <div class="launcher__radio-row">
-        <% [
-             [ "activity", "Community engagement", "Verify community engagement, including employment, education, community service, and work programs." ],
-             [ "cbv",      "Income verification",  "Verify income by providing payroll data." ]
-           ].each do |value, title, desc| %>
-          <div class="launcher__rcard"
-               role="radio"
-               tabindex="0"
-               aria-checked="<%= value == "activity" %>"
-               data-launcher-target="flowCard"
-               data-value="<%= value %>"
-               data-action="click->launcher#selectFlow keydown.enter->launcher#selectFlow keydown.space->launcher#selectFlow">
-            <span class="launcher__rcard-radio" aria-hidden="true"></span>
-            <div class="launcher__rcard-body">
-              <div class="launcher__rcard-title">
-                <%= title %>
-              </div>
-              <div class="launcher__rcard-desc">
-                <%= desc %>
-              </div>
+    <section class="launcher__step" aria-labelledby="invitation-heading">
+      <h2 id="invitation-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.invitation_type") %>
+      </h2>
+      <fieldset class="usa-fieldset" aria-labelledby="invitation-heading">
+        <% @invitation_groups.each do |product, presets| %>
+          <section id="invitation-<%= product %>" aria-labelledby="invitation-<%= product %>-heading">
+            <h3 id="invitation-<%= product %>-heading" class="margin-top-2 margin-bottom-2">
+              <%= t("launcher.invitation_groups.#{product}") %>
+            </h3>
+            <div class="launcher__options">
+              <% presets.each do |type, preset| %>
+                <div class="usa-radio" data-launcher-target="invitationOption">
+                  <%= radio_button_tag :invitation_type, type, type == "generic_income", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "invitationType", action: "change->launcher#selectInvitationType", generic: preset["generic"] == true, activity: preset.key?("verification_range") } %>
+                  <%= label_tag "invitation_type_#{type}", class: "usa-radio__label" do %>
+                    <span class="text-bold">
+                      <%= t("launcher.invitation_types.#{type}") %>
+                    </span>
+                    <% if preset.fetch("product") == "ce" %>
+                      <span class="usa-radio__label-description">
+                        <%= t("launcher.invitation_descriptions.#{type}") %>
+                      </span>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
             </div>
-          </div>
+          </section>
+        <% end %>
+      </fieldset>
+      <div data-launcher-target="unusedInvitationNotice" hidden>
+        <%= render Uswds::Alert.new(type: :info, slim: true, role: "status", class: "margin-top-2") do %>
+          <span data-launcher-target="unusedInvitationMessage"></span>
         <% end %>
       </div>
-    </div>
+    </section>
 
-    <div class="launcher__step">
-      <div class="launcher__step-header">
-        <span class="launcher__step-num"></span>
-        <h2 class="launcher__step-title">Agency</h2>
-        <button type="button" class="launcher__step-help" aria-label="More info: Agency" data-action="launcher#toggleHint">
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#info") %>"></use></svg>
-        </button>
-      </div>
-      <div class="usa-hint launcher__step-hint" hidden>Select the agency the flow will use.</div>
-      <select class="usa-select launcher__agency-select"
-              name="client_agency_id"
-              id="launcher_client_agency_id"
-              data-launcher-target="agencySelect"
-              data-action="change->launcher#selectAgency">
-        <% Rails.application.config.client_agencies.client_agency_ids.each do |agency_id| %>
-          <option value="<%= agency_id %>" <%= "selected" if agency_id == "sandbox" %>><%= agency_id %></option>
-        <% end %>
-      </select>
-    </div>
-
-    <div class="launcher__step" data-launcher-show-when="activity">
-      <div class="launcher__step-header">
-        <span class="launcher__step-num"></span>
-        <h2 class="launcher__step-title">Reporting window</h2>
-        <button type="button" class="launcher__step-help" aria-label="More info: Reporting window" data-action="launcher#toggleHint">
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#info") %>"></use></svg>
-        </button>
-      </div>
-      <div class="usa-hint launcher__step-hint" hidden>
-        Select the type of flow you want to create. This determines the number of months in the reporting window.
-      </div>
-      <div class="launcher__radio-col">
-        <div class="launcher__rcard launcher__rcard--selected"
-             role="radio"
-             tabindex="0"
-             aria-checked="true"
-             data-launcher-target="windowCard"
-             data-value="application"
-             data-action="click->launcher#selectWindow keydown.enter->launcher#selectWindow keydown.space->launcher#selectWindow">
-          <span class="launcher__rcard-radio" aria-hidden="true"></span>
-          <div class="launcher__rcard-body">
-            <div class="launcher__rcard-title">
-              Application
-            </div>
-            <div class="launcher__rcard-extra" data-launcher-show-when="application">
-              <div class="launcher__months">
-                <% [ 1, 2, 3 ].each do |m| %>
-                  <button type="button"
-                          class="launcher__month-pill <%= "launcher__month-pill--active" if m == 2 %>"
-                          data-launcher-target="monthPill"
-                          data-value="<%= m %>"
-                          data-action="click->launcher#selectMonths">
-                    <%= m %> month<%= "s" if m > 1 %>
-                  </button>
+    <section class="launcher__step" aria-labelledby="persona-heading">
+      <h2 id="persona-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.persona") %>
+      </h2>
+      <p data-launcher-target="genericNote" hidden><%= t("launcher.generic_note") %></p>
+      <fieldset class="usa-fieldset" aria-labelledby="persona-heading" data-launcher-target="personaFields">
+        <%= render "persona", key: "sample", persona: @personas.fetch("sample") %>
+        <% @persona_groups.each do |group, personas| %>
+          <%= render AccordionComponent.new(id: "launcher-personas-#{group}") do |accordion| %>
+            <% accordion.with_title do %>
+              <%= t("launcher.persona_groups.#{group}") %>
+            <% end %>
+            <% accordion.with_body do %>
+              <% if group == :nsc %>
+                <p class="usa-hint margin-top-0"><%= t("launcher.nsc_scenarios_description") %></p>
+              <% elsif group == :education %>
+                <p class="usa-hint margin-top-0"><%= t("launcher.education_scenarios_description") %></p>
+              <% end %>
+              <div class="launcher__options">
+                <% personas.each do |key, persona| %>
+                  <%= render "persona", key: key, persona: persona %>
                 <% end %>
               </div>
-              <p class="launcher__months-note">
-                The application reporting window is configurable by the state.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="launcher__rcard"
-             role="radio"
-             tabindex="0"
-             aria-checked="false"
-             data-launcher-target="windowCard"
-             data-value="renewal"
-             data-action="click->launcher#selectWindow keydown.enter->launcher#selectWindow keydown.space->launcher#selectWindow">
-          <span class="launcher__rcard-radio" aria-hidden="true"></span>
-          <div class="launcher__rcard-body">
-            <div class="launcher__rcard-title">
-              Renewal
-              <span class="launcher__rcard-meta">(6 months)</span>
-            </div>
-            <div class="launcher__rcard-extra" data-launcher-show-when="renewal">
-              <div class="launcher__inline-field">
-                <input type="number"
-                       class="launcher__inline-input"
-                       name="renewal_required_months"
-                       id="launcher_renewal_required_months"
-                       min="1"
-                       max="6"
-                       autocomplete="off">
-                <label for="launcher_renewal_required_months">renewal months required</label>
-              </div>
-              <p class="launcher__months-note">
-                Specify the number of months in the window that must meet engagement requirements. This is configurable by the state. The default is 6.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="launcher__step" data-launcher-show-when="ce">
-      <div class="launcher__step-header">
-        <span class="launcher__step-num"></span>
-        <h2 class="launcher__step-title">Student status</h2>
-        <button type="button" class="launcher__step-help" aria-label="More info: Student status" data-action="launcher#toggleHint">
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#info") %>"></use></svg>
-        </button>
-      </div>
-      <div class="usa-hint launcher__step-hint" hidden>
-        Select whether the National Student Clearinghouse returns a match for this test user.
-      </div>
-      <div class="launcher__radio-col">
-        <% [
-             [ "lynette",                             "Enrolled full time",           "Full-time enrollment verified automatically via the National Student Clearinghouse." ],
-             [ "renewal_half_time_last_4_of_6_avery", "Enrolled half-time",           "Half-time enrollment covering 4 of 6 months (good for renewal required-month testing)." ],
-             [ "partial_enrollment_maya",             "Enrolled less-than-half-time", "Less-than-half-time enrollment (sends user through partially self-attested flow)." ],
-             [ "enrollment_only_jordan",              "Enrollment Only",              "NSC verifies enrollment but does not report whether it is full-time or half-time (asks the user to provide credit hours)." ],
-             [ "linda",                               "No NSC enrollment found",      "Enrollment unable to be verified via NSC (sends user through self-attestation flow)." ]
-           ].each do |value, title, desc| %>
-          <div class="launcher__rcard <%= "launcher__rcard--selected" if value == "lynette" %>"
-               role="radio"
-               tabindex="0"
-               aria-checked="<%= value == "lynette" %>"
-               data-launcher-target="statusCard"
-               data-value="<%= value %>"
-               data-action="click->launcher#selectStatus keydown.enter->launcher#selectStatus keydown.space->launcher#selectStatus">
-            <span class="launcher__rcard-radio" aria-hidden="true"></span>
-            <div class="launcher__rcard-body">
-              <div class="launcher__rcard-title">
-                <%= title %>
-              </div>
-              <div class="launcher__rcard-desc">
-                <%= desc %>
-              </div>
-            </div>
-          </div>
+            <% end %>
+          <% end %>
         <% end %>
-      </div>
-    </div>
+      </fieldset>
+    </section>
 
-    <div class="launcher__launch">
-      <button type="submit"
-              name="launch_type"
-              value="tokenized"
-              class="usa-button"
-              data-launch-type="tokenized"
-              data-action="launcher#launch">
-        Tokenized
-      </button>
-      <button type="submit"
-              name="launch_type"
-              value="generic"
-              class="usa-button"
-              disabled
-              data-launcher-target="launchAlt"
-              data-launch-type="generic"
-              data-action="launcher#launch">
-        Generic
-      </button>
-    </div>
+    <section class="launcher__step" aria-labelledby="overrides-heading">
+      <h2 id="overrides-heading" class="margin-bottom-2">
+        <%= t("launcher.steps.overrides") %>
+      </h2>
+      <p><%= t("launcher.overrides_hint") %></p>
+      <fieldset class="usa-fieldset" aria-labelledby="overrides-heading" data-launcher-target="overrideFields">
+        <%= render AccordionComponent.new(id: "launcher-indexing-fields") do |accordion| %>
+          <% accordion.with_title do %>
+            <%= t("launcher.indexing_fields.title") %>
+          <% end %>
+          <% accordion.with_body do %>
+            <p class="usa-hint margin-top-0"><%= t("launcher.indexing_fields.hint") %></p>
+            <div class="grid-row grid-gap-2">
+              <% @indexing_fields.each do |field| %>
+                <div class="grid-col-12 tablet:grid-col-6" data-launcher-target="indexingField" data-indexing-field="<%= field %>">
+                  <%= label_tag "indexing_#{field}", t("launcher.indexing_fields.fields.#{field}"), class: "usa-label" %>
+                  <%= text_field_tag "indexing[#{field}]", nil, id: "indexing_#{field}", type: field == "date_of_birth" ? "date" : "text", autocomplete: "off", class: "usa-input maxw-none" %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+        <%= render AccordionComponent.new(id: "launcher-session-settings") do |accordion| %>
+          <% accordion.with_title do %>
+            <%= t("launcher.session_settings") %>
+          <% end %>
+          <% accordion.with_body do %>
+            <%= label_tag :session_timeout_minutes, t("launcher.session_timeout_minutes"), class: "usa-label margin-top-0" %>
+            <%= number_field_tag "overrides[session_timeout_minutes]", nil, id: :session_timeout_minutes, autocomplete: "off", min: 1, max: 120, class: "usa-input usa-input--small" %>
+            <div class="usa-checkbox margin-top-2">
+              <%= check_box_tag "overrides[expire_immediately]", "true", false, id: :expire_immediately, class: "usa-checkbox__input" %>
+              <%= label_tag :expire_immediately, t("launcher.expire_immediately"), class: "usa-checkbox__label" %>
+            </div>
+          <% end %>
+        <% end %>
+        <div data-launcher-target="activityOverrides">
+          <%= render AccordionComponent.new(id: "launcher-reporting-window") do |accordion| %>
+            <% accordion.with_title do %>
+              <%= t("launcher.reporting_window") %>
+            <% end %>
+            <% accordion.with_body do %>
+              <div class="launcher__options">
+                <% Flow::VALID_VERIFICATION_RANGES.each do |range| %>
+                  <div class="usa-radio">
+                    <%= radio_button_tag :verification_range, range, range == "last_complete_month", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "reportingWindow", action: "change->launcher#selectReportingWindow" } %>
+                    <%= label_tag "verification_range_#{range}", class: "usa-radio__label" do %>
+                      <span class="text-bold">
+                        <%= t("launcher.verification_ranges.#{range}") %>
+                      </span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+              <div class="usa-radio margin-top-2">
+                <%= radio_button_tag :verification_range, "custom", false, class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "reportingWindow", action: "change->launcher#selectReportingWindow" }, aria: { controls: "custom-reporting-fields" } %>
+                <%= label_tag :verification_range_custom, class: "usa-radio__label", id: "custom-reporting-label" do %>
+                  <span class="text-bold">
+                    <%= t("launcher.custom_reporting_window.title") %>
+                  </span>
+                <% end %>
+                <fieldset id="custom-reporting-fields" class="usa-fieldset margin-left-4 margin-top-2" aria-labelledby="custom-reporting-label" data-launcher-target="customReportingFields" disabled hidden>
+                  <div class="grid-row grid-gap-2">
+                    <div class="grid-col-12 tablet:grid-col-4">
+                      <%= label_tag :reporting_window_months, t("launcher.custom_reporting_window.months"), class: "usa-label margin-top-0" %>
+                      <%= number_field_tag "overrides[reporting_window_months]", ActivityFlow::DEFAULT_APPLICATION_REPORTING_WINDOW_MONTHS, id: :reporting_window_months, autocomplete: "off", min: 1, max: 12, required: true, class: "usa-input usa-input--small" %>
+                    </div>
+                    <div class="grid-col-12 tablet:grid-col-4 margin-top-2 tablet:margin-top-0">
+                      <%= label_tag :renewal_required_months, t("launcher.custom_reporting_window.required_months"), class: "usa-label margin-top-0" %>
+                      <%= number_field_tag "overrides[renewal_required_months]", ActivityFlow::DEFAULT_APPLICATION_REQUIRED_MONTHS, id: :renewal_required_months, autocomplete: "off", min: 1, max: 12, required: true, class: "usa-input usa-input--small" %>
+                    </div>
+                    <div class="grid-col-12 tablet:grid-col-4 margin-top-2 tablet:margin-top-0">
+                      <%= label_tag :reporting_window_start, t("launcher.custom_reporting_window.start_date"), class: "usa-label margin-top-0" %>
+                      <%= date_field_tag "overrides[reporting_window_start]", Date.current, id: :reporting_window_start, autocomplete: "off", required: true, class: "usa-input" %>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </fieldset>
+    </section>
 
-    <div class="launcher__linkcard" hidden data-launcher-target="linkCard">
-      <p class="launcher__linkcard-label" data-launcher-target="linkLabel">Tokenized link</p>
-      <div class="launcher__linkcard-row">
-        <input type="text"
-               class="launcher__linkcard-input"
-               readonly
-               autocomplete="off"
-               data-launcher-target="linkInput"
-               aria-label="Generated link">
-        <button type="button"
-                class="launcher__linkcard-btn"
-                data-action="launcher#copy">
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#content_copy") %>"></use></svg>
-          Copy
+    <p class="usa-error-message" role="alert" data-launcher-target="error" hidden></p>
+    <%= f.submit t("launcher.generate"), class: "usa-button", data: { launcher_target: "submit" } %>
+    <button type="submit" name="output" value="curl" class="usa-button usa-button--outline margin-top-1 mobile-lg:margin-top-0" data-launcher-target="submit curlButton" hidden>
+      <%= t("launcher.curl.view") %>
+    </button>
+
+    <div class="launcher__linkcard" data-launcher-target="linkCard" hidden>
+      <h2 class="margin-top-0 margin-bottom-2">
+        <%= label_tag :generated_link, t("launcher.generated_link") %>
+      </h2>
+      <%= text_field_tag :generated_link, nil, readonly: true, autocomplete: "off", class: "usa-input maxw-none", data: { launcher_target: "linkInput" } %>
+      <div class="margin-top-2">
+        <button type="button" class="usa-button usa-button--outline" data-action="launcher#copyLink">
+          <%= t("launcher.copy") %>
         </button>
-        <a class="launcher__linkcard-btn launcher__linkcard-btn--primary"
-           href="#"
-           target="_blank"
-           rel="noopener noreferrer"
-           data-launcher-target="linkOpen">
-          <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#launch") %>"></use></svg>
-          Open in new tab
+        <a class="usa-button" target="_blank" rel="noopener" data-launcher-target="linkOpen">
+          <%= t("launcher.open") %>
         </a>
       </div>
-      <p class="launcher__linkcard-copied" hidden data-launcher-target="linkCopied">
-        <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#check") %>"></use></svg>
-        Link copied to clipboard.
-      </p>
+      <p role="status" data-launcher-target="linkCopied" hidden><%= t("launcher.copied") %></p>
     </div>
 
-    <div class="launcher__help-footer">
-      <svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="<%= asset_path("@uswds/uswds/dist/img/sprite.svg#help") %>"></use></svg>
-      <div>
-        <strong>New to Emmy?</strong>
-        Each option above has a hint — tap the <em>i</em> for a quick explanation.
-      </div>
+    <div class="launcher__linkcard" data-launcher-target="curlCard" hidden>
+      <h2 class="margin-top-0 margin-bottom-2">
+        <%= label_tag :curl_command, t("launcher.curl.command") %>
+      </h2>
+      <% api_key_tooltip = capture do %>
+        <button type="button" class="usa-tooltip usa-button usa-button--unstyled margin-left-05" title="<%= t("launcher.curl.api_key_hint") %>" aria-label="<%= t("launcher.curl.api_key_help") %>" data-classes="text-middle" data-launcher-target="apiKeyHint" data-action="mouseover->launcher#updateApiKeyHint focusin->launcher#updateApiKeyHint">
+          <%= render Uswds::Icon.new(name: "info") %>
+        </button>
+      <% end %>
+      <p class="usa-hint" id="curl-hint"><%= t("launcher.curl.hint_html", tooltip: api_key_tooltip) %></p>
+      <template data-launcher-target="apiKeyHintContent">
+        <span><%= t("launcher.curl.api_key_hint") %></span>
+        <code class="display-block margin-top-1 font-mono-sm"><%= t("launcher.curl.api_key_command", agency: "__AGENCY__") %></code>
+      </template>
+      <%= text_area_tag :curl_command, nil, readonly: true, spellcheck: false, rows: 16, class: "usa-textarea maxw-none height-auto font-mono-sm", aria: { describedby: "curl-hint" }, data: { launcher_target: "curlInput" } %>
+      <button type="button" class="usa-button usa-button--outline margin-top-2" data-action="launcher#copyCurl">
+        <%= t("launcher.curl.copy") %>
+      </button>
+      <p role="status" data-launcher-target="curlCopied" hidden><%= t("launcher.curl.copied") %></p>
     </div>
   <% end %>
 </div>

@@ -9,8 +9,6 @@ class ActivityFlow < Flow
     confirmation_code: :string
   )
 
-  include LauncherOverrides
-
   DEFAULT_RENEWAL_REPORTING_WINDOW_MONTHS = 6
   DEFAULT_APPLICATION_REPORTING_WINDOW_MONTHS = 1
   DEFAULT_APPLICATION_REQUIRED_MONTHS = 1
@@ -34,31 +32,25 @@ class ActivityFlow < Flow
   scope :incomplete, -> { where(completed_at: nil) }
   scope :transmitted, -> { where.not(transmitted_at: nil) }
 
-  def self.create_from_invitation(invitation, device_id, params = {})
-    attrs = flow_attributes_from_params(params)
-    # Keep the employment_focused value from the invitation if it exists, don't let params override it
-    attrs[:employment_focused] = invitation.employment_focused if invitation.respond_to?(:employment_focused)
-    attrs[:unpaid_work_only] = invitation.unpaid_work_only
-
+  def self.create_from_invitation(invitation, device_id)
     create!(
       activity_flow_invitation: invitation,
       cbv_applicant: invitation.cbv_applicant || CbvApplicant.create(client_agency_id: invitation.client_agency_id),
       device_id: device_id,
-      **attrs
+      reporting_window_type: "application",
+      employment_focused: invitation.employment_focused,
+      unpaid_work_only: invitation.unpaid_work_only,
+      **DevelopmentOverrides.for(invitation).activity_attributes(invitation)
     )
   end
 
-  def self.resume_or_create_from_invitation(invitation, device_id, params = {})
+  def self.resume_or_create_from_invitation(invitation, device_id)
     invitation.activity_flows.incomplete.order(created_at: :desc).first ||
-      create_from_invitation(invitation, device_id, params)
+      create_from_invitation(invitation, device_id)
   end
 
-  def self.flow_attributes_from_params(params)
-    reporting_window_type = params[:reporting_window] == "renewal" ? "renewal" : "application"
-    {
-      reporting_window_type: reporting_window_type,
-      employment_focused: ActiveModel::Type::Boolean.new.cast(params[:employment_focused]) || false
-    }
+  def self.flow_attributes_from_params(_params)
+    { reporting_window_type: "application", employment_focused: false }
   end
 
   # Reporting window an ActivityFlow would have if created on `reference_date`
@@ -112,7 +104,7 @@ class ActivityFlow < Flow
 
   def months_required_display
     verification_range = activity_flow_invitation&.verification_range
-    return if verification_range == "last_complete_month"
+    return if verification_range == "last_complete_month" && reporting_window_months == 1
 
     I18n.t("activities.hub.months_required_any", count: required_month_count)
   end

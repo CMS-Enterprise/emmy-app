@@ -24,7 +24,8 @@ RSpec.describe "Employment-focused payment details layout", :js, type: :feature 
     pinwheel_stub_request_income_metadata_response
     pinwheel_stub_request_employment_info_response
     pinwheel_stub_request_end_user_paystubs_response
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1, reporting_window_start: "2026-10-01")
+    invitation.update!(development_overrides: { reporting_window_months: 1, reporting_window_start: "2026-10-01" })
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
     create(:payroll_account, :pinwheel_fully_synced, flow: invitation.activity_flows.sole, aggregator_account_id: account_id)
     visit activities_flow_income_payment_details_path(user: { account_id: account_id })

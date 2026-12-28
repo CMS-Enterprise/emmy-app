@@ -44,8 +44,4 @@ class Flow < ApplicationRecord
   def set_reporting_window_months!(_requested_months)
     nil
   end
-
-  def shift_reporting_window_start!(_date_str)
-    nil
-  end
 end

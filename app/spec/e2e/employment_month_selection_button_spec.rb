@@ -13,7 +13,8 @@ RSpec.describe "Employment month selection button", :js, type: :feature do
 
   before do
     set_viewport_width(1024)
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
+    invitation.update!(development_overrides: { reporting_window_months: 3 })
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
   end
 

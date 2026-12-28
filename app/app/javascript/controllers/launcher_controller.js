@@ -4,160 +4,189 @@ import { fetchInternal } from "../utilities/fetchInternal"
 export default class extends Controller {
   static targets = [
     "form",
-    "flowCard",
-    "windowCard",
-    "statusCard",
-    "monthPill",
-    "flowInput",
-    "windowInput",
-    "monthsInput",
-    "statusInput",
-    "agencySelect",
-    "launchAlt",
+    "agency",
+    "invitationType",
+    "invitationOption",
+    "unusedInvitationNotice",
+    "unusedInvitationMessage",
+    "personaFields",
+    "persona",
+    "indexingField",
+    "genericNote",
+    "overrideFields",
+    "activityOverrides",
+    "reportingWindow",
+    "customReportingFields",
+    "submit",
+    "curlButton",
+    "error",
     "linkCard",
-    "linkLabel",
     "linkInput",
     "linkOpen",
     "linkCopied",
+    "curlCard",
+    "curlInput",
+    "curlCopied",
+    "apiKeyHint",
+    "apiKeyHintContent",
   ]
-
   static values = {
-    flow: String,
-    window: String,
-    months: Number,
-    status: String,
+    invitationTypes: Object,
+    unusedInvitationMessage: String,
+    personas: Object,
+    metadataDefaults: Object,
+    metadataFields: Object,
+    errorMessage: String,
   }
 
   connect() {
-    this.applyFlowVisibility()
-    this.applyWindowVisibility()
-    this.applyCardSelection(this.flowCardTargets, this.flowValue)
-    this.applyCardSelection(this.windowCardTargets, this.windowValue)
-    this.applyCardSelection(this.statusCardTargets, this.statusValue)
-    this.applyMonthPills()
-    this.syncHiddenInputs()
-  }
-
-  selectFlow(event) {
-    this.flowValue = event.currentTarget.dataset.value
-    this.applyCardSelection(this.flowCardTargets, this.flowValue)
-    this.applyFlowVisibility()
-    this.syncHiddenInputs()
-    this.invalidateLink()
-  }
-
-  selectWindow(event) {
-    this.windowValue = event.currentTarget.dataset.value
-    this.applyCardSelection(this.windowCardTargets, this.windowValue)
-    this.applyWindowVisibility()
-    this.syncHiddenInputs()
-    this.invalidateLink()
-  }
-
-  selectMonths(event) {
-    this.monthsValue = parseInt(event.currentTarget.dataset.value, 10)
-    this.applyMonthPills()
-    this.syncHiddenInputs()
-    this.invalidateLink()
-  }
-
-  selectStatus(event) {
-    this.statusValue = event.currentTarget.dataset.value
-    this.applyCardSelection(this.statusCardTargets, this.statusValue)
-    this.syncHiddenInputs()
-    this.invalidateLink()
+    this.selectAgency()
   }
 
   selectAgency() {
-    this.invalidateLink()
+    this.updateApiKeyHint()
+    const inUse = this.invitationTypesValue[this.agencyTarget.value]
+    this.invitationOptionTargets.forEach((option) => {
+      const input = option.querySelector("input")
+      option.classList.toggle("launcher__invitation--unused", !inUse.includes(input.value))
+    })
+    this.invitationTypeTargets.find((input) => inUse.includes(input.value)).checked = true
+    this.selectInvitationType()
   }
 
-  toggleHint(event) {
-    const step = event.currentTarget.closest(".launcher__step")
-    const hint = step?.querySelector(".launcher__step-hint")
-    if (hint) hint.hidden = !hint.hidden
+  updateApiKeyHint() {
+    const tooltip = document.getElementById(this.apiKeyHintTarget.getAttribute("aria-describedby"))
+    if (!tooltip) return
+
+    const content = this.apiKeyHintContentTarget.content.cloneNode(true)
+    const command = content.querySelector("code")
+    command.textContent = command.textContent.replace("__AGENCY__", this.agencyTarget.value)
+    tooltip.replaceChildren(content)
+  }
+
+  selectInvitationType() {
+    const selected = this.invitationTypeTargets.find((input) => input.checked)
+    const inUse = this.invitationTypesValue[this.agencyTarget.value].includes(selected.value)
+    this.unusedInvitationNoticeTarget.hidden = inUse
+    this.unusedInvitationMessageTarget.textContent = inUse
+      ? ""
+      : this.unusedInvitationMessageValue.replace(
+          "__AGENCY__",
+          this.agencyTarget.selectedOptions[0].text
+        )
+    const generic = selected.dataset.generic === "true"
+    const activity = selected.dataset.activity === "true"
+    this.personaFieldsTarget.hidden = this.personaFieldsTarget.disabled = generic
+    this.genericNoteTarget.hidden = !generic
+    this.overrideFieldsTarget.hidden = this.overrideFieldsTarget.disabled = generic
+    this.curlButtonTarget.hidden = generic
+    this.activityOverridesTarget.hidden = !activity
+    this.activityOverridesTarget.querySelectorAll("input").forEach((input) => {
+      input.disabled = !activity
+    })
+    this.selectReportingWindow()
+    this.resetIndexingFields()
+  }
+
+  selectReportingWindow() {
+    const custom =
+      !this.activityOverridesTarget.hidden &&
+      this.reportingWindowTargets.some((input) => input.checked && input.value === "custom")
+    this.customReportingFieldsTarget.hidden = !custom
+    this.customReportingFieldsTarget.disabled = !custom
+  }
+
+  resetIndexingFields() {
+    const invitationType = this.invitationTypeTargets.find((input) => input.checked).value
+    const persona = this.personaTargets.find((input) => input.checked).value
+    const fields = this.metadataFieldsValue[this.agencyTarget.value][invitationType]
+    const values = { ...this.metadataDefaultsValue, ...this.personasValue[persona] }
+    this.indexingFieldTargets.forEach((field) => {
+      const input = field.querySelector("input")
+      const name = field.dataset.indexingField
+      field.hidden = input.disabled = !fields.includes(name)
+      input.value = values[name] ?? ""
+    })
+    this.invalidateOutput()
   }
 
   async launch(event) {
     event.preventDefault()
-    const button = event.currentTarget
-    const launchType = button.dataset.launchType || "tokenized"
-
-    button.disabled = true
+    this.invalidateOutput()
+    this.submitTargets.forEach((button) => {
+      button.disabled = true
+    })
+    const revision = this.revision
+    const fields = new FormData(this.formTarget)
+    const output = event.submitter?.value === "curl" ? "curl" : "url"
+    const payload = { overrides: {}, indexing: {}, output }
+    fields.forEach((value, key) => {
+      const nested = key.match(/^(overrides|indexing)\[(.+)\]$/)
+      if (nested) payload[nested[1]][nested[2]] = value
+      else payload[key] = value
+    })
     try {
-      const formData = new FormData(this.formTarget)
-      formData.set("launch_type", launchType)
-      const { url } = await fetchInternal(this.formTarget.action, {
-        method: this.formTarget.method.toUpperCase(),
+      const result = await fetchInternal(this.formTarget.action, {
+        method: "POST",
         headers: { Accept: "application/json" },
-        body: JSON.stringify(Object.fromEntries(formData.entries())),
-        credentials: "same-origin",
+        body: JSON.stringify(payload),
       })
-      this.linkInputTarget.value = url
-      this.linkOpenTarget.href = url
-      this.linkLabelTarget.textContent =
-        launchType === "generic" ? "Generic link" : "Tokenized link"
-      this.linkCardTarget.hidden = false
-      this.linkCopiedTarget.hidden = true
+      if (revision !== this.revision) return
+      if (!result[output])
+        throw new Error(
+          result.error ||
+            result.errors?.map((error) => error.message).join("; ") ||
+            this.errorMessageValue
+        )
+      if (output === "curl") {
+        this.curlInputTarget.value = result.curl
+        this.curlCardTarget.hidden = false
+        this.curlInputTarget.focus()
+      } else {
+        this.linkInputTarget.value = result.url
+        this.linkOpenTarget.href = result.url
+        this.linkCardTarget.hidden = false
+        this.linkInputTarget.focus()
+      }
+    } catch (error) {
+      if (revision !== this.revision) return
+      this.errorTarget.textContent = error.message || this.errorMessageValue
+      this.errorTarget.hidden = false
     } finally {
-      button.disabled = false
+      this.submitTargets.forEach((button) => {
+        button.disabled = false
+      })
     }
   }
 
-  async copy() {
-    const url = this.linkInputTarget.value
-    if (!url) return
+  copyLink() {
+    return this.copy(this.linkInputTarget, this.linkCopiedTarget)
+  }
+
+  copyCurl() {
+    return this.copy(this.curlInputTarget, this.curlCopiedTarget)
+  }
+
+  async copy(input, copied) {
+    const revision = this.revision
     try {
-      await navigator.clipboard.writeText(url)
-    } catch (_e) {
-      this.linkInputTarget.focus()
-      this.linkInputTarget.select()
-      document.execCommand("copy")
-    }
-    this.linkCopiedTarget.hidden = false
-  }
-
-  // private
-
-  applyFlowVisibility() {
-    this.element.dataset.launcherFlowValue = this.flowValue
-    const isCe = this.flowValue === "activity"
-    this.launchAltTarget.disabled = isCe
-  }
-
-  applyWindowVisibility() {
-    this.element.dataset.launcherWindowValue = this.windowValue
-  }
-
-  applyCardSelection(cards, selectedValue) {
-    cards.forEach((card) => {
-      const isSelected = card.dataset.value === selectedValue
-      card.classList.toggle("launcher__rcard--selected", isSelected)
-      card.setAttribute("aria-checked", String(isSelected))
-    })
-  }
-
-  applyMonthPills() {
-    this.monthPillTargets.forEach((pill) => {
-      const isActive = parseInt(pill.dataset.value, 10) === this.monthsValue
-      pill.classList.toggle("launcher__month-pill--active", isActive)
-    })
-  }
-
-  syncHiddenInputs() {
-    this.flowInputTarget.value = this.flowValue
-    this.windowInputTarget.value = this.windowValue
-    this.monthsInputTarget.value = this.windowValue === "renewal" ? "6" : String(this.monthsValue)
-    if (this.hasStatusInputTarget) {
-      this.statusInputTarget.value = this.flowValue === "activity" ? this.statusValue : ""
+      await navigator.clipboard.writeText(input.value)
+      if (revision === this.revision) copied.hidden = false
+    } catch (_) {
+      input.focus()
+      input.select()
     }
   }
 
-  invalidateLink() {
-    if (!this.hasLinkCardTarget) return
+  invalidateOutput() {
+    this.revision = (this.revision || 0) + 1
     this.linkCardTarget.hidden = true
     this.linkInputTarget.value = ""
-    this.linkOpenTarget.href = "#"
+    this.linkOpenTarget.removeAttribute("href")
     this.linkCopiedTarget.hidden = true
+    this.curlCardTarget.hidden = true
+    this.curlInputTarget.value = ""
+    this.curlCopiedTarget.hidden = true
+    this.errorTarget.hidden = true
   }
 }

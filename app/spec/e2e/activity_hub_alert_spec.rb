@@ -13,7 +13,8 @@ RSpec.describe "Activity hub added alert", :js, type: :feature do
   end
 
   before do
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+    invitation.update!(development_overrides: { reporting_window_months: 1 })
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
     click_link I18n.t("activities.entries.show.continue")
     verify_page(page, title: I18n.t("activities.hub.title"))

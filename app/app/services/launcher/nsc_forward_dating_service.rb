@@ -12,7 +12,15 @@ class Launcher::NscForwardDatingService
   end
 
   def self.scenario_key_for(education_activity)
-    education_activity.activity_flow.activity_flow_invitation&.reference_id&.delete_prefix("demo-")
+    identity = education_activity.activity_flow.identity
+    return unless identity
+
+    Launcher::Configuration.data.fetch("personas").find do |key, persona|
+      LAUNCHER_SCENARIO_KEYS.include?(key) &&
+        persona["first_name"] == identity.first_name &&
+        persona["last_name"] == identity.last_name &&
+        persona["date_of_birth"] == identity.date_of_birth&.iso8601
+    end&.first
   end
 
   def initialize(education_activity:, logger: Rails.logger, environment: ENV.fetch("NSC_ENVIRONMENT", "sandbox"))

@@ -7,6 +7,10 @@ class Cbv::ExpiredInvitationsController < Cbv::BaseController
 
   private
 
+  def activity_flow?
+    false
+  end
+
   def current_agency
     return unless Rails.application.config.client_agencies.client_agency_ids.include?(params[:client_agency_id])
 

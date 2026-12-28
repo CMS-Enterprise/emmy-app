@@ -6,7 +6,8 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
 
   it "preserves unpaid work through validation, upload, review, and editing" do # rubocop:disable RSpec/MultipleExpectations,RSpec/ExampleLength
     invitation = create(:activity_flow_invitation, client_agency_id: "sandbox")
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
+    invitation.update!(development_overrides: { reporting_window_months: 3 })
+    visit activities_flow_start_path(token: invitation.auth_token)
     click_link I18n.t("activities.entries.show.continue")
     verify_page(page, title: I18n.t("activities.hub.title"))
     flow = ActivityFlow.last

@@ -6,7 +6,7 @@ RSpec.describe Launcher::NscForwardDatingService do
   subject(:service) { described_class.new(education_activity: education_activity, environment: :test, logger: logger) }
 
   let(:logger) { Logger.new(StringIO.new) }
-  let(:invitation) { create(:activity_flow_invitation, reference_id: "demo-#{scenario_key}") }
+  let(:invitation) { create(:activity_flow_invitation, reference_id: nil) }
   let(:activity_flow) do
     create(
       :activity_flow,

@@ -134,8 +134,8 @@ ignore_missing:
     - "us_form_with.required_fields_notice_html"
     # Government banner is currently supported in English only.
     - "application.government_banner.*"
-    # Internal advanced launcher
-    - "launcher.advanced.*"
+    # Internal launcher
+    - "launcher.*"
     # Caseworker emails that are only supported in English:
     - "activerecord.errors.models.cbv_flow_invitation.*"
     - "activerecord.errors.models.cbv_applicant*"
@@ -185,6 +185,13 @@ ignore_missing:
 ## Consider these keys used:
 ignore_unused:
   all:
+    - "launcher.indexing_fields.fields.*" # Configured indexing fields
+    - "launcher.invitation_descriptions.*" # Configured CE invitation types
+    - "launcher.invitation_groups.*" # Configured invitation products
+    - "launcher.invitation_types.*" # Configured invitation presets
+    - "launcher.personas.*" # Configured NSC personas
+    - "launcher.persona_groups.*" # Configured persona groups
+    - "launcher.verification_ranges.*" # API verification ranges
     - "*.{sandbox,accenture,la_ldh,default,nh_dhhs,research}" # site-specific translations
     - "activerecord.errors.*"                     # model errors are not always explicitly used
     - "date.*"                                    # date formats are not always explicitly used
@@ -206,7 +213,6 @@ ignore_unused:
     - "cbv.applicant_informations.*"
     - "help.*"
     - "components.enrollment_term_table_component.*"
-    - "launcher.advanced.duplicate_enrollments.*"
     - "shared.languages.*"
     - "api.v2.*"
 

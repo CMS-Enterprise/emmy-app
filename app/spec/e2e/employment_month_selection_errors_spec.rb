@@ -9,7 +9,8 @@ RSpec.describe "Employment month selection errors", :js, type: :feature do
 
   before do
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
-    visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1)
+    invitation.update!(development_overrides: { reporting_window_months: 1 })
+    visit activities_flow_start_path(token: invitation.auth_token)
     verify_page(page, title: I18n.t("activities.entries.show.title", benefit: I18n.t("shared.benefit.sandbox")))
   end
 

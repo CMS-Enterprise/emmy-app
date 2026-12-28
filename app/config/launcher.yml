@@ -1,0 +1,76 @@
+shared:
+  metadata_defaults:
+    individual_id: "123456789"
+    case_number: "123456789"
+    doc_id: "123456789"
+
+  invitation_types:
+    generic_income:
+      product: income
+      generic: true
+      metadata_fields: []
+    income:
+      product: income
+      endpoint: /api/v1/invitations
+      response_key: tokenized_url
+      metadata_fields: [first_name, last_name, case_number, date_of_birth]
+    employment:
+      product: ce
+      endpoint: /api/v2/employment/invitations
+      response_key: activity_tokenized_url
+      verification_range: last_complete_month
+      metadata_fields: [first_name, last_name, individual_id]
+    community_engagement:
+      product: ce
+      endpoint: /api/v2/community-engagement/invitations
+      response_key: activity_tokenized_url
+      verification_range: last_complete_month
+      metadata_fields: [first_name, last_name, individual_id, date_of_birth]
+    unpaid_work:
+      product: ce
+      endpoint: /api/v2/community-engagement/invitations
+      response_key: activity_tokenized_url
+      verification_range: last_complete_month
+      unpaid_work_only: true
+      metadata_fields: [first_name, last_name, individual_id, date_of_birth]
+
+  # Entries mark types in use and their agency-specific metadata. Other types
+  # remain available for testing with the default metadata fields above.
+  agencies:
+    la_ldh:
+      generic_income: []
+      income: [doc_id]
+      employment: [first_name, last_name, individual_id]
+      unpaid_work: [first_name, last_name, individual_id, date_of_birth]
+    nh_dhhs:
+      income: [first_name, last_name, case_number, date_of_birth]
+    sandbox: &test_agency
+      generic_income: []
+      income: [first_name, last_name, case_number, date_of_birth]
+      community_engagement: [first_name, last_name, individual_id, date_of_birth]
+      employment: [first_name, last_name, individual_id]
+      unpaid_work: [first_name, last_name, individual_id, date_of_birth]
+    research: *test_agency
+    accenture: *test_agency
+
+  personas:
+    sample:
+      first_name: Sample
+      last_name: Testuser
+      date_of_birth: "1990-01-01"
+    lynette:
+      first_name: Lynette
+      last_name: Oyola
+      date_of_birth: "1988-10-24"
+    rick:
+      first_name: Rick
+      last_name: Banas
+      date_of_birth: "1979-08-18"
+    dominique:
+      first_name: Dominique
+      last_name: Ricardo
+      date_of_birth: "1978-01-12"
+    linda:
+      first_name: Linda
+      last_name: Cooper
+      date_of_birth: "1999-01-01"

@@ -26,6 +26,8 @@ class Cbv::GenericLinksController < Cbv::BaseController
   end
 
   def redirect_if_generic_links_disabled
+    return if internal_environment?
+
     agency = agency_config[params[:client_agency_id]]
     if agency&.generic_links_disabled
       redirect_to root_url
