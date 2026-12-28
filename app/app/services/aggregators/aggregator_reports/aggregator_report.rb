@@ -124,7 +124,7 @@ module Aggregators::AggregatorReports
         {
           applicant_full_name: summary[:identity]&.full_name,
           applicant_ssn: summary[:identity]&.ssn,
-          applicant_extra_comments: payroll_account&.additional_information,
+          applicant_extra_comments: payroll_account&.note_for_employment(summary[:employment_id_filter]),
           employer_name: summary[:employment]&.employer_name,
           employer_phone: summary[:employment]&.employer_phone_number,
           employer_address: summary[:employment]&.employer_address,

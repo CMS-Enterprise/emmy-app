@@ -422,6 +422,31 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       expect(payroll_account.reload.draft).to be(true)
     end
 
+    it "updates the account comment and creates a payroll account note" do
+      expect do
+        patch :update, params: {
+          user: { account_id: account_id },
+          payroll_account: { additional_information: comment, current_employment_id: "emp_123" }
+        }
+      end.to change { payroll_account.reload.additional_information }.to(comment)
+        .and change { payroll_account.payroll_account_notes.count }.by(1)
+
+      note = payroll_account.payroll_account_notes.last
+      expect(note.notes).to eq(comment)
+      expect(note.employment_id).to eq("emp_123")
+    end
+
+    it "updates an existing payroll account note" do
+      payroll_account.payroll_account_notes.create!(notes: "Old note", employment_id: "emp_123")
+
+      expect do
+        patch :update, params: {
+          user: { account_id: account_id },
+          payroll_account: { additional_information: comment, current_employment_id: "emp_123" }
+        }
+      end.to change { payroll_account.payroll_account_notes.find_by(employment_id: "emp_123").notes }.from("Old note").to(comment)
+    end
+
     it "updates the account comment" do
       expect do
         patch :update, params: {

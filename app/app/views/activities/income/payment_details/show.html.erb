@@ -100,6 +100,7 @@
   <%= form_with(model: @payroll_account, scope: :payroll_account, url: @payment_details_path, method: :patch, class: "usa-form usa-form--large") do |form| %>
     <%= hidden_field_tag "user[account_id]", params[:user][:account_id] %>
     <%= hidden_field_tag :next_employment_id, @next_employment_id if @next_employment_id.present? %>
+    <%= form.hidden_field :current_employment_id, value: params[:current_employment_id] %>
 
     <% if @flow.employment_focused? %>
       <p id="employment-additional-information-hint">
@@ -110,7 +111,7 @@
       <% additional_information_label = t(".additional_information_label", agency_name: agency_translation("shared.agency_full_name")) %>
       <%= form.label :additional_information, additional_information_label, class: "usa-label" %>
     <% end %>
-    <%= form.text_area :additional_information, class: "usa-textarea", rows: 5,
+    <%= form.text_area :additional_information, value: @account_comment, class: "usa-textarea", rows: 5,
         aria: { describedby: @flow.employment_focused? ? "employment-additional-information-hint" : nil } %>
     <%= form.submit t(".continue"),
           class: class_names("usa-button usa-button--primary", "margin-bottom-0" => show_common_questions) %>

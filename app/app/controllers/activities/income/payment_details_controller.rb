@@ -50,12 +50,25 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
                                  [ all_account_reports.first ].compact
                                end
 
+    if params[:current_employment_id].present?
+      @payroll_account_reports = @payroll_account_reports.select { |r| r.employment_id_filter == params[:current_employment_id] }
+    elsif @payroll_account_reports.length > 1 && !request.format.html?
+      return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: @payroll_account_reports.first.employment_id_filter)
+    end
+
     if @payroll_account_reports.empty?
       Rails.logger.error("No account reports found for payroll account #{@payroll_account.id} flow: #{@flow.id}")
       return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
     end
 
-    @account_comment = @payroll_account.additional_information
+    @account_comment = if params[:current_employment_id].present?
+                         @payroll_account.payroll_account_notes.find_by(employment_id: params[:current_employment_id])&.notes
+                       else
+                         @payroll_account.additional_information
+                       end
+    # Ensure it's not nil for the view, but we don't want to fallback to additional_information here
+    # if it's a specific employment.
+    @account_comment ||= "" if params[:current_employment_id].present?
     @payment_details_path = flow_navigator.income_sync_path(:payment_details)
   end
 
@@ -67,7 +80,14 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
     end
 
-    @payment_details_saved = @payroll_account.update(payroll_account_params)
+    @payment_details_saved = @payroll_account.update(payroll_account_params.except(:additional_information))
+
+    if @payment_details_saved
+      employment_id = params[:current_employment_id].presence || params[:payroll_account][:current_employment_id].presence
+      notes = @payroll_account.payroll_account_notes.find_or_initialize_by(employment_id: employment_id)
+      notes.update(notes: payroll_account_params[:additional_information])
+      @payroll_account.update(additional_information: @payroll_account.payroll_account_notes.pluck(:notes).compact.join("\n\n"))
+    end
 
     if params[:next_employment_id].present?
       redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: params[:next_employment_id])
@@ -168,6 +188,6 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
   end
 
   def payroll_account_params
-    params.require(:payroll_account).permit(:additional_information)
+    params.require(:payroll_account).permit(:additional_information, :current_employment_id)
   end
 end

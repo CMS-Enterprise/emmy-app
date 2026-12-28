@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_194349) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -346,6 +346,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.index ["education_activity_id"], name: "index_nsc_enrollment_terms_on_education_activity_id"
   end
 
+  create_table "payroll_account_notes", force: :cascade do |t|
+    t.bigint "payroll_account_id", null: false
+    t.string "employment_id"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["payroll_account_id"], name: "index_payroll_account_notes_on_payroll_account_id"
+  end
+
   create_table "payroll_accounts", force: :cascade do |t|
     t.string "additional_information"
     t.string "aggregator_account_id"
@@ -566,6 +575,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
   add_foreign_key "household_members", "households"
   add_foreign_key "job_training_activities", "activity_flows"
   add_foreign_key "job_training_activity_months", "job_training_activities"
+  add_foreign_key "payroll_account_notes", "payroll_accounts"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

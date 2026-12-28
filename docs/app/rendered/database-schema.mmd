@@ -32,6 +32,7 @@ erDiagram
 		datetime payroll_consented_at
 		datetime redacted_at
 		integer renewal_required_months
+		integer replaced_flow_id
 		integer reporting_window_months
 		string reporting_window_type
 		datetime transmitted_at
@@ -167,6 +168,7 @@ erDiagram
 		boolean draft
 		string employer_name
 		boolean is_self_employed
+		jsonb pending_month_edit
 		datetime redacted_at
 		date selected_months
 		string state
@@ -338,6 +340,7 @@ erDiagram
 		boolean draft
 		integer hours
 		string organization_name
+		jsonb pending_month_edit
 		datetime redacted_at
 		date selected_months
 		string state
@@ -369,6 +372,7 @@ erDiagram
 		boolean draft
 		string organization_address
 		string organization_name
+		jsonb pending_month_edit
 		string program_name
 		datetime redacted_at
 		date selected_months
