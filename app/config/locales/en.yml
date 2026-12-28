@@ -1758,6 +1758,7 @@ en:
       generic_income: Generic
       income: Tokenized
       unpaid_work: Emmy Unpaid Work
+    nsc_scenarios_description: These test cases are provided by NSC. Based on the name and date of birth of these test users, NSC will return the test case data to Emmy.
     open: Open in new tab
     overrides_hint: Optional. Expand a section to adjust its settings.
     persona_groups:
