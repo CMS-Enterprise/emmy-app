@@ -2,7 +2,7 @@
 class DevelopmentOverrides
   include ActiveModel::Model
 
-  FIELDS = %w[reporting_window reporting_window_months reporting_window_start renewal_required_months session_timeout_minutes].freeze
+  FIELDS = %w[reporting_window reporting_window_months reporting_window_start renewal_required_months session_timeout_minutes expire_immediately].freeze
   attr_accessor(*FIELDS)
 
   validates :reporting_window, inclusion: { in: %w[application renewal] }, allow_nil: true
@@ -10,6 +10,7 @@ class DevelopmentOverrides
     numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 12 }, allow_nil: true
   validates :session_timeout_minutes,
     numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 120 }, allow_nil: true
+  validates :expire_immediately, inclusion: { in: [ true, false, "true", "false" ] }, allow_nil: true
   validate :valid_start_date
   validate :required_months_fit_window
 
@@ -19,6 +20,10 @@ class DevelopmentOverrides
 
   def to_h
     FIELDS.index_with { |field| public_send(field) }.compact_blank
+  end
+
+  def expire_immediately?
+    [ true, "true" ].include?(expire_immediately)
   end
 
   def activity_attributes(invitation)

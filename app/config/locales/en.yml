@@ -1731,6 +1731,7 @@ en:
       curl_tokenized_only: Choose a tokenized invitation to view a cURL command.
       failed: Unable to generate a link or cURL command. Please try again.
       invalid_selection: Choose a valid agency, invitation type, and persona.
+    expire_immediately: Expire invitation immediately
     generate: Generate link
     generated_link: Generated link
     generic_note: Generic links do not contain persona data or support overrides. Choose a tokenized invitation to use these settings.

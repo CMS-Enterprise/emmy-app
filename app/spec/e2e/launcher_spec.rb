@@ -123,6 +123,38 @@ RSpec.describe "Launcher", :js, type: :feature do
     end
   end
 
+  it "opens an immediately expired CE link and restores normal expiration when unchecked" do
+    choose "Emmy Community Engagement", allow_label_click: true
+    click_button "Session Settings"
+    expect(page).to have_unchecked_field("Expire invitation immediately", visible: :all)
+    check "Expire invitation immediately", allow_label_click: true
+    click_button "Generate link"
+    launched_window = window_opened_by { click_link "Open in new tab" }
+
+    within_window launched_window do
+      verify_page(page, title: I18n.t("activities.expired_invitations.show.title"))
+    end
+
+    uncheck "Expire invitation immediately", allow_label_click: true
+    expect(page).to have_no_field("Generated link")
+    click_button "Generate link"
+    expect(page).to have_field("Generated link", with: %r{/activities/start/})
+    expect(ActivityFlowInvitation.last).not_to be_expired
+  end
+
+  it "opens an immediately expired income link" do
+    choose "Tokenized", allow_label_click: true
+    click_button "Session Settings"
+    check "Expire invitation immediately", allow_label_click: true
+    click_button "Generate link"
+    launched_window = window_opened_by { click_link "Open in new tab" }
+
+    within_window launched_window do
+      verify_page(page, title: I18n.t("cbv.expired_invitations.show.title"))
+      expect(page).to have_current_path(cbv_flow_expired_invitation_path(client_agency_id: "sandbox", locale: :en))
+    end
+  end
+
   it "keeps one persona selected across the two accordions" do
     choose "Emmy Community Engagement", allow_label_click: true
     expect(page).to have_checked_field("Sample Testuser", visible: :all)

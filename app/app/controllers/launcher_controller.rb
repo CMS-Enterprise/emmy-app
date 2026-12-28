@@ -33,7 +33,7 @@ class LauncherController < ApplicationController
       payload = preset.slice("verification_range", "unpaid_work_only").merge(
         "language" => "en",
         "agency_partner_metadata" => metadata.slice(*preset.fetch("metadata_fields")),
-        "development_overrides" => params.fetch(:overrides, ActionController::Parameters.new).permit(:session_timeout_minutes).to_h.compact_blank
+        "development_overrides" => params.fetch(:overrides, ActionController::Parameters.new).permit(:session_timeout_minutes, :expire_immediately).to_h.compact_blank
       )
       if preset.key?("verification_range")
         payload["verification_range"] = params[:verification_range].presence || preset.fetch("verification_range")

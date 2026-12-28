@@ -372,6 +372,37 @@ RSpec.describe LauncherController, type: :controller do
       end
     end
 
+    context "immediate expiration" do
+      let(:launch_params) { super().merge(overrides: { expire_immediately: "true" }) }
+
+      it "creates expired employment and income invitations through the v2 API" do
+        launch
+        expect(response).to have_http_status(:ok)
+        expect(invitation).to be_expired
+        expect(CbvFlowInvitation.last).to be_expired
+      end
+
+      context "income" do
+        let(:launch_params) { super().merge(invitation_type: "income") }
+
+        it "creates an expired invitation through the v1 API" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(CbvFlowInvitation.last).to be_expired
+        end
+      end
+
+      context "cURL preview" do
+        let(:launch_params) { super().merge(output: "curl") }
+
+        it "includes the expiration override" do
+          launch
+          arguments = Shellwords.split(response.parsed_body.fetch("curl"))
+          expect(JSON.parse(arguments.last).fetch("development_overrides")).to eq("expire_immediately" => "true")
+        end
+      end
+    end
+
     context "invalid API reporting window" do
       let(:launch_params) { super().merge(verification_range: "last_6_complete_months") }
 

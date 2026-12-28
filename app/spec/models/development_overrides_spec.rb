@@ -19,6 +19,20 @@ RSpec.describe DevelopmentOverrides do
     end
   end
 
+  describe "invitation expiration outside internal environments" do
+    before { allow(Rails.application.config).to receive(:is_internal_environment).and_return(false) }
+
+    it "ignores stored expiration overrides on activity invitations" do
+      invitation = create(:activity_flow_invitation, development_overrides: { expire_immediately: true })
+      expect(invitation.reload).not_to be_expired
+    end
+
+    it "ignores stored expiration overrides on income invitations" do
+      invitation = create(:cbv_flow_invitation, development_overrides: { expire_immediately: true })
+      expect(invitation.reload).not_to be_expired
+    end
+  end
+
   describe "flow creation" do
     subject(:flow) { ActivityFlow.create_from_invitation(invitation, "device") }
 

@@ -119,6 +119,10 @@
           <% accordion.with_body do %>
             <%= label_tag :session_timeout_minutes, t("launcher.session_timeout_minutes"), class: "usa-label margin-top-0" %>
             <%= number_field_tag "overrides[session_timeout_minutes]", nil, id: :session_timeout_minutes, autocomplete: "off", min: 1, max: 120, class: "usa-input usa-input--small" %>
+            <div class="usa-checkbox margin-top-2">
+              <%= check_box_tag "overrides[expire_immediately]", "true", false, id: :expire_immediately, class: "usa-checkbox__input" %>
+              <%= label_tag :expire_immediately, t("launcher.expire_immediately"), class: "usa-checkbox__label" %>
+            </div>
           <% end %>
         <% end %>
         <div data-launcher-target="activityOverrides">

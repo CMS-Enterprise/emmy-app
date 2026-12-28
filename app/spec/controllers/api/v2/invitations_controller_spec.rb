@@ -97,6 +97,65 @@ RSpec.describe Api::V2::InvitationsController do
       end
     end
 
+    context "immediate expiration override" do
+      subject(:create_invitation) { post :create, params: valid_params, as: :json }
+
+      let(:valid_params) { super().merge(development_overrides: { expire_immediately: expire_immediately }) }
+      let(:expire_immediately) { true }
+
+      it "expires both invitations immediately" do
+        create_invitation
+        expect(response).to have_http_status(:created)
+        expect(ActivityFlowInvitation.last).to be_expired
+        expect(CbvFlowInvitation.last).to be_expired
+      end
+
+      context "when false" do
+        let(:expire_immediately) { false }
+
+        it "keeps the normal expiration" do
+          create_invitation
+          expect(response).to have_http_status(:created)
+          expect(ActivityFlowInvitation.last).not_to be_expired
+          expect(CbvFlowInvitation.last).not_to be_expired
+        end
+      end
+
+      context "when the string false" do
+        let(:expire_immediately) { "false" }
+
+        it "keeps the normal expiration" do
+          create_invitation
+          expect(response).to have_http_status(:created)
+          expect(ActivityFlowInvitation.last).not_to be_expired
+          expect(CbvFlowInvitation.last).not_to be_expired
+        end
+      end
+
+      context "with an invalid value" do
+        let(:expire_immediately) { "soon" }
+
+        it "rejects the override before creating records" do
+          expect { create_invitation }.not_to change { [ CbvFlowInvitation.count, ActivityFlowInvitation.count ] }
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body.fetch("errors")).to include(a_hash_including("field" => "development_overrides.expire_immediately"))
+        end
+      end
+
+      context "outside internal environments" do
+        before { allow(Rails.application.config).to receive(:is_internal_environment).and_return(false) }
+
+        it "ignores the override and keeps the normal expiration" do
+          create_invitation
+          expect(response).to have_http_status(:created)
+          expect(ActivityFlowInvitation.last).not_to be_expired
+          expect(CbvFlowInvitation.last).not_to be_expired
+          expect(ActivityFlowInvitation.last.development_overrides).to eq({})
+          expect(CbvFlowInvitation.last.development_overrides).to eq({})
+        end
+      end
+    end
+
     context "when inviting a user in LA LDH" do
       let(:client_agency_id) { "la_ldh".to_sym }
       let(:valid_params) do
