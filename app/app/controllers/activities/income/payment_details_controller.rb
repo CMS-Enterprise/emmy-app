@@ -32,7 +32,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       @current_job_index = selected_employments.pluck(:employment_id).index(params[:current_employment_id])&.+(1)
       @next_employment_id = selected_employments.where("employment_id > ?", params[:current_employment_id]).pluck(:employment_id).first
       selected_employments = selected_employments.where(employment_id: params[:current_employment_id])
-    elsif @total_jobs_count.positive?
+    elsif @total_jobs_count > 1
       first_employment_id = selected_employments.pluck(:employment_id).first
       return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: first_employment_id)
     end
