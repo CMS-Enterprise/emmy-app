@@ -1,9 +1,5 @@
 @use "uswds" as *;
 
-#main-content > .usa-section:has(.launcher-page) {
-  padding-top: units(2);
-}
-
 .launcher-page {
   // Keep tooltip measurements within the viewport on mobile.
   overflow-x: clip;
