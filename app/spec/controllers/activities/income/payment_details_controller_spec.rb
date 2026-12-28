@@ -205,7 +205,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(response).to redirect_to(activities_flow_income_payment_details_path(current_employment_id: emp_id_1, user: { account_id: account_id }))
         end
 
-        it "shows only the current employment and a link to the next one when current_employment_id is provided" do
+        it "shows only the current employment and a form that redirects to the next one when current_employment_id is provided" do
           get :show, params: { user: { account_id: account_id }, current_employment_id: emp_id_1 }
 
           expect(assigns(:payroll_account_reports).length).to eq(1)
@@ -214,15 +214,9 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           page = Capybara.string(response.body)
           expect(page).to have_text("Job 1 of 2")
 
-          # The view uses link_to which generates an <a> tag. have_link should work,
-          # but let's check for the exact href which has nested params.
-          # In the test, we expect current_employment_id to be part of the user hash or separate param
-          # The controller uses params[:current_employment_id] directly.
-          # The link_to in view: activities_flow_income_payment_details_path({current_employment_id: @next_employment_id, user: {account_id: params[:user][:account_id]}})
-          # This results in ?current_employment_id=...&user[account_id]=...
-          expected_href = activities_flow_income_payment_details_path(current_employment_id: emp_id_2, user: { account_id: account_id })
-          expect(page).to have_link(I18n.t("activities.income.payment_details.show.continue"), href: expected_href)
-          expect(page).to have_no_field("payroll_account_additional_information")
+          expect(page).to have_field("payroll_account_additional_information")
+          expect(page).to have_button(I18n.t("activities.income.payment_details.show.continue"))
+          expect(page).to have_selector("input[type=hidden][name=next_employment_id][value='#{emp_id_2}']", visible: false)
         end
 
         it "shows the second job index when on the second employment" do
@@ -411,6 +405,19 @@ RSpec.describe Activities::Income::PaymentDetailsController do
     before do
       session[:flow_id] = flow.id
       session[:flow_type] = :activity
+    end
+
+    it "updates the account comment and redirects to next employment if provided" do
+      next_emp_id = "next-emp-id"
+      expect do
+        patch :update, params: {
+          user: { account_id: account_id },
+          payroll_account: { additional_information: comment },
+          next_employment_id: next_emp_id
+        }
+      end.to change { payroll_account.reload.additional_information }.to(comment)
+
+      expect(response).to redirect_to(activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: next_emp_id))
     end
 
     it "updates the account comment" do

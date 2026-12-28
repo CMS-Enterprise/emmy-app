@@ -70,7 +70,11 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
     @payment_details_saved = @payroll_account.update(payroll_account_params)
     publish_activity(@payroll_account, activity_type: :employment)
 
-    redirect_to next_path
+    if params[:next_employment_id].present?
+      redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: params[:next_employment_id])
+    else
+      redirect_to next_path
+    end
   end
 
   private
