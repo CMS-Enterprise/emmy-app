@@ -247,6 +247,14 @@ RSpec.describe ActivityFlow, type: :model do
       it "returns no months-required text" do
         expect(flow.months_required_display).to be_nil
       end
+
+      context "with a custom multi-month reporting window" do
+        let(:flow) { build_stubbed(:activity_flow, activity_flow_invitation: invitation, reporting_window_months: 6, renewal_required_months: 4) }
+
+        it "shows the custom number of required months" do
+          expect(flow.months_required_display).to eq("any 4 months in the reporting period")
+        end
+      end
     end
   end
 

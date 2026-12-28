@@ -15,6 +15,8 @@ export default class extends Controller {
     "genericNote",
     "overrideFields",
     "activityOverrides",
+    "reportingWindow",
+    "customReportingFields",
     "submit",
     "curlButton",
     "error",
@@ -82,7 +84,16 @@ export default class extends Controller {
     this.activityOverridesTarget.querySelectorAll("input").forEach((input) => {
       input.disabled = !activity
     })
+    this.selectReportingWindow()
     this.resetIndexingFields()
+  }
+
+  selectReportingWindow() {
+    const custom =
+      !this.activityOverridesTarget.hidden &&
+      this.reportingWindowTargets.some((input) => input.checked && input.value === "custom")
+    this.customReportingFieldsTarget.hidden = !custom
+    this.customReportingFieldsTarget.disabled = !custom
   }
 
   resetIndexingFields() {

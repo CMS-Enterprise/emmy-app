@@ -123,6 +123,47 @@ RSpec.describe "Launcher", :js, type: :feature do
     end
   end
 
+  it "applies custom reporting values only while Custom is selected" do
+    choose "Emmy Community Engagement", allow_label_click: true
+    click_button "Reporting Window"
+    expect(page).to have_no_field("Reporting window (months)")
+    choose "Custom", allow_label_click: true
+    expect(page).to have_field("Reporting window (months)", with: "1")
+    expect(page).to have_field("Required months", with: "1")
+    expect(page).to have_field("Reporting window start date", with: Date.current.iso8601)
+    fill_in "Reporting window (months)", with: "6"
+    fill_in "Required months", with: "4"
+    fill_in "Reporting window start date", with: Date.new(2026, 5, 15)
+    click_button "View as cURL command"
+    expect(page).to have_field("cURL command", with: /"reporting_window_months": "6"/)
+    expect(find_field("cURL command").value).to include('"renewal_required_months": "4"', '"reporting_window_start": "2026-05-15"')
+    verify_page(page, title: I18n.t("launcher.title"))
+    click_button "Generate link"
+    launched_window = window_opened_by { click_link "Open in new tab" }
+
+    within_window launched_window do
+      verify_page(page, title: I18n.t("activities.entries.show.title", benefit: "Medicaid"))
+      expect(ActivityFlow.last).to have_attributes(reporting_window_months: 6, required_month_count: 4)
+      expect(ActivityFlow.last.reporting_window_range).to eq(Date.new(2026, 5, 1)..Date.new(2026, 10, 31))
+    end
+
+    choose "Last 12 complete months", allow_label_click: true
+    expect(page).to have_no_field("Generated link")
+    expect(page).to have_field("Reporting window (months)", disabled: true, visible: :all)
+    click_button "View as cURL command"
+    expect(page).to have_field("cURL command", with: /"verification_range": "last_12_complete_months"/)
+    expect(find_field("cURL command").value).not_to include("reporting_window_months", "renewal_required_months", "reporting_window_start")
+
+    choose "Custom", allow_label_click: true
+    expect(page).to have_no_field("cURL command")
+    expect(page).to have_field("Reporting window (months)", with: "6")
+    choose "Tokenized", allow_label_click: true
+    expect(page).to have_no_button("Reporting Window")
+    click_button "Generate link"
+    expect(page).to have_field("Generated link", with: %r{/start/})
+    expect(CbvFlowInvitation.last.development_overrides).to eq({})
+  end
+
   it "opens an immediately expired CE link and restores normal expiration when unchecked" do
     choose "Emmy Community Engagement", allow_label_click: true
     click_button "Session Settings"

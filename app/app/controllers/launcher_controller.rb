@@ -33,9 +33,9 @@ class LauncherController < ApplicationController
       payload = preset.slice("verification_range", "unpaid_work_only").merge(
         "language" => "en",
         "agency_partner_metadata" => metadata.slice(*preset.fetch("metadata_fields")),
-        "development_overrides" => params.fetch(:overrides, ActionController::Parameters.new).permit(:session_timeout_minutes, :expire_immediately).to_h.compact_blank
+        "development_overrides" => launcher_overrides(preset)
       )
-      if preset.key?("verification_range")
+      if preset.key?("verification_range") && params[:verification_range] != "custom"
         payload["verification_range"] = params[:verification_range].presence || preset.fetch("verification_range")
       end
       if params[:output] == "curl"
@@ -58,6 +58,14 @@ class LauncherController < ApplicationController
   end
 
   private
+
+  def launcher_overrides(preset)
+    fields = %i[session_timeout_minutes expire_immediately]
+    if preset.key?("verification_range") && params[:verification_range] == "custom"
+      fields += %i[reporting_window_months renewal_required_months reporting_window_start]
+    end
+    params.fetch(:overrides, ActionController::Parameters.new).permit(*fields).to_h.compact_blank
+  end
 
   def require_internal_environment
     head :not_found unless internal_environment?

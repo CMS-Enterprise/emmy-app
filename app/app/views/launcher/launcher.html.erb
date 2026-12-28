@@ -131,7 +131,7 @@
               <div class="launcher__options">
                 <% Flow::VALID_VERIFICATION_RANGES.each do |range| %>
                   <div class="usa-radio">
-                    <%= radio_button_tag :verification_range, range, range == "last_complete_month", class: "usa-radio__input usa-radio__input--tile" %>
+                    <%= radio_button_tag :verification_range, range, range == "last_complete_month", class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "reportingWindow", action: "change->launcher#selectReportingWindow" } %>
                     <%= label_tag "verification_range_#{range}", class: "usa-radio__label" do %>
                       <span class="text-bold">
                         <%= t("launcher.verification_ranges.#{range}") %>
@@ -139,6 +139,30 @@
                     <% end %>
                   </div>
                 <% end %>
+              </div>
+              <div class="usa-radio margin-top-2">
+                <%= radio_button_tag :verification_range, "custom", false, class: "usa-radio__input usa-radio__input--tile", data: { launcher_target: "reportingWindow", action: "change->launcher#selectReportingWindow" }, aria: { controls: "custom-reporting-fields" } %>
+                <%= label_tag :verification_range_custom, class: "usa-radio__label", id: "custom-reporting-label" do %>
+                  <span class="text-bold">
+                    <%= t("launcher.custom_reporting_window.title") %>
+                  </span>
+                <% end %>
+                <fieldset id="custom-reporting-fields" class="usa-fieldset margin-left-4 margin-top-2" aria-labelledby="custom-reporting-label" data-launcher-target="customReportingFields" disabled hidden>
+                  <div class="grid-row grid-gap-2">
+                    <div class="grid-col-12 tablet:grid-col-4">
+                      <%= label_tag :reporting_window_months, t("launcher.custom_reporting_window.months"), class: "usa-label margin-top-0" %>
+                      <%= number_field_tag "overrides[reporting_window_months]", ActivityFlow::DEFAULT_APPLICATION_REPORTING_WINDOW_MONTHS, id: :reporting_window_months, autocomplete: "off", min: 1, max: 12, required: true, class: "usa-input usa-input--small" %>
+                    </div>
+                    <div class="grid-col-12 tablet:grid-col-4 margin-top-2 tablet:margin-top-0">
+                      <%= label_tag :renewal_required_months, t("launcher.custom_reporting_window.required_months"), class: "usa-label margin-top-0" %>
+                      <%= number_field_tag "overrides[renewal_required_months]", ActivityFlow::DEFAULT_APPLICATION_REQUIRED_MONTHS, id: :renewal_required_months, autocomplete: "off", min: 1, max: 12, required: true, class: "usa-input usa-input--small" %>
+                    </div>
+                    <div class="grid-col-12 tablet:grid-col-4 margin-top-2 tablet:margin-top-0">
+                      <%= label_tag :reporting_window_start, t("launcher.custom_reporting_window.start_date"), class: "usa-label margin-top-0" %>
+                      <%= date_field_tag "overrides[reporting_window_start]", Date.current, id: :reporting_window_start, autocomplete: "off", required: true, class: "usa-input" %>
+                    </div>
+                  </div>
+                </fieldset>
               </div>
             <% end %>
           <% end %>

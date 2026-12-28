@@ -104,7 +104,7 @@ class ActivityFlow < Flow
 
   def months_required_display
     verification_range = activity_flow_invitation&.verification_range
-    return if verification_range == "last_complete_month"
+    return if verification_range == "last_complete_month" && reporting_window_months == 1
 
     I18n.t("activities.hub.months_required_any", count: required_month_count)
   end

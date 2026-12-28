@@ -28,7 +28,7 @@ RSpec.describe LauncherController, type: :controller do
       expect(page).to have_button("Reporting Window")
       expect(page).to have_field("Last complete month", type: "radio")
       expect(page).to have_field("Last 12 complete months", type: "radio")
-      expect(page).to have_no_field("Reporting window (months)")
+      expect(page).to have_field("Custom", type: "radio")
       expect(page).to have_no_field("Reporting context")
       expect(page).not_to have_link("Advanced launcher")
     end
@@ -355,6 +355,78 @@ RSpec.describe LauncherController, type: :controller do
         expect(invitation.verification_range).to eq("last_12_complete_months")
         expect(invitation.development_overrides).to eq({})
         expect(ActivityFlow.create_from_invitation(invitation, "device").reporting_window_months).to eq(12)
+      end
+    end
+
+    context "custom reporting window" do
+      let(:launch_params) { super().merge(verification_range: "custom", overrides: custom_overrides) }
+      let(:custom_overrides) do
+        { reporting_window_months: "6", renewal_required_months: "4", reporting_window_start: "2026-05-15", session_timeout_minutes: "5" }
+      end
+
+      it "creates a flow using the custom window, required months, and start month" do
+        launch
+        expect(response).to have_http_status(:ok)
+        expect(invitation.development_overrides).to eq(custom_overrides.stringify_keys)
+        flow = ActivityFlow.create_from_invitation(invitation, "device")
+        expect(flow).to have_attributes(reporting_window_months: 6, required_month_count: 4)
+        expect(flow.reporting_window_range).to eq(Date.new(2026, 5, 1)..Date.new(2026, 10, 31))
+      end
+
+      context "cURL preview" do
+        let(:launch_params) { super().merge(output: "curl") }
+
+        it "uses a valid API range and includes all custom overrides" do
+          launch
+          arguments = Shellwords.split(response.parsed_body.fetch("curl"))
+          expect(JSON.parse(arguments.last)).to include(
+            "verification_range" => "last_complete_month",
+            "development_overrides" => custom_overrides.stringify_keys
+          )
+        end
+      end
+
+      context "when a preset is selected instead" do
+        let(:launch_params) { super().merge(verification_range: "last_12_complete_months") }
+
+        it "ignores custom reporting fields and uses the preset" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(invitation.development_overrides).to eq("session_timeout_minutes" => "5")
+          flow = ActivityFlow.create_from_invitation(invitation, "device")
+          expect(flow).to have_attributes(reporting_window_months: 12, required_month_count: 1)
+          expect(flow.created_at).to be_within(5.seconds).of(Time.current)
+        end
+      end
+
+      context "income invitations" do
+        let(:launch_params) { super().merge(invitation_type: "income") }
+
+        it "ignores custom reporting fields unsupported by income" do
+          launch
+          expect(response).to have_http_status(:ok)
+          expect(CbvFlowInvitation.last.development_overrides).to eq("session_timeout_minutes" => "5")
+        end
+      end
+
+      context "with more required months than window months" do
+        let(:custom_overrides) { super().merge(renewal_required_months: "7") }
+
+        it "returns the API validation error without creating invitations" do
+          expect { launch }.not_to change(CbvFlowInvitation, :count)
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body.fetch("errors")).to include(a_hash_including("field" => "development_overrides.renewal_required_months"))
+        end
+      end
+
+      context "with an invalid start date" do
+        let(:custom_overrides) { super().merge(reporting_window_start: "2026-02-30") }
+
+        it "returns the API validation error without creating invitations" do
+          expect { launch }.not_to change(CbvFlowInvitation, :count)
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body.fetch("errors")).to include(a_hash_including("field" => "development_overrides.reporting_window_start"))
+        end
       end
     end
 

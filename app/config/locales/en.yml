@@ -1762,6 +1762,11 @@ en:
       copy: Copy cURL command
       hint_html: Set $EMMY_TOKEN to your API key%{tooltip} for the selected agency before running this command.
       view: View as cURL command
+    custom_reporting_window:
+      months: Reporting window (months)
+      required_months: Required months
+      start_date: Reporting window start date
+      title: Custom
     education_scenarios_description: These test cases are managed by Emmy. Synthetic test data is generated without actually calling NSC. Term dates are generated to automatically overlap the reporting range.
     errors:
       curl_tokenized_only: Choose a tokenized invitation to view a cURL command.
