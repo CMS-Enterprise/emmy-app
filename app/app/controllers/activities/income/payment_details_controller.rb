@@ -28,12 +28,13 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
                                    .order(employment_id: :asc)
 
     @total_jobs_count = selected_employments.count
-    if selected_employments.pluck(:employment_id).include?(params[:current_employment_id])
-      @current_job_index = selected_employments.pluck(:employment_id).index(params[:current_employment_id])&.+(1)
-      @next_employment_id = selected_employments.where("employment_id > ?", params[:current_employment_id]).pluck(:employment_id).first
+    selected_employment_ids = selected_employments.pluck(:employment_id)
+    if selected_employment_ids.include?(params[:current_employment_id])
+      @current_job_index = selected_employment_ids.index(params[:current_employment_id])&.+(1)
+      @next_employment_id = selected_employment_ids.select{|id| id.present? && id > params[:current_employment_id]}.first
       selected_employments = selected_employments.where(employment_id: params[:current_employment_id])
     elsif @total_jobs_count > 1
-      first_employment_id = selected_employments.pluck(:employment_id).first
+      first_employment_id = selected_employment_ids.first
       return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: first_employment_id)
     end
     selected_employment_ids = selected_employments.pluck(:employment_id)
