@@ -33,7 +33,7 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
                                    .order(employment_id: :asc)
 
     @total_jobs_count = selected_employments.count
-    if params[:current_employment_id].present?
+    if selected_employments.pluck(:employment_id).include?(params[:current_employment_id])
       @current_job_index = selected_employments.pluck(:employment_id).index(params[:current_employment_id])&.+(1)
       @next_employment_id = selected_employments.where("employment_id > ?", params[:current_employment_id]).pluck(:employment_id).first
       selected_employments = selected_employments.where(employment_id: params[:current_employment_id])
