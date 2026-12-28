@@ -107,10 +107,6 @@ $table-width: 44rem;
   }
 }
 
-.usa-table--subdued-header thead th {
-  background-color: color("gray-cool-10");
-}
-
 .usa-table--stacked {
   // Override a few behaviors for our two-column tables
   &:not(.usa-table--multi-column) {

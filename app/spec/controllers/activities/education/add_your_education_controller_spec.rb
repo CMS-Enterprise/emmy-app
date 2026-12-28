@@ -129,6 +129,51 @@ RSpec.describe Activities::Education::AddYourEducationController, type: :control
         expect(rendered).to have_selector(".usa-alert + form#add_your_education_form")
       end
     end
+
+    context "with common questions" do
+      let(:questions_key) { "activities.education.add_your_education.show.common_questions" }
+      let(:rendered) { Capybara.string(response.body) }
+      let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
+
+      before { get :show }
+
+      it "renders the questions collapsed with tracking attributes" do
+        tracking_button = 'button[aria-expanded="false"][data-controller="common-questions"]' \
+          '[data-action="click->common-questions#view"][data-page="education_screener"]'
+
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(rendered).to have_selector("#{tracking_button}[data-section-identifier='do_i_need_to_report_education']",
+          text: I18n.t("#{questions_key}.do_i_need_to_report_education.title"))
+        expect(rendered).to have_selector("#{tracking_button}[data-section-identifier='what_information_will_i_need']",
+          text: I18n.t("#{questions_key}.what_information_will_i_need.title"))
+        expect(rendered).to have_selector("#{tracking_button}[data-section-identifier='how_will_my_enrollment_count']",
+          text: I18n.t("#{questions_key}.how_will_my_enrollment_count.title"))
+      end
+
+      it "renders the reporting-period answer" do
+        answer = I18n.t("#{questions_key}.do_i_need_to_report_education.body", date_range: activity_flow.reporting_window_display)
+
+        expect(rendered).to have_selector("#education-screener-do-i-need-to-report-education-content", text: answer)
+      end
+
+      it "renders the information answer with its agency-specific list" do
+        answer = I18n.t("#{questions_key}.what_information_will_i_need.body_html", agency_name: agency_name)
+        expected_items = Capybara.string(answer).all("ol li").map(&:text)
+        actual_items = rendered.all("#education-screener-what-information-will-i-need-content ol li").map(&:text)
+
+        expect(actual_items).to eq(expected_items)
+        expect(actual_items.length).to eq(3)
+      end
+
+      it "renders the enrollment answer as a list" do
+        answer = I18n.t("#{questions_key}.how_will_my_enrollment_count.body_html")
+        expected_items = Capybara.string(answer).all("ul li").map(&:text)
+        actual_items = rendered.all("#education-screener-how-will-my-enrollment-count-content ul li").map(&:text)
+
+        expect(actual_items).to eq(expected_items)
+        expect(actual_items.length).to eq(2)
+      end
+    end
   end
 
   describe "#create" do

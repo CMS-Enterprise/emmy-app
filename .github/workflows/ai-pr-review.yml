@@ -1,27 +1,9 @@
 # .github/workflows/ai-pr-review.yml
 #
 # AI-assisted PR review workflow. Runs the pr-review skill on every pull
-# request and posts the result as inline comments.
+# request and posts a comment-only review. Findings are advisory: the workflow
+# does not fail for findings, approve the PR, or request changes.
 #
-# ┌─────────────────────────────────────────────────────────────────────────┐
-# │ 🛑 DISABLED BY DEFAULT                                                  │
-# │                                                                         │
-# │ To enable, change the trigger below from `on: workflow_dispatch:` to    │
-# │ include `pull_request:` events, AND complete the setup steps in         │
-# │ docs/PR_REVIEW_SETUP.md:                                                │
-# │                                                                         │
-# │   1. Add a repository variable:  AI_REVIEW_TOOL = claude|codex|copilot  │
-# │   2. Add the matching API-key secret (see docs/PR_REVIEW_SETUP.md       │
-# │      "GitHub Actions setup" section).                                   │
-# │   3. Confirm the workflow has `pull-requests: write` permission         │
-# │      (set below). On private repos with restrictive default-token       │
-# │      permissions, you may need to relax them in Settings → Actions.     │
-# │                                                                         │
-# │ The dispatcher uses GITHUB_TOKEN (with the permissions set below) to    │
-# │ post inline review comments. No PAT is required for the CI path; a      │
-# │ fine-grained PAT is only needed for local use (`gh auth login`).        │
-# └─────────────────────────────────────────────────────────────────────────┘
-
 name: AI-assisted security & compliance review
 
 on:
@@ -120,11 +102,8 @@ jobs:
           # fetches the merge commit but may not set up a refs/remotes entry.
           git fetch --no-tags --depth=200 origin "${BASE_REF}:refs/remotes/origin/${BASE_REF}" || true
 
-          # Run the dispatcher. --post-comments enables gh-api inline review
-          # comment posting. --gate is left OFF here so that findings appear
-          # as advisory comments rather than failing the build. Uncomment
-          # --gate to convert any non-APPROVE result into a workflow failure.
+          # Group comments in a COMMENT review without approving or requesting
+          # changes. Findings remain advisory, regardless of severity.
           .skills/pr-review/scripts/pr-review-dispatcher.sh \
             --pr "${PR_NUMBER}" \
             --post-comments
-            # --gate

@@ -21,6 +21,8 @@ RSpec.describe "Activity month selection", :js, type: :feature do
     organization_name = "Career Center"
     program_name = "Resume Workshop"
     hours_scope = "activities.work_programs.hours_input"
+    questions = "activities.work_programs.common_questions"
+    agency_name = I18n.t("shared.agency_full_name.sandbox")
     selection_title = I18n.t("activities.work_programs.month_selection.title", organization: program_name)
     first_month = flow.reporting_months.first
     last_month = flow.reporting_months.last
@@ -28,11 +30,16 @@ RSpec.describe "Activity month selection", :js, type: :feature do
 
     within("[data-activity-type='work_programs']") { click_button I18n.t("activities.hub.add") }
     verify_page(page, title: I18n.t("activities.work_programs.new.title"))
+    take_percy_snapshot("Work program - tokenized program details")
+    click_button I18n.t("#{questions}.work_program_contact_information.title")
+    expect(page).to have_text(I18n.t("#{questions}.work_program_contact_information.body", agency_name: agency_name))
     fill_in I18n.t("activities.work_programs.form.organization_name"), with: organization_name
     fill_in I18n.t("activities.work_programs.form.program_name"), with: program_name
     click_button I18n.t("activities.work_programs.form.continue")
     verify_page(page, title: selection_title)
     take_percy_snapshot("Work program - select reporting months")
+    click_button I18n.t("#{questions}.no_work_in_reporting_window.title")
+    expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.other_activities"))
 
     click_button I18n.t("#{selection_scope}.continue")
     expect(page).to have_text(I18n.t("#{selection_scope}.error_body"))
@@ -43,6 +50,8 @@ RSpec.describe "Activity month selection", :js, type: :feature do
 
     verify_hours_page(program_name, first_month, current: 1, total: 2)
     take_percy_snapshot("Work program - selected month hours")
+    click_button I18n.t("activities.common_questions.calculate_hours.title")
+    expect(page).to have_text(I18n.t("#{questions}.calculate_hours.body"))
     enter_hours(hours_scope, "0")
     expect(page).to have_selector(".usa-error-message", text: I18n.t("activities.selected_month_hours.field_error"))
     verify_hours_page(program_name, first_month, current: 1, total: 2)
@@ -70,18 +79,27 @@ RSpec.describe "Activity month selection", :js, type: :feature do
   it "reviews and edits community service hours for the selected month" do # rubocop:disable RSpec/ExampleLength
     organization = "Helping Hands"
     hours_scope = "activities.community_service.hours_input"
+    questions = "activities.community_service.common_questions"
+    agency_name = I18n.t("shared.agency_full_name.sandbox")
     selected_month = flow.reporting_months.second
 
     within("[data-activity-type='community_service']") { click_button I18n.t("activities.hub.add") }
     verify_page(page, title: I18n.t("activities.community_service.new_title"))
+    take_percy_snapshot("Community service - tokenized organization details")
+    click_button I18n.t("#{questions}.coordinator_contact_information.title")
+    expect(page).to have_text(I18n.t("#{questions}.coordinator_contact_information.body", agency_name: agency_name))
     fill_in I18n.t("activities.community_service.organization_name"), with: organization
     click_button I18n.t("activities.community_service.continue")
     verify_page(page, title: I18n.t("activities.community_service.month_selection.title", organization: organization))
     take_percy_snapshot("Community service - select reporting months")
+    click_button I18n.t("#{questions}.no_work_in_reporting_window.title")
+    expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.other_activities"))
     check I18n.l(selected_month, format: :month_year), allow_label_click: true
     click_button I18n.t("#{selection_scope}.continue")
     verify_hours_page(organization, selected_month, current: 1, total: 1)
     take_percy_snapshot("Community service - selected month hours")
+    click_button I18n.t("activities.common_questions.calculate_hours.title")
+    expect(page).to have_text(I18n.t("#{questions}.calculate_hours.body"))
     enter_hours(hours_scope, "15")
 
     verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: organization))

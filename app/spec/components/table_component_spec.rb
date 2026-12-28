@@ -8,7 +8,6 @@ RSpec.describe TableComponent, type: :component do
   subject(:result) do
     table = described_class.new(
       multi_column: multi_column,
-      subdued_header: subdued_header,
       attributes: table_attributes,
       caption: "Test table"
     )
@@ -22,10 +21,8 @@ RSpec.describe TableComponent, type: :component do
 
   let(:table_attributes) { {} }
   let(:multi_column) { false }
-  let(:subdued_header) { false }
   let(:rows) { [] }
   let(:base_class) { "usa-table usa-table--borderless usa-table--stacked" }
-
 
   context "when no rows are provided" do
     it "does not render the table" do
@@ -58,15 +55,6 @@ RSpec.describe TableComponent, type: :component do
 
     it "adds the multi-column class" do
       expect(result.css("table").first["class"]).to include("usa-table--multi-column")
-    end
-  end
-
-  context "when the table uses the subdued_header variant" do
-    let(:rows) { [ "Cell content" ] }
-    let(:subdued_header) { true }
-
-    it "adds the subdued header class" do
-      expect(result.css("table").first["class"]).to include("usa-table--subdued-header")
     end
   end
 

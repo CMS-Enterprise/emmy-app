@@ -27,5 +27,5 @@
         value: decimal_input_value(activity_month.hours),
         label: t("#{t_scope}.selected_month_hours_label"), label_class: "text-bold" %>
 
-  <%= f.submit(submit_label || t("#{t_scope}.continue")) %>
+  <%= f.submit(submit_label || t("#{t_scope}.continue"), class: submit_class) %>
 <% end %>

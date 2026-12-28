@@ -1,0 +1,61 @@
+<%= render CommonQuestionsComponent.new(heading_id: "employment-employer-search-questions-heading") do %>
+  <% if search_results_page %>
+    <% tracking_page = "employment_employer_search_results" %>
+    <%= render AccordionComponent.new(
+          id: "employment-employer-search-payroll-login-information",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "payroll_login_information",
+          data_page: tracking_page
+        ) do |accordion| %>
+      <% accordion.with_title { t(".payroll_login_information.title") } %>
+      <% accordion.with_body do %>
+        <p><%= t(".steps_intro") %></p>
+        <ol class="usa-list">
+          <% t(".payroll_login_information.steps").each do |step| %>
+            <li><strong><%= step.fetch(:label) %></strong> <%= step.fetch(:body) %></li>
+          <% end %>
+        </ol>
+      <% end %>
+    <% end %>
+
+    <%= render AccordionComponent.new(
+          id: "employment-employer-search-payroll-login-issues",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "payroll_login_issues",
+          data_page: tracking_page
+        ) do |accordion| %>
+      <% accordion.with_title { t(".payroll_login_issues.title") } %>
+      <% accordion.with_body do %>
+        <p><%= t(".steps_intro") %></p>
+        <ol class="usa-list">
+          <% t(".payroll_login_issues.steps").each do |step| %>
+            <li><strong><%= step.fetch(:label) %></strong> <%= step.fetch(:body) %></li>
+          <% end %>
+          <li>
+            <strong><%= t(".payroll_login_issues.manual_entry.label") %></strong>
+            <%= t(".payroll_login_issues.manual_entry.body_html",
+                  manual_entry_link: link_to(t(".payroll_login_issues.manual_entry.link"), new_activities_flow_income_employment_path, class: "usa-link"),
+                  agency_name: agency_translation("shared.agency_full_name")) %>
+          </li>
+        </ol>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render AccordionComponent.new(
+          id: "employment-employer-search-payroll-provider",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "payroll_provider",
+          data_page: "employment_employer_search"
+        ) do |accordion| %>
+      <% accordion.with_title { t(".payroll_provider.title") } %>
+      <% accordion.with_body do %>
+        <p><%= t(".payroll_provider.intro") %></p>
+        <ol class="usa-list">
+          <% t(".payroll_provider.steps").each do |step| %>
+            <li><strong><%= step.fetch(:label) %></strong> <%= step.fetch(:body) %></li>
+          <% end %>
+        </ol>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -10,12 +10,12 @@
 #   1. It computes its diff range from a pull-request base ref, not from the
 #      git index. Auto-discovery uses `gh pr view`; manual override via --pr.
 #   2. It parses a JSON intermediate format from the AI's response and uses
-#      the GitHub REST API (via `gh api`) to post one review with multiple
-#      inline comments — proper `code suggestion` blocks that PR authors can
-#      one-click apply.
+#      the GitHub REST API (via `gh api`) to post one COMMENT review containing
+#      inline comments and a summary, without approving or requesting changes.
+#      Suggestions remain one-click applicable.
 #   3. By default the dispatcher exits 0 even when findings exist; PR review
-#      is advisory. The --gate flag flips this to exit 1 on non-APPROVE,
-#      which is the CI-blocking mode.
+#      is advisory. The optional --gate flag exits 1 on non-APPROVE results;
+#      the GitHub Actions workflow does not enable it.
 #
 # Usage:
 #   pr-review-dispatcher.sh                          # auto-discover PR; print only
@@ -59,7 +59,7 @@ SKILL_PATH_CANONICAL=".skills/pr-review/SKILL.md"
 # rewrite. Recognized flags here:
 #
 #   --pr <number>         Explicit PR number (overrides auto-discovery)
-#   --post-comments       Post inline review via gh api
+#   --post-comments       Post a COMMENT review via gh api
 #   --gate                Exit 1 if review_action != APPROVE
 #   --json-only           Print only the JSON block (machine consumption)
 #
@@ -114,7 +114,7 @@ done
 ai_review::discover_pr_context() {
   # Check if the library already resolved an --against ref by peeking at the
   # remaining args.
-  for arg in "${REMAINING_FOR_LIB[@]}"; do
+  for arg in "${REMAINING_FOR_LIB[@]+"${REMAINING_FOR_LIB[@]}"}"; do
     if [[ "${arg}" == "--against" ]] || [[ "${arg}" == --against=* ]]; then
       # --against will be parsed by the library; we don't need to discover
       return 0
@@ -234,10 +234,12 @@ After the JSON block, end your response with EXACTLY ONE of the following
 markers, on its own line, with no surrounding text:
 
   <<<AI_REVIEW_RESULT:APPROVE>>>           (only if zero findings)
-  <<<AI_REVIEW_RESULT:COMMENT>>>           (any findings, advisory)
+  <<<AI_REVIEW_RESULT:COMMENT>>>           (Low findings only)
+  <<<AI_REVIEW_RESULT:REQUEST_CHANGES>>>   (Medium, High, or Critical findings)
 
-Do NOT emit <<<AI_REVIEW_RESULT:REQUEST_CHANGES>>> from the AI side. That
-result is reserved for the dispatcher's --gate mode.
+These markers are internal results displayed in the review body. The dispatcher
+always posts a COMMENT review, never an approval or request for changes.
+The workflow treats all findings as advisory.
 
 The marker must match the "review_action" field in the JSON block. Failure
 to emit a marker, or mismatch between the marker and the JSON, will cause
@@ -308,8 +310,8 @@ _Reviewed by AI, was this helpful? Please react with 👍 or 👎._
 EOF
 }
 
-# Post the review to GitHub. Requires: PR number, repo, gh cli authed,
-# and review JSON on stdin.
+# Post a COMMENT review to GitHub. Requires a PR number, review JSON,
+# and an authenticated gh CLI.
 post_review_to_github() {
   local pr_number="$1"
   local review_json="$2"
@@ -323,9 +325,7 @@ post_review_to_github() {
     exit 1
   fi
 
-  # The dispatcher constructs a GitHub-API payload from the AI's JSON, then
-  # POSTs to /repos/{owner}/{repo}/pulls/{n}/reviews. We use python for JSON
-  # transformation since pure-bash JSON manipulation is brittle.
+  # Use Python to group inline comments and a summary into one COMMENT review.
   if ! command -v python3 &>/dev/null; then
     echo "ERROR: python3 is required to post inline review comments." >&2
     echo "       (Used for transforming AI JSON output → GitHub API payload.)" >&2
@@ -344,11 +344,10 @@ post_review_to_github() {
   export AI_REVIEW_EXISTING_COMMENTS="${existing_comments}"
 
   # Diff positions: fetch the PR's per-file patches so the payload builder can
-  # drop any finding whose line is not part of the diff. GitHub rejects the
-  # ENTIRE review (HTTP 422) if a single inline comment lands on a line outside
-  # the diff, so we filter to commentable positions before posting. NDJSON, one
-  # object per file. A fetch failure degrades to no filtering — the body-only
-  # POST fallback below still protects the run.
+  # move findings outside the diff into the summary. GitHub rejects the entire
+  # review if any inline comment is outside the diff (HTTP 422). NDJSON, one
+  # object per file. A fetch failure degrades to no filtering; a rejected review
+  # falls back to a summary-only review.
   local pr_files
   pr_files="$(gh api --paginate \
     "repos/${repo_slug}/pulls/${pr_number}/files" \
@@ -367,6 +366,7 @@ except Exception as e:
 
 action = data.get("review_action", "COMMENT")
 summary = data.get("summary", "AI-assisted PR review (security + compliance).")
+summary = f"**Internal review result:** {action}\n\n{summary}"
 comments_in = data.get("comments", [])
 
 # ── Idempotency: build the set of lines that already carry a live AI comment ──
@@ -407,7 +407,7 @@ AI_ATTRIBUTION = (
     "_Reviewed by AI, was this helpful? Please react with "
     "\U0001F44D or \U0001F44E._"
 )
-# Append the attribution as the final line of the top-level review body.
+# Append the attribution as the final line of the review summary.
 # Guard against duplication if the AI already included it in the JSON summary.
 if AI_ATTRIBUTION not in summary:
     summary = summary.rstrip() + "\n\n" + AI_ATTRIBUTION
@@ -434,12 +434,12 @@ def render_body(c):
     )
 
 # ── Diff positions: which (path, line, side) are commentable ─────────────────
-# GitHub rejects the ENTIRE review (HTTP 422) if any inline comment lands on a
-# line that is not part of the diff. Parse each file patch into the set of
-# new-file lines (RIGHT: added + context) and old-file lines (LEFT: removed +
-# context); findings outside those sets get moved into the review body instead.
+# GitHub rejects the entire review if any inline comment is outside the diff.
+# Parse each file patch into the set of new-file lines (RIGHT: added + context)
+# and old-file lines (LEFT: removed + context); findings outside those sets get
+# moved into the summary instead.
 # If the files fetch returned nothing, have_diff stays False and filtering is
-# skipped (the body-only POST fallback still protects the run).
+# skipped (a rejected review still falls back to a summary-only review).
 right_lines = {}
 left_lines = {}
 have_diff = False
@@ -513,11 +513,11 @@ if suppressed:
     print(f"[pr-review] Suppressed {suppressed} finding(s) already posted on "
           f"unchanged lines.", file=sys.stderr)
 
-# Findings whose line is not in the diff cannot be inline-anchored (GitHub would
-# 422 the whole review). Surface them in the review body so they are not lost.
+# Findings whose line is not in the diff cannot be inline-anchored.
+# Surface them in the review summary so they are not lost.
 if out_of_diff:
     print(f"[pr-review] {len(out_of_diff)} finding(s) reference lines outside the "
-          f"PR diff; moving them into the review body.", file=sys.stderr)
+          f"PR diff; moving them into the review summary.", file=sys.stderr)
     md = []
     for c in out_of_diff:
         persp = (c.get("perspective") or "security").lower()
@@ -532,16 +532,16 @@ if out_of_diff:
 
 # If there is genuinely nothing new to post — everything already commented on
 # unchanged lines, and nothing was moved to the body — skip the redundant empty
-# COMMENT review. The bash caller treats this sentinel as a clean no-op. APPROVE
-# is left alone: it carries no inline comments and re-approving is harmless.
-if action == "COMMENT" and not comments_out and not out_of_diff:
+# COMMENT review. The bash caller treats this sentinel as a clean no-op. A
+# clean review still posts its summary so authors can see that findings cleared.
+if comments_in and not comments_out and not out_of_diff:
     print("__AI_REVIEW_SKIP_POST__")
     print("[pr-review] All findings already posted on unchanged lines; "
           "nothing new to comment.", file=sys.stderr)
     sys.exit(0)
 
 payload = {
-    "event": action if action in ("APPROVE", "COMMENT", "REQUEST_CHANGES") else "COMMENT",
+    "event": "COMMENT",
     "body": summary,
     "comments": comments_out,
 }
@@ -558,45 +558,38 @@ print(json.dumps(payload))
     exit 1
   fi
 
-  echo "[pr-review] Posting review to ${repo_slug} PR #${pr_number} via gh api..."
-  local resp rc=0
-  resp="$(echo "${api_payload}" | gh api \
-        "repos/${repo_slug}/pulls/${pr_number}/reviews" \
-        --method POST --input - 2>&1)" || rc=$?
-  if (( rc == 0 )); then
-    echo "[pr-review] Review posted."
-    return 0
-  fi
+  echo "[pr-review] Posting COMMENT review to ${repo_slug} PR #${pr_number} via gh api..."
+  python3 -c '
+import json, subprocess, sys
 
-  # Non-zero: GitHub rejected the request. Surface its actual message — a 422
-  # here is almost always an invalid review PAYLOAD (most often an inline comment
-  # on a line not in the diff), NOT an auth problem (that would be 401 / 403).
-  echo "[pr-review] GitHub rejected the review:" >&2
-  printf '%s\n' "${resp}" | sed "s/^/    /" >&2
+data = json.load(sys.stdin)
+repo, pr_number = sys.argv[1:]
+data["commit_id"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
 
-  # Fallback: if the payload carried inline comments, retry body-only so the
-  # summary review still lands instead of failing the build outright.
-  if ! printf '%s' "${api_payload}" | grep -q '"comments": \[\]'; then
-    echo "[pr-review] Retrying as a summary-only review (dropping inline comments)..." >&2
-    local body_only rc2=0 resp2
-    body_only="$(printf '%s' "${api_payload}" | python3 -c 'import json,sys; d=json.load(sys.stdin); d["comments"]=[]; print(json.dumps(d))')" || body_only=""
-    if [[ -n "${body_only}" ]]; then
-      resp2="$(echo "${body_only}" | gh api \
-            "repos/${repo_slug}/pulls/${pr_number}/reviews" \
-            --method POST --input - 2>&1)" || rc2=$?
-      if (( rc2 == 0 )); then
-        echo "[pr-review] Posted a summary-only review (inline comments dropped; findings are in the body)."
-        return 0
-      fi
-      echo "[pr-review] Summary-only retry also failed:" >&2
-      printf '%s\n' "${resp2}" | sed "s/^/    /" >&2
-    fi
-  fi
+def post(payload):
+    return subprocess.run(
+        ["gh", "api", f"repos/{repo}/pulls/{pr_number}/reviews",
+         "--method", "POST", "--input", "-"],
+        input=json.dumps(payload), capture_output=True, text=True,
+    )
 
-  echo "ERROR: could not post the review via 'gh api' (see GitHub's message above)." >&2
-  echo "       HTTP 422 = invalid review payload (commonly a comment line not in the diff)." >&2
-  echo "       HTTP 401 / 403 = auth / permissions (token needs 'pull-requests: write')." >&2
-  exit 1
+result = post(data)
+if result.returncode and data["comments"]:
+    print("WARN: review rejected; retrying with findings in the summary.", file=sys.stderr)
+    print(result.stderr or result.stdout, file=sys.stderr)
+    for comment in data["comments"]:
+        location = "{}:{}".format(comment["path"], comment["line"])
+        data["body"] += "\n\n---\n\n#### " + location + "\n\n" + comment["body"]
+    data["comments"] = []
+    result = post(data)
+
+if result.returncode:
+    print("ERROR: could not post review.", file=sys.stderr)
+    print(result.stderr or result.stdout, file=sys.stderr)
+    sys.exit(1)
+
+print("[pr-review] COMMENT review posted.")
+' "${repo_slug}" "${pr_number}" <<< "${api_payload}"
 }
 
 # ── Custom run loop ────────────────────────────────────────────────────────
@@ -682,7 +675,7 @@ pr_review::run() {
       ;;
   esac
 
-  # Post inline comments if requested.
+  # Post comments as a COMMENT review if requested.
   if (( POST_COMMENTS == 1 )); then
     if [[ -z "${AI_REVIEW_PR_NUMBER:-}" ]]; then
       ai_review::err "--post-comments requires a discoverable PR. Use --pr <number> or ensure 'gh pr view' resolves."
@@ -700,7 +693,7 @@ pr_review::run() {
     post_review_to_github "${AI_REVIEW_PR_NUMBER}" "${json_block}"
   fi
 
-  # --gate mode: exit non-zero on anything other than APPROVE.
+  # Opt-in only; the GitHub Actions workflow leaves findings advisory.
   if (( GATE_MODE == 1 )) && [[ "${result}" != "APPROVE" ]]; then
     ai_review::err "--gate mode: review result is ${result}, exiting non-zero to fail the build."
     exit 1

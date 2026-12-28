@@ -6,6 +6,13 @@ RSpec.describe "help/index", type: :view do
 
   before { render }
 
+  it "links each income verification help label to the corresponding topic" do
+    %w[username password company-id employer provider credentials].each do |topic|
+      label = I18n.t("help.index.#{topic.underscore}")
+      expect(content).to have_link(label, href: help_topic_path(topic: topic, locale: I18n.locale), exact: true)
+    end
+  end
+
   it "separates feedback from help topics with a heading and description" do
     expect(feedback_section).to have_selector("h3", text: I18n.t("help.index.feedback_heading"))
     expect(feedback_section).to have_text(I18n.t("help.index.feedback_description"))

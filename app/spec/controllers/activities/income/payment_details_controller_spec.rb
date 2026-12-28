@@ -11,6 +11,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
 
     let(:account_id) { "03e29160-f7e7-4a28-b2d8-813640e030d3" }
     let(:flow) { create(:activity_flow) }
+    let(:questions_key) { "activities.income.payment_details.common_questions" }
 
     before do
       session[:flow_id] = flow.id
@@ -50,33 +51,29 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.payment_information"))
       end
 
-      it "renders the employment-focused tables before additional comments" do
-        flow.update!(employment_focused: true, reporting_window_months: 3)
-
-        get :show, params: { user: { account_id: account_id } }
-
-        page = Capybara.string(response.body)
-        headings = page.all("h2").map(&:text)
-        expect(headings.first(3)).to eq([ "Employment information", "Monthly details", "Have anything else to share?" ])
-        expect(page).to have_selector("table", count: 2)
-        expect(page).to have_text("Compensation amount")
-        expect(page).to have_text("Hours worked")
-        expect(page).to have_field("payroll_account_additional_information")
-        expect(page).to have_no_text("Community engagement hours")
-      end
-
-      context "for a non-employment-focused CE flow" do
-        before { flow.update!(employment_focused: false) }
-
-        it "omits the Employment-focused comments hint" do
-          get :show, params: { user: { account_id: account_id } }
-
-          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
-        end
-      end
-
       context "for an employment_focused activity" do
         before { flow.update!(employment_focused: true) }
+
+        it "renders the employment-focused tables before additional comments" do
+          flow.update!(reporting_window_months: 3)
+
+          get :show, params: { user: { account_id: account_id } }
+
+          page = Capybara.string(response.body)
+          headings = page.all("h2").map(&:text)
+          expect(headings.first(3)).to eq([ "Employment information", "Monthly details", "Have anything else to share?" ])
+          expect(page).to have_selector("table", count: 2)
+          expect(page).to have_text("Compensation amount")
+
+          monthly_table = page.find(:table, "Monthly details")
+          expected_months = flow.reporting_months.map { |month| I18n.l(month, format: :month_year) }
+          expect(monthly_table.all("tbody th").map(&:text)).to eq(expected_months)
+          expect(monthly_table).to have_text("Hours worked")
+
+          expect(page).to have_field("payroll_account_additional_information")
+          expect(page).to have_no_text("Community engagement hours")
+          expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        end
 
         it "shows the hint above the comments field for Employment-focused flows" do
           get :show, params: { user: { account_id: account_id } }
@@ -106,10 +103,33 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(page).to have_text("Please review your information.")
           expect(page).to have_no_text("This will be included in your community engagement report.")
         end
+
+        context "with a tokenized link" do
+          before do
+            flow.update!(activity_flow_invitation: create(:activity_flow_invitation, employment_focused: true))
+            get :show, params: { user: { account_id: account_id } }
+          end
+
+          it "shows the W-2 definitions and agency guidance" do
+            rendered = Capybara.string(response.body)
+            expect(rendered).to have_selector('button[data-page="employment_payment_details"][data-section-identifier="monthly_details"][aria-expanded="false"]',
+              text: I18n.t("#{questions_key}.monthly_details.title"))
+            expect(rendered).to have_selector("ul li", text: I18n.t("#{questions_key}.monthly_details.gross_income"))
+            expect(rendered).to have_selector("ul li", text: I18n.t("#{questions_key}.monthly_details.number_of_paychecks"))
+            expect(rendered).to have_text(I18n.t("#{questions_key}.incorrect_payroll_information.body",
+              agency_name: I18n.t("shared.agency_full_name.sandbox")))
+          end
+        end
       end
 
       context "for a standard CE activity" do
         before { flow.update!(employment_focused: false) }
+
+        it "omits the Employment-focused comments hint" do
+          get :show, params: { user: { account_id: account_id } }
+
+          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.employment.additional_comments_description", agency_name: I18n.t("shared.agency_full_name.sandbox")))
+        end
 
         it "includes the community engagement report description for a single month" do
           flow.update!(reporting_window_months: 1)
@@ -120,13 +140,14 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           expect(page).to have_text("This will be included in your community engagement report.")
         end
 
-        it "includes the community engagement report description for multiple months" do
+        it "shows the community engagement description without the employment-focused heading for multiple months" do
           flow.update!(reporting_window_months: 3)
           get :show, params: { user: { account_id: account_id } }
 
           page = Capybara.string(response.body)
           expect(page).to have_text("Please review your information.")
           expect(page).to have_text("This will be included in your community engagement report.")
+          expect(page).to have_no_selector("h2", text: "Employment information", exact_text: true)
         end
       end
 
@@ -220,6 +241,48 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.gross_income"))
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.mileage_expenses"))
         expect(response.body).to include(I18n.t("components.report.monthly_summary_table.activity.community_engagement_hours"))
+      end
+
+      context "with a tokenized employment-focused flow" do
+        let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
+        let(:flow) { create(:activity_flow, activity_flow_invitation: invitation, employment_focused: true) }
+
+        it "shows the gig definitions in the monthly details answer" do
+          answer = Capybara.string(response.body).find("#employment-payment-details-monthly-details-content")
+          definitions = "#{questions_key}.monthly_details.gig"
+
+          expect(answer).to have_selector("li", text: I18n.t("#{definitions}.accrued_gross_earnings"))
+          expect(answer).to have_selector("li", text: I18n.t("#{definitions}.mileage_expenses"))
+          expect(answer).to have_selector("em", text: I18n.t("#{definitions}.mileage_rate_note"))
+          expect(answer).to have_selector("li", text: I18n.t("#{definitions}.total_hours_worked"))
+        end
+      end
+    end
+
+    context "with W-2 and gig jobs selected in a tokenized employment-focused flow" do
+      let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
+      let(:flow) { create(:activity_flow, activity_flow_invitation: invitation, employment_focused: true) }
+      let(:payroll_account) { create(:payroll_account, :argyle_bob, flow: flow, with_employment_id: "emp_1") }
+
+      before do
+        create(:activity_flow_employment_summary, activity_flow: flow, payroll_account: payroll_account, employment_id: "emp_2")
+
+        identities = argyle_user_property_for("multi_employment", "identity")
+        identities.fetch("results").first["employment_type"] = "full-time"
+        stub_request(:get, %r{#{Aggregators::Sdk::ArgyleService::IDENTITIES_ENDPOINT}})
+          .to_return(status: 200, body: identities.to_json, headers: { "Content-Type" => "application/json" })
+        argyle_stub_request_paystubs_response("bob")
+        argyle_stub_request_gigs_response("bob")
+        argyle_stub_request_account_response("bob")
+
+        get :show, params: { user: { account_id: payroll_account.aggregator_account_id } }
+      end
+
+      it "shows definitions for both job types in the monthly details answer" do
+        answer = Capybara.string(response.body).find("#employment-payment-details-monthly-details-content")
+
+        expect(answer).to have_selector("li", text: I18n.t("#{questions_key}.monthly_details.gross_income"))
+        expect(answer).to have_selector("li", text: I18n.t("#{questions_key}.monthly_details.gig.mileage_expenses"))
       end
     end
 
