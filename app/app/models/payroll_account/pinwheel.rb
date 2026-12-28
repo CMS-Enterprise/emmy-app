@@ -45,4 +45,17 @@ class PayrollAccount::Pinwheel < PayrollAccount
   def necessary_jobs_succeeded?
     job_succeeded?("paystubs") || (job_succeeded?("employment") && job_succeeded?("identity"))
   end
+
+  def redact!
+    super
+    update_column(:additional_information, Redactable::REDACTION_REPLACEMENTS[:string])
+    payroll_account_notes.find_each(&:redact!)
+    touch(:redacted_at)
+  rescue => ex
+    raise ex unless Rails.env.production?
+
+    NewRelic::Agent.notice_error(ex)
+    Rails.logger.error "Unable to redact PayrollAccount::Pinwheel Account ID #{aggregator_account_id} - #{ex.message}"
+    GenericEventTracker.new.track("DataRedactionFailure", nil, { account_id: aggregator_account_id })
+  end
 end

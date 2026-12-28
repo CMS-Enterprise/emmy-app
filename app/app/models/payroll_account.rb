@@ -75,12 +75,6 @@ class PayrollAccount < ApplicationRecord
     raise NotImplementedError
   end
 
-  # Redact data associated with this PayrollAccount when triggered by the
-  # DataRetentionService.
-  def redact!(*)
-    payroll_account_notes.find_each(&:redact!)
-  end
-
   def additional_information=(value)
     super(ActionController::Base.helpers.sanitize(value))
   end
