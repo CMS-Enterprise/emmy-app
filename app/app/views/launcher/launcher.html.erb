@@ -16,9 +16,8 @@
 
     <section class="launcher__step" aria-labelledby="agency-heading">
       <h2 id="agency-heading" class="margin-bottom-2">
-        <%= t("launcher.steps.agency") %>
+        <%= label_tag :client_agency_id, t("launcher.steps.agency") %>
       </h2>
-      <%= label_tag :client_agency_id, t("launcher.agency"), class: "usa-label margin-top-0" %>
       <%= select_tag :client_agency_id, options_for_select(@agencies.keys.map { |id| [ t("launcher.agencies.#{id}"), id ] }, "sandbox"), class: "usa-select", data: { launcher_target: "agency", action: "change->launcher#selectAgency" } %>
     </section>
 
