@@ -229,4 +229,22 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_no_field("cURL command")
     expect(page).to have_no_button("View as cURL command")
   end
+
+  it "shows an API key setup tooltip for the selected agency" do
+    select "LA LDH", from: "Agency"
+    choose "Tokenized (Income)", allow_label_click: true
+    click_button "View as cURL command"
+    expect(page).to have_selector("h2", text: "cURL command")
+    find("button[aria-label='Set your API key']").hover
+    expect(page).to have_selector("[role='tooltip']", text: %(Use the command 'export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('la_ldh')")' to set your terminal's API key.), exact_text: true)
+    find("button[aria-label='Set your API key']").send_keys(:escape)
+    expect(page).to have_no_selector("[role='tooltip']")
+
+    select "NH DHHS", from: "Agency"
+    click_button "View as cURL command"
+    find_field("cURL command").send_keys([ :shift, :tab ])
+    expect(page).to have_selector("[role='tooltip']", text: %(export EMMY_TOKEN=$(bin/rails runner "puts User.api_key_for_agency('nh_dhhs')")))
+    expect(page).to have_no_selector("[role='tooltip']", text: "la_ldh")
+    verify_page(page, title: I18n.t("launcher.title"))
+  end
 end

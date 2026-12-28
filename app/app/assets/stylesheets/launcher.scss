@@ -5,6 +5,9 @@
 }
 
 .launcher-page {
+  // Keep tooltip measurements within the viewport on mobile.
+  overflow-x: clip;
+
   .launcher__main {
     max-width: 960px;
     margin: 0 auto;
@@ -50,6 +53,17 @@
     padding: units(2);
     background: color("gray-cool-2");
     border: 1px solid color("base-lighter");
+
+    .usa-tooltip__body {
+      max-width: min(32rem, calc(100vw - 2rem));
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: left;
+
+      &:not(.usa-tooltip__body--wrap) {
+        width: max-content;
+      }
+    }
   }
 
   [hidden] {

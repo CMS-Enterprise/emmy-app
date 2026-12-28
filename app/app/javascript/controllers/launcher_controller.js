@@ -23,12 +23,14 @@ export default class extends Controller {
     "curlCard",
     "curlInput",
     "curlCopied",
+    "apiKeyHint",
   ]
   static values = {
     invitationTypes: Object,
     personas: Object,
     metadataDefaults: Object,
     metadataFields: Object,
+    apiKeyHint: String,
     errorMessage: String,
   }
 
@@ -37,6 +39,10 @@ export default class extends Controller {
   }
 
   selectAgency() {
+    const hint = this.apiKeyHintValue.replace("__AGENCY__", this.agencyTarget.value)
+    const tooltip = document.getElementById(this.apiKeyHintTarget.getAttribute("aria-describedby"))
+    if (tooltip) tooltip.textContent = hint
+    else this.apiKeyHintTarget.title = hint
     const inUse = this.invitationTypesValue[this.agencyTarget.value]
     this.invitationOptionTargets.forEach((option) => {
       const input = option.querySelector("input")
