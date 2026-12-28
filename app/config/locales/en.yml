@@ -1744,7 +1744,6 @@ en:
         individual_id: Individual ID
         last_name: Last name
       hint: Edit the values sent with this invitation. Changing the agency, invitation type, or persona restores the defaults.
-      reset: Reset indexing fields
       title: Indexing Fields
     invitation_descriptions:
       community_engagement: Tokenized Link for Emmy CE flow.

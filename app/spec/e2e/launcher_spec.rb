@@ -175,8 +175,6 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_field("Individual ID", with: "123456789")
     expect(page).to have_no_field("Date of birth")
     fill_in "First name", with: "Edited"
-    click_button "Reset indexing fields"
-    expect(page).to have_field("First name", with: "Sample")
 
     click_button "NSC Test Scenarios"
     choose "Lynette Oyola", allow_label_click: true
@@ -222,9 +220,6 @@ RSpec.describe "Launcher", :js, type: :feature do
     expect(page).to have_no_field("Generated link")
     click_button "View as cURL command"
     expect(page).to have_field("cURL command", with: /"first_name": "Changed"/)
-    click_button "Reset indexing fields"
-    expect(page).to have_no_field("cURL command")
-    expect(page).to have_field("First name", with: "Sample")
   end
 
   it "sends intentionally cleared indexing values to API validation" do
