@@ -1727,6 +1727,7 @@ en:
       copy: Copy cURL command
       hint_html: Set $EMMY_TOKEN to your API key%{tooltip} for the selected agency before running this command.
       view: View as cURL command
+    education_scenarios_description: These test cases are managed by Emmy. Synthetic test data is generated based on the reporting window without actually calling NSC.
     errors:
       curl_tokenized_only: Choose a tokenized invitation to view a cURL command.
       failed: Unable to generate a link or cURL command. Please try again.

@@ -74,6 +74,8 @@
             <% accordion.with_body do %>
               <% if group == :nsc %>
                 <p class="margin-top-0"><%= t("launcher.nsc_scenarios_description") %></p>
+              <% elsif group == :education %>
+                <p class="margin-top-0"><%= t("launcher.education_scenarios_description") %></p>
               <% end %>
               <div class="launcher__options">
                 <% personas.each do |key, persona| %>
