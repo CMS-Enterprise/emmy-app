@@ -86,7 +86,7 @@
   <%= render CommonQuestionsComponent.new(heading_id: "#{tracking_page.dasherize}-questions-heading") do %>
     <% if unpaid %>
       <%= render AccordionComponent.for_common_question(page: tracking_page, section: "calculate_hours") do |accordion| %>
-        <% accordion.with_title { t(".common_questions.calculate_hours.title") } %>
+        <% accordion.with_title { t("activities.common_questions.calculate_hours.title") } %>
         <% accordion.with_accordion_item { t(".common_questions.calculate_hours.body") } %>
       <% end %>
     <% else %>

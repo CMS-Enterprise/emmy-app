@@ -121,10 +121,9 @@ en:
         employment_header: 'Job %{count}: %{employer_name}'
         gross_income: Gross income
         header: Review and submit the jobs you've added
-        hours_and_income: Hours and income
         hours_worked: Hours worked
         month: Month
-        monthly_details: Monthly details
+        monthly_table_header: Income and hours
         submit: Submit to %{agency_name}
     activity_header_component:
       back: Back
@@ -136,9 +135,26 @@ en:
         exit_link: Exit without saving
         heading: Are you sure you want to exit?
     common_questions:
+      calculate_hours:
+        title: How do I calculate my hours?
       heading: Common questions
+      missing_information:
+        body: Add the information you know. %{agency_name} will be in touch with you if they need additional information.
+      no_work_in_reporting_window:
+        body: "%{agency_name} needs you to report your community engagement or work requirements from %{reporting_period}."
+        other_activities: You can still go back and add a different activity with Emmy, if you’d like.
     community_service:
       city: City
+      common_questions:
+        calculate_hours:
+          body: Calculate your hours based on all the time you spent completing your community service.
+        coordinator_contact_information:
+          body: Providing your coordinator’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for coordinator contact information?
+        missing_organization_information:
+          title: What if I don’t know all my organization’s information?
+        no_work_in_reporting_window:
+          title: What if I didn’t have any community service in these months?
       continue: Continue
       coordinator_email: Coordinator's email
       coordinator_name: Coordinator's name
@@ -252,6 +268,16 @@ en:
     education:
       add_your_education:
         show:
+          common_questions:
+            do_i_need_to_report_education:
+              body: No. You only need to report your school enrollment from %{date_range} for your community engagement. Any prior education, like high school or college enrollment doesn't need to be reported.
+              title: Do I need to report all my education?
+            how_will_my_enrollment_count:
+              body_html: "<ul><li>If you're enrolled at least half-time in a month, your enrollment satisfies the monthly community engagement requirement.</li><li>If you're enrolled less than half-time in a month, each credit hour counts as 13 hours toward the monthly 80-hour community engagement requirement.</li></ul>"
+              title: How will my school enrollment count toward community engagement requirements?
+            what_information_will_i_need:
+              body_html: To report your education, you will need:<ol><li>Basic information about your school, such as their address.</li><li>Contact information for someone who %{agency_name} can reach out to at your school for more information, if needed. This is optional, but recommended.</li><li>Documents that show your school enrollment, like transcripts. This is also optional, but recommended.</li></ol>
+              title: What information will I need to report my education?
           description: If you were enrolled in multiple schools or programs during the reporting period, you’ll need to add each school separately.
           header: Choose the type of education you want to add
           options:
@@ -423,7 +449,7 @@ en:
                 login: Login information (username and password) for your payroll account. Some payroll accounts ask for a Company ID and/or security-related questions, too.
                 title: What will I need to connect to my payroll account?
               seasonal_job:
-                body: If you only worked during certain seasons or periods of the year, you must report your seasonal job directly to %{agency_name}. You can still add other types of jobs or income with Emmy.
+                body: If you only worked during certain seasons or periods of the year, you must use %{agency_ssp_name} to report your seasonal job. You can still add other types of jobs or income with Emmy.
               unpaid_work:
                 body: Right now, %{agency_name} just needs to know about jobs where you earned income (paid or in-kind work). You will be asked about any unpaid work, like an unpaid internship, later.
                 title: What if I have unpaid work to report?
@@ -446,7 +472,7 @@ en:
               hint: Add work where you either received no income or you received housing, food, or other goods instead of money.
               label: Enter unpaid or in-kind work
           seasonal_job_accordion:
-            body: If you only worked during certain seasons or periods of the year, you must use Louisiana’s Self-Service Portal to report your seasonal job. You can still add other types of jobs with Emmy.
+            body: If you only worked during certain seasons or periods of the year, you must use %{agency_ssp_name} to report your seasonal job. You can still add other types of jobs with Emmy.
             title: What if my job is seasonal?
       additional_comments_description: Share anything about your job you’d like %{agency_name} to know. For example, if you’re no longer working at your job or your work was seasonal, you can note that here.
       additional_comments_heading: Have anything else to share?
@@ -457,7 +483,6 @@ en:
           body: Providing your employer’s contact information is optional, but recommended. This can help %{agency_name} gather more information, if they need to.
           title: Why do you need my employer’s contact information?
         missing_employer_information:
-          body: Add the information you know. %{agency_name} will be in touch with you if they need additional information.
           title: What if I don’t know all my employer’s information?
         self_employed:
           body: If you’re self-employed and don’t have an employer or business name, you can enter “Self-employed” in the Employer or business name. You can also add your own personal address in the address fields.
@@ -486,25 +511,22 @@ en:
                 body: "%{agency_name} needs you to report your income from %{reporting_period}. If you earned income outside this date range (e.g., your work was seasonal), you’ll need to report that directly to %{agency_name}."
                 other_jobs: You can still go back and add a different job with Emmy, if you’d like.
                 title: What if I didn’t work for my job in these months?
-            description: For each month, you will need to report how much you made and how many hours you worked. Only include months you were paid, you can report unpaid work later.
+            description: Choose each month you were paid during the reporting period. If you worked in one month but were paid the next, choose the month you were paid. You can add unpaid work later.
           error_body: Select at least one month to continue
           legend: 'Please select all that apply:'
           paid_description: For each month, you will need to report how much you made and how many hours you worked.
-          title: Select which months you worked for %{employer_name}
+          title: Select which months you were paid by %{employer_name}
           unpaid_or_in_kind_description: For each month selected within the reporting period, you will need to report how many hours you did unpaid work for.
           unpaid_or_in_kind_title: Select the months you worked for %{employer_name}
           unpaid_work_only:
             common_questions:
               no_work_in_reporting_window:
-                body: "%{agency_name} needs you to report your community engagement or work requirements from %{reporting_period}."
-                other_activities: You can still go back and add a different activity with Emmy, if you’d like.
                 title: What if I didn’t have any unpaid work in these months?
       months:
         edit:
           common_questions:
             calculate_hours:
               body: Calculate your hours based on all the time you spent completing tasks related to your unpaid work.
-              title: How do I calculate my hours?
             gross_income:
               body: "“Gross income” is the pay from your job before taxes, benefits, and deductions are taken out."
               title: How do I calculate my gross income?
@@ -528,7 +550,7 @@ en:
         gross_income: Gross income
         name: Name
         save: Add to my report
-        title: Review your employment information for %{employer_name}
+        title: Review your information for %{employer_name}
         unpaid_or_in_kind:
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your community engagement report.
@@ -614,14 +636,21 @@ en:
             body: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) that can pull data from your employer's payroll with your consent. Emmy can also help you report your jobs by entering information and optionally, uploading documents.
             title: What is Emmy?
       show:
-        card_heading: 'Enter information related to the following activities:'
+        card_heading: 'You can report:'
         card_item_1: Work or earned income
+        card_item_1_description: Anything you earn from a job
         card_item_1_unpaid: Unpaid work
+        card_item_1_unpaid_description: Work, without pay, that does not fall into any other category
         card_item_2: School enrollment
-        card_item_3: Community service or work program participation
+        card_item_2_description: High school, college, university or similar
+        card_item_3: Community service
+        card_item_3_description: Public or nonprofit organizations
+        card_item_4: Work program participation
+        card_item_4_description: Public employment or training programs
         continue: Report your activities
-        description: "%{agency_name} needs your information to determine your %{benefit} eligibility."
-        disclaimer: Your state will determine eligibility based on the information you submit.
+        description: "%{agency_name} needs to know about any jobs, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
+        description_unpaid: "%{agency_name} needs to know about any unpaid work, education, volunteering, and job training to help decide whether you keep your %{benefit} coverage."
+        disclaimer: "%{agency_name} will decide whether you qualify based on what you report."
         employment_focused:
           get_started: Get started
           header: Add your jobs with Emmy
@@ -633,16 +662,16 @@ en:
           step2_description: You will be able to preview and approve your information before it's shared.
           step3: Share with %{agency_name}
           step3_description: We'll send information about your jobs to %{agency_name}. This can help you get a benefits decision faster.
-        title: Report your %{benefit} eligibility
+        title: Report your community engagement activities
     error_no_identity: Please provide your name and date of birth
     errors:
       invalid_token: The link you used is invalid.
     expired_invitations:
       show:
-        agency_fallback: your benefits agency
-        body: This can happen if you've already submitted information via %{agency_name}'s self-service portal or if the time to submit has expired. Please reach out to %{agency_name} for assistance.
+        agency_fallback: benefits agency
+        body: This can happen if you've already submitted information via %{agency_ssp_name} or if the time to submit has expired. Please reach out to the %{agency_name} for assistance.
         title: Your verification link is no longer valid
-        visit_agency: Visit %{agency_name} website
+        visit_agency: Return to state website
     help:
       index:
         dont_have_all_information: What if I don't have all my information?
@@ -657,7 +686,7 @@ en:
           intro: If you don't have all your information, you can submit what you have. %{agency_name} will reach out to you if they need additional information.
           title: What if I don't have all my information?
         dont_have_any_information:
-          intro_html: If you don't have any jobs or community engagement to report, you may not need to use Emmy. Return to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> or contact %{agency_name} for support.
+          intro_html: If you don't have any jobs or community engagement to report, you may not need to use Emmy. Return to %{agency_ssp_link} or contact %{agency_name} for support.
           title: What if I don't have any information to report?
         go_back: Go back
         how_emmy_uses_information:
@@ -666,9 +695,9 @@ en:
           title: How will Emmy use my information?
         running_into_issues:
           bullets_html:
-          - Going back to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> and clicking on your link again
+          - Going back to %{agency_ssp_link} and clicking on your link again
           - Trying again later
-          footer_html: If you're still experiencing issues with Emmy, you can submit your information through <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a>.
+          footer_html: If you're still experiencing issues with Emmy, you can submit your information through %{agency_ssp_link}.
           intro: 'If you''re running into issues with Emmy, we recommend:'
           title: I'm running into issues with Emmy
     hub:
@@ -743,9 +772,9 @@ en:
             title: I don’t know my payroll provider
           steps_intro: 'Try the following steps:'
         employer:
-          add_employment_manually: Add employment manually
+          add_employment_manually: Add your job manually
           cant_find_employer: Can't find your employer or business?
-          no_results_body: You will need to enter information about your employment manually. You will also need to upload documents like pay stubs.
+          no_results_body: You will need to enter information about your job manually. You will also need to upload documents like pay stubs.
           no_results_title: We couldn't find your employer or business.
           results:
             one: We found 1 result
@@ -756,12 +785,12 @@ en:
         payroll_consent:
           close: Close and return to employer selection
           continue: Continue to log in
-          description: We'll gather your payroll information to verify your employment.
+          description: We'll gather your payroll information to verify your job.
           disclosure: By continuing, you agree to allow us to access your payment information and share it with %{agency_name}.
           error: We couldn't confirm your consent. Please try again.
           heading: Log in to your payroll account
         show:
-          add_employment_manually: Add employment manually
+          add_employment_manually: Add your job manually
           alert:
             heading: Can't connect to your payroll provider?
           app_based_providers: App-based providers
@@ -827,12 +856,11 @@ en:
           unknown: Unknown
       synchronization_failures:
         show:
-          add_employment_manually: Add employment manually
+          add_employment_manually: Add your job manually
           back_to_search: Back to employer search
           description: 'We were unable to connect to your employer''s system due to an error. To continue, you can:'
-          option_1: Go back to employer search to retry adding this employer.
-          option_2: Go back to employer search to add another job.
-          option_3: Submit your income information for this employer directly to %{agency_name}.
+          option_1: Add your job details manually
+          option_2: Go back to employer search to retry adding your job details again.
           title: We couldn't access your employer information
       synchronizations:
         show:
@@ -886,9 +914,9 @@ en:
         education_details: Education details
         education_summary: Education summary
         employer_title: 'Employer %{number}: %{name}'
-        employment_details: Employment details
+        employment_details: Job details
         employment_status: Employment status
-        employment_summary: Employment summary
+        employment_summary: Job summary
         enrolled: Enrolled
         gig_payments_description: 'These were the dates that the client was paid for their work at %{employer_name} and the gross pay amount:'
         heading: Community Engagement Report
@@ -934,7 +962,7 @@ en:
               heading: If you’re a household member
               subheading: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
             subheading: "%{agency_name} will review your information and contact you if needed."
-        head_of_household_description_html: Continue in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
+        head_of_household_description_html: Continue in %{agency_ssp_link} or use the forms mailed to you. You may close this tab.
         head_of_household_title: If you’re the head of household
         household_member_description: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
         household_member_title: If you’re a household member
@@ -987,6 +1015,7 @@ en:
         employer_name: Employer name
         gross_income: Gross income
         month: Month
+      income_and_hours: Income and hours
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.
@@ -1006,6 +1035,16 @@ en:
     unpaid_work:
       title: Unpaid work
     work_programs:
+      common_questions:
+        calculate_hours:
+          body: Calculate your hours based on all the time you spent participating in your work or job training program.
+        missing_work_program_information:
+          title: What if I don’t know all my work program’s information?
+        no_work_in_reporting_window:
+          title: What if I didn’t participate in my work program in these months?
+        work_program_contact_information:
+          body: Providing your work program’s contact information is optional, but recommended. This can help %{agency_name} verify more information, if they need to.
+          title: Why do you ask for contact information?
       document_upload_suggestion_text_html: "<ul><li>Signed statement on organization letterhead verifying hours</li><li>Signed monthly log of participation</li><li>Program tuition receipt</li></ul>"
       edit_title: Edit Work Program Activity
       form:
@@ -1023,6 +1062,9 @@ en:
         state: State
         street_address: Street address
         street_address_line_2: Street address line 2
+        with_common_questions:
+          organization_name_hint: Name of organization that runs work or training program
+          program_name_hint: Name of work or training program you participated in
         zip_code: Zip code
       hours_input:
         continue: Continue
@@ -1814,7 +1856,7 @@ en:
       header: Your session has timed out
       issues: If you encounter any issues, contact your benefits agency for assistance.
       summary_box:
-        description: Gather the information and documents you need to submit and either reuse the same link to start reporting again or if you're the head of household, access your link via the Self-Service Portal.
+        description_html: Gather the information and documents you need to submit and either reuse the same link to start reporting again or if you're the head of household, access your link via %{agency_ssp_link}.
         header: What to do next
     error_404:
       error_code_html: 'Error code: <strong>404</strong>'
@@ -1859,12 +1901,14 @@ en:
       nh_dhhs: NH DHHS
       research: EDOH
       sandbox: TA
+    agency_fallback: your benefits agency
     agency_full_name:
       accenture: Test Agency
       la_ldh: Louisiana Department of Health
       nh_dhhs: NH DHHS Bureau of Family Assistance
       research: Example Department of Health
       sandbox: Test Agency
+    agency_ssp_name_fallback: "%{agency_name}’s website"
     app_name:
       default: TAApp
     banner:

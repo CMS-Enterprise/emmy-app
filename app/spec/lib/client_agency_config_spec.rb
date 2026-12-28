@@ -104,6 +104,33 @@ RSpec.describe ClientAgencyConfig do
       end
     end
 
+    describe "agency portal configuration" do
+      let(:agency) { described_class.new(sample_config_path)["foo"] }
+
+      it "allows the portal name and URL to be omitted" do
+        expect(agency.agency_ssp_name).to be_nil
+        expect(agency.agency_ssp_url).to be_nil
+      end
+
+      context "with configured portal details" do
+        let(:sample_config) { super().sub("agency_name: Foo Agency Name", "agency_name: Foo Agency Name\n  agency_ssp_name: Foo Portal\n  agency_ssp_url: https://example.com/portal") }
+
+        it "loads the portal name and URL" do
+          expect(agency.agency_ssp_name).to eq("Foo Portal")
+          expect(agency.agency_ssp_url).to eq("https://example.com/portal")
+        end
+      end
+
+      context "with blank portal details" do
+        let(:sample_config) { super().sub("agency_name: Foo Agency Name", "agency_name: Foo Agency Name\n  agency_ssp_name: ' '\n  agency_ssp_url: ''") }
+
+        it "treats blank values as missing" do
+          expect(agency.agency_ssp_name).to be_nil
+          expect(agency.agency_ssp_url).to be_nil
+        end
+      end
+    end
+
     describe "for a particular client agency" do
       it "returns a key for that agency" do
         config = described_class.new(sample_config_path)

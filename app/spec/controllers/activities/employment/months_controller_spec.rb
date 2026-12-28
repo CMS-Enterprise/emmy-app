@@ -100,7 +100,6 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
 
     context "with a tokenized unpaid-work-only flow" do
       let(:employment_activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind) }
-      let(:question) { "activities.employment.months.edit.common_questions.calculate_hours" }
       let(:rendered) { Capybara.string(response.body) }
 
       before do
@@ -112,9 +111,9 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
       it "shows and tracks the unpaid hours answer" do
         expect(rendered).to have_selector(
           'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="unpaid_work_month"][data-section-identifier="calculate_hours"]',
-          text: I18n.t("#{question}.title")
+          text: I18n.t("activities.common_questions.calculate_hours.title")
         )
-        expect(rendered).to have_text(I18n.t("#{question}.body"))
+        expect(rendered).to have_text(I18n.t("activities.employment.months.edit.common_questions.calculate_hours.body"))
       end
     end
 
@@ -260,6 +259,9 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
           expect(rendered).to have_text(I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_hint"))
           expect(rendered).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
           expect(rendered).to have_no_selector('input[type="checkbox"]')
+          expect(rendered).to have_selector('input[name="employment_activity_month[hours]"][required]')
+          expect(rendered).to have_no_selector(".usa-hint--required")
+          expect(rendered).to have_no_text(I18n.t("us_form_with.required_fields_notice_html", asterisk: "*"))
         end
       end
     end
@@ -643,11 +645,13 @@ RSpec.describe Activities::Employment::MonthsController, type: :controller do
             }
           end
 
-          it "links back to month selection with the edit context" do
+          it "shows the hours error inline and links back to month selection with the edit context" do
             rendered = Capybara.string(response.body)
 
             expect(response).to have_http_status(:unprocessable_content)
             expect(rendered).to have_selector(".usa-alert--info")
+            expect(rendered).to have_no_selector(".usa-alert--error")
+            expect(rendered).to have_selector(".usa-error-message", text: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.field_error"), exact_text: true)
             expect(rendered).to have_link("edit the months you selected",
               href: edit_activities_flow_income_employment_month_selection_path(employment_id: employment_activity, from_edit: 1))
           end

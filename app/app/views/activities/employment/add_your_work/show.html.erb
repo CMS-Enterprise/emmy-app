@@ -57,7 +57,7 @@
     <% end %>
 
     <%= render SeasonalJobAccordionComponent.new(flow: @flow, tracking_page: tracking_page) do %>
-      <p><%= t(".employment_focused.common_questions.seasonal_job.body", agency_name: agency_name) %></p>
+      <p><%= t(".employment_focused.common_questions.seasonal_job.body", agency_ssp_name: agency_ssp_name) %></p>
     <% end %>
 
     <%= render AccordionComponent.new(

@@ -229,9 +229,15 @@ html {
   }
 }
 
+.activity-report__table-title,
+.income-report-payments thead th {
+  background-color: color("blue-60");
+  color: color("white");
+}
+
 .cbv-row-highlight td,
 .cbv-row-highlight th {
-  @include u-bg("yellow-5v");
+  @include u-bg("yellow-5");
 }
 
 // Keep PDF field labels visually unchanged when rendered as semantic row headers.

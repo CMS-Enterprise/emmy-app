@@ -703,6 +703,29 @@ RSpec.describe ActivityReportSerializer do
       expect(report.dig("ce_report", "documents").sole["document_id"]).to eq("DOC-#{document.id}")
     end
 
+    context "when two nonconsecutive months are selected for self-attested employment" do
+      before do
+        invitation = create(:activity_flow_invitation, cbv_applicant: cbv_applicant, verification_range: "last_12_complete_months")
+        activity_flow.update!(activity_flow_invitation: invitation, reporting_window_months: 12, renewal_required_months: 2)
+        last_month = activity_flow.reporting_months.last
+        employment = create(:employment_activity, activity_flow: activity_flow, selected_months: [ first_month, last_month ])
+        first_entry = create(:employment_activity_month, employment_activity: employment, month: first_month, hours: 40, gross_income: 500)
+        create(:employment_activity_month, employment_activity: employment, month: last_month, hours: 20, gross_income: 300)
+
+        employment.update!(employer_name: "Updated Employer")
+        first_entry.update!(hours: 45, gross_income: 600)
+      end
+
+      it "reports the full review period and only the selected months with the latest values" do
+        expect(report.dig("ce_report", "review_period")).to eq("start_month" => "2025-08", "end_month" => "2026-07")
+        expect(employment_months.keys).to eq(%w[2025-08 2026-07])
+        expect(employment_months["2025-08"].sole).to include(
+          "employer_name" => "Updated Employer", "data_source" => "self_attested", "hours" => 45.0, "gross_income" => 600.0
+        )
+        expect(employment_months["2026-07"].sole).to include("hours" => 20.0, "gross_income" => 300.0)
+      end
+    end
+
     it "classifies self-employed paid work and in-kind work" do
       self_employed = create(:employment_activity, activity_flow: activity_flow, is_self_employed: true)
       unpaid = create(:employment_activity, activity_flow: activity_flow, compensation_type: :unpaid_or_in_kind)

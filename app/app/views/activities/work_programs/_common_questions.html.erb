@@ -1,0 +1,14 @@
+<% agency_name = agency_translation("shared.agency_full_name") %>
+<% tracking_page = "work_program_information" %>
+
+<%= render CommonQuestionsComponent.new(heading_id: "work-program-information-questions-heading") do %>
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "work_program_contact_information") do |accordion| %>
+    <% accordion.with_title { t(".work_program_contact_information.title") } %>
+    <% accordion.with_accordion_item { t(".work_program_contact_information.body", agency_name: agency_name) } %>
+  <% end %>
+
+  <%= render AccordionComponent.for_common_question(page: tracking_page, section: "missing_work_program_information") do |accordion| %>
+    <% accordion.with_title { t(".missing_work_program_information.title") } %>
+    <% accordion.with_accordion_item { t("activities.common_questions.missing_information.body", agency_name: agency_name) } %>
+  <% end %>
+<% end %>

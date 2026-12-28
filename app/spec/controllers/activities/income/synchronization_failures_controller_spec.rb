@@ -13,10 +13,10 @@ RSpec.describe Activities::Income::SynchronizationFailuresController do
       session[:flow_type] = :activity
     end
 
-    it "shows the add employment manually button" do
+    it "links to add your job manually" do
       get :show
 
-      expect(response.body).to include(I18n.t("activities.income.synchronization_failures.show.add_employment_manually"))
+      expect(Capybara.string(response.body)).to have_link("Add your job manually", href: new_activities_flow_income_employment_path)
     end
 
     it "renders the activity flow header with exit button" do

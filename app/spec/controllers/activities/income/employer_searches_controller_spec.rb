@@ -227,7 +227,7 @@ RSpec.describe Activities::Income::EmployerSearchesController do
         expect(response.body).to include(I18n.t("activities.income.employer_searches.employer.results", count: 8))
         expect(response.body).to include(I18n.t("activities.income.employer_searches.employer.search_subheader"))
         expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.income.employer_searches.employer.cant_find_employer")))
-        expect(response.body).to include(I18n.t("activities.income.employer_searches.employer.add_employment_manually"))
+        expect(Capybara.string(response.body)).to have_link("Add your job manually", href: new_activities_flow_income_employment_path)
         assert_select "input[name=query][value=results]", count: 1
         assert_select ".usa-card", count: 8
         assert_select ".usa-card__media", count: 8
@@ -249,12 +249,12 @@ RSpec.describe Activities::Income::EmployerSearchesController do
         argyle_stub_request_employer_search_response("empty")
       end
 
-      it "shows the activity flow no results content with add employment manually button" do
+      it "shows the activity flow no results content with a link to add your job manually" do
         get :show, params: { query: "no_results" }
 
         expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.income.employer_searches.employer.no_results_title")))
-        expect(response.body).to include(I18n.t("activities.income.employer_searches.employer.no_results_body"))
-        expect(response.body).to include(I18n.t("activities.income.employer_searches.employer.add_employment_manually"))
+        expect(Capybara.string(response.body)).to have_text("You will need to enter information about your job manually.")
+        expect(Capybara.string(response.body)).to have_link("Add your job manually", href: new_activities_flow_income_employment_path)
       end
 
       it "does not show the CBV troubleshooting steps or zero results heading" do
@@ -269,7 +269,7 @@ RSpec.describe Activities::Income::EmployerSearchesController do
       get :show
 
       expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.income.employer_searches.show.alert.heading")))
-      expect(response.body).to include(I18n.t("activities.income.employer_searches.show.add_employment_manually"))
+      expect(Capybara.string(response.body)).to have_link("Add your job manually", href: new_activities_flow_income_employment_path)
     end
 
     it "does not render Common questions content" do

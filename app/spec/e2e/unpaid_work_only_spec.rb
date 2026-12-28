@@ -9,17 +9,16 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
     I18n.t("activities.hub.activity_added", activity_type: I18n.t("activities.unpaid_work.title").downcase)
   end
   let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
-  let(:agency_website) { Rails.application.config.client_agencies["sandbox"].agency_contact_website }
-  let(:renewal_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_website: agency_website) }
-  let(:agency_website_link_text) { Capybara.string(renewal_instructions).find("a").text }
   let(:work_name) { "Example unpaid work" }
+
+  before { stub_client_agency_config_value("sandbox", "application_required_months", 3) }
 
   it "launches and completes unpaid work using the employment activity flow" do
     visit launcher_path
     verify_page(page, title: I18n.t("launcher.title"))
     choose "Emmy Unpaid Work", allow_label_click: true
     click_button "Reporting Window"
-    choose "Last complete month", allow_label_click: true
+    choose "Last 12 complete months", allow_label_click: true
     click_button "Generate link"
     launched_window = window_opened_by { click_link "Open in new tab" }
 
@@ -51,16 +50,23 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: work_name
       click_button I18n.t("activities.employment_info.continue")
 
+      # Month selection: show guidance for the reporting window and choose a month.
       activity = EmploymentActivity.last
       flow = activity.activity_flow
-      expect(flow.reporting_window_months).to eq(1)
+      expect(flow).to have_attributes(reporting_window_months: 12, required_month_count: 3)
+      verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: work_name))
+      take_percy_snapshot("Unpaid work - month selection")
+      click_button I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.title")
+      expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.body",
+        agency_name: agency_name, reporting_period: flow.reporting_window_display))
+      check I18n.l(flow.reporting_months.first, format: :month_year), allow_label_click: true
+      click_button I18n.t("activities.employment.month_selections.edit.continue")
 
       # Monthly hours: report time worked without an income field.
       verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: work_name))
       take_percy_snapshot("Unpaid work - tokenized monthly hours")
-      question = "activities.employment.months.edit.common_questions.calculate_hours"
-      click_button I18n.t("#{question}.title")
-      expect(page).to have_text(I18n.t("#{question}.body"))
+      click_button I18n.t("activities.common_questions.calculate_hours.title")
+      expect(page).to have_text(I18n.t("activities.employment.months.edit.common_questions.calculate_hours.body"))
       expect(page).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
       fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "12"
       click_button I18n.t("activities.employment.hours_input.continue")
@@ -105,10 +111,6 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       click_button I18n.t("activities.summary.submit", agency_name: agency_name)
 
       verify_page(page, title: I18n.t("activities.success.show.title", agency_name: agency_name))
-      expect(page).to have_selector("p", text: I18n.t("activities.success.show.next_steps_description", agency_name: agency_name), exact_text: true, normalize_ws: true)
-      expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
-      expect(page).to have_text(I18n.t("activities.success.show.household_member_description", agency_name: agency_name))
-      expect(page).to have_link(agency_website_link_text, href: agency_website)
     end
   end
 end

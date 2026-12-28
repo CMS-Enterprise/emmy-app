@@ -1,0 +1,6 @@
+---
+ignore:
+  # No fixed version available as of 2026-12-24. Ignoring this since it's a low
+  # risk of exploitation given our lack of user-generated emails.
+  # See: https://github.com/premailer/css_parser/pull/201
+  - GHSA-6ggc-xqfj-9wpf

@@ -32,6 +32,30 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
       expect(response).to redirect_to(edit_activities_flow_community_service_month_path(community_service_id: volunteering_activity, id: 0))
     end
 
+    it "omits Common questions for a generic link" do
+      get :edit, params: { community_service_id: volunteering_activity.id, id: 0 }
+
+      expect(response).to have_http_status(:ok)
+      expect(Capybara.string(response.body)).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+    end
+
+    context "with a tokenized unpaid-work-only flow" do
+      before do
+        activity_flow.update!(unpaid_work_only: true, activity_flow_invitation: create(:activity_flow_invitation, unpaid_work_only: true))
+        get :edit, params: { community_service_id: volunteering_activity.id, id: 0 }
+      end
+
+      it "shows and tracks the community service hours answer" do
+        rendered = Capybara.string(response.body)
+
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="community_service_month"][data-section-identifier="calculate_hours"]',
+          text: I18n.t("activities.common_questions.calculate_hours.title")
+        )
+        expect(rendered).to have_text(I18n.t("activities.community_service.common_questions.calculate_hours.body"))
+      end
+    end
+
     context "with a pending edit to a saved activity" do
       let(:activity_flow) do
         create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation),
@@ -137,13 +161,17 @@ RSpec.describe Activities::Volunteering::MonthsController, type: :controller do
       expect(response).to redirect_to(review_activities_flow_community_service_path(id: volunteering_activity))
     end
 
-    it "validates at least one month has hours when editing from review" do
+    it "shows only the inline hours error when an edit would leave every month at zero" do
       create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: activity_flow.reporting_months.first, hours: 10)
       create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: activity_flow.reporting_months.second, hours: 0)
 
-      patch :update, params: { community_service_id: volunteering_activity.id, id: 0, from_review: 1, volunteering_activity_month: { hours: 0 } }
+      patch :update, params: { community_service_id: volunteering_activity.id, id: 0, from_review: 1, from_edit: 1, volunteering_activity_month: { hours: 0 } }
 
+      rendered = Capybara.string(response.body)
       expect(response).to have_http_status(:unprocessable_content)
+      expect(rendered).to have_selector("#volunteering_activity_month_hours_error",
+        text: I18n.t("activities.community_service.hours_input.field_error"))
+      expect(rendered).to have_no_selector(".usa-alert--error")
     end
 
     it "allows saving when another month still has hours" do
