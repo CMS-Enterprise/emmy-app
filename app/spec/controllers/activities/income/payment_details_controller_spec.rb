@@ -161,12 +161,12 @@ RSpec.describe Activities::Income::PaymentDetailsController do
 
 
       context "with multiple selected employments" do
-        let(:emp_id_1) { "a3e3a4ff-ff5f-4b7c-b347-3e497a729aac" }
-        let(:emp_id_2) { "another-employment-id" }
-        let!(:summary1) { ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_1, selected: true) }
-        let!(:summary2) { ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_2, selected: true) }
+        let(:first_emp_id) { "a3e3a4ff-ff5f-4b7c-b347-3e497a729aac" }
+        let(:second_emp_id) { "another-employment-id" }
 
         before do
+          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: first_emp_id, selected: true)
+          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: second_emp_id, selected: true)
           # Mock the aggregator report to return two reports
           income1 = double(pay_frequency: "bi-weekly", compensation_unit: "hourly", compensation_amount: 2000)
           income2 = double(pay_frequency: "monthly", compensation_unit: "salary", compensation_amount: 5000)
@@ -181,7 +181,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
               employer_phone_number: "555-1234",
               employer_address: "123 Main St"
             ),
-            [], [], emp_id_1
+            [], [], first_emp_id
           )
           report2 = Aggregators::AggregatorReports::AggregatorReport::AccountReportStruct.new(
             nil, income2,
@@ -194,7 +194,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
               employer_phone_number: "555-5678",
               employer_address: "456 Oak Ave"
             ),
-            [], [], emp_id_2
+            [], [], second_emp_id
           )
           allow_any_instance_of(Aggregators::AggregatorReports::PinwheelReport).to receive(:find_account_reports).with(account_id).and_return([ report1, report2 ])
         end
@@ -202,32 +202,32 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         it "redirects to the first employment when multiple are selected and no current_employment_id is provided" do
           get :show, params: { user: { account_id: account_id } }
 
-          expect(response).to redirect_to(activities_flow_income_payment_details_path(current_employment_id: emp_id_1, user: { account_id: account_id }))
+          expect(response).to redirect_to(activities_flow_income_payment_details_path(current_employment_id: first_emp_id, user: { account_id: account_id }))
         end
 
         it "shows only the current employment and a form that redirects to the next one when current_employment_id is provided" do
-          get :show, params: { user: { account_id: account_id }, current_employment_id: emp_id_1 }
+          get :show, params: { user: { account_id: account_id }, current_employment_id: first_emp_id }
 
           expect(assigns(:payroll_account_reports).length).to eq(1)
-          expect(assigns(:next_employment_id)).to eq(emp_id_2)
+          expect(assigns(:next_employment_id)).to eq(second_emp_id)
 
           page = Capybara.string(response.body)
           expect(page).to have_text("Job 1 of 2")
 
           expect(page).to have_field("payroll_account_additional_information")
           expect(page).to have_button(I18n.t("activities.income.payment_details.show.continue"))
-          expect(page).to have_selector("input[type=hidden][name=next_employment_id][value='#{emp_id_2}']", visible: false)
+          expect(page).to have_selector("input[type=hidden][name=next_employment_id][value='#{second_emp_id}']", visible: false)
         end
 
         it "shows the second job index when on the second employment" do
-          get :show, params: { user: { account_id: account_id }, current_employment_id: emp_id_2 }
+          get :show, params: { user: { account_id: account_id }, current_employment_id: second_emp_id }
 
           expect(response.body).to include("Job 2 of 2")
         end
 
         it "does not show the job count when only one employment is selected" do
           ActivityFlowEmploymentSummary.delete_all
-          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_1, selected: true)
+          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: first_emp_id, selected: true)
 
           get :show, params: { user: { account_id: account_id } }
 
@@ -235,9 +235,9 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         end
 
         it "shows the only employment fully when only one is selected" do
-          # Already have summary1 and summary2 from context, but let's override with just one
+          # Already have summaries from before block, but let's override with just one
           ActivityFlowEmploymentSummary.delete_all
-          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: emp_id_1, selected: true)
+          ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: payroll_account, employment_id: first_emp_id, selected: true)
 
           get :show, params: { user: { account_id: account_id } }
 
@@ -407,7 +407,8 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       session[:flow_type] = :activity
     end
 
-    it "updates the account comment and redirects to next employment if provided" do
+    it "updates the account comment and redirects to next employment if provided, but does not publish yet" do
+      payroll_account.update!(draft: true)
       next_emp_id = "next-emp-id"
       expect do
         patch :update, params: {
@@ -418,6 +419,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
       end.to change { payroll_account.reload.additional_information }.to(comment)
 
       expect(response).to redirect_to(activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: next_emp_id))
+      expect(payroll_account.reload.draft).to be(true)
     end
 
     it "updates the account comment" do
