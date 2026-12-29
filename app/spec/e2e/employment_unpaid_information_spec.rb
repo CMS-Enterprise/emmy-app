@@ -94,7 +94,7 @@ RSpec.describe "Unpaid employment information", :js, type: :feature do
     expect(page).to have_text(I18n.l(first_month, format: :month_year))
     expect(page).to have_text(I18n.l(third_month, format: :month_year))
 
-    expect(activity).to be_unpaid_or_in_kind
+    expect(activity.reload).to be_unpaid
     visit edit_activities_flow_income_employment_path(id: activity)
     verify_page(page, title: title)
     expect(page).to have_field(I18n.t("activities.employment_info.unpaid_or_in_kind.contact_name"), with: "Example contact")

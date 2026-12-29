@@ -111,7 +111,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       end
 
       expect(activity.reload).not_to be_draft
-      expect(activity).to be_unpaid_or_in_kind
+      expect(activity).to be_unpaid
       expect(activity.activity_flow).to be_unpaid_work_only
       expect(activity.employment_activity_months.sole).to have_attributes(hours: 12, gross_income: 0)
 

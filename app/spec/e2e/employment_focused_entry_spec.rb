@@ -51,7 +51,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_link I18n.t("activities.entries.show.employment_focused.get_started")
 
     verify_page(page, title: "Choose how you want to add your job")
-    choose I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.label"), allow_label_click: true
+    choose I18n.t("activities.employment.add_your_work.show.employment_focused.options.in_kind.label"), allow_label_click: true
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.employment_info.title"))
     fill_in "employment_activity_employer_name", with: "Example Employer"
@@ -78,7 +78,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_button I18n.t("activities.employment.review.save")
 
     verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
-    expect(activity.reload).to be_unpaid_or_in_kind
+    expect(activity.reload).to be_in_kind
     visit edit_activities_flow_income_employment_path(id: activity)
     verify_page(page, title: I18n.t("activities.employment_info.edit_title"))
   end
