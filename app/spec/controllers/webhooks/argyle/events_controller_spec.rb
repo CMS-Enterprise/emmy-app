@@ -520,5 +520,28 @@ RSpec.describe Webhooks::Argyle::EventsController, type: :controller do
         expect(PayrollAccount.last.draft).to be(true)
       end
     end
+
+    context "for an activity flow with a test persona" do
+      let(:invitation) { create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_weekly") }
+      let(:cbv_flow) do
+        create(:activity_flow, argyle_user_id: "abc-def-ghi", reporting_window_months: 2, activity_flow_invitation: invitation)
+      end
+      let(:argyle_account_id) { "persona-w2_weekly-0" }
+
+      it "builds the synced account's report from the persona, not from Argyle" do
+        process_webhook("accounts.connected")
+        process_webhook("identities.added")
+        process_webhook("gigs.fully_synced")
+        process_webhook("paystubs.fully_synced")
+        process_webhook("users.fully_synced")
+
+        payroll_account = PayrollAccount.last
+        expect(payroll_account.reload).to be_sync_succeeded
+        expect(cbv_flow.activity_flow_employment_summaries.pluck(:employer_name)).to eq([ "Riverbend Grocery" ])
+        # Reporting window Mar-Apr 2025; Riverbend pays $425 a week (4 or 5 paychecks a month)
+        expect(cbv_flow.activity_flow_monthly_summaries.pluck(:accrued_gross_earnings_cents))
+          .to all(be >= 1_700_00)
+      end
+    end
   end
 end

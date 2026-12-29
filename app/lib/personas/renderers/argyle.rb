@@ -19,13 +19,21 @@ module Personas
         "postal_code" => "70802", "line1" => "100 Test Persona Way", "line2" => nil
       }.freeze
 
+      ACCOUNT_ID_PREFIX = "persona-"
+
+      # Whether an Argyle account ID is one of ours. Real Argyle IDs are UUIDs,
+      # so they never start with the prefix.
+      def self.persona_account_id?(account_id)
+        account_id.to_s.start_with?(ACCOUNT_ID_PREFIX)
+      end
+
       def initialize(persona:, range:)
         @persona = persona
         @range = range
       end
 
       def account_ids
-        @persona.employers.each_index.map { |index| "persona-#{@persona.key}-#{index}" }
+        @persona.employers.each_index.map { |index| "#{ACCOUNT_ID_PREFIX}#{@persona.key}-#{index}" }
       end
 
       def identities(account:)

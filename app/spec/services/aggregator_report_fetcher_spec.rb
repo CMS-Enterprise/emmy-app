@@ -15,6 +15,19 @@ RSpec.describe AggregatorReportFetcher do
       expect(fetcher.report).to be_a(Aggregators::AggregatorReports::PinwheelReport)
       expect(fetcher.report.payroll_accounts).to contain_exactly(fully_synced_account)
     end
+
+    # WebMock blocks real requests, so this fails if the report reaches Argyle.
+    it "builds a persona flow's report from the persona's data" do
+      invitation = create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_weekly")
+      activity_flow = create(:activity_flow, activity_flow_invitation: invitation)
+      create(:payroll_account, :argyle_fully_synced, flow: activity_flow, aggregator_account_id: "persona-w2_weekly-0")
+
+      report = described_class.new(activity_flow).report
+
+      expect(report).to have_fetched
+      expect(report.employments.map(&:employer_name)).to eq([ "Riverbend Grocery" ])
+      expect(report.paystubs).to all(have_attributes(gross_pay_amount: 425_00))
+    end
   end
 
   describe "#aggregator_lookback_days" do

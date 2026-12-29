@@ -22,6 +22,39 @@ RSpec.describe ActivityFlow, type: :model do
     end
   end
 
+  describe "#test_persona" do
+    let(:invitation) { create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_weekly") }
+
+    it "is the catalog persona its invitation names" do
+      flow = create(:activity_flow, activity_flow_invitation: invitation)
+
+      expect(flow.test_persona).to have_attributes(key: :w2_weekly, trigger_first_name: "W2Weekly")
+    end
+
+    it "is a valid persona with the factory trait's defaults" do
+      flow = create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation, :with_test_persona))
+
+      expect(flow.test_persona).to be_a(Personas::Persona)
+    end
+
+    it "is nil when the invitation has no persona" do
+      flow = create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation))
+
+      expect(flow.test_persona).to be_nil
+    end
+
+    it "is nil when the flow has no invitation" do
+      expect(create(:activity_flow, activity_flow_invitation: nil).test_persona).to be_nil
+    end
+
+    it "is nil outside an internal environment, even when the invitation names a persona" do
+      flow = create(:activity_flow, activity_flow_invitation: invitation)
+      allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
+
+      expect(flow.test_persona).to be_nil
+    end
+  end
+
   describe ".flow_attributes_from_params" do
     it "sets employment_focused to true when params[:employment_focused] is truthy" do
       attrs = described_class.flow_attributes_from_params(employment_focused: "true")
