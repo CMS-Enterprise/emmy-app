@@ -34,8 +34,8 @@
     "postcss-scss": "^4.0.9",
     "prettier": "^3.10.3",
     "rimraf": "file:vendor/percy-rimraf",
-    "sass": "^2.1.0",
-    "vite": "^8.4.3",
+    "sass": "^2.3.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "resolutions": {
