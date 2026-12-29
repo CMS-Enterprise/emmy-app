@@ -18,7 +18,12 @@ class EmploymentActivity < Activity
   include HasActivityMonths
   include DocumentUploadable
 
-  enum :compensation_type, { paid: "paid", unpaid_or_in_kind: "unpaid_or_in_kind" }, default: :paid
+  enum :compensation_type, {
+    paid: "paid",
+    unpaid: "unpaid",
+    in_kind: "in_kind",
+    unpaid_or_in_kind: "unpaid_or_in_kind"
+  }, default: :paid
 
   FIELDS = %w[
     employer_name
@@ -40,7 +45,7 @@ class EmploymentActivity < Activity
   # Employment reports collect income and hours for both paid and in-kind work.
   # Compensation type still records the applicant's choice for JSON reporting.
   def uses_unpaid_work_flow?
-    unpaid_or_in_kind? && !activity_flow.employment_focused?
+    (unpaid? || in_kind? || unpaid_or_in_kind?) && !activity_flow.employment_focused?
   end
 
   def self.activity_type
@@ -126,7 +131,9 @@ class EmploymentActivity < Activity
   end
 
   def document_upload_suggestion_text
-    return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html" if activity_flow.unpaid_work_only? || uses_unpaid_work_flow?
+    if activity_flow.unpaid_work_only? || uses_unpaid_work_flow?
+      return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html"
+    end
 
     "activities.employment.document_upload_suggestion_text_html"
   end

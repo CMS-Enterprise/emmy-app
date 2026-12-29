@@ -1,8 +1,9 @@
 class Activities::Employment::AddYourWorkController < Activities::BaseController
-  ADD_WORK_METHODS = %w[connect_automatically enter_paid_manually enter_unpaid_manually].freeze
+  ADD_WORK_METHODS = %w[connect_automatically enter_paid_manually enter_unpaid_manually enter_in_kind_manually].freeze
   MANUAL_ENTRY_COMPENSATION_TYPES = {
     "enter_paid_manually" => "paid",
-    "enter_unpaid_manually" => "unpaid_or_in_kind"
+    "enter_unpaid_manually" => "unpaid",
+    "enter_in_kind_manually" => "in_kind"
   }.freeze
 
   after_action :track_viewed_event, only: :show

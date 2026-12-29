@@ -35,6 +35,18 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
       expect(fieldset).to have_selector("input[type='radio'][name='add_work_method']", count: 3)
     end
 
+    context "with employment_focused flow" do
+      let(:activity_flow) { create(:activity_flow, employment_focused: true) }
+
+      it "groups the radio choices under an associated legend" do
+        get :show
+
+        fieldset = Capybara.string(response.body).find(:fieldset, I18n.t("activities.employment.add_your_work.show.legend"))
+        expect(fieldset).to have_selector("legend", text: I18n.t("activities.employment.add_your_work.show.legend"), exact_text: true, normalize_ws: true)
+        expect(fieldset).to have_selector("input[type='radio'][name='add_work_method']", count: 4)
+      end
+    end
+
     context "with a missing selection error" do
       before do
         get :show, flash: { add_work_method_error: I18n.t("shared.next_path.notice_no_answer") }
@@ -109,7 +121,24 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
       end
     end
 
-    it "renders all three options with bolded labels and their hints" do
+    it "renders all four options with bolded labels and their hints for employment focused flow" do
+      activity_flow.update(employment_focused: true)
+      get :show
+
+      %w[automatic paid].each do |option|
+        label = CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.options.#{option}.label"))
+        expect(response.body).to include("<span class=\"text-bold\">#{label}</span>")
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.options.#{option}.hint")))
+      end
+
+      %w[unpaid in_kind].each do |option|
+        label = CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.employment_focused.options.#{option}.label"))
+        expect(response.body).to include("<span class=\"text-bold\">#{label}</span>")
+        expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.employment_focused.options.#{option}.hint")))
+      end
+    end
+
+    it "renders all three options with bolded labels and their hints for non-employment focused flow" do
       get :show
 
       %w[automatic paid unpaid].each do |option|
@@ -175,14 +204,15 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
         expect(rendered).to have_no_text("Choose how you want to add your work")
       end
 
-      it "uses the bold in-kind work label" do
+      it "uses the bold unpaid and in-kind work labels" do
         get :show
 
         rendered = Capybara.string(response.body)
         expect(rendered).to have_selector("label .text-bold", text: I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.label"), exact_text: true)
         expect(rendered).to have_text(I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.hint"))
+        expect(rendered).to have_selector("label .text-bold", text: I18n.t("activities.employment.add_your_work.show.employment_focused.options.in_kind.label"), exact_text: true)
+        expect(rendered).to have_text(I18n.t("activities.employment.add_your_work.show.employment_focused.options.in_kind.hint"))
         expect(rendered).to have_no_text(I18n.t("activities.employment.add_your_work.show.options.unpaid.hint"))
-        expect(rendered).to have_no_text("Enter unpaid or in-kind work")
       end
 
       it "renders the reporting period with a bold label" do
@@ -263,7 +293,12 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
 
     it "redirects to self-attested employment when entering unpaid work manually" do
       post :create, params: { add_work_method: "enter_unpaid_manually" }
-      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid_or_in_kind"))
+      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid"))
+    end
+
+    it "redirects to self-attested employment when entering in-kind work manually" do
+      post :create, params: { add_work_method: "enter_in_kind_manually" }
+      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "in_kind"))
     end
 
     it "redirects back with an alert when nothing is selected" do
@@ -275,10 +310,16 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
     context "with an employment-focused flow" do
       let(:activity_flow) { create(:activity_flow, employment_focused: true) }
 
-      it "preserves the in-kind compensation type for manual entry" do
+      it "preserves the unpaid compensation type for manual entry" do
         post :create, params: { add_work_method: "enter_unpaid_manually" }
 
-        expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid_or_in_kind"))
+        expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid"))
+      end
+
+      it "preserves the in-kind compensation type for manual entry" do
+        post :create, params: { add_work_method: "enter_in_kind_manually" }
+
+        expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "in_kind"))
       end
 
       it "preserves the paid compensation type for manual entry" do
@@ -301,7 +342,7 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
       post :create
     end
 
-    %w[connect_automatically enter_paid_manually enter_unpaid_manually].each do |add_work_method|
+    %w[connect_automatically enter_paid_manually enter_unpaid_manually enter_in_kind_manually].each do |add_work_method|
       context "when the applicant selects #{add_work_method}" do
         let(:perform_tracked_action) { post :create, params: { add_work_method: add_work_method } }
 
