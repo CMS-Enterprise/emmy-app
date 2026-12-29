@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -79,6 +79,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
     t.datetime "expires_at"
     t.boolean "manually_expired", default: false, null: false
     t.datetime "redacted_at"
+    t.string "test_persona"
+    t.string "test_persona_mode"
     t.index ["auth_token"], name: "index_activity_flow_invitations_on_auth_token", unique: true
     t.index ["cbv_applicant_id"], name: "index_activity_flow_invitations_on_cbv_applicant_id"
   end

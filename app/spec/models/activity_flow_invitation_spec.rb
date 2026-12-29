@@ -161,4 +161,42 @@ RSpec.describe ActivityFlowInvitation, type: :model do
       expect(invitation.employment_focused).to be(false)
     end
   end
+
+  describe "test persona" do
+    it "keeps a catalog persona and its mode" do
+      invitation = create(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: "data_loaded")
+
+      expect(invitation.reload).to have_attributes(test_persona: "w2_weekly", test_persona_mode: "data_loaded")
+    end
+
+    it "rejects a persona that is not in the catalog" do
+      invitation = build(:activity_flow_invitation, test_persona: "w2_nobody", test_persona_mode: "data_loaded")
+
+      expect(invitation).not_to be_valid
+      expect(invitation.errors).to include(:test_persona)
+    end
+
+    it "requires a mode when a persona is attached" do
+      invitation = build(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: nil)
+
+      expect(invitation).not_to be_valid
+      expect(invitation.errors).to include(:test_persona_mode)
+    end
+
+    it "rejects a mode the design does not have" do
+      expect { build(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: "instant") }
+        .to raise_error(ArgumentError)
+    end
+
+    it "rejects a mode without a persona" do
+      invitation = build(:activity_flow_invitation, test_persona: nil, test_persona_mode: "through_flow")
+
+      expect(invitation).not_to be_valid
+      expect(invitation.errors).to include(:test_persona_mode)
+    end
+
+    it "is an ordinary invitation by default" do
+      expect(create(:activity_flow_invitation)).to have_attributes(test_persona: nil, test_persona_mode: nil)
+    end
+  end
 end

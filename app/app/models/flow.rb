@@ -21,6 +21,16 @@ class Flow < ApplicationRecord
     nil
   end
 
+  # The Personas::Persona whose generated data stands in for this flow's
+  # aggregator data, or nil. Only internal environments ever have one. This is
+  # the one place that answers "does this flow have a persona?", so code that
+  # serves persona data never reads the invitation itself.
+  def test_persona
+    return nil unless Rails.application.config.is_internal_environment
+
+    Personas::Catalog.find(invitation_test_persona)
+  end
+
   def reporting_window_display
     nil
   end
@@ -46,6 +56,14 @@ class Flow < ApplicationRecord
   end
 
   def shift_reporting_window_start!(_date_str)
+    nil
+  end
+
+  private
+
+  # The persona key stored on this flow's invitation. Flow types that can carry
+  # a persona override this.
+  def invitation_test_persona
     nil
   end
 end

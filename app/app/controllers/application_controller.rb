@@ -194,8 +194,7 @@ class ApplicationController < ActionController::Base
   end
 
   def argyle_for(cbv_flow)
-    environment = agency_config[cbv_flow.cbv_applicant.client_agency_id].argyle_environment
-    Aggregators::Sdk::ArgyleService.new(environment)
+    ArgyleServiceResolver.for(cbv_flow, agency_config: agency_config)
   end
 
   def add_newrelic_metadata

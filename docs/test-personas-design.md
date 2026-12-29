@@ -2,8 +2,9 @@
 
 Nov 6, 2026 · Tim Miller
 
-> **Implementation status (Dec 2026).** Ticket 1 (catalog and Argyle generator) is in `app/lib/personas/`. Differences from the design below:
+> **Implementation status (Dec 2026).** Ticket 1 (catalog and Argyle generator) is in `app/lib/personas/`. Ticket 2 (the swap point) and ticket 9 (`stub_persona` and the factory trait) are built: `ActivityFlowInvitation` stores `test_persona` and `test_persona_mode`, `Flow#test_persona` reads it (internal environments only), and `ArgyleServiceResolver.for(flow)` gives a persona flow a `Personas::ArgyleService`. Nothing sets a persona outside tests yet; the API trigger is ticket 3. Differences from the design below:
 >
+> - The stand-in answers only the persona's own account IDs. Any other account, such as one connected through the real Argyle modal, still gets Argyle's data until ticket 6 maps connections to persona employers.
 > - `w2_quarterly` (LA scenario 2) is left out of the catalog until LA says how quarterly pay should read against the monthly rule. Under that rule, two of every three months have no pay.
 > - The catalog is Ruby (`Personas::Catalog`), not YAML, so summaries are computed from the same data the generator uses.
 > - Persona Argyle account IDs look like `persona-<key>-<index>`.

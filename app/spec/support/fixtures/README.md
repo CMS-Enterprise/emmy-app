@@ -20,6 +20,11 @@ Use them when the spec is about **a scenario or an outcome**: "a weekly W-2 work
 
 The same personas drive LA testing and the Launcher, so a spec that uses one also checks what testers will see.
 
+Two ways to use one in a spec:
+
+- **Attach it to the flow.** `create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_weekly")` gives an invitation with a persona. Any flow made from it gets persona data wherever we build an Argyle service for it (`ArgyleServiceResolver`), with no stubbing. Give its payroll accounts the persona's account IDs (`persona-w2_weekly-0`, …).
+- **Stub Argyle's API.** `stub_persona(:w2_weekly)` (`include PersonaHelper`) answers Argyle's HTTP API with the persona's data, for code that builds its own `ArgyleService`. It returns the persona's account IDs.
+
 ## Keeping them in step
 
 `spec/lib/personas/argyle_contract_spec.rb` checks that persona output and the recorded Argyle fixtures both have every key our parsers read. If you re-record a fixture and that spec fails, update `Personas::Renderers::Argyle` to match the new format.

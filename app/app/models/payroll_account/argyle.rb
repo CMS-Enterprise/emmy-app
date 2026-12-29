@@ -89,6 +89,9 @@ class PayrollAccount::Argyle < PayrollAccount
   end
 
   def delete_aggregator_account(environment = argyle_environment)
+    # Test persona accounts never existed at Argyle.
+    return if Personas::Renderers::Argyle.persona_account_id?(aggregator_account_id)
+
     argyle = Aggregators::Sdk::ArgyleService.new(environment)
     argyle.delete_account_api(account: aggregator_account_id)
   rescue Faraday::ResourceNotFound

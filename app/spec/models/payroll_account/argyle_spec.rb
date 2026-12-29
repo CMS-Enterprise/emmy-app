@@ -132,6 +132,27 @@ RSpec.describe PayrollAccount::Argyle, type: :model do
               .from("foo").to("REDACTED")
     end
 
+    context "with a persona account, which never existed at Argyle" do
+      let(:payroll_account) { create(:payroll_account, :argyle, flow: cbv_flow, aggregator_account_id: "persona-w2_weekly-0") }
+
+      it "redacts without asking Argyle to delete it" do
+        expect { payroll_account.redact! }.to change { payroll_account.reload.redacted_at }.from(nil)
+        expect(fake_argyle).not_to have_received(:delete_account_api)
+      end
+
+      it "is destroyed without asking Argyle to delete it" do
+        payroll_account.destroy!
+
+        expect(fake_argyle).not_to have_received(:delete_account_api)
+      end
+    end
+
+    it "asks Argyle to delete a real account when it is destroyed" do
+      payroll_account.destroy!
+
+      expect(fake_argyle).to have_received(:delete_account_api).with(account: payroll_account.aggregator_account_id)
+    end
+
     context "when Argyle rejects deletion of an account linked before migration" do
       let(:forbidden_error) { Faraday::ForbiddenError.new("Forbidden") }
 
