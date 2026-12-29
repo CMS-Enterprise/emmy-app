@@ -164,13 +164,13 @@ RSpec.describe ActivityFlowInvitation, type: :model do
 
   describe "test persona" do
     it "keeps a catalog persona and its mode" do
-      invitation = create(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: "data_loaded")
+      invitation = create(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: "hub_data_preloaded")
 
-      expect(invitation.reload).to have_attributes(test_persona: "w2_weekly", test_persona_mode: "data_loaded")
+      expect(invitation.reload).to have_attributes(test_persona: "w2_weekly", test_persona_mode: "hub_data_preloaded")
     end
 
     it "rejects a persona that is not in the catalog" do
-      invitation = build(:activity_flow_invitation, test_persona: "w2_nobody", test_persona_mode: "data_loaded")
+      invitation = build(:activity_flow_invitation, test_persona: "w2_nobody", test_persona_mode: "hub_data_preloaded")
 
       expect(invitation).not_to be_valid
       expect(invitation.errors).to include(:test_persona)
@@ -184,15 +184,22 @@ RSpec.describe ActivityFlowInvitation, type: :model do
     end
 
     it "rejects a mode the design does not have" do
-      expect { build(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: "instant") }
-        .to raise_error(ArgumentError)
-    end
-
-    it "rejects a mode without a persona" do
-      invitation = build(:activity_flow_invitation, test_persona: nil, test_persona_mode: "through_flow")
+      invitation = build(:activity_flow_invitation, test_persona: "w2_weekly", test_persona_mode: "instant")
 
       expect(invitation).not_to be_valid
       expect(invitation.errors).to include(:test_persona_mode)
+    end
+
+    it "rejects a mode without a persona" do
+      invitation = build(:activity_flow_invitation, test_persona: nil, test_persona_mode: "user_connects_payroll")
+
+      expect(invitation).not_to be_valid
+      expect(invitation.errors).to include(:test_persona_mode)
+    end
+
+    it "preloads the persona's data on the Hub with the :with_test_persona trait, as the API name trigger will" do
+      expect(create(:activity_flow_invitation, :with_test_persona))
+        .to have_attributes(test_persona: "w2_weekly", test_persona_mode: "hub_data_preloaded")
     end
 
     it "is an ordinary invitation by default" do

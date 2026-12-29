@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Personas::ArgyleService do
+  include ActiveSupport::Testing::TimeHelpers
+
   subject(:service) { described_class.new(persona: Personas::Catalog.find(:w2_plus_gig), real_service: real_service) }
 
   let(:real_service) { Aggregators::Sdk::ArgyleService.new("sandbox") }
@@ -46,6 +48,17 @@ RSpec.describe Personas::ArgyleService do
     expect(paystubs["results"].size).to eq(5)
   end
 
+  it "treats missing dates as today, as the defaults do" do
+    service = described_class.new(persona: Personas::Catalog.find(:w2_weekly), real_service: real_service)
+
+    # Tuesday Mar 31, 2026 is a weekly payday, so today's range holds one paystub.
+    paystubs = travel_to(Date.new(2026, 3, 31)) do
+      service.fetch_paystubs_api(account: "persona-w2_weekly-0", from_start_date: nil, to_start_date: nil)
+    end
+
+    expect(paystubs["results"].map { |paystub| paystub["paystub_date"] }).to eq(%w[2026-03-31T00:00:00Z])
+  end
+
   it "renders gigs for the datetimes it is asked for" do
     gigs = service.fetch_gigs_api(
       account: "persona-w2_plus_gig-1", from_start_datetime: Date.new(2026, 3, 1), to_start_datetime: Date.new(2026, 3, 31)
@@ -61,7 +74,7 @@ RSpec.describe Personas::ArgyleService do
   end
 
   describe "for an account the persona does not have" do
-    # Through-the-flow mode connects real Argyle sandbox accounts. Until those
+    # user_connects_payroll mode connects real Argyle sandbox accounts. Until those
     # are mapped to persona employers, they keep their real data.
     it "fetches from the real Argyle service" do
       stub_request(:get, %r{/v2/accounts/real-account-1\z})

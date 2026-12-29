@@ -9,7 +9,7 @@ module Personas
   #
   # Everything else (creating users and tokens, the webhook secret, accounts
   # the persona doesn't have) goes to the real service, so the Argyle modal
-  # and its webhooks keep working in through-the-flow mode.
+  # and its webhooks keep working in user_connects_payroll mode.
   #
   # ArgyleServiceResolver builds it for flows; the stub_persona spec helper
   # uses it to render HTTP responses.
@@ -57,8 +57,9 @@ module Personas
     end
 
     # Identities and accounts don't depend on dates, so they use any range.
-    def renderer(from = Date.current, to = Date.current)
-      Renderers::Argyle.new(persona: @persona, range: from.to_date..to.to_date)
+    # A missing date means today.
+    def renderer(from = nil, to = nil)
+      Renderers::Argyle.new(persona: @persona, range: (from || Date.current).to_date..(to || Date.current).to_date)
     end
   end
 end

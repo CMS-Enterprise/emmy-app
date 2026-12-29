@@ -4,6 +4,7 @@ Nov 6, 2026 · Tim Miller
 
 > **Implementation status (Dec 2026).** Ticket 1 (catalog and Argyle generator) is in `app/lib/personas/`. Ticket 2 (the swap point) and ticket 9 (`stub_persona` and the factory trait) are built: `ActivityFlowInvitation` stores `test_persona` and `test_persona_mode`, `Flow#test_persona` reads it (internal environments only), and `ArgyleServiceResolver.for(flow)` gives a persona flow a `Personas::ArgyleService`. Nothing sets a persona outside tests yet; the API trigger is ticket 3. Differences from the design below:
 >
+> - `test_persona_mode` is `hub_data_preloaded` (Mode 1) or `user_connects_payroll` (Mode 2). Nothing reads it yet; tickets 4 and 6 will.
 > - The stand-in answers only the persona's own account IDs. Any other account, such as one connected through the real Argyle modal, still gets Argyle's data until ticket 6 maps connections to persona employers.
 > - `w2_quarterly` (LA scenario 2) is left out of the catalog until LA says how quarterly pay should read against the monthly rule. Under that rule, two of every three months have no pay.
 > - The catalog is Ruby (`Personas::Catalog`), not YAML, so summaries are computed from the same data the generator uses.
@@ -99,9 +100,9 @@ Scenario 7 is split into three because "and/or" covers three different outcomes.
 
 ## Attaching a persona to an invitation
 
-A persona is attached to the invitation when it's created, along with a mode (data already loaded, or go through the flow). Everything downstream reads the persona from the invitation, not by re-matching names.
+A persona is attached to the invitation when it's created, along with a mode (Hub data preloaded, or user connects payroll). Everything downstream reads the persona from the invitation, not by re-matching names.
 
-- **API (LA):** if the applicant's last name is exactly `Persona` and the first name matches a persona's trigger name (case-insensitive), attach that persona in "data already loaded" mode. An unknown first name gives an ordinary invitation with no persona.
+- **API (LA):** if the applicant's last name is exactly `Persona` and the first name matches a persona's trigger name (case-insensitive), attach that persona in Hub data preloaded mode. An unknown first name gives an ordinary invitation with no persona.
 - **Launcher:** the tester picks a persona and a mode.
 - **Tests:** factories and helpers set it directly.
 
@@ -116,7 +117,7 @@ A persona is attached to the invitation when it's created, along with a mode (da
 
 ## Two modes
 
-**Mode 1: Data already loaded (LA's default).** When the tester opens the link and the flow is created, we create the persona's data through the real pipeline:
+**Mode 1: Hub data preloaded (`hub_data_preloaded`, LA's default).** When the tester opens the link and the flow is created, we create the persona's data through the real pipeline:
 
 1. Create a `PayrollAccount::Argyle` per persona employer, with fake, clearly marked account IDs.
 2. Record the webhook events needed so sync status reads as complete.
@@ -125,7 +126,7 @@ A persona is attached to the invitation when it's created, along with a mode (da
 
 The tester lands on the Hub with the persona's activities in place, then reviews and submits. Transmission to LA rebuilds the report from the same persona data. This happens on first click, not at invitation creation, because the flow and its reporting window don't exist until then. To the tester it looks the same.
 
-**Mode 2: Go through the flow (internal testing).** The tester goes through the real flow, including the real Argyle sandbox modal and credentials. Argyle's real webhooks drive sync status and timing. When we fetch data from Argyle for that flow, the persona generator answers instead of Argyle's sandbox.
+**Mode 2: User connects payroll (`user_connects_payroll`, internal testing).** The tester goes through the real flow, including the real Argyle sandbox modal and credentials. Argyle's real webhooks drive sync status and timing. When we fetch data from Argyle for that flow, the persona generator answers instead of Argyle's sandbox.
 
 For multi-employer personas, each Argyle connection gets the persona's next unused employer. Connect twice and you get both. We record which persona employer each `PayrollAccount` was given.
 
@@ -136,7 +137,7 @@ For multi-employer personas, each Argyle connection gets the persona's next unus
 **Launcher**
 
 - A persona dropdown sourced from the catalog, replacing `FAKE_SCENARIO_KEYS`
-- A mode choice: data already loaded, or go through the flow
+- A mode choice: Hub data preloaded, or user connects payroll
 - Each persona's summary shown next to it, so testers know what to expect
 - Existing `TEST_SCENARIOS` (NSC sandbox people) keep working
 
@@ -188,9 +189,9 @@ LA testing comes first, the Launcher close second, RSpec and E2E after. The Laun
 | 1 | Persona catalog + generator (employment) | Aggregator-neutral catalog, Argyle-format generator that takes a date range, LA personas with chosen numbers. Check we handle daily, quarterly and semi-monthly pay and gig mileage; gaps become their own tickets. | — |
 | 2 | Persona-backed Argyle data source | The single swap point, flow-agnostic persona lookup on `Flow`, skip destructive Argyle calls for persona accounts | 1 |
 | 3 | Attach persona via API + safety checks | Name trigger, persona and mode on the invitation, agency flag, internal-environment check. Turn on for LA in lower environments. | 2 |
-| 4 | Mode 1: data already loaded | Seed payroll accounts, sync events, report and summaries on first click | 2, 3 |
+| 4 | Mode 1: Hub data preloaded | Seed payroll accounts, sync events, report and summaries on first click | 2, 3 |
 | 5 | Launcher | Persona picker, mode choice, summaries | 1, 2 (Mode 1 option needs 4) |
-| 6 | Mode 2: real Argyle modal | Next employer per connection | 2 |
+| 6 | Mode 2: user connects payroll (real Argyle modal) | Next employer per connection | 2 |
 | 7 | Move education fakes into the catalog | Fold in `FakeNscScenarios`; NSC job reads persona from the flow | 1 |
 | 8 | Published LA persona catalog | Generated page; share with LA | 1 |
 | 9 | RSpec helper + factory trait | `stub_persona` and invitation trait | 1, 2 |
