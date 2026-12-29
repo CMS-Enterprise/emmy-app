@@ -4,10 +4,40 @@ module Personas
   # The single source of truth for test personas. Launcher summaries, the LA
   # catalog page and generated aggregator data all come from these entries.
   #
-  # Numbers are chosen so every full calendar month lands at least 25% away
-  # from Emmy's activity thresholds (80 hours or $580 a month), whatever the
-  # pay-date alignment. spec/lib/personas/renderers/argyle_spec.rb checks
-  # this through the real ArgyleReport.
+  # Why persona numbers keep a margin from the thresholds
+  #
+  # A month meets the requirement with at least 80 hours or at least $580.
+  # But a persona's monthly total is not fixed. It depends on how many pay
+  # dates fall in each calendar month:
+  #
+  # - weekly pay gives 4 paychecks in some months and 5 in others
+  # - biweekly pay gives 2 in most months and 3 in a couple
+  # - the reporting window is relative to the date the flow runs, so the same
+  #   persona lands differently depending on the day you test it
+  #
+  # A persona tuned to exactly 80 hours would meet in some months and miss in
+  # others, or flip depending on the day. "MultiEmployer meets" would only be
+  # true some of the time, which is no use in a demo or an end-to-end test.
+  #
+  # So each persona's numbers are set from its worst month, not its average:
+  #
+  # - "meets" personas clear at least 100 hours or at least $725 even in
+  #   their leanest month (2 biweekly or 4 weekly paychecks)
+  # - "does not meet" personas stay at or under 60 hours and $435 even in
+  #   their richest month (3 biweekly or 5 weekly paychecks)
+  #
+  # Those lines sit 25% beyond the thresholds. The pay-date swing is already
+  # covered by using the worst month; the 25% is extra room, so a small change
+  # to a persona's numbers, to the renderer or to the thresholds doesn't
+  # quietly flip an outcome, and the result is obvious at a glance.
+  #
+  # spec/lib/personas/renderers/argyle_spec.rb checks every full month of a
+  # 6-month window for every persona, through the real ArgyleReport.
+  #
+  # The cost is that no persona sits exactly on the line. Exact-boundary
+  # behaviour (exactly 80 hours, exactly $580) belongs in unit specs on the
+  # progress calculator, where the numbers are fixed. A boundary persona would
+  # need a monthly or fixed schedule so that its total doesn't move.
   #
   # LA scenario 2 (quarterly pay) is left out until LA says how quarterly pay
   # should read against the monthly rule.

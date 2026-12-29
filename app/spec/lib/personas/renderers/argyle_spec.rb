@@ -123,6 +123,9 @@ RSpec.describe Personas::Renderers::Argyle do
   describe "outcomes through ArgyleReport" do
     before { Personas::Catalog.all.each { |persona| stub_argyle_from(renderer_for(persona.key)) } }
 
+    # Margins, not exact thresholds: pay-date alignment moves monthly totals,
+    # so each persona is checked against 100 h / $725 (meets) or 60 h / $435
+    # (does not meet) in every full month. See the comment in Personas::Catalog.
     Personas::Catalog.all.each do |persona|
       it "puts every full month of #{persona.key} clearly on the #{persona.expected_outcomes[:activity]} side of the thresholds" do
         report = fetched_report_for(renderer_for(persona.key), half_year)
