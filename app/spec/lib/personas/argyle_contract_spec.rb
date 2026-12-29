@@ -31,10 +31,13 @@ RSpec.describe "Persona Argyle output contract" do # rubocop:disable RSpec/Descr
     ]
   }.freeze
 
-  # Keys a parser reads that no recorded fixture has. The generator leaves
-  # them out too, so persona data looks like what Argyle actually sends.
-  # Gig.from_argyle reads "employment", but recorded gigs never carry it.
-  keys_read_but_never_recorded = {
+  # Keys a parser reads that the generator emits but no recorded fixture has
+  # yet. Gig.from_argyle reads "employment", and Argyle intends gigs to carry
+  # it, but our recorded gigs predate that. Argyle's fix to send a matching
+  # employment with gigs is expected in early January 2027. Once it ships,
+  # re-record the gig fixtures, move "employment" into keys_read["gigs"] and
+  # remove this exception.
+  keys_generated_but_not_yet_recorded = {
     "gigs" => %w[employment]
   }.freeze
 
@@ -94,16 +97,18 @@ RSpec.describe "Persona Argyle output contract" do # rubocop:disable RSpec/Descr
     end
   end
 
-  keys_read_but_never_recorded.each do |endpoint, paths|
-    describe "#{endpoint} keys Argyle does not send" do
-      it "are still absent from the recorded fixtures" do
-        present = paths.select { |path| recorded_results(endpoint).any? { |result| has_path?(result, path) } }
-        expect(present).to be_empty, "recorded #{endpoint} fixtures now have #{present.join(', ')}; move them to keys_read"
+  keys_generated_but_not_yet_recorded.each do |endpoint, paths|
+    describe "#{endpoint} keys not yet in the recorded fixtures" do
+      it "are emitted in every generated result" do
+        results = generated_results(endpoint)
+
+        missing = paths.reject { |path| results.all? { |result| has_path?(result, path) } }
+        expect(missing).to be_empty, "generated #{endpoint} results are missing #{missing.join(', ')}"
       end
 
-      it "are left out of the generated results" do
-        present = paths.select { |path| generated_results(endpoint).any? { |result| has_path?(result, path) } }
-        expect(present).to be_empty, "generated #{endpoint} results have #{present.join(', ')}, which Argyle does not send"
+      it "are still absent from the recorded fixtures" do
+        present = paths.select { |path| recorded_results(endpoint).any? { |result| has_path?(result, path) } }
+        expect(present).to be_empty, "recorded #{endpoint} fixtures now have #{present.join(', ')}; move them to keys_read and drop the exception"
       end
     end
   end

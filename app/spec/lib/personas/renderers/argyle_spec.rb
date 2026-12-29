@@ -129,7 +129,7 @@ RSpec.describe Personas::Renderers::Argyle do
         totals = monthly_totals(report)
 
         expect(report).to have_fetched
-        expect(totals.keys).to contain_exactly(*%w[2026-01 2026-02 2026-03 2026-04 2026-05 2026-06])
+        expect(totals.keys).to match_array(%w[2026-01 2026-02 2026-03 2026-04 2026-05 2026-06])
         totals.each do |month, total|
           clearly_meets = total[:hours] >= 100 || total[:cents] >= 725_00
           clearly_misses = total[:hours] <= 60 && total[:cents] <= 435_00
@@ -176,6 +176,14 @@ RSpec.describe Personas::Renderers::Argyle do
       expect(report.gigs.sum(&:hours)).to be_within(0.01).of(156)
     end
 
+    it "links every gig to the employment of its account, so the report's employment filter keeps them" do
+      report = fetched_report_for(renderer_for(:w2_plus_gig), half_year)
+      gig_account_report = report.find_account_report("persona-w2_plus_gig-1")
+
+      expect(report.gigs.map(&:employment_id).uniq).to eq([ gig_account_report.employment_id_filter ])
+      expect(gig_account_report.gigs.size).to eq(report.gigs.size)
+    end
+
     it "still gives the right outcome for full months when the range ends mid-month" do
       partial = Date.new(2026, 1, 1)..Date.new(2026, 6, 15)
       renderer = renderer_for(:low_hours_and_income, partial)
@@ -184,7 +192,7 @@ RSpec.describe Personas::Renderers::Argyle do
 
       totals = monthly_totals(fetched_report_for(renderer, partial)).except("2026-06")
 
-      expect(totals.keys).to contain_exactly(*%w[2026-01 2026-02 2026-03 2026-04 2026-05])
+      expect(totals.keys).to match_array(%w[2026-01 2026-02 2026-03 2026-04 2026-05])
       expect(totals.values).to all(satisfy { |total| total[:hours] <= 60 && total[:cents] <= 435_00 })
     end
   end

@@ -243,8 +243,10 @@ module Personas
               "total" => money(employer.rate_cents), "pay" => money(employer.rate_cents),
               "tips" => "0.00", "bonus" => "0.00", "other" => "0.00", "customer_price" => nil
             },
-            # No "employment" key: recorded Argyle gigs don't carry one.
-            "income_rates" => { "hour" => nil, "mile" => nil }
+            "income_rates" => { "hour" => nil, "mile" => nil },
+            # Argyle intends gigs to carry the employment that also holds the
+            # account's paystubs; our recorded gig fixtures predate that.
+            "employment" => employment_id(account)
           }
         end
       end
