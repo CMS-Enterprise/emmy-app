@@ -3,7 +3,7 @@
     activity_name: @volunteering_activity.organization_name,
     title: t("activities.community_service.title_singular"),
     track_event_prefix: "CommunityService",
-    t_scope: "activities.community_service.hours_input",
+    show_common_questions: @flow.tokenized? && !@flow.employment_focused?,
     form_url: activities_flow_community_service_month_path(
       community_service_id: @volunteering_activity,
       id: @month_index,

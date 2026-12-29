@@ -1,5 +1,10 @@
+# agency_ssp_name and agency_ssp_url describe the agency's self-service portal.
+# A missing name uses the agency's full name followed by “’s website”.
+# A missing URL renders the portal name as plain text.
 - id: la_ldh
   agency_name: Department of Health
+  agency_ssp_name: Louisiana’s Self-Service Portal
+  agency_ssp_url: https://sspweb.lameds.ldh.la.gov/selfservice/
   agency_contact_website: https://ldh.la.gov/renew-medicaid
   agency_missing_employers_website: https://ldh.la.gov/renew-medicaid
   agency_domain: <%= ENV["LA_LDH_DOMAIN_NAME"] %>
@@ -108,6 +113,8 @@
 
 - id: nh_dhhs
   agency_name: Department of Health and Human Services
+  agency_ssp_name: NH EASY
+  agency_ssp_url: https://nheasy.nh.gov/
   agency_contact_website: https://www.dhhs.nh.gov/
   agency_missing_employers_website: https://www.dhhs.nh.gov/programs-services/medicaid/medicaid-eligibility-unknown-employer
   agency_domain: <%= ENV["NH_DHHS_DOMAIN_NAME"] %>
@@ -194,6 +201,8 @@
 
 - id: sandbox
   agency_name: Test Agency
+  agency_ssp_name: Test Agency’s website
+  agency_ssp_url: https://www.example.com/
   agency_contact_website: https://www.example.com/contact
   agency_missing_employers_website: https://www.example.com/contact
   agency_domain: <%= ENV["SANDBOX_DOMAIN_NAME"] %>
@@ -289,6 +298,8 @@
 
 - id: research
   agency_name: Example State Department of Health
+  agency_ssp_name: Example Department of Health’s website
+  agency_ssp_url: https://www.example.com/
   agency_contact_website: https://www.example.com/contact
   agency_missing_employers_website: https://www.example.com/contact
   agency_domain: <%= ENV["RESEARCH_DOMAIN_NAME"] %>
@@ -361,6 +372,8 @@
 
 - id: accenture
   agency_name: Accenture
+  agency_ssp_name: Test Agency’s website
+  agency_ssp_url: https://www.example.com/
   agency_contact_website: https://www.example.com/contact
   agency_missing_employers_website: https://www.example.com/contact
   agency_domain: <%= ENV["ACCENTURE_DOMAIN_NAME"] %>

@@ -17,12 +17,11 @@ class TableComponent < ViewComponent::Base
     }
   }
 
-  def initialize(caption:, multi_column: false, subdued_header: false, activity_hours_review: false, class_names: "", attributes: {})
+  def initialize(caption:, multi_column: false, activity_hours_review: false, class_names: "", attributes: {})
     raise ArgumentError, "caption is required" if caption.blank?
 
     @class_names = "usa-table usa-table--borderless"
     @class_names = [ @class_names, "usa-table--multi-column" ].join(" ") if multi_column
-    @class_names = [ @class_names, "usa-table--subdued-header" ].join(" ") if subdued_header
     @class_names = [ @class_names, activity_hours_review ? "activity-review-hours-table" : "usa-table--stacked" ].join(" ")
     @class_names = [ @class_names, class_names ].join(" ") if class_names.present?
 

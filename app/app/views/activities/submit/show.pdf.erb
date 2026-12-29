@@ -369,6 +369,7 @@
         <% if entry.payroll? && payroll_details&.paystubs&.any? %>
           <%= render "activities/submit/payroll_payments",
             employer_name: employer_name,
+            highlight_payments: flow.employment_focused?,
             not_provided: not_provided,
             payroll_details: payroll_details,
             w2: employment_type == :w2 %>

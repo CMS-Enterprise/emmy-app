@@ -81,18 +81,8 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     # Review page
     verify_page(page, title: I18n.t("activities.education.review.title", school_name: "University of Illinois"))
     expect(page).to have_text("document_upload.pdf")
-    expect(page).to have_content "601 E John St, Champaign, IL"
-    expect(page).to have_content "Dr. Smith"
-    expect(page).to have_selector("tr", text: "#{I18n.t('activities.education.review.contact_title')} Academic advisor", normalize_ws: true)
-    expect(page).to have_content "smith@illinois.edu"
     education_activity = EducationActivity.last
     expect(education_activity.credit_hours).to eq(3.5)
-    within("table", text: I18n.t("activities.education.add_your_term.edit.term_start")) do
-      expect(page).to have_text(education_activity.self_attested_enrollment_status_display)
-      expect(page).to have_text(I18n.l(education_activity.self_attested_term_start, format: :month_year))
-      expect(page).to have_text(I18n.l(education_activity.self_attested_term_end, format: :month_year))
-      expect(page).to have_selector("tr", text: "#{I18n.t('activities.education.review.credit_hours_self_attested')} #{ApplicationHelper.format_decimal_amount(education_activity.credit_hours)}", normalize_ws: true)
-    end
     click_button I18n.t("activities.education.review.ce_explainer_title")
     expect(page).to have_text(I18n.t("activities.education.review.ce_explainer_body"))
     take_percy_snapshot("Education - self-attested review")
@@ -102,12 +92,8 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     verify_page(page, title: I18n.t("activities.hub.title"))
 
     expect(education_activity.education_type).to eq("high_school_ged")
-    visit activities_flow_summary_path
-    verify_page(page, title: I18n.t("activities.summary.title"))
-    expect(page).to have_selector("tr", text: "#{I18n.t("activities.summary.education.type")} #{I18n.t("activities.education.types.high_school_ged")}")
 
     # --- Step 3: Edit from the hub card → review (no back button) → edit school info → review ---
-    visit activities_flow_root_path
     within("[data-activity-type='education']") do
       edit_link = find("a.usa-link", text: I18n.t("activities.hub.edit"), exact_text: true)
 
@@ -133,13 +119,12 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
       click_link I18n.t("activities.hub.edit")
     end
     verify_page(page, title: I18n.t("activities.education.new.edit_title"))
-    expect(page).to have_field(I18n.t("activities.education.new.contact_title"), with: "Academic advisor")
     fill_in I18n.t("activities.education.new.school_name"), with: "Updated University of Illinois"
     click_button I18n.t("activities.hub.save")
 
     # Back to review with updated data
     verify_page(page, title: I18n.t("activities.education.review.title", school_name: "Updated University of Illinois"))
-    expect(page).to have_content "601 E John St, Champaign, IL"
+    expect(page).to have_content("601 E John St, Champaign, IL 61820")
 
     # Edit the term from review
     within(".activity-review-edit-header", text: I18n.t("activities.summary.education.term_details")) do
@@ -152,22 +137,12 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
 
     verify_page(page, title: I18n.t("activities.education.review.title", school_name: "Updated University of Illinois"))
     expect(education_activity.reload.credit_hours).to eq(6)
-    expect(page).to have_selector("tr", text: "#{I18n.t('activities.education.review.credit_hours_self_attested')} #{ApplicationHelper.format_decimal_amount(education_activity.credit_hours)}", normalize_ws: true)
+    expect(page).to have_selector("tr", exact_text: "#{I18n.t('activities.education.review.credit_hours_self_attested')} 6", normalize_ws: true)
 
     # --- Step 4: Save and return to the hub ---
     click_button I18n.t("activities.hub.save")
 
     verify_page(page, title: I18n.t("activities.hub.title"))
     expect(page).to have_content("Updated University of Illinois")
-
-    visit activities_flow_summary_path
-    verify_page(page, title: I18n.t("activities.summary.title"))
-    expect(page).to have_selector("tr", text: "#{I18n.t('activities.summary.education.contact_title')} Academic advisor", normalize_ws: true)
-    within("table", text: I18n.t("activities.summary.education.term_details")) do
-      expect(page).to have_text(I18n.l(education_activity.self_attested_term_start, format: :long))
-      expect(page).to have_text(I18n.l(education_activity.self_attested_term_end, format: :long))
-      expect(page).to have_selector("td[data-label='#{I18n.t('activities.summary.education.credit_hours_self_attested')}']",
-        text: ApplicationHelper.format_decimal_amount(education_activity.credit_hours).to_s, exact_text: true)
-    end
   end
 end

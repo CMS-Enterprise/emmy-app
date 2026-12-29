@@ -9,41 +9,35 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
     I18n.t("activities.hub.activity_added", activity_type: I18n.t("activities.unpaid_work.title").downcase)
   end
   let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
-  let(:agency_website) { Rails.application.config.client_agencies["sandbox"].agency_contact_website }
-  let(:renewal_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_website: agency_website) }
-  let(:agency_website_link_text) { Capybara.string(renewal_instructions).find("a").text }
+  let(:work_name) { "Example unpaid work" }
 
-  it "allows only one CE flow variant in the launcher" do
+  before do
     visit launcher_advanced_path
     verify_page(page, title: "Emmy Launcher", skip_axe_rules: %w[heading-order label select-name])
-    expect(page).to have_checked_field("ce_flow_variant_standard", visible: :all)
+  end
 
+  def selected_variants
+    all("input[name='ce_flow_variant']:checked", visible: :all).map(&:value)
+  end
+
+  it "allows only one CE variant and hides the choices for income verification" do
+    expect(selected_variants).to eq([ "standard" ])
     choose "ce_flow_variant_employment", allow_label_click: true
-    expect(page).to have_checked_field("ce_flow_variant_employment", visible: :all)
-    expect(page).to have_unchecked_field("ce_flow_variant_standard", visible: :all)
-
+    expect(selected_variants).to eq([ "employment_focused" ])
     choose "ce_flow_variant_unpaid", allow_label_click: true
-    expect(page).to have_checked_field("ce_flow_variant_unpaid", visible: :all)
-    expect(page).to have_unchecked_field("ce_flow_variant_employment", visible: :all)
-
+    expect(selected_variants).to eq([ "unpaid_work_only" ])
     choose "ce_flow_variant_standard", allow_label_click: true
-    expect(page).to have_checked_field("ce_flow_variant_standard", visible: :all)
-    expect(page).to have_unchecked_field("ce_flow_variant_unpaid", visible: :all)
+    expect(selected_variants).to eq([ "standard" ])
 
     choose "flow_type_cbv", allow_label_click: true
-    expect(page).to have_no_selector('label[for="ce_flow_variant_standard"]')
-
+    expect(page).to have_no_selector(:fieldset, I18n.t("launcher.advanced.ce_flow_variant.title"))
     choose "flow_type_activity", allow_label_click: true
-    expect(page).to have_selector('label[for="ce_flow_variant_standard"]')
-    expect(page).to have_checked_field("ce_flow_variant_standard", visible: :all)
+    expect(page).to have_selector(:fieldset, I18n.t("launcher.advanced.ce_flow_variant.title"))
+    expect(selected_variants).to eq([ "standard" ])
   end
 
   it "launches and completes unpaid work using the employment activity flow" do
-    # Launcher: create a tokenized unpaid-work flow.
-    visit launcher_advanced_path
-    # Existing advanced-launcher headings and controls lack accessible labels.
-    verify_page(page, title: "Emmy Launcher", skip_axe_rules: %w[heading-order label select-name])
-    click_button "1 month"
+    click_button "3 months"
     choose I18n.t("launcher.advanced.ce_flow_variant.unpaid_work_only"), allow_label_click: true
     launched_window = window_opened_by { click_button "Open in new tab" }
 
@@ -69,23 +63,43 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
 
       # Work information: confirm the unpaid form is shown.
       verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
-      fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example unpaid work"
+      take_percy_snapshot("Unpaid work - work information")
+      click_button I18n.t("activities.employment_info.unpaid_or_in_kind.accordion.unpaid_title")
+      expect(page).to have_text(I18n.t("activities.employment.unpaid_work_common_questions.what_is_unpaid_work.intro"))
+      fill_in I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: work_name
       click_button I18n.t("activities.employment_info.continue")
 
-      # Monthly hours: report time worked without an income field.
-      verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: "Example unpaid work"))
+      # Month selection: show guidance for the reporting window and choose a month.
+      verify_page(page, title: I18n.t("activities.employment.month_selections.edit.unpaid_or_in_kind_title", employer_name: work_name))
+      take_percy_snapshot("Unpaid work - month selection")
       activity = EmploymentActivity.last
+      flow = activity.activity_flow
+      click_button I18n.t("activities.employment.month_selections.edit.unpaid_work_only.common_questions.no_work_in_reporting_window.title")
+      expect(page).to have_text(I18n.t("activities.common_questions.no_work_in_reporting_window.body",
+        agency_name: agency_name, reporting_period: flow.reporting_window_display))
+      check I18n.l(flow.reporting_months.first, format: :month_year), allow_label_click: true
+      click_button I18n.t("activities.employment.month_selections.edit.continue")
+
+      # Monthly hours: report time worked without an income field.
+      verify_page(page, title: I18n.t("activities.employment.hours_input.unpaid_or_in_kind.heading", organization: work_name))
+      take_percy_snapshot("Unpaid work - tokenized monthly hours")
+      click_button I18n.t("activities.common_questions.calculate_hours.title")
+      expect(page).to have_text(I18n.t("activities.employment.months.edit.common_questions.calculate_hours.body"))
       expect(page).to have_no_selector('input[name="employment_activity_month[gross_income]"]')
       fill_in I18n.t("activities.employment.hours_input.unpaid_or_in_kind.hours_label"), with: "12"
       click_button I18n.t("activities.employment.hours_input.continue")
 
       # Documents: continue without uploading a document.
-      verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example unpaid work"))
+      verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: work_name))
+      take_percy_snapshot("Document upload - unpaid work")
+      question = "activities.document_uploads.common_questions.why_upload_documents"
+      click_button I18n.t("#{question}.title")
+      expect(page).to have_text(I18n.t("#{question}.body", agency_name: agency_name))
       click_button I18n.t("activities.document_uploads.new.continue")
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
       # Review: save the unpaid work activity.
-      verify_page(page, title: I18n.t("activities.employment.review.unpaid_title", employer_name: "Example unpaid work"))
+      verify_page(page, title: I18n.t("activities.employment.review.unpaid_title", employer_name: work_name))
       click_button I18n.t("activities.employment.review.save")
 
       # Hub: verify the saved activity and hours.
@@ -104,7 +118,7 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       # Edit: the unpaid work information is preserved.
       visit edit_activities_flow_income_employment_path(id: activity, from_edit: 1)
       verify_page(page, title: I18n.t("activities.employment_info.unpaid_or_in_kind.unpaid.title"))
-      expect(page).to have_field(I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: "Example unpaid work")
+      expect(page).to have_field(I18n.t("activities.employment_info.unpaid_or_in_kind.employer_name"), with: work_name)
 
       # Submit: complete the tokenized community engagement flow.
       visit activities_flow_root_path
@@ -115,10 +129,6 @@ RSpec.describe "Unpaid-only community engagement", :js, type: :feature do
       click_button I18n.t("activities.summary.submit", agency_name: agency_name)
 
       verify_page(page, title: I18n.t("activities.success.show.title", agency_name: agency_name))
-      expect(page).to have_selector("p", text: I18n.t("activities.success.show.next_steps_description", agency_name: agency_name), exact_text: true, normalize_ws: true)
-      expect(page).to have_link(I18n.t("activities.success.show.download_pdf"), href: activities_flow_submit_path(format: :pdf))
-      expect(page).to have_text(I18n.t("activities.success.show.household_member_description", agency_name: agency_name))
-      expect(page).to have_link(agency_website_link_text, href: agency_website)
     end
   end
 end

@@ -182,11 +182,12 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       end
 
       it "shows the program's suggested documents and starts with the upload explanation collapsed" do
+        question = "activities.document_uploads.common_questions.why_upload_documents"
+
         expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.program_name))
         expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t(activity.document_upload_suggestion_text)).text)
-        expect(rendered).to have_selector("button[aria-expanded='false']", text: I18n.t("activities.document_uploads.upload_guidance.why_upload"))
-        expect(rendered).to have_text(I18n.t("activities.document_uploads.upload_guidance.why_upload_description",
-          agency_name: I18n.t("shared.agency_full_name.sandbox")))
+        expect(rendered).to have_selector("button[aria-expanded='false']", text: I18n.t("#{question}.title"))
+        expect(rendered).to have_text(I18n.t("#{question}.body", agency_name: I18n.t("shared.agency_full_name.sandbox")))
       end
 
       it "renders a confirmation dialog whose submit button belongs to the upload form" do
@@ -252,6 +253,8 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
     let(:compensation_type) { :paid }
     let(:rendered) { Capybara.string(response.body) }
     let(:upload_params) { { employment_id: activity.id } }
+    let(:questions_key) { "activities.document_uploads.common_questions" }
+    let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
 
     before { get :new, params: upload_params }
 
@@ -270,8 +273,6 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       context "with a tokenized link" do
         let(:compensation_type) { :paid }
         let(:activity_flow_invitation) { create(:activity_flow_invitation, employment_focused: true) }
-        let(:questions_key) { "activities.document_uploads.employment_common_questions" }
-        let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
         let(:questions) { rendered.find("section[aria-labelledby='employment-document-upload-questions-heading']") }
 
         it "shows the upload reason once in common questions below Continue" do
@@ -300,6 +301,17 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         expect(rendered).to have_text(Capybara.string(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html")).text)
       end
 
+      context "with a tokenized link" do
+        let(:activity_flow_invitation) { create(:activity_flow_invitation, unpaid_work_only: true) }
+
+        it "shows the upload explanation once in Common questions" do
+          questions = rendered.find("section[aria-labelledby='document-upload-questions-heading']")
+
+          expect(rendered).to have_button(I18n.t("#{questions_key}.why_upload_documents.title"), count: 1)
+          expect(questions).to have_text(I18n.t("#{questions_key}.why_upload_documents.body", agency_name: agency_name))
+        end
+      end
+
       context "with a community service upload" do
         let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
         let(:upload_params) { { community_service_id: activity.id } }
@@ -307,6 +319,21 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         it "suggests community service documents" do
           expect(rendered).to have_text(Capybara.string(I18n.t("activities.community_service.document_upload_suggestion_text_html")).text)
         end
+      end
+    end
+
+    context "with a tokenized standard CE community service upload" do
+      let(:activity_flow_invitation) { create(:activity_flow_invitation) }
+      let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+      let(:upload_params) { { community_service_id: activity.id } }
+
+      it "shows the tracked Common questions alongside the community service document suggestions" do
+        expect(rendered).to have_text(Capybara.string(I18n.t("activities.community_service.document_upload_suggestion_text_html")).text)
+        expect(rendered).to have_button(I18n.t("#{questions_key}.why_upload_documents.title"), count: 1)
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="document_upload"][data-section-identifier="why_upload_documents"]',
+          text: I18n.t("#{questions_key}.why_upload_documents.title")
+        )
       end
     end
   end
@@ -346,7 +373,7 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
         input = rendered.find("input[type='file']", visible: :all)
         expect(input).to have_xpath("following::h3", text: I18n.t("activities.document_uploads.heading", document_count: 1))
         expect(input).to have_xpath("following::div[@data-document-upload-target='listSection']", visible: :all)
-        expect(input).to have_xpath("following::div[@id='document-upload-purpose']", visible: :all)
+        expect(input).to have_xpath("following::h2", text: I18n.t("activities.document_uploads.upload_guidance.suggested_documents"))
       end
     end
 
@@ -726,12 +753,11 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
       rendered = Capybara.string(response.body)
       expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: employment_activity.employer_name))
       expect(rendered).to have_selector("form > ul", text: Capybara.string(I18n.t("activities.employment.document_upload_suggestion_text_html")).text)
-      displayed_months = rendered.all("main li strong").map(&:text)
+      displayed_months = rendered.all("h1 + p + ul > li > strong").map(&:text)
       expect(displayed_months).to eq([
         I18n.l(first_month, format: :month),
         I18n.l(third_month, format: :month)
       ])
-      expect(rendered).to have_no_text(I18n.l(second_month, format: :month))
     end
 
     it "renders selected unpaid work months with hours and supporting document guidance" do

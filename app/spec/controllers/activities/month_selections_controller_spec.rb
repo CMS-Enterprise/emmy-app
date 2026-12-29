@@ -34,6 +34,19 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
     context "with a community service activity" do
       before { get :edit, params: { community_service_id: volunteering_activity.id } }
 
+      it "shows the agency and reporting window in the tracked community service answer" do
+        rendered = Capybara.string(response.body)
+        answer = "activities.common_questions.no_work_in_reporting_window"
+
+        expect(rendered).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="community_service_month_selection"][data-section-identifier="no_work_in_reporting_window"]',
+          text: I18n.t("activities.community_service.common_questions.no_work_in_reporting_window.title")
+        )
+        expect(rendered).to have_text(I18n.t("#{answer}.body",
+          agency_name: I18n.t("shared.agency_full_name.sandbox"), reporting_period: activity_flow.reporting_window_display))
+        expect(rendered).to have_text(I18n.t("#{answer}.other_activities"))
+      end
+
       it "shows how many months can be chosen from the reporting period" do
         expect(Capybara.string(response.body)).to have_selector("p", text: months_required_text, exact_text: true, normalize_ws: true)
       end
@@ -54,6 +67,13 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
       let(:work_program_activity) { create(:work_program_activity, activity_flow: activity_flow, selected_months: []) }
 
       before { get :edit, params: { work_program_id: work_program_activity.id } }
+
+      it "shows and tracks the work program question about the reporting window" do
+        expect(Capybara.string(response.body)).to have_selector(
+          'button[aria-expanded="false"][data-action="click->common-questions#view"][data-page="work_program_month_selection"][data-section-identifier="no_work_in_reporting_window"]',
+          text: I18n.t("activities.work_programs.common_questions.no_work_in_reporting_window.title")
+        )
+      end
 
       it "shows how many months can be chosen from the reporting period" do
         expect(Capybara.string(response.body)).to have_selector("p", text: months_required_text, exact_text: true, normalize_ws: true)
