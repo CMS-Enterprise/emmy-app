@@ -293,12 +293,12 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
 
     it "redirects to self-attested employment when entering unpaid work manually" do
       post :create, params: { add_work_method: "enter_unpaid_manually" }
-      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid"))
+      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid_or_in_kind"))
     end
 
     it "redirects to self-attested employment when entering in-kind work manually" do
       post :create, params: { add_work_method: "enter_in_kind_manually" }
-      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "in_kind"))
+      expect(response).to redirect_to(new_activities_flow_income_employment_path(compensation_type: "unpaid_or_in_kind"))
     end
 
     it "redirects back with an alert when nothing is selected" do
