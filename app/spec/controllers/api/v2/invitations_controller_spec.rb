@@ -116,6 +116,69 @@ RSpec.describe Api::V2::InvitationsController do
         expect(response).to have_http_status(:created)
         expect(ActivityFlowInvitation.last.cbv_applicant.case_number).to be_nil
       end
+
+      context "with a test persona name" do
+        let(:persona_params) do
+          valid_params.deep_dup.tap do |params|
+            params[:agency_partner_metadata][:first_name] = "MultiEmployer"
+            params[:agency_partner_metadata][:last_name] = "Persona"
+          end
+        end
+
+        before do
+          allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+        end
+
+        it "attaches the persona and still returns the usual response" do
+          post :create, params: persona_params
+
+          expect(response).to have_http_status(:created)
+          invitation = ActivityFlowInvitation.last
+          expect(invitation.test_persona).to eq("multi_employer")
+          expect(invitation).to be_test_persona_mode_hub_data_preloaded
+          expect(JSON.parse(response.body).keys).to match_array(
+            %w[tokenized_url token expiration_date language agency_partner_metadata activity_tokenized_url]
+          )
+        end
+
+        it "attaches it for employment invitations too" do
+          employment_params = persona_params.merge(invitation_type: "employment")
+          employment_params[:agency_partner_metadata].delete(:date_of_birth)
+
+          post :create, params: employment_params
+
+          expect(response).to have_http_status(:created)
+          expect(ActivityFlowInvitation.last.test_persona).to eq("multi_employer")
+        end
+
+        it "gives an ordinary invitation for a real person with the surname Persona" do
+          persona_params[:agency_partner_metadata][:first_name] = "Maria"
+
+          post :create, params: persona_params
+
+          expect(response).to have_http_status(:created)
+          expect(ActivityFlowInvitation.last.test_persona).to be_nil
+        end
+
+        it "gives an ordinary invitation outside internal environments" do
+          allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
+
+          post :create, params: persona_params
+
+          expect(response).to have_http_status(:created)
+          expect(ActivityFlowInvitation.last.test_persona).to be_nil
+        end
+      end
+    end
+
+    it "attaches a persona for any agency in internal environments" do
+      allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+      valid_params[:agency_partner_metadata].merge!(first_name: "W2Daily", last_name: "Persona")
+
+      post :create, params: valid_params
+
+      expect(response).to have_http_status(:created)
+      expect(ActivityFlowInvitation.last.test_persona).to eq("w2_daily")
     end
 
     context "unpaid_work_only configuration" do
