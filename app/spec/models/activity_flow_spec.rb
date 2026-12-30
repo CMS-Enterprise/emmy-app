@@ -55,6 +55,27 @@ RSpec.describe ActivityFlow, type: :model do
     end
   end
 
+  describe "#test_persona_mode" do
+    it "is the invitation's mode when the flow has a persona" do
+      invitation = create(:activity_flow_invitation, :with_test_persona, test_persona_mode: "user_connects_payroll")
+
+      expect(create(:activity_flow, activity_flow_invitation: invitation).test_persona_mode).to eq("user_connects_payroll")
+    end
+
+    it "is nil when the invitation has no persona" do
+      flow = create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation))
+
+      expect(flow.test_persona_mode).to be_nil
+    end
+
+    it "is nil outside an internal environment, even when the invitation names a persona" do
+      flow = create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation, :with_test_persona))
+      allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
+
+      expect(flow.test_persona_mode).to be_nil
+    end
+  end
+
   describe ".flow_attributes_from_params" do
     it "sets employment_focused to true when params[:employment_focused] is truthy" do
       attrs = described_class.flow_attributes_from_params(employment_focused: "true")
