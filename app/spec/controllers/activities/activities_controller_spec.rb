@@ -1611,16 +1611,18 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
                payroll_account: payroll_account_second,
                employment_id: "emp-2",
                employer_name: "Pinwheel Employer A",
-               selected: true)
+               selected: true,
+               created_at: 1.hour.ago)
 
         create(:activity_flow_employment_summary,
                activity_flow: current_flow,
                payroll_account: payroll_account_second,
                employment_id: "emp-3",
                employer_name: "Pinwheel Employer B",
-               selected: true)
+               selected: true,
+               created_at: 2.hours.ago)
 
-        create(:employment_activity, activity_flow: current_flow, employer_name: "Manual Employer")
+        create(:employment_activity, activity_flow: current_flow, employer_name: "Manual Employer", draft: false, created_at: 3.days.ago)
 
         get :index
       end
