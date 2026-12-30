@@ -293,6 +293,88 @@ RSpec.describe Activities::EntriesController do
         expect(response).to redirect_to(root_url)
         expect(flash[:alert]).to eq(I18n.t("activities.errors.invalid_token"))
       end
+
+      describe "ApplicantClickedActivityInvitationLink" do
+        let(:applicant) { create(:cbv_applicant, :la_ldh) }
+        let(:invitation) do
+          create(:activity_flow_invitation, client_agency_id: "la_ldh", cbv_applicant: applicant, created_at: 300.seconds.ago)
+        end
+
+        around { |example| Timecop.freeze(&example) }
+
+        before do
+          allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+          allow(EventTrackingJob).to receive(:perform_later)
+        end
+
+        it "tracks the click with the new flow, the invitation and the origin" do
+          allow(Rails.application.config.client_agencies["la_ldh"])
+            .to receive(:allow_activity_invitation_reuse).and_return(true)
+          create(:activity_flow, activity_flow_invitation: invitation, cbv_applicant: applicant, completed_at: 1.day.ago)
+
+          get :show, params: { token: invitation.auth_token, origin: "sms" }
+
+          new_flow = invitation.activity_flows.incomplete.sole
+          expect(EventTrackingJob).to have_received(:perform_later).with(
+            "ApplicantClickedActivityInvitationLink", anything, hash_including(
+              time: Time.now.to_i,
+              invitation_id: invitation.id,
+              cbv_flow_id: new_flow.id,
+              cbv_applicant_id: applicant.id,
+              client_agency_id: "la_ldh",
+              seconds_since_invitation: 300,
+              flows_started_count: 2,
+              completed_reports_count: 1,
+              origin: "sms"
+            )
+          ).once
+        end
+
+        it "reports no persona for an ordinary invitation" do
+          get :show, params: { token: invitation.auth_token }
+
+          expect(EventTrackingJob).to have_received(:perform_later).with(
+            "ApplicantClickedActivityInvitationLink", anything, hash_including(test_persona: nil, test_persona_mode: nil)
+          )
+        end
+
+        context "with a persona attached" do
+          let(:invitation) do
+            create(:activity_flow_invitation, :with_test_persona, test_persona: "multi_employer",
+                   client_agency_id: "la_ldh", cbv_applicant: applicant)
+          end
+
+          it "reports the persona and its mode" do
+            get :show, params: { token: invitation.auth_token }
+
+            expect(EventTrackingJob).to have_received(:perform_later).with(
+              "ApplicantClickedActivityInvitationLink", anything,
+              hash_including(test_persona: "multi_employer", test_persona_mode: "hub_data_preloaded")
+            )
+          end
+
+          it "reports no persona outside internal environments, even when the invitation has one" do
+            allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
+
+            get :show, params: { token: invitation.auth_token }
+
+            expect(EventTrackingJob).to have_received(:perform_later).with(
+              "ApplicantClickedActivityInvitationLink", anything, hash_including(test_persona: nil, test_persona_mode: nil)
+            )
+          end
+        end
+
+        it "is not tracked when an in-progress report sends the applicant to the override warning" do
+          active = ActivityFlow.create_from_invitation(create(:activity_flow_invitation), SecureRandom.uuid)
+          session[:flow_type] = "activity"
+          session[:flow_id] = active.id
+
+          get :show, params: { token: invitation.auth_token }
+
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+          expect(EventTrackingJob).not_to have_received(:perform_later).with("ApplicantClickedActivityInvitationLink", anything, anything)
+        end
+      end
     end
   end
 

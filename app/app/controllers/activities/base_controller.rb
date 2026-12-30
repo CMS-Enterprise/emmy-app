@@ -177,6 +177,20 @@ class Activities::BaseController < FlowController
   end
 
   def track_invitation_clicked_event(invitation, flow)
-    # No-op for activities currently
+    persona = flow.test_persona
+
+    event_logger.track(TrackEvent::ApplicantClickedActivityInvitationLink, request, {
+      time: Time.now.to_i,
+      invitation_id: invitation.id,
+      cbv_flow_id: flow.id,
+      cbv_applicant_id: flow.cbv_applicant_id,
+      client_agency_id: invitation.client_agency_id,
+      seconds_since_invitation: (Time.now - invitation.created_at).to_i,
+      flows_started_count: invitation.activity_flows.count,
+      completed_reports_count: invitation.activity_flows.completed.count,
+      origin: params[:origin],
+      test_persona: persona&.key&.to_s,
+      test_persona_mode: persona && invitation.test_persona_mode
+    })
   end
 end

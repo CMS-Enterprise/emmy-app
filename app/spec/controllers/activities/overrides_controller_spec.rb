@@ -159,6 +159,37 @@ RSpec.describe Activities::OverridesController do
       expect(draft.reload).to be_persisted
     end
 
+    context "with a persona on the incoming invitation" do
+      let(:incoming) { create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_daily") }
+
+      before do
+        allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+        allow(EventTrackingJob).to receive(:perform_later)
+      end
+
+      it "tracks the invitation click once, for the replacement report" do
+        confirm
+
+        expect(EventTrackingJob).to have_received(:perform_later).with(
+          "ApplicantClickedActivityInvitationLink", anything, hash_including(
+            invitation_id: incoming.id,
+            cbv_flow_id: incoming.activity_flows.sole.id,
+            flows_started_count: 1,
+            test_persona: "w2_daily",
+            test_persona_mode: "hub_data_preloaded"
+          )
+        ).once
+      end
+    end
+
+    it "does not track an invitation click when the confirmation is rejected" do
+      allow(EventTrackingJob).to receive(:perform_later)
+
+      post :create, params: { token: token }
+
+      expect(EventTrackingJob).not_to have_received(:perform_later).with("ApplicantClickedActivityInvitationLink", anything, anything)
+    end
+
     it "does not start a second report when confirmation is retried" do
       confirm
       replacement = incoming.activity_flows.sole

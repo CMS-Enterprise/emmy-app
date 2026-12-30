@@ -12,13 +12,14 @@ module Personas
     :education,
     :expected_outcomes
   ) do
+    const_set(:LAST_NAME, "Persona")
+
     def initialize(education: nil, **attributes)
       super
     end
 
-    # Every persona shares this last name; the API trigger requires it.
     def last_name
-      "Persona"
+      Persona::LAST_NAME
     end
 
     def summary

@@ -139,5 +139,71 @@ RSpec.describe CbvInvitationService, type: :service do
 
       expect(invitation.employment_focused).to be(false)
     end
+
+    it "attaches no persona to an ordinary invitation" do
+      allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+
+      invitation = service.invite_to_activity_flow(cbv_flow_invitation)
+
+      expect(invitation.test_persona).to be_nil
+      expect(invitation.test_persona_mode).to be_nil
+    end
+
+    context "with a test persona name" do
+      let(:cbv_flow_invitation) do
+        create(:cbv_flow_invitation, :la_ldh,
+               cbv_applicant: build(:cbv_applicant, :la_ldh, first_name: "W2Daily", last_name: "Persona"))
+      end
+
+      before do
+        allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+      end
+
+      it "attaches the persona in hub_data_preloaded mode" do
+        invitation = service.invite_to_activity_flow(cbv_flow_invitation)
+
+        expect(invitation).to be_persisted
+        expect(invitation.reload.test_persona).to eq("w2_daily")
+        expect(invitation).to be_test_persona_mode_hub_data_preloaded
+      end
+
+      it "logs the persona key and invitation id" do
+        allow(Rails.logger).to receive(:info)
+
+        invitation = service.invite_to_activity_flow(cbv_flow_invitation)
+
+        expect(Rails.logger).to have_received(:info)
+          .with("Attached test persona w2_daily to activity flow invitation #{invitation.id}")
+      end
+
+      it "leaves an ordinary invitation outside internal environments" do
+        allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
+
+        invitation = service.invite_to_activity_flow(cbv_flow_invitation)
+
+        expect(invitation).to be_persisted
+        expect(invitation.test_persona).to be_nil
+        expect(invitation.test_persona_mode).to be_nil
+      end
+    end
+
+    context "when the applicant has no names" do
+      # Some agencies' v2 contracts don't require names; skip the applicant
+      # validations to get there.
+      let(:cbv_flow_invitation) do
+        create(:cbv_flow_invitation).tap do |invitation|
+          invitation.cbv_applicant.update_columns(first_name: nil, last_name: nil)
+        end
+      end
+
+      it "leaves an ordinary invitation" do
+        allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
+
+        invitation = service.invite_to_activity_flow(cbv_flow_invitation)
+
+        expect(invitation).to be_persisted
+        expect(invitation.test_persona).to be_nil
+      end
+    end
   end
 end

@@ -29,18 +29,33 @@ class CbvInvitationService
   end
 
   def invite_to_activity_flow(cbv_flow_invitation, verification_range: nil, employment_focused: false, unpaid_work_only: false, context: nil)
+    persona = test_persona_for(cbv_flow_invitation.cbv_applicant)
     activity_flow_invitation = ActivityFlowInvitation.new(
       client_agency_id: cbv_flow_invitation.client_agency_id,
       cbv_applicant: cbv_flow_invitation.cbv_applicant,
       verification_range: verification_range,
       employment_focused: employment_focused,
       unpaid_work_only: unpaid_work_only,
+      test_persona: persona&.key&.to_s,
+      test_persona_mode: persona && "hub_data_preloaded"
     )
     activity_flow_invitation.save(context: context)
+
+    if persona && activity_flow_invitation.persisted?
+      Rails.logger.info("Attached test persona #{persona.key} to activity flow invitation #{activity_flow_invitation.id}")
+    end
+
     activity_flow_invitation
   end
 
   private
+
+  def test_persona_for(cbv_applicant)
+    Personas::ApiTrigger.persona_for(
+      first_name: cbv_applicant&.first_name,
+      last_name: cbv_applicant&.last_name
+    )
+  end
 
   def track_event(cbv_flow_invitation, current_user)
     @event_logger.track(TrackEvent::CaseworkerInvitedApplicantToFlow, nil, {

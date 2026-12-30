@@ -25,6 +25,7 @@ module TrackEvent
   ApplicantAttemptedPinwheelLogin = "ApplicantAttemptedPinwheelLogin"
   ApplicantBeganLinkingEmployer = "ApplicantBeganLinkingEmployer"
   ApplicantCancelledArgyleLogin = "ApplicantCancelledArgyleLogin"
+  ApplicantClickedActivityInvitationLink = "ApplicantClickedActivityInvitationLink"
   ApplicantClickedCBVInvitationLink = "ApplicantClickedCBVInvitationLink"
   ApplicantClickedEditInformationLink = "ApplicantClickedEditInformationLink"
   ApplicantClickedExpiredLinkAgencyWebsite = "ApplicantClickedExpiredLinkAgencyWebsite"
