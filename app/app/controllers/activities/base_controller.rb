@@ -176,7 +176,26 @@ class Activities::BaseController < FlowController
     })
   end
 
+  # Fires when a flow starts from an invitation link, directly or after the
+  # applicant confirms replacing an in-progress report. cbv_flow_id matches the
+  # key every other activity event uses (Trackable). The persona properties
+  # come from Flow#test_persona, so they are set only where a persona takes
+  # effect (internal environments), and never carry the applicant's name.
   def track_invitation_clicked_event(invitation, flow)
-    # No-op for activities currently
+    persona = flow.test_persona
+
+    event_logger.track(TrackEvent::ApplicantClickedActivityInvitationLink, request, {
+      time: Time.now.to_i,
+      invitation_id: invitation.id,
+      cbv_flow_id: flow.id,
+      cbv_applicant_id: flow.cbv_applicant_id,
+      client_agency_id: invitation.client_agency_id,
+      seconds_since_invitation: (Time.now - invitation.created_at).to_i,
+      flows_started_count: invitation.activity_flows.count,
+      completed_reports_count: invitation.activity_flows.completed.count,
+      origin: params[:origin],
+      test_persona: persona&.key&.to_s,
+      test_persona_mode: persona && invitation.test_persona_mode
+    })
   end
 end

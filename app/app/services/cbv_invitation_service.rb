@@ -66,8 +66,7 @@ class CbvInvitationService
       caseworker_email_address: current_user.email,
       client_agency_id: current_user.client_agency_id,
       cbv_applicant_id: cbv_flow_invitation.cbv_applicant_id,
-      invitation_id: cbv_flow_invitation.id,
-      test_persona: test_persona_for(cbv_flow_invitation.cbv_applicant)&.key&.to_s
+      invitation_id: cbv_flow_invitation.id
     })
   end
 

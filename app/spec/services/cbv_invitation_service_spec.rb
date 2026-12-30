@@ -109,41 +109,6 @@ RSpec.describe CbvInvitationService, type: :service do
         )
       end
     end
-
-    context "test_persona event property" do
-      before do
-        allow(Rails.application.config).to receive(:is_internal_environment).and_return(true)
-      end
-
-      it "is nil for an ordinary applicant" do
-        service.invite(cbv_flow_invitation_params, current_user, delivery_method: nil)
-
-        expect(event_logger).to have_received(:track).with(
-          'CaseworkerInvitedApplicantToFlow', nil, hash_including(test_persona: nil)
-        )
-      end
-
-      it "is the persona key when the applicant's name triggers a persona" do
-        cbv_flow_invitation_params[:cbv_applicant_attributes].merge!(first_name: "W2Daily", last_name: "Persona")
-
-        service.invite(cbv_flow_invitation_params, current_user, delivery_method: nil)
-
-        expect(event_logger).to have_received(:track).with(
-          'CaseworkerInvitedApplicantToFlow', nil, hash_including(test_persona: "w2_daily")
-        )
-      end
-
-      it "is nil outside internal environments" do
-        allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
-        cbv_flow_invitation_params[:cbv_applicant_attributes].merge!(first_name: "W2Daily", last_name: "Persona")
-
-        service.invite(cbv_flow_invitation_params, current_user, delivery_method: nil)
-
-        expect(event_logger).to have_received(:track).with(
-          'CaseworkerInvitedApplicantToFlow', nil, hash_including(test_persona: nil)
-        )
-      end
-    end
   end
 
   describe "#invite_to_activity_flow" do
