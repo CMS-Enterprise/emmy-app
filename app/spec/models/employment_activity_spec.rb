@@ -6,6 +6,14 @@ RSpec.describe EmploymentActivity, type: :model do
       expect(build(:employment_activity)).to be_paid
     end
 
+    it "supports unpaid work" do
+      expect(build(:employment_activity, compensation_type: :unpaid)).to be_unpaid
+    end
+
+    it "supports in-kind work" do
+      expect(build(:employment_activity, compensation_type: :in_kind)).to be_in_kind
+    end
+
     it "supports unpaid or in-kind work" do
       expect(build(:employment_activity, compensation_type: :unpaid_or_in_kind)).to be_unpaid_or_in_kind
     end
@@ -14,11 +22,11 @@ RSpec.describe EmploymentActivity, type: :model do
   describe "Employment-focused in-kind work" do
     let(:flow) { build(:activity_flow, employment_focused: true) }
     let(:activity) do
-      build(:employment_activity, activity_flow: flow, compensation_type: :unpaid_or_in_kind, employer_name: "")
+      build(:employment_activity, activity_flow: flow, compensation_type: :in_kind, employer_name: "")
     end
 
     it "preserves the compensation type while using the income-and-hours experience" do
-      expect(activity).to be_unpaid_or_in_kind
+      expect(activity).to be_in_kind
       expect(activity).not_to be_uses_unpaid_work_flow
     end
 

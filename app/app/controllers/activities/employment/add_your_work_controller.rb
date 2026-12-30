@@ -61,7 +61,9 @@ class Activities::Employment::AddYourWorkController < Activities::BaseController
       activities_flow_income_employer_search_path
     else
       compensation_type = MANUAL_ENTRY_COMPENSATION_TYPES.fetch(add_work_method)
-      unless @flow.employment_focused?
+      if @flow.employment_focused?
+        compensation_type = "in_kind" if compensation_type == "unpaid"
+      else
         compensation_type = "unpaid_or_in_kind" if %w[unpaid in_kind].include?(compensation_type)
       end
 
