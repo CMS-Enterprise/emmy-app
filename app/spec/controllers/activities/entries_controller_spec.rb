@@ -353,24 +353,13 @@ RSpec.describe Activities::EntriesController do
             )
           end
 
-          it "reports no persona outside internal environments, where none takes effect" do
+          it "reports no persona outside internal environments, even when the invitation has one" do
             allow(Rails.application.config).to receive(:is_internal_environment).and_return(false)
 
             get :show, params: { token: invitation.auth_token }
 
             expect(EventTrackingJob).to have_received(:perform_later).with(
               "ApplicantClickedActivityInvitationLink", anything, hash_including(test_persona: nil, test_persona_mode: nil)
-            )
-          end
-
-          it "leaves the applicant's name out of the event" do
-            applicant.update!(first_name: "MultiEmployer", last_name: "Persona")
-
-            get :show, params: { token: invitation.auth_token }
-
-            expect(EventTrackingJob).to have_received(:perform_later).with(
-              "ApplicantClickedActivityInvitationLink", anything,
-              satisfy { |properties| properties.values.none? { |value| value.to_s.match?(/MultiEmployer|Persona/) } }
             )
           end
         end

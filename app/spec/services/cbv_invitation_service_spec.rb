@@ -167,7 +167,7 @@ RSpec.describe CbvInvitationService, type: :service do
         expect(invitation).to be_test_persona_mode_hub_data_preloaded
       end
 
-      it "logs the persona key and invitation id without the applicant's name" do
+      it "logs the persona key and invitation id" do
         allow(Rails.logger).to receive(:info)
 
         invitation = service.invite_to_activity_flow(cbv_flow_invitation)
