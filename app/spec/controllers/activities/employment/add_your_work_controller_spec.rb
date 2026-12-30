@@ -137,7 +137,7 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
         expect(response.body).to include(CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.employment_focused.options.in_kind.hint")))
       end
 
-      expect(response.body).not_to include(CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.label")))
+      expect(response.body).not_to include(CGI.escapeHTML(I18n.t("activities.employment.add_your_work.show.options.unpaid.label")))
     end
 
     it "renders all three options with bolded labels and their hints for non-employment focused flow" do
