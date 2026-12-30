@@ -199,6 +199,10 @@ class ActivityFlow < Flow
     activity_flow_invitation&.test_persona
   end
 
+  def invitation_test_persona_mode
+    activity_flow_invitation&.test_persona_mode
+  end
+
   def set_default_reporting_window
     self.reporting_window_months ||= calculate_reporting_window_months
   end

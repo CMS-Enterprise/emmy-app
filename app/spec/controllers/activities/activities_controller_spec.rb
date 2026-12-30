@@ -124,6 +124,21 @@ RSpec.describe Activities::ActivitiesController, type: :controller do
     end
   end
 
+  context "with a Mode 1 test persona's seeded data" do
+    let(:invitation) { create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_weekly") }
+    let(:flow) { create(:activity_flow, activity_flow_invitation: invitation) }
+
+    it "shows the persona's employer on the Hub" do
+      Personas::HubSeeder.seed(flow)
+      session[:flow_id] = flow.id
+      session[:flow_type] = :activity
+
+      get :index
+
+      expect(Capybara.string(response.body)).to have_text("Riverbend Grocery")
+    end
+  end
+
   context "with a completed flow" do
     let(:flow) { create(:activity_flow, completed_at: Time.current) }
 

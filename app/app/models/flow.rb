@@ -31,6 +31,12 @@ class Flow < ApplicationRecord
     Personas::Catalog.find(invitation_test_persona)
   end
 
+  # "hub_data_preloaded" or "user_connects_payroll", or nil whenever
+  # test_persona is nil.
+  def test_persona_mode
+    test_persona && invitation_test_persona_mode
+  end
+
   def reporting_window_display
     nil
   end
@@ -64,6 +70,10 @@ class Flow < ApplicationRecord
   # The persona key stored on this flow's invitation. Flow types that can carry
   # a persona override this.
   def invitation_test_persona
+    nil
+  end
+
+  def invitation_test_persona_mode
     nil
   end
 end

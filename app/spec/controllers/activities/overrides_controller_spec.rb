@@ -180,6 +180,15 @@ RSpec.describe Activities::OverridesController do
           )
         ).once
       end
+
+      it "seeds the replacement report's persona accounts once, even when confirmation is retried" do
+        confirm
+        confirm
+
+        replacement = incoming.activity_flows.sole
+        expect(replacement.payroll_accounts.map(&:aggregator_account_id)).to eq([ "persona-w2_daily-0" ])
+        expect(PayrollAccount.count).to eq(1)
+      end
     end
 
     it "does not track an invitation click when the confirmation is rejected" do

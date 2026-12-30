@@ -294,6 +294,44 @@ RSpec.describe Activities::EntriesController do
         expect(flash[:alert]).to eq(I18n.t("activities.errors.invalid_token"))
       end
 
+      describe "Mode 1 persona seeding" do
+        let(:mode) { "hub_data_preloaded" }
+        let(:invitation) do
+          create(:activity_flow_invitation, :with_test_persona, test_persona: "w2_weekly", test_persona_mode: mode,
+                 client_agency_id: "la_ldh", cbv_applicant: create(:cbv_applicant, :la_ldh))
+        end
+        let(:new_flow) { invitation.activity_flows.sole }
+
+        around { |example| Timecop.freeze(Date.new(2025, 5, 15), &example) }
+
+        before { allow(Rails.application.config).to receive(:is_internal_environment).and_return(true) }
+
+        it "seeds the persona's synced account on the new flow" do
+          get :show, params: { token: invitation.auth_token }
+
+          account = new_flow.payroll_accounts.published.sole
+          expect(account.aggregator_account_id).to eq("persona-w2_weekly-0")
+          expect(account).to be_sync_succeeded
+        end
+
+        it "seeds summaries for the launcher's reporting window" do
+          get :show, params: { token: invitation.auth_token, reporting_window_months: 3 }
+
+          expect(new_flow.activity_flow_monthly_summaries.order(:month).pluck(:month))
+            .to eq([ Date.new(2025, 2, 1), Date.new(2025, 3, 1), Date.new(2025, 4, 1) ])
+        end
+
+        context "in user_connects_payroll mode" do
+          let(:mode) { "user_connects_payroll" }
+
+          it "does not seed" do
+            get :show, params: { token: invitation.auth_token }
+
+            expect(new_flow.payroll_accounts).to be_empty
+          end
+        end
+      end
+
       describe "ApplicantClickedActivityInvitationLink" do
         let(:applicant) { create(:cbv_applicant, :la_ldh) }
         let(:invitation) do

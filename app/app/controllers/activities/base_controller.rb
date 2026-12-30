@@ -190,7 +190,7 @@ class Activities::BaseController < FlowController
       completed_reports_count: invitation.activity_flows.completed.count,
       origin: params[:origin],
       test_persona: persona&.key&.to_s,
-      test_persona_mode: persona && invitation.test_persona_mode
+      test_persona_mode: flow.test_persona_mode
     })
   end
 end

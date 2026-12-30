@@ -104,6 +104,8 @@ class FlowController < ApplicationController
   def create_invited_flow(invitation)
     @flow = @cbv_flow = flow_class(flow_param).create_from_invitation(invitation, cookies.permanent.signed[:device_id], params)
     apply_launcher_overrides
+    # After the overrides, so the summaries cover the final reporting window.
+    Personas::HubSeeder.seed(@flow)
     @flow
   end
 
