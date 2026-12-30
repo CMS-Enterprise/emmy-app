@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
 module Personas
-  # The Invitations API name trigger: an applicant named "<trigger> Persona"
-  # gets that persona, in internal environments only. Any agency can use it.
-  # Both names match case-insensitively, ignoring surrounding spaces.
-  #
-  # API only. The Launcher and tests attach personas explicitly.
+  # Lets testers attach a persona through the existing Invitations API, without
+  # changing its contract, by naming the applicant "<trigger> Persona".
+  # API only: the Launcher and specs attach personas explicitly.
   module ApiTrigger
     def self.persona_for(first_name:, last_name:)
       return nil unless Rails.application.config.is_internal_environment

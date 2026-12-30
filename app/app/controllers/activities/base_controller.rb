@@ -176,11 +176,6 @@ class Activities::BaseController < FlowController
     })
   end
 
-  # Fires when a flow starts from an invitation link, directly or after the
-  # applicant confirms replacing an in-progress report. cbv_flow_id matches the
-  # key every other activity event uses (Trackable). The persona properties
-  # come from Flow#test_persona, so they are set only where a persona takes
-  # effect (internal environments), and never carry the applicant's name.
   def track_invitation_clicked_event(invitation, flow)
     persona = flow.test_persona
 

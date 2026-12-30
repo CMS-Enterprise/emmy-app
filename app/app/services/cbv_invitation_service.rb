@@ -50,8 +50,6 @@ class CbvInvitationService
 
   private
 
-  # The Invitations API name trigger ("<trigger> Persona"); nil unless the
-  # environment is internal and the name matches a catalog persona.
   def test_persona_for(cbv_applicant)
     Personas::ApiTrigger.persona_for(
       first_name: cbv_applicant&.first_name,
