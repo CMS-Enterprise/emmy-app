@@ -459,9 +459,6 @@ en:
               in_kind:
                 hint: Enter details about work where you received housing, food, or other goods instead of money.
                 label: Manually add in-kind work
-              unpaid:
-                hint: Enter details for a job where you weren't paid, like an unpaid internship or on-the-job training.
-                label: Manually add unpaid work
           header: Choose how you want to add your work
           legend: 'Please select an option:'
           options:
