@@ -107,6 +107,7 @@ class PayrollAccount::Argyle < PayrollAccount
   def redact!
     delete_aggregator_account
     update_column(:additional_information, Redactable::REDACTION_REPLACEMENTS[:string])
+    payroll_account_notes.find_each(&:redact!)
     touch(:redacted_at)
   rescue => ex
     raise ex unless Rails.env.production?

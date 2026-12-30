@@ -30,7 +30,7 @@
     <%= render(Report::GigMonthlySummaryTableComponent.new(@aggregator_report, account_id, show_footnote: false, show_payments: false)) %>
   <% end %>
   <% payroll_account = @cbv_flow.payroll_accounts.find_by(aggregator_account_id: account_id) %>
-  <% comment = payroll_account&.additional_information %>
+  <% comment = payroll_account&.note_for_employment(summary[:employment_id_filter]) %>
   <h3><%= t(".additional_comments") %></h3>
   <p><%= comment.present? ? comment : t("shared.not_applicable") %></p>
 <% end %>

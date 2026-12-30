@@ -45,6 +45,8 @@ module Redactable
   end
 
   def redact!(fields = nil, touch: true)
+    super if defined?(super)
+
     fields_to_redact = fields || self.class.fields_to_redact
     raise "No fields to redact in #{self.class}" unless fields_to_redact.present?
 
