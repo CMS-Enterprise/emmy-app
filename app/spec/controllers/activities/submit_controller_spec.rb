@@ -507,6 +507,32 @@ RSpec.describe Activities::SubmitController, type: :controller do
       expect(pdf_text).not_to include("Mileage expenses")
     end
 
+    context "with gig mileage spanning the July 2026 rate change" do
+      let(:frozen_time) { Time.zone.local(2026, 9, 1, 12, 0, 0) }
+
+      it "uses each month's own mileage rate" do
+        activity_flow.update!(reporting_window_months: 3) # June–August 2026
+        payroll_account = create_persisted_payroll_account(
+          employment_type: "gig",
+          total_mileage: { Date.new(2026, 6, 1) => 100, Date.new(2026, 7, 1) => 200, Date.new(2026, 8, 1) => 300 }
+        )
+        paystub = Aggregators::ResponseObjects::Paystub.new(
+          account_id: payroll_account.aggregator_account_id,
+          gross_pay_amount: 450_00,
+          pay_date: "2026-07-15"
+        )
+        stub_detailed_income_report(payroll_account, employment_type: :gig, paystubs: [ paystub ])
+
+        get :show, format: :pdf
+
+        expect(extract_pdf_text(response)).to include(
+          "$72.50 ($0.725 x 100", # June: old rate
+          "$152.00 ($0.76 x 200", # July: new rate
+          "$228.00 ($0.76 x 300"  # August: new rate
+        )
+      end
+    end
+
     it "omits activity sections the client did not submit" do
       activity_flow.update!(completed_at: frozen_time, confirmation_code: test_confirmation_code)
       create(:volunteering_activity, activity_flow: activity_flow, organization_name: "Food Pantry", hours: 5)
@@ -548,7 +574,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
         accrued_gross_earnings_cents: 450_00,
         paychecks_count: 1,
         total_gig_hours: employment_type == "gig" ? 20 : 0,
-        total_mileage: total_mileage,
+        total_mileage: total_mileage.is_a?(Hash) ? total_mileage.fetch(month.beginning_of_month) : total_mileage,
         total_w2_hours: employment_type == "w2" ? 32 : 0
       )
     end

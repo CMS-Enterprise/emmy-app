@@ -517,7 +517,53 @@ end
       end
 
       it "renders mileage rate note in footnote" do
-        expect(subject.to_html).to include "Some reports may include income from multiple years"
+        expect(subject.to_html).to include I18n.t("components.report.monthly_summary_table.compact.footnote.mileage_rate_note")
+      end
+    end
+
+    context "with gig-worker spanning the July 2026 mileage rate change" do
+      subject { render_inline(described_class.new(argyle_report, payroll_account)) }
+
+      let(:account_id) { "019571bc-2f60-3955-d972-aaa000111222" }
+      let(:argyle_report) do
+        Aggregators::AggregatorReports::ArgyleReport.new(
+          payroll_accounts: [ payroll_account ],
+          argyle_service: argyle_service,
+          days_to_fetch_for_w2: 90,
+          days_to_fetch_for_gig: 182
+        )
+      end
+
+      def mileage_cell_for(month_label)
+        row = subject.css("tbody tr").find { |tr| tr.css("th").text.include?(month_label) }
+        expect(row).not_to be_nil, "expected a row for #{month_label}"
+        row.css("td:nth-child(3)").to_html
+      end
+
+      before do
+        argyle_stub_request_identities_response("mid_year_mileage")
+        argyle_stub_request_paystubs_response("mid_year_mileage")
+        argyle_stub_request_gigs_response("mid_year_mileage")
+        argyle_stub_request_account_response("mid_year_mileage")
+        argyle_report.fetch
+      end
+
+      around do |ex|
+        Timecop.freeze(Time.local(2026, 9, 1, 0, 0), &ex)
+      end
+
+      it "renders $0.725 for June 2026" do
+        cell = mileage_cell_for("June 2026")
+        expect(cell).to include "$72.50"
+        expect(cell).to include "($0.725 x 100 miles)"
+      end
+
+      it "renders $0.76 for July and August 2026" do
+        [ "July 2026", "August 2026" ].each do |month_label|
+          cell = mileage_cell_for(month_label)
+          expect(cell).to include "$76.00"
+          expect(cell).to include "($0.76 x 100 miles)"
+        end
       end
     end
   end

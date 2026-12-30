@@ -4,14 +4,18 @@ module ReportViewHelper
     hour.to_f.round(1)
   end
 
-  def federal_cents_per_mile(year)
-    case year
+  MILEAGE_RATE_CHANGE_JULY_2026 = Date.new(2026, 7, 1)
+
+  # month: any Date/Time within the report month
+  def federal_cents_per_mile(month)
+    month = month.to_date
+    case month.year
     when 2024
       67
     when 2025
       70
     else
-      72.5
+      month < MILEAGE_RATE_CHANGE_JULY_2026 ? 72.5 : 76
     end
   end
 
