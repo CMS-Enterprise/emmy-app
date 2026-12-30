@@ -43,7 +43,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     end
   end
 
-  it "routes employment-focused in-kind work through manual income and hours entry while preserving the in-kind compensation type" do
+  it "routes employment-focused in-kind work through manual income and hours entry while marking it as the in_kind compensation type" do
     visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
 
     verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
@@ -51,7 +51,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_link I18n.t("activities.entries.show.employment_focused.get_started")
 
     verify_page(page, title: "Choose how you want to add your job")
-    choose I18n.t("activities.employment.add_your_work.show.employment_focused.options.unpaid.label"), allow_label_click: true
+    choose I18n.t("activities.employment.add_your_work.show.employment_focused.options.in_kind.label"), allow_label_click: true
     click_button I18n.t("continue")
     verify_page(page, title: I18n.t("activities.employment_info.title"))
     fill_in "employment_activity_employer_name", with: "Example Employer"
@@ -64,21 +64,21 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     click_button I18n.t("activities.employment.month_selections.edit.continue")
 
     verify_page(page, title: I18n.t("activities.employment.hours_input.heading", organization: "Example Employer"))
-    fill_in "employment_activity_month_gross_income", with: "125"
+    fill_in "employment_activity_month_gross_income", with: "0"
     fill_in "employment_activity_month_hours", with: "10"
     click_button I18n.t("activities.employment.hours_input.continue")
 
     verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example Employer"))
-    expect(activity.employment_activity_months.sole).to have_attributes(gross_income: 125, hours: 10)
+    expect(activity.employment_activity_months.sole).to have_attributes(gross_income: 0, hours: 10)
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
 
     verify_page(page, title: I18n.t("activities.employment.review.title", employer_name: "Example Employer"))
-    expect(page).to have_text("$125.00")
+    expect(page).to have_text("0.00")
     click_button I18n.t("activities.employment.review.save")
 
     verify_page(page, title: I18n.t("activities.employment.add_your_work.add_jobs.header"))
-    expect(activity.reload).to be_unpaid_or_in_kind
+    expect(activity.reload).to be_in_kind
     visit edit_activities_flow_income_employment_path(id: activity)
     verify_page(page, title: I18n.t("activities.employment_info.edit_title"))
   end

@@ -21,25 +21,75 @@ RSpec.describe EmploymentReviewComponent, type: :component do
 
   context "when the flow is unpaid work only" do
     let(:flow) { create(:activity_flow, unpaid_work_only: true) }
-    let(:employment_activity) { create(:employment_activity, activity_flow: flow, compensation_type: :unpaid_or_in_kind) }
 
-    it "labels the first contact table column with the work information heading" do
-      heading = I18n.t("activities.employment.review.unpaid_or_in_kind.work_information")
-      expect(page.find(:table, heading)).to have_selector("thead th:first-child", exact_text: heading, normalize_ws: true)
+    context "with legacy unpaid_or_in_kind compensation" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: flow, compensation_type: :unpaid_or_in_kind) }
+
+      it "labels the first contact table column with the work information heading" do
+        heading = I18n.t("activities.employment.review.unpaid_or_in_kind.work_information")
+        expect(page.find(:table, heading)).to have_selector("thead th:first-child", exact_text: heading, normalize_ws: true)
+      end
+    end
+
+    context "with unpaid compensation" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: flow, compensation_type: :unpaid) }
+
+      it "labels the first contact table column with the work information heading" do
+        heading = I18n.t("activities.employment.review.unpaid_or_in_kind.work_information")
+        expect(page.find(:table, heading)).to have_selector("thead th:first-child", exact_text: heading, normalize_ws: true)
+      end
+    end
+
+    context "with in_kind compensation" do
+      let(:employment_activity) { create(:employment_activity, activity_flow: flow, compensation_type: :in_kind) }
+
+      it "labels the first contact table column with the work information heading" do
+        heading = I18n.t("activities.employment.review.unpaid_or_in_kind.work_information")
+        expect(page.find(:table, heading)).to have_selector("thead th:first-child", exact_text: heading, normalize_ws: true)
+      end
     end
   end
 
   context "when Employment-focused work is in-kind" do
     let(:flow) { create(:activity_flow, employment_focused: true) }
-    let(:employment_activity) do
-      create(:employment_activity, activity_flow: flow, compensation_type: :unpaid_or_in_kind).tap do |activity|
-        create(:employment_activity_month, employment_activity: activity, month: flow.reporting_months.first, gross_income: 125)
+
+    context "with legacy unpaid_or_in_kind compensation" do
+      let(:employment_activity) do
+        create(:employment_activity, activity_flow: flow, compensation_type: :unpaid_or_in_kind).tap do |activity|
+          create(:employment_activity_month, employment_activity: activity, month: flow.reporting_months.first, gross_income: 125)
+        end
+      end
+
+      it "keeps the employer and income summary" do
+        expect(page).to have_text(I18n.t("activities.employment.review.employer_info"))
+        expect(page).to have_text(I18n.t("activities.employment.review.gross_income"))
       end
     end
 
-    it "keeps the employer and income summary" do
-      expect(page).to have_text(I18n.t("activities.employment.review.employer_info"))
-      expect(page).to have_text(I18n.t("activities.employment.review.gross_income"))
+    context "with in_kind compensation" do
+      let(:employment_activity) do
+        create(:employment_activity, activity_flow: flow, compensation_type: :in_kind).tap do |activity|
+          create(:employment_activity_month, employment_activity: activity, month: flow.reporting_months.first, gross_income: 125)
+        end
+      end
+
+      it "keeps the employer and income summary" do
+        expect(page).to have_text(I18n.t("activities.employment.review.employer_info"))
+        expect(page).to have_text(I18n.t("activities.employment.review.gross_income"))
+      end
+    end
+
+    context "with unpaid compensation" do
+      let(:employment_activity) do
+        create(:employment_activity, activity_flow: flow, compensation_type: :unpaid).tap do |activity|
+          create(:employment_activity_month, employment_activity: activity, month: flow.reporting_months.first, gross_income: 0)
+        end
+      end
+
+      it "keeps the employer and income summary" do
+        expect(page).to have_text(I18n.t("activities.employment.review.employer_info"))
+        expect(page).to have_text(I18n.t("activities.employment.review.gross_income"))
+      end
     end
   end
 end

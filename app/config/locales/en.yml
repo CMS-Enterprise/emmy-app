@@ -456,7 +456,7 @@ en:
             description: If you need to report multiple jobs, add each job separately. Only include paid and in-kind work. You can report unpaid work later.
             header: Choose how you want to add your job
             options:
-              unpaid:
+              in_kind:
                 hint: Enter details about work where you received housing, food, or other goods instead of money.
                 label: Manually add in-kind work
           header: Choose how you want to add your work

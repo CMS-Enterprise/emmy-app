@@ -139,9 +139,13 @@ class Activities::EmploymentController < Activities::BaseController
   end
 
   def compensation_type
-    return "unpaid_or_in_kind" if @flow.unpaid_work_only?
+    if @flow.unpaid_work_only?
+      return "unpaid"
+    end
 
-    return params[:compensation_type] if EmploymentActivity.compensation_types.key?(params[:compensation_type])
+    if EmploymentActivity.compensation_types.key?(params[:compensation_type])
+      return params[:compensation_type]
+    end
 
     "paid"
   end

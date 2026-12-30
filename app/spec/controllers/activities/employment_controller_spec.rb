@@ -275,7 +275,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
     it "creates unpaid work when the compensation type is omitted" do
       post :create, params: { employment_activity: { employer_name: "Example work" } }
 
-      expect(activity_flow.employment_activities.last).to be_unpaid_or_in_kind
+      expect(activity_flow.employment_activities.last).to be_unpaid
     end
 
     it "does not allow submitted compensation types to bypass the restriction" do
@@ -284,7 +284,7 @@ RSpec.describe Activities::EmploymentController, type: :controller do
         employment_activity: { employer_name: "Example work", compensation_type: "paid" }
       }
 
-      expect(activity_flow.employment_activities.last).to be_unpaid_or_in_kind
+      expect(activity_flow.employment_activities.last).to be_unpaid
     end
   end
 
