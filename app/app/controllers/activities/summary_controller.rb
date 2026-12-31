@@ -29,13 +29,26 @@ class Activities::SummaryController < Activities::BaseController
 
     @flow.transaction do
       invitation = @flow.activity_flow_invitation
-      if invitation && !Rails.application.config.client_agencies[invitation.client_agency_id].allow_activity_invitation_reuse
+      if invitation
         # Different sessions have different flows, so serialize on their shared
-        # invitation and check usage only after acquiring the database lock.
+        # invitation. This is also how Activities::OverridesController#create
+        # coordinates with us when it's racing to replace this exact report,
+        # so acquire this lock even for agencies that allow invitation reuse.
         invitation.lock!
-        if invitation.used?
+
+        if !agency_config[invitation.client_agency_id].allow_activity_invitation_reuse && invitation.used?
           track_expired_event(invitation)
           return redirect_to(expired_invitation_path(invitation))
+        end
+
+        # An override may have replaced this exact report (and moved the
+        # session on to a different flow) while we waited for the lock above.
+        # Reload under that same lock to see it, rather than completing and
+        # transmitting a report that's no longer the active one.
+        @flow = @cbv_flow = @flow.reload
+        if @flow.replaced?
+          request.session_options[:skip] = true
+          return redirect_to activities_flow_stale_tab_path(client_agency_id: @flow.cbv_applicant.client_agency_id)
         end
       end
 

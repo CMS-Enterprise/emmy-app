@@ -1,7 +1,7 @@
 class Activities::BaseController < FlowController
   include ActivityFlowInvitationUsability
 
-  before_action :redirect_unless_activity_hub_enabled, :set_flow
+  before_action :redirect_unless_activity_hub_enabled, :set_flow, :redirect_if_stale_tab
   before_action :ensure_activity_flow_not_yet_complete
   before_action :redirect_if_activity_invitation_used
 
@@ -32,6 +32,24 @@ class Activities::BaseController < FlowController
   end
 
   private
+
+  # The client stamps every Turbo form submission with the flow id the page
+  # was rendered for (see stale_tab_controller.js). If a different flow is
+  # now active in this session (i.e., another tab overrode it), refuse the
+  # request instead of silently acting on the new flow's data. Only
+  # enforced for tokenized flows, per this feature's scope.
+  def redirect_if_stale_tab
+    return unless @flow&.tokenized?
+
+    expected_flow_id = request.headers["X-Expected-Flow-Id"]
+    return if expected_flow_id.blank?
+    return if expected_flow_id.to_i == @flow.id
+    return if request.get? && request.path == entry_path &&
+      expected_flow_id.to_i == @flow.replaced_flow_id
+
+    request.session_options[:skip] = true
+    redirect_to activities_flow_stale_tab_path(client_agency_id: @flow.cbv_applicant.client_agency_id)
+  end
 
   def discard_month_edit_path(activity)
     return unless activity.respond_to?(:month_edit_revision) && activity.month_edit_revision
@@ -70,7 +88,7 @@ class Activities::BaseController < FlowController
     end
   end
 
-  def active_session_report(scope = ActivityFlow.incomplete)
+  def active_session_report(scope = ActivityFlow.incomplete.unreplaced)
     return unless session[:flow_type].to_s == "activity" && session[:flow_id].present?
 
     flow = scope.find_by(id: session[:flow_id])

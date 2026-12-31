@@ -73,7 +73,13 @@ class FlowController < ApplicationController
         end
 
         @cbv_flow = @flow # Maintain for compatibility until all controllers are converted
+
+        if flow_param == :activity && @flow.replaced?
+          redirect_to_stale_tab_for(session[:flow_id])
+        end
       rescue ActiveRecord::RecordNotFound
+        return if flow_param == :activity && redirect_to_stale_tab_for(session[:flow_id])
+
         reset_cbv_session!
         redirect_to root_url(cbv_flow_timeout: true)
       end
@@ -81,6 +87,15 @@ class FlowController < ApplicationController
       track_deeplink_without_cookie_event
       redirect_to root_url(cbv_flow_timeout: true), flash: { slim_alert: { type: "info", message_html: t("cbv.error_missing_token_html") } }
     end
+  end
+
+  def redirect_to_stale_tab_for(flow_id)
+    replacement = ActivityFlow.find_by(replaced_flow_id: flow_id)
+    return false unless replacement
+
+    request.session_options[:skip] = true
+    redirect_to activities_flow_stale_tab_path(client_agency_id: replacement.cbv_applicant.client_agency_id)
+    true
   end
 
   def usable_invitation

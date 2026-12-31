@@ -79,7 +79,11 @@ class PayrollAccount::Argyle < PayrollAccount
   end
 
   def safely_delete_aggregator_account
-    delete_aggregator_account(@destroy_argyle_environment)
+    # @destroy_argyle_environment is only set when this runs via the
+    # after_destroy_commit callback above (captured before destruction, since
+    # the flow association may not survive the cascade). When called
+    # directly, without destroying the record, compute it live instead.
+    delete_aggregator_account(@destroy_argyle_environment || argyle_environment)
   rescue => ex
     Rails.logger.error "Unable to delete Argyle account #{aggregator_account_id}: #{ex.message}"
   end
