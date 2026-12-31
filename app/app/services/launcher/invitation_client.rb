@@ -26,7 +26,12 @@ class Launcher::InvitationClient
     )
     response = +""
     body.each { |part| response << part }
-    [ status, JSON.parse(response) ]
+    parsed = begin
+      JSON.parse(response)
+    rescue JSON::ParserError
+      { "error" => response.truncate(500) }
+    end
+    [ status, parsed ]
   ensure
     body&.close if body.respond_to?(:close)
   end

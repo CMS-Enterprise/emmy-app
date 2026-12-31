@@ -63,6 +63,7 @@ class DevelopmentOverrides
   def required_months_fit_window
     window_months = reporting_window_months || (6 if reporting_window == "renewal")
     return unless window_months && renewal_required_months
+    return if errors[:reporting_window_months].any? || errors[:renewal_required_months].any?
     return if renewal_required_months.to_i <= window_months.to_i
 
     errors.add(:renewal_required_months, :less_than_or_equal_to, count: window_months)
