@@ -24,7 +24,11 @@ RSpec.describe Activities::Income::SynchronizationsController do
 
     before do
       allow_any_instance_of(PayrollAccount::Pinwheel).to receive(:has_fully_synced?).and_return(false)
-      get :show, params: { user: { account_id: payroll_account.aggregator_account_id } }
+      get :show, params: { user: { account_id: payroll_account.aggregator_account_id }, from_edit: 1 }
+    end
+
+    it "threads from_edit to the polling URL" do
+      expect(assigns(:polling_url)).to include("from_edit=1")
     end
 
     it "does not display the reporting banner for a named applicant in a tokenized flow" do
@@ -174,12 +178,13 @@ RSpec.describe Activities::Income::SynchronizationsController do
         let(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, created_at: 10.minutes.ago) }
 
         it "still redirects to employment selection on initial load and polling" do
-          get :show, params: params
+          get :show, params: params.merge(from_edit: 1)
           expect(response).to have_http_status(:redirect)
           expect(response.location).to include("employment_selection")
+          expect(response.location).to include("from_edit=1")
 
-          patch :update, params: params
-          expect(response.body).to include('action="redirect"', "employment_selection")
+          patch :update, params: params.merge(from_edit: 1)
+          expect(response.body).to include('action="redirect"', "employment_selection", "from_edit=1")
         end
       end
 
@@ -187,9 +192,9 @@ RSpec.describe Activities::Income::SynchronizationsController do
         let(:payroll_account) { create(:payroll_account, :argyle_system_error_encountered, flow: flow, created_at: 10.minutes.ago) }
 
         it "still redirects to synchronization failures during polling" do
-          patch :update, params: params
+          patch :update, params: params.merge(from_edit: 1)
 
-          expect(response.body).to include('action="redirect"', "synchronization_failures")
+          expect(response.body).to include('action="redirect"', "synchronization_failures", "from_edit=1")
         end
       end
     end

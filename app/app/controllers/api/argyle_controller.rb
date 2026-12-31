@@ -69,6 +69,14 @@ class Api::ArgyleController < ApplicationController
     #
     # Redirect to the proper place based on the status of the connection.
     if payroll_account.sync_succeeded? || payroll_account.sync_failed?
+      # If there are multiple employments associated with the account,
+      # redirect to the employment selection page instead of the payment details page.
+      if @flow.is_a?(ActivityFlow)
+        if payroll_account.activity_flow_employment_summaries.select("DISTINCT employment_id").count > 1
+          return redirect_to @flow_navigator.income_sync_path(:employment_selection, user: { account_id: payroll_account.aggregator_account_id })
+        end
+      end
+
       redirect_to @flow_navigator.income_sync_path(:payment_details, user: { account_id: payroll_account.aggregator_account_id })
     elsif payroll_account.job_succeeded?("accounts")
       # Sync is in progress, and the user has successfully connected their account.

@@ -6,16 +6,16 @@ class Activities::Income::SynchronizationsController < Activities::BaseControlle
   before_action :redirect_if_sync_finished, only: %i[show]
 
   def show
-    @polling_url = flow_navigator.income_sync_path(:synchronizations, user: { account_id: params[:user][:account_id] })
+    @polling_url = flow_navigator.income_sync_path(:synchronizations, user: { account_id: params[:user][:account_id] }, from_edit: params[:from_edit])
   end
 
   def update
     if @payroll_account&.job_status("accounts") == :failed || @payroll_account&.sync_failed?
-      render turbo_stream: turbo_stream.action(:redirect, flow_navigator.income_sync_path(:synchronization_failures))
+      render turbo_stream: turbo_stream.action(:redirect, flow_navigator.income_sync_path(:synchronization_failures, from_edit: params[:from_edit]))
     elsif @payroll_account&.has_fully_synced?
       render turbo_stream: turbo_stream.action(
         :redirect,
-        flow_navigator.income_sync_path(:employment_selection, user: { account_id: @payroll_account.aggregator_account_id })
+        flow_navigator.income_sync_path(:employment_selection, user: { account_id: @payroll_account.aggregator_account_id }, from_edit: params[:from_edit])
       )
     else
       track_polling_wait
@@ -41,7 +41,7 @@ class Activities::Income::SynchronizationsController < Activities::BaseControlle
 
   def redirect_if_sync_finished
     if @payroll_account&.has_fully_synced?
-      redirect_to flow_navigator.income_sync_path(:employment_selection, user: { account_id: @payroll_account.aggregator_account_id })
+      redirect_to flow_navigator.income_sync_path(:employment_selection, user: { account_id: @payroll_account.aggregator_account_id }, from_edit: params[:from_edit])
     end
   end
 
@@ -53,7 +53,7 @@ class Activities::Income::SynchronizationsController < Activities::BaseControlle
       .where.not(flow: @flow)
     return unless payroll_account_for_other_flow.exists?
 
-    render turbo_stream: turbo_stream.action(:redirect, flow_navigator.income_sync_path(:synchronization_failures))
+    render turbo_stream: turbo_stream.action(:redirect, flow_navigator.income_sync_path(:synchronization_failures, from_edit: params[:from_edit]))
   end
 
   def track_polling_wait

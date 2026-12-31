@@ -3,7 +3,7 @@ class PayrollAccountNote < ApplicationRecord
 
   belongs_to :payroll_account
 
-  validates :notes, presence: true
+  validates :notes, presence: true, allow_blank: true
 
   has_redactable_fields(
     notes: :string

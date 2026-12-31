@@ -44,7 +44,7 @@ class ActivityFlowNavigator
     when :payment_details
       activities_flow_income_payment_details_path(**params)
     when :synchronization_failures
-      activities_flow_income_synchronization_failures_path
+      activities_flow_income_synchronization_failures_path(**params)
     else
       raise "Unknown income_sync_path step: #{step}"
     end
