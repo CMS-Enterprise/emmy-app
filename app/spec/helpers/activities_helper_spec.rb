@@ -725,10 +725,10 @@ RSpec.describe ActivitiesHelper do
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
 
       expect(result.first[:edit_path]).to eq(
-        helper.activities_flow_income_employment_selection_path(user: { account_id: account_id })
+        helper.activities_flow_income_employment_selection_path(user: { account_id: account_id }, from_edit: 1)
       )
       expect(result.last[:edit_path]).to eq(
-        helper.activities_flow_income_employment_selection_path(user: { account_id: account_id })
+        helper.activities_flow_income_employment_selection_path(user: { account_id: account_id }, from_edit: 1)
       )
     end
 
