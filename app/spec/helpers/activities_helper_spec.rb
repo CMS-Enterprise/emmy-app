@@ -707,11 +707,28 @@ RSpec.describe ActivitiesHelper do
       expect(result.first[:name]).to eq("ACME Corp")
     end
 
-    it "includes edit path to payment details with from_edit" do
+    it "includes edit path to payment details with from_edit when there is only one employer" do
       result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
 
       expect(result.first[:edit_path]).to eq(
         helper.activities_flow_income_payment_details_path(user: { account_id: account_id }, from_edit: 1)
+      )
+    end
+
+    it "includes edit path to employment selection when there are multiple employers" do
+      create(:activity_flow_employment_summary, activity_flow: flow, payroll_account: payroll_account, employment_id: "emp-123")
+      create(:activity_flow_employment_summary, activity_flow: flow, payroll_account: payroll_account, employment_id: "emp-456")
+
+      mock_account_report_2 = double(employment: double(employer_name: "Initech"), employment_id_filter: "emp-456")
+      allow(mock_report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report, mock_account_report_2 ])
+
+      result = helper.employment_cards([ payroll_account ], mock_report, reporting_range)
+
+      expect(result.first[:edit_path]).to eq(
+        helper.activities_flow_income_employment_selection_path(user: { account_id: account_id })
+      )
+      expect(result.last[:edit_path]).to eq(
+        helper.activities_flow_income_employment_selection_path(user: { account_id: account_id })
       )
     end
 
@@ -767,6 +784,9 @@ RSpec.describe ActivitiesHelper do
       let(:mock_account_report_2) { double(employment: mock_employment_2, employment_id_filter: "emp-456") }
 
       before do
+        create(:activity_flow_employment_summary, activity_flow: flow, payroll_account: payroll_account, employment_id: "emp-123")
+        create(:activity_flow_employment_summary, activity_flow: flow, payroll_account: payroll_account, employment_id: "emp-456")
+
         allow(mock_report).to receive(:find_account_reports).with(account_id).and_return([ mock_account_report, mock_account_report_2 ])
         allow(mock_report).to receive(:monthly_summary_for_account) do |acc_id, employment_id_filter: nil|
           {
@@ -788,9 +808,11 @@ RSpec.describe ActivitiesHelper do
 
         acme_card = result.find { |r| r[:name] == "ACME Corp" }
         expect(acme_card[:months].first[:gross_earnings]).to eq(1000_00)
+        expect(acme_card[:edit_path]).to include("employment_selection")
 
         globex_card = result.find { |r| r[:name] == "Globex Corp" }
         expect(globex_card[:months].first[:gross_earnings]).to eq(2000_00)
+        expect(globex_card[:edit_path]).to include("employment_selection")
       end
     end
   end
