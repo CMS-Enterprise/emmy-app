@@ -196,9 +196,10 @@
   <% end %>
 
   <% payroll_account = @cbv_flow.payroll_accounts.find_by(aggregator_account_id: account_id) %>
-  <% if payroll_account&.additional_information.present? %>
+  <% comment = payroll_account&.note_for_employment(summary[:employment_id_filter]) %>
+  <% if comment.present? %>
     <h2><%= t(".additional_information_title") %></h2>
 
-    <p><%= payroll_account.additional_information %></p>
+    <p><%= comment %></p>
   <% end %>
 <% end %>

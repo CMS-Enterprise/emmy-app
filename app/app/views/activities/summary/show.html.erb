@@ -67,7 +67,11 @@
     <% end %>
 
     <% if activity_data[:type] == :employment %>
-      <% comment = activity_data[:payroll_account]&.additional_information || activity_data[:employment_activity]&.additional_comments %>
+      <% comment = if activity_data[:payroll_account].present?
+                     activity_data[:payroll_account].note_for_employment(activity_data[:account_report]&.employment_id_filter)
+                   else
+                     activity_data[:employment_activity]&.additional_comments
+                   end %>
       <% if comment.present? %>
         <h3>
           <%= t("activities.summary.additional_comments") %>

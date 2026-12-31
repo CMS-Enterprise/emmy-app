@@ -36,9 +36,10 @@
                 )) %>
         <% end %>
 
-        <% if job.additional_information.present? %>
+        <% comment = job.note_for_employment(account_report.employment_id_filter) %>
+        <% if comment.present? %>
             <h2><%= t(".additional_comments") %></h2>
-            <p><%= job.additional_information %></p>
+            <p><%= comment %></p>
         <% end %>
     <% end %>
 <% end %>

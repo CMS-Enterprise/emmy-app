@@ -842,6 +842,42 @@ RSpec.describe Activities::SummaryController, type: :controller do
         expect(page).to have_text(I18n.t("components.report.monthly_summary_table.activity.community_engagement_hours"))
       end
 
+      it "renders employment-specific notes for multi-job accounts" do
+        payroll_account = create(:payroll_account, :pinwheel_fully_synced, flow: activity_flow, aggregator_account_id: "acct-123")
+        create(
+          :activity_flow_employment_summary,
+          activity_flow: activity_flow,
+          payroll_account: payroll_account,
+          employer_name: "First Employer",
+          employment_id: "emp-1"
+        )
+        create(
+          :activity_flow_employment_summary,
+          activity_flow: activity_flow,
+          payroll_account: payroll_account,
+          employer_name: "Second Employer",
+          employment_id: "emp-2"
+        )
+
+        payroll_account.payroll_account_notes.create!(employment_id: "emp-1", notes: "Note for first job")
+        payroll_account.payroll_account_notes.create!(employment_id: "emp-2", notes: "Note for second job")
+        payroll_account.update!(additional_information: "Fallback note")
+
+        # Need to ensure monthly summaries exist for both report keys to show up in all_activities
+        activity_flow.reporting_months.each do |month|
+          create(:activity_flow_monthly_summary, activity_flow: activity_flow, payroll_account: payroll_account, month: month, employment_id: "emp-1")
+          create(:activity_flow_monthly_summary, activity_flow: activity_flow, payroll_account: payroll_account, month: month, employment_id: "emp-2")
+        end
+
+        get :show
+
+        expect(response.body).to include("First Employer")
+        expect(response.body).to include("Note for first job")
+        expect(response.body).to include("Second Employer")
+        expect(response.body).to include("Note for second job")
+        expect(response.body).not_to include("Fallback note")
+      end
+
       it "renders Argyle employer details in the response" do
         payroll_account = create(:payroll_account, :argyle_fully_synced, flow: activity_flow, aggregator_account_id: "argyle-acct-123")
         payroll_account.activity_flow_employment_summaries.first.update!(

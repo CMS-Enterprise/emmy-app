@@ -338,7 +338,13 @@
               [ t("activities.submit.pdf.employment_status"), employment[:employment_status] ]
             ] %>
           <% end %>
-          <% comments = entry.record.additional_information %>
+          <% employment_id = if employment[:employment_id_filter].present?
+                               employment[:employment_id_filter]
+                             else
+                               # For reports not summarized by employment ID yet, try to find it
+                               @report.payroll_details_for(entry)&.employment_id_filter
+                             end %>
+          <% comments = entry.record.note_for_employment(employment_id) %>
         <% else %>
           <% activity = entry.record %>
           <% employer_name = activity.employer_name %>

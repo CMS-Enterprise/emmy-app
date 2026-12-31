@@ -14,6 +14,11 @@ class PayrollAccount < ApplicationRecord
   has_many :webhook_events, dependent: :destroy
   has_many :activity_flow_monthly_summaries, dependent: :destroy
   has_many :activity_flow_employment_summaries, dependent: :destroy
+  has_many :payroll_account_notes, dependent: :destroy
+
+  def note_for_employment(employment_id)
+    payroll_account_notes.find_by(employment_id: employment_id)&.notes || additional_information
+  end
 
   enum :data_source, { self_attested: "self_attested", validated: "validated" }, default: :validated
 
@@ -71,12 +76,6 @@ class PayrollAccount < ApplicationRecord
   # This is an early way to bail out of even fetching the report if we know the
   # data is not going to be present.
   def necessary_jobs_succeeded?
-    raise NotImplementedError
-  end
-
-  # Redact data associated with this PayrollAccount when triggered by the
-  # DataRetentionService.
-  def redact!
     raise NotImplementedError
   end
 

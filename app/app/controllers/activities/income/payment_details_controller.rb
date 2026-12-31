@@ -23,15 +23,26 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
     end
 
+    selected_employments = @flow.activity_flow_employment_summaries
+                                   .where(payroll_account: @payroll_account, selected: true)
+                                   .order(employment_id: :asc)
+
+    @total_jobs_count = selected_employments.count
+    selected_employment_ids = selected_employments.pluck(:employment_id)
+    if selected_employment_ids.include?(params[:current_employment_id])
+      @current_job_index = selected_employment_ids.index(params[:current_employment_id])&.+(1)
+      @next_employment_id = selected_employment_ids.select { |id| id.present? && id > params[:current_employment_id] }.first
+      selected_employments = selected_employments.where(employment_id: params[:current_employment_id])
+    elsif @total_jobs_count > 1
+      first_employment_id = selected_employment_ids.first
+      return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: first_employment_id)
+    end
+    selected_employment_ids = selected_employments.pluck(:employment_id)
+
     set_aggregator_report_for_account(@payroll_account)
     unless @aggregator_report.valid?(:useful_report)
       return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
     end
-
-    selected_employment_ids = @flow.activity_flow_employment_summaries
-                                   .where(payroll_account: @payroll_account, selected: true)
-                                   .pluck(:employment_id)
-
     all_account_reports = @aggregator_report.find_account_reports(account_id)
 
     @payroll_account_reports = if selected_employment_ids.any?
@@ -40,12 +51,27 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
                                  [ all_account_reports.first ].compact
                                end
 
+    if params[:current_employment_id].present?
+      @payroll_account_reports = @payroll_account_reports.select { |r| r.employment_id_filter == params[:current_employment_id] }
+    elsif @payroll_account_reports.length > 1
+      return redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: @payroll_account_reports.first.employment_id_filter)
+    elsif params[:current_employment_id].nil? &&all_account_reports.one?
+      params[:current_employment_id] = @payroll_account_reports.first.employment_id_filter
+    end
+
     if @payroll_account_reports.empty?
       Rails.logger.error("No account reports found for payroll account #{@payroll_account.id} flow: #{@flow.id}")
       return redirect_to flow_navigator.income_sync_path(:synchronization_failures)
     end
 
-    @account_comment = @payroll_account.additional_information
+    @account_comment = if params[:current_employment_id].present?
+                         @payroll_account.payroll_account_notes.find_by(employment_id: params[:current_employment_id])&.notes
+                       else
+                         @payroll_account.additional_information
+                       end
+    # Ensure it's not nil for the view, but we don't want to fallback to additional_information here
+    # if it's a specific employment.
+    @account_comment ||= "" if params[:current_employment_id].present?
     @payment_details_path = flow_navigator.income_sync_path(:payment_details)
   end
 
@@ -57,10 +83,21 @@ class Activities::Income::PaymentDetailsController < Activities::BaseController
       return redirect_to(activities_flow_entry_url, flash: { slim_alert: { message: t("activities.income.error_no_access"), type: "error" } })
     end
 
-    @payment_details_saved = @payroll_account.update(payroll_account_params)
-    publish_activity(@payroll_account, activity_type: :employment)
+    @payment_details_saved = @payroll_account.update(payroll_account_params.except(:additional_information))
 
-    redirect_to next_path
+    if @payment_details_saved
+      employment_id = params[:current_employment_id].presence
+      notes = @payroll_account.payroll_account_notes.find_or_initialize_by(employment_id: employment_id)
+      notes.update(notes: payroll_account_params[:additional_information])
+      @payroll_account.update(additional_information: @payroll_account.payroll_account_notes.pluck(:notes).compact.join("\n\n"))
+    end
+
+    if params[:next_employment_id].present?
+      redirect_to activities_flow_income_payment_details_path(user: { account_id: account_id }, current_employment_id: params[:next_employment_id])
+    else
+      publish_activity(@payroll_account, activity_type: :employment)
+      redirect_to next_path
+    end
   end
 
   private

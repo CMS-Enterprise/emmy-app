@@ -169,6 +169,7 @@ erDiagram
 		boolean draft
 		string employer_name
 		boolean is_self_employed
+		jsonb pending_month_edit
 		datetime redacted_at
 		date selected_months
 		string state
@@ -236,6 +237,13 @@ erDiagram
 		datetime redacted_at
 		string supported_jobs
 		string synchronization_status
+		datetime updated_at
+	}
+	PayrollAccountNote {
+		datetime created_at
+		string employment_id
+		text notes
+		datetime redacted_at
 		datetime updated_at
 	}
 	"SolidQueue::BlockedExecution" {
@@ -340,6 +348,7 @@ erDiagram
 		boolean draft
 		integer hours
 		string organization_name
+		jsonb pending_month_edit
 		datetime redacted_at
 		date selected_months
 		string state
@@ -371,6 +380,7 @@ erDiagram
 		boolean draft
 		string organization_address
 		string organization_name
+		jsonb pending_month_edit
 		string program_name
 		datetime redacted_at
 		date selected_months
@@ -425,6 +435,7 @@ erDiagram
 	EmploymentActivity ||--}o EmploymentActivityMonth : ""
 	Household ||--}o HouseholdMember : ""
 	PayrollAccount ||--}o WebhookEvent : ""
+	PayrollAccount ||--}o PayrollAccountNote : ""
 	"SolidQueue::BlockedExecution" o|--|o "SolidQueue::Semaphore" : ""
 	"SolidQueue::Process" ||--}o "SolidQueue::ClaimedExecution" : ""
 	"SolidQueue::Job" o|--|o "SolidQueue::RecurringExecution" : ""
