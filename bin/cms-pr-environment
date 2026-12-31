@@ -693,7 +693,7 @@ update_environment() {
   info="$(cat <<EOF
 <!-- begin CMS review environment info -->
 ## CMS Cloud review environment
-- Link to launcher: ${endpoint}/launcher/advanced
+- Link to launcher: ${endpoint}/launcher
 - Deployed commit: ${image_tag}
 <!-- end CMS review environment info -->
 EOF

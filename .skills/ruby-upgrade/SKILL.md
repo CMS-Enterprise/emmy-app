@@ -166,7 +166,7 @@ pin brings a finding back, restore the pin.
 ```sh
 cd app
 bin/rspec
-bin/dev     # smoke test: http://localhost:3000 and /launcher/advanced load
+bin/dev     # smoke test: http://localhost:3000 and /launcher load
 ```
 
 ## 8. Commit and open the PR
