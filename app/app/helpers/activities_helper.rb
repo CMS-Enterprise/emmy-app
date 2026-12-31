@@ -70,7 +70,7 @@ module ActivitiesHelper
         end
 
         edit_path = if account.activity_flow_employment_summaries.select("DISTINCT employment_id").count > 1
-                      activities_flow_income_employment_selection_path(user: { account_id: account.aggregator_account_id })
+                      activities_flow_income_employment_selection_path(user: { account_id: account.aggregator_account_id }, from_edit: 1)
                     else
                       activities_flow_income_payment_details_path(user: { account_id: account.aggregator_account_id }, from_edit: 1)
                     end
