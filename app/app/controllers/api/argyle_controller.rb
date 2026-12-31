@@ -72,7 +72,7 @@ class Api::ArgyleController < ApplicationController
       # If there are multiple employments associated with the account,
       # redirect to the employment selection page instead of the payment details page.
       if @flow.is_a?(ActivityFlow)
-        if @flow.activity_flow_employment_summaries.select("DISTINCT employment_id").count > 1
+        if payroll_account.activity_flow_employment_summaries.select("DISTINCT employment_id").count > 1
           return redirect_to @flow_navigator.income_sync_path(:employment_selection, user: { account_id: payroll_account.aggregator_account_id })
         end
       end
