@@ -23,7 +23,7 @@ describe("CommonQuestionsController", () => {
 
   it("tracks when expanding an accordion", async () => {
     await button.click()
-    expect(trackUserAction).toBeCalledTimes(1)
+    expect(trackUserAction).toHaveBeenCalledTimes(1)
     expect(trackUserAction).toHaveBeenCalledWith("ApplicantViewedHelpText", {
       page: "employer_search",
       section: "what_if_i_lost_my_job",
@@ -33,6 +33,6 @@ describe("CommonQuestionsController", () => {
   it("does not track when already expanded", async () => {
     button.setAttribute("aria-expanded", "true")
     await button.click()
-    expect(trackUserAction).not.toBeCalled()
+    expect(trackUserAction).not.toHaveBeenCalled()
   })
 })
